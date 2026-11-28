@@ -1,0 +1,17 @@
+# signed.toml — the signatures of this repo's signed files, the latest last (Repository Standard RP22).
+# Written by: repo_check.py sign — never by hand.
+# Read by: repo_check.py (make check).
+
+[[signed]]
+path = "layout.toml"
+sha256 = "a8df0736b74c4eeb171b9bd8b5eabaec3c3fa077d00d8ba753198aefb3b8ce5c"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the root's layout file as first written: three parts, a public repository, the workflows signed"
+
+[[signed]]
+path = ".github/workflows/check.yml"
+sha256 = "84752cba7e6089c4dbbbb392ad7de1a549409f90e1c782b292eb162da7e89f5c"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the pipeline's workflow as first written, with its Edit line"

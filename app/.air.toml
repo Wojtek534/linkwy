@@ -1,0 +1,29 @@
+# .air.toml — Air's settings for `make watch`: what it watches, how it rebuilds and what it runs.
+# Written by: hand.
+# Read by: Air (make watch).
+
+root = "."
+tmp_dir = "build"
+
+[build]
+  # The build goes to a second name and takes the binary's place only when it succeeds: a build that
+  # fails or is interrupted removes its own output, and Air would then start a file that is gone.
+  # The compiler's errors are kept in a file and printed again, since Air's own log shows only the exit status.
+  cmd = "go build -o ./build/linkwy.next ./cmd/linkwy 2> ./build/compile-errors.log && mv -f ./build/linkwy.next ./build/linkwy || { cat ./build/compile-errors.log >&2; false; }"
+  entrypoint = "./build/linkwy"
+  delay = 1000
+  include_ext = ["go", "gohtml", "yaml"]
+  exclude_dir = [".tools", "build", "editor", "node_modules", "static", "styles", "tmp"]
+  exclude_regex = ["_test\\.go$"]
+  exclude_unchanged = true
+  kill_delay = "3s"
+  send_interrupt = true
+  stop_on_error = true
+
+[log]
+  main_only = true
+  time = true
+
+[misc]
+  # The binary stays when Air stops: a second Air that starts as the first one ends would lose what it just built.
+  clean_on_exit = false

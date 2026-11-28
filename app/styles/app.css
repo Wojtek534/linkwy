@@ -1,0 +1,10 @@
+/*
+ * styles/app.css — the entry of the app's CSS: what `make css` compiles into static/css/app.css.
+ * Written by: hand.
+ * Read by: Makefile (make css).
+ */
+
+@import "tailwindcss";
+
+/* Tailwind looks for class names in the templates, and nowhere else. */
+@source "../templates";

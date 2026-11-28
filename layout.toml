@@ -1,0 +1,39 @@
+# layout.toml — the parts of the Linkwy repository, and where every file outside them lives.
+# Written by: hand.
+# Read by: repo_check.py (make check in app/), and a session before it adds a file at the root.
+# Edit: signed — flagship (Peak Warden — Repository Standard RP22).
+
+kind = "repository"
+strict = true
+adopted = "2026-11-28"
+public = true
+parts = ["app", "docs", "extension"]
+
+# --- the rules themselves -------------------------------------------------------------------------
+
+[[path]]
+match = "layout.toml"
+role = "config"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "signed.toml"
+role = "record"
+writer = "repo_check.py sign"
+edit = "generated"
+
+# --- the pipeline ---------------------------------------------------------------------------------
+
+[[path]]
+match = ".github/workflows"
+role = "config"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = ".github"
+role = "config"
+writer = "hand"

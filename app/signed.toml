@@ -1,0 +1,17 @@
+# signed.toml — the signatures of the app's signed files, the latest last.
+# Written by: the studio's repository audit, when a change is signed — never by hand.
+# Read by: the studio's repository audit (make check).
+
+[[signed]]
+path = "layout.toml"
+sha256 = "9241245700fdecaee9f89be31f3691401a62806f6fe4d68423e552eedaf6b0ef"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the layout file as first written: the app's rows, its signed rows and four waivers"
+
+[[signed]]
+path = "layout.toml"
+sha256 = "483bfddeb13eba795a9e7017115059897513f4e80f98a0d28432611e7892c7ac"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the .git waiver removed: the audit reads the app as a part of the repository"

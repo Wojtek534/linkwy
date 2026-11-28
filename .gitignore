@@ -1,0 +1,14 @@
+# .gitignore — what git never tracks anywhere in this repository; a folder's own list stands in that folder.
+
+# Local settings and secrets: only the example file, which holds names and no values, is tracked.
+.env
+.env.*
+!.env.example
+
+# A session's briefing: it names folders outside this repository, so it stays on the machine.
+CLAUDE.md
+
+# Scratch, dependencies and what the system leaves behind.
+tmp/
+node_modules/
+.DS_Store

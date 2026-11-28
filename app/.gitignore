@@ -1,0 +1,11 @@
+# app/.gitignore — what git never tracks in the app; the repository's own list stands at its root.
+
+# Built by a command: the program, and the CSS Tailwind compiles.
+/build/
+/static/css/
+
+# Fetched by a command: Tailwind's binary.
+/.tools/
+
+# This machine's own settings for the Makefile.
+/local.mk

@@ -1,0 +1,139 @@
+# layout.toml — where every file of the Linkwy app lives: its role, who writes it and who may change it.
+# Written by: hand, in this folder only.
+# Read by: the studio's repository audit (make check), and a session before it adds, moves or protects a file.
+# Edit: signed — flagship (Peak Warden — Repository Standard RP22).
+
+kind = "app"
+strict = true
+adopted = "2026-11-28"
+root = [".tools", "build", "editor", "local.mk"]
+
+# --- the rules themselves -------------------------------------------------------------------------
+
+[[path]]
+match = "layout.toml"
+role = "config"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "signed.toml"
+role = "record"
+writer = "repo_check.py sign"
+edit = "generated"
+
+[[path]]
+match = "local.mk"
+role = "config"
+writer = "hand"
+
+# --- built and fetched: never tracked -------------------------------------------------------------
+
+[[path]]
+match = ".tools"
+role = "generated"
+writer = "Makefile"
+edit = "generated"
+
+[[path]]
+match = "build"
+role = "generated"
+writer = "Makefile"
+edit = "generated"
+
+[[path]]
+match = "static/css"
+role = "generated"
+writer = "Makefile"
+edit = "generated"
+
+# --- the program ----------------------------------------------------------------------------------
+
+[[path]]
+match = "ent/schema"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "ent/migrate"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "ent"
+role = "code"
+writer = "hand"
+
+[[path]]
+match = "pkg/middleware"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg"
+role = "code"
+writer = "hand"
+
+[[path]]
+match = "cmd"
+role = "code"
+writer = "hand"
+
+[[path]]
+match = "config"
+role = "config"
+writer = "hand"
+
+[[path]]
+match = "editor"
+role = "code"
+writer = "hand"
+
+# --- what a page is built from --------------------------------------------------------------------
+
+[[path]]
+match = "templates"
+role = "chrome"
+writer = "hand"
+
+[[path]]
+match = "styles"
+role = "chrome"
+writer = "hand"
+
+[[path]]
+match = "static"
+role = "chrome"
+writer = "hand"
+
+[[path]]
+match = "data"
+role = "reference"
+writer = "hand"
+
+# --- findings left standing, each until the plan that ends it -------------------------------------
+
+[[waiver]]
+match = "go.sum"
+rule = "RP7"
+reason = "The program has no dependency yet; the file comes with the first one"
+plan = "lw-plan-foundation.md"
+
+[[waiver]]
+match = "pkg"
+rule = "RP7"
+reason = "The program only prints its version; its packages come with the running core"
+plan = "lw-plan-foundation.md"
+
+[[waiver]]
+match = "config"
+rule = "RP7"
+reason = "The program only prints its version; its configuration comes with the running core"
+plan = "lw-plan-foundation.md"
