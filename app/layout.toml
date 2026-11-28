@@ -6,7 +6,7 @@
 kind = "app"
 strict = true
 adopted = "2026-11-28"
-root = [".tools", "build", "editor", "local.mk"]
+root = [".data", ".tools", "build", "editor", "local.mk"]
 
 # --- the rules themselves -------------------------------------------------------------------------
 
@@ -29,6 +29,12 @@ role = "config"
 writer = "hand"
 
 # --- built and fetched: never tracked -------------------------------------------------------------
+
+[[path]]
+match = ".data"
+role = "generated"
+writer = "cmd/linkwy/main.go"
+edit = "generated"
 
 [[path]]
 match = ".tools"
@@ -58,16 +64,29 @@ edit = "signed"
 tier = "flagship"
 
 [[path]]
-match = "ent/migrate"
+match = "ent/migrate/migrations"
 role = "code"
-writer = "hand"
+writer = "cmd/migrate/main.go"
 edit = "signed"
 tier = "flagship"
 
 [[path]]
-match = "ent"
+match = "ent/generate.go"
 role = "code"
 writer = "hand"
+
+[[path]]
+match = "ent"
+role = "code"
+writer = "ent/generate.go"
+edit = "generated"
+
+[[path]]
+match = "pkg/services/database*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
 
 [[path]]
 match = "pkg/middleware"
@@ -117,23 +136,3 @@ writer = "hand"
 match = "data"
 role = "reference"
 writer = "hand"
-
-# --- findings left standing, each until the plan that ends it -------------------------------------
-
-[[waiver]]
-match = "go.sum"
-rule = "RP7"
-reason = "The program has no dependency yet; the file comes with the first one"
-plan = "lw-plan-foundation.md"
-
-[[waiver]]
-match = "pkg"
-rule = "RP7"
-reason = "The program only prints its version; its packages come with the running core"
-plan = "lw-plan-foundation.md"
-
-[[waiver]]
-match = "config"
-rule = "RP7"
-reason = "The program only prints its version; its configuration comes with the running core"
-plan = "lw-plan-foundation.md"

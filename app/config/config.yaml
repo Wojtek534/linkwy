@@ -1,0 +1,11 @@
+# config/config.yaml — Linkwy's default settings, built into the program.
+# Written by: hand.
+# Read by: config/config.go; a variable named LW_ and the key, as LW_DATA_DIR for data.dir, overrides a line.
+
+# The edition that runs: desktop, for one person on their own computer, or server, for several behind a sign-in.
+edition: desktop
+
+data:
+  # The folder that holds the database and everything beside it. Empty takes the edition's own: the system's
+  # folder for an application's data on the desktop, /data on a server.
+  dir: ""

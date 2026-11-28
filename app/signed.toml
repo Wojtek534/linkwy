@@ -15,3 +15,227 @@ sha256 = "483bfddeb13eba795a9e7017115059897513f4e80f98a0d28432611e7892c7ac"
 date = "2026-11-28"
 by = "Claude Fable 5.2"
 why = "the .git waiver removed: the audit reads the app as a part of the repository"
+
+[[signed]]
+path = "ent/schema/api_key.go"
+sha256 = "7322704c3f7b05c8966be660e2bb2b950a9f8095aae29c386b2c5d22bb347609"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the data model as first written: one of 23 entities and their shared fields"
+
+[[signed]]
+path = "ent/schema/attachment.go"
+sha256 = "e9fc44eced43762cd8e45ef89bf2dfa1f50547506865ab11fff44224ec9ee312"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the data model as first written: one of 23 entities and their shared fields"
+
+[[signed]]
+path = "ent/schema/attachment_binary.go"
+sha256 = "80e9a1a1889d646eb477ad51d74289d1c8a5c8cb788616430d4c1a477b372c85"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the data model as first written: one of 23 entities and their shared fields"
+
+[[signed]]
+path = "ent/schema/catalog.go"
+sha256 = "5dab10a9875d77d4120ad5fa6fc782b3122117bd31fc376d39b36fbb5a7487b3"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the data model as first written: one of 23 entities and their shared fields"
+
+[[signed]]
+path = "ent/schema/catalog_to_tag.go"
+sha256 = "c046be5770b7294d4ebf81cb915f2adf0267a3f3e40d3c07f3d34b1532333a0d"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the data model as first written: one of 23 entities and their shared fields"
+
+[[signed]]
+path = "ent/schema/document.go"
+sha256 = "eeee8016f8e79f4cd7a6c43753da67b8bc6821fe080b1e64308604f09ebb6b6d"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the data model as first written: one of 23 entities and their shared fields"
+
+[[signed]]
+path = "ent/schema/document_to_catalog.go"
+sha256 = "39792887c61d67a90fcd02fd513c46e69c3a3c3f6c1cb02f7fbb1316ffe1e15d"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the data model as first written: one of 23 entities and their shared fields"
+
+[[signed]]
+path = "ent/schema/document_to_tag.go"
+sha256 = "0dd9fe1ebcc3ea77cb3cc7d7300d33654f9297b1e98dbdaecbb7cb9979a8a00e"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the data model as first written: one of 23 entities and their shared fields"
+
+[[signed]]
+path = "ent/schema/document_to_workpod.go"
+sha256 = "fccc706d478f1c608ae9789386291717aa422b6415e0b249c72cf720d0744d1c"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the data model as first written: one of 23 entities and their shared fields"
+
+[[signed]]
+path = "ent/schema/pin.go"
+sha256 = "ba4c4d40b80808e4efd31b3ac28e03c46a856038a50315b34aa7e1a198524072"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the data model as first written: one of 23 entities and their shared fields"
+
+[[signed]]
+path = "ent/schema/recovery_code.go"
+sha256 = "7db75fded07ddb1d5b7ec05be1c98552ebce0cfa412214f06f9c8078c71ea066"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the data model as first written: one of 23 entities and their shared fields"
+
+[[signed]]
+path = "ent/schema/rule.go"
+sha256 = "4adbdeb2fba91a4f7b9738dc1d6c1e0bcec1eccb9587289bcb941d8820997bdd"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the data model as first written: one of 23 entities and their shared fields"
+
+[[signed]]
+path = "ent/schema/schema.go"
+sha256 = "ca2015b002d15a6cc66a00b4b8b31676d9527921859abe28404fe55a81530a5c"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the data model as first written: one of 23 entities and their shared fields"
+
+[[signed]]
+path = "ent/schema/session.go"
+sha256 = "b609171e3c2922e89beba1279122096b23cd84c12f5c53f689152b52742f8098"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the data model as first written: one of 23 entities and their shared fields"
+
+[[signed]]
+path = "ent/schema/tag.go"
+sha256 = "7e5210648abb4dc3c7e23346546300575801226ac9d304c52116b093db384f6c"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the data model as first written: one of 23 entities and their shared fields"
+
+[[signed]]
+path = "ent/schema/trusted_domain.go"
+sha256 = "bc91c5fb16ba7ab6ec9e29928b57ad4b4c55f53b19427d6eeca40527ec6e9102"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the data model as first written: one of 23 entities and their shared fields"
+
+[[signed]]
+path = "ent/schema/user.go"
+sha256 = "064548a4ccef5fc99498695fcde209e11e2cb9ba5e746ca57888b2d9b714a2d5"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the data model as first written: one of 23 entities and their shared fields"
+
+[[signed]]
+path = "ent/schema/user_appearance.go"
+sha256 = "6c011653950d7c6306f77662ee808a29ea1b5865805f072490d498df8509e154"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the data model as first written: one of 23 entities and their shared fields"
+
+[[signed]]
+path = "ent/schema/user_dashboard.go"
+sha256 = "46b8d7f29082dd8fc7fe24e419dd39af28fdb56ea042049c30c9bd56ef9d6efa"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the data model as first written: one of 23 entities and their shared fields"
+
+[[signed]]
+path = "ent/schema/user_setting.go"
+sha256 = "0a9c4243a4269d9b3a886848ae37d9414c5790c89a8686d293608bf8e5986f62"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the data model as first written: one of 23 entities and their shared fields"
+
+[[signed]]
+path = "ent/schema/workpod.go"
+sha256 = "ca5848991ac76c46720dbd2f692d5822b68dfd8850b69de3c7448fe5feaae6b9"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the data model as first written: one of 23 entities and their shared fields"
+
+[[signed]]
+path = "ent/schema/workpod_to_tag.go"
+sha256 = "4c27b61e3b002710891bed997769245023f36eca6aeed51df4878e22fcfe5f17"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the data model as first written: one of 23 entities and their shared fields"
+
+[[signed]]
+path = "ent/schema/workpod_to_workspace.go"
+sha256 = "6be3dc25963b8977a982bf318c373084a8ee2002dea17d739321fd30bd0a0ed6"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the data model as first written: one of 23 entities and their shared fields"
+
+[[signed]]
+path = "ent/schema/workspace.go"
+sha256 = "934e0e5f22164755f75c2ca12250cb316e128af9d4d7adec63eba0c581d9d31c"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the data model as first written: one of 23 entities and their shared fields"
+
+[[signed]]
+path = "ent/migrate/migrations/20261128204300_initial.sql"
+sha256 = "c3db11a79009ccc4c9bcb59902e7bd015f0a30ee4fc20aa6aa546407fe228ff6"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the first migration: every table, the full-text table and its triggers"
+
+[[signed]]
+path = "ent/migrate/migrations/atlas.sum"
+sha256 = "007510ab5340d14137723fc45a30392b60616b434de5bda98557d1cc5c43c21e"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the first migration: every table, the full-text table and its triggers"
+
+[[signed]]
+path = "ent/migrate/migrations/migrations.go"
+sha256 = "d27ada1469b01a2ac02ef977170cb626d61a6a8c0498542bf91dded38190f39a"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the first migration: every table, the full-text table and its triggers"
+
+[[signed]]
+path = "pkg/services/database.go"
+sha256 = "7bd1ac8b7b36e44c698459de4c72d226c9b388ee732374a9debd224f600c80a5"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the database as first written: the pool, the write lock, the start's order and its proofs"
+
+[[signed]]
+path = "pkg/services/database_migrate.go"
+sha256 = "4992f31776b7a67a6723f8b8c44bd511b8f6b486abc9a8fc0916f7f2ad5a2d98"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the database as first written: the pool, the write lock, the start's order and its proofs"
+
+[[signed]]
+path = "pkg/services/database_migrate_test.go"
+sha256 = "7799d03904d7a4d229ed7264c2c4dd291aa8fa370206ae91a492e19f00e2b336"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the database as first written: the pool, the write lock, the start's order and its proofs"
+
+[[signed]]
+path = "pkg/services/database_test.go"
+sha256 = "6329232e404cae8f6beea1d91d1a6cb563cdd3b520cfe33222cae62722544227"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the database as first written: the pool, the write lock, the start's order and its proofs"
+
+[[signed]]
+path = "layout.toml"
+sha256 = "758a30d7a4438fdc66585e08c4229b0ae39ffdd8cc8ae223456b45ca71d967c9"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the running core's data side: its rows and signed rows in, the three waivers out"

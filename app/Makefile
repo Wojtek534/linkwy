@@ -3,8 +3,8 @@
 # Read by: the developer at a terminal, the pipeline (.github/workflows/check.yml) and a session.
 
 # The commit the studio's Go check holds the app from: every Go line changed after it must be clean.
-# Empty until the repository's first commit, then that commit's hash.
-GO_BASELINE :=
+# It is the repository's first commit, so the check holds the whole app.
+GO_BASELINE := cc4c685
 
 # This machine's own settings, in a file git ignores. On the maintainer's machine it sets STUDIO_TOOLS,
 # the folder of the studio's checks, which are not part of this repository.
@@ -12,6 +12,10 @@ GO_BASELINE :=
 
 # The version a build carries; a release sets it from its tag.
 VERSION ?= dev
+
+# Where `make run` and `make watch` keep their data: a folder here that git ignores, so a development build
+# never opens the library of an installed Linkwy. A value of LW_DATA_DIR already set is left as it is.
+DEV_DATA_DIR := .data
 
 # Tailwind's standalone binary: one exact release, fetched once into .tools/ and held to the sum its
 # release publishes. To move to a new release, change the version and the four sums together.
@@ -33,15 +37,31 @@ TAILWIND_SHA256 := ffcd0d21dbd7c605dc12743ff0c0b47debc963c86b399674084c1c8f2c96e
 endif
 TAILWIND := .tools/$(TAILWIND_ASSET)-$(TAILWIND_VERSION)
 
-# Run the program.
+# Run the program, on the development data.
 .PHONY: run
 run:
-	go run ./cmd/linkwy
+	LW_DATA_DIR="$${LW_DATA_DIR:-$(DEV_DATA_DIR)}" go run ./cmd/linkwy
 
-# Run the program under Air, rebuilt on every change.
+# Run the program under Air, rebuilt on every change, on the development data.
 .PHONY: watch
 watch:
-	air
+	LW_DATA_DIR="$${LW_DATA_DIR:-$(DEV_DATA_DIR)}" air
+
+# Generate Ent's code from ent/schema. Run it after every change to a schema, before `make migrate`.
+.PHONY: ent-gen
+ent-gen:
+	go generate ./ent
+
+# Write the next migration: what takes the migrations so far to ent/schema, as `make migrate name=add_x`.
+.PHONY: migrate
+migrate:
+	@test -n "$(name)" || { echo "make migrate: give the migration a name, as name=add_x" >&2; exit 1; }
+	go run ./cmd/migrate diff $(name)
+
+# Renew the migrations' checksums, after a migration was added to by hand.
+.PHONY: migrate-hash
+migrate-hash:
+	go run ./cmd/migrate hash
 
 # Compile the CSS: styles/app.css into static/css/app.css.
 .PHONY: css
@@ -83,10 +103,8 @@ build:
 
 # The commands whose subject is not written yet. Each says what it waits for and fails, so none passes by doing nothing.
 NOT_YET_editor := the notes editor's bundle
-NOT_YET_ent-gen := the data model's schema
-NOT_YET_migrate := the data model's schema
 NOT_YET_desktop := the desktop window
 NOT_YET_image := the server image
-.PHONY: editor ent-gen migrate desktop image
-editor ent-gen migrate desktop image:
+.PHONY: editor desktop image
+editor desktop image:
 	@echo "make $@: not built yet — it waits for $(NOT_YET_$@)" >&2; exit 1

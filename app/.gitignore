@@ -9,3 +9,6 @@
 
 # This machine's own settings for the Makefile.
 /local.mk
+
+# The data of a development run: the database `make run` and `make watch` open.
+/.data/
