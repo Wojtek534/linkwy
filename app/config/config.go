@@ -5,8 +5,11 @@ import (
 	"bytes"
 	"embed"
 	"fmt"
+	"log/slog"
+	"net"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"github.com/spf13/viper"
@@ -22,12 +25,29 @@ const (
 	envPrefix     = "LW"     // a variable is LW_ and the key, its dots as underscores: LW_DATA_DIR
 	appFolder     = "Linkwy" // the desktop's folder inside the system's folder for applications' data
 	serverDataDir = "/data"  // the volume a server keeps everything in
+	loopback      = "127.0.0.1"
+	desktopPort   = 8455 // the port the browser extension looks for the desktop app on
+	serverPort    = 8080
+	maxPort       = 65535
 )
 
 // Config is every setting Linkwy starts with.
 type Config struct {
 	Edition domain.Edition `mapstructure:"edition"`
 	Data    DataConfig     `mapstructure:"data"`
+	HTTP    HTTPConfig     `mapstructure:"http"`
+	Log     LogConfig      `mapstructure:"log"`
+}
+
+// HTTPConfig says where Linkwy listens.
+type HTTPConfig struct {
+	Host string `mapstructure:"host"`
+	Port int    `mapstructure:"port"`
+}
+
+// LogConfig says how much Linkwy logs.
+type LogConfig struct {
+	Level string `mapstructure:"level"`
 }
 
 // DataConfig says where Linkwy keeps its data.
@@ -58,7 +78,44 @@ func Load() (Config, error) {
 	if !c.Edition.IsValid() {
 		return Config{}, fmt.Errorf("edition %q is not one of %s", c.Edition, strings.Join(c.Edition.Values(), ", "))
 	}
+	if c.HTTP.Port < 0 || c.HTTP.Port > maxPort {
+		return Config{}, fmt.Errorf("http.port %d is no port", c.HTTP.Port)
+	}
+	if _, err := c.LogLevel(); err != nil {
+		return Config{}, err
+	}
 	return c, nil
+}
+
+// Port returns the port Linkwy listens on: the one that is set, else the edition's own.
+func (c Config) Port() int {
+	switch {
+	case c.HTTP.Port != 0:
+		return c.HTTP.Port
+	case c.Edition == domain.EditionServer:
+		return serverPort
+	default:
+		return desktopPort
+	}
+}
+
+// Address returns the address Linkwy listens on. The desktop's is always the loopback address: it has no
+// sign-in, so no setting may open it to another computer.
+func (c Config) Address() string {
+	host := loopback
+	if c.Edition == domain.EditionServer {
+		host = c.HTTP.Host
+	}
+	return net.JoinHostPort(host, strconv.Itoa(c.Port()))
+}
+
+// LogLevel returns the lowest level that is logged, and fails on a word that names none.
+func (c Config) LogLevel() (slog.Level, error) {
+	var level slog.Level
+	if err := level.UnmarshalText([]byte(c.Log.Level)); err != nil {
+		return level, fmt.Errorf("log.level %q is not one of debug, info, warn, error", c.Log.Level)
+	}
+	return level, nil
 }
 
 // DataDir returns the folder Linkwy keeps its data in: data.dir where it is set, else the edition's own — the

@@ -26,3 +26,6 @@ func (r UserRole) IsValid() bool {
 func (UserRole) Values() []string {
 	return Values(UserRoles)
 }
+
+// LocalUserEmail is the address of the desktop's one local user, who never signs in: a name no mail can reach.
+const LocalUserEmail = "local@linkwy.invalid"

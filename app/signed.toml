@@ -239,3 +239,122 @@ sha256 = "758a30d7a4438fdc66585e08c4229b0ae39ffdd8cc8ae223456b45ca71d967c9"
 date = "2026-11-28"
 by = "Claude Fable 5.2"
 why = "the running core's data side: its rows and signed rows in, the three waivers out"
+
+[[signed]]
+path = "pkg/middleware/cookie.go"
+sha256 = "71d0bab86395b415956a71d6ba8c44a84f63c681fa21cd485cc9bf026b906572"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the request side as first written: every request's guard, the route table, the session store, the encryption key"
+
+[[signed]]
+path = "pkg/middleware/csrf.go"
+sha256 = "8138bb5c7d4b4976286b257907b7fdde83a7a7824d06f44bf9091c6e78ed51f3"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the request side as first written: every request's guard, the route table, the session store, the encryption key"
+
+[[signed]]
+path = "pkg/middleware/doc.go"
+sha256 = "03e318e3e1f06c939b92a45772305d8a453e0fb9262137f99fb73dfd7052fd5a"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the request side as first written: every request's guard, the route table, the session store, the encryption key"
+
+[[signed]]
+path = "pkg/middleware/headers.go"
+sha256 = "a9cfda242ccf53389043aa2c06089aeec1b6665199d7dbe936ecb51df30ccbc7"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the request side as first written: every request's guard, the route table, the session store, the encryption key"
+
+[[signed]]
+path = "pkg/middleware/host.go"
+sha256 = "14d2d616e3332d05ae7a3f24c4981699c9cb4b17be823b81bb3b3931ff04fa45"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the request side as first written: every request's guard, the route table, the session store, the encryption key"
+
+[[signed]]
+path = "pkg/middleware/rate_limit.go"
+sha256 = "0e2684644516924d7e0be57e0236238c368a46245af1c9540ddff335141eb896"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the request side as first written: every request's guard, the route table, the session store, the encryption key"
+
+[[signed]]
+path = "pkg/middleware/recover.go"
+sha256 = "0bdb9c79a23dd4e6b97811ee64bebe2988752901bdd69c0fa04b3859fef7d05c"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the request side as first written: every request's guard, the route table, the session store, the encryption key"
+
+[[signed]]
+path = "pkg/middleware/request.go"
+sha256 = "18282d1f8d152dea6585f5c5e7d0a9463ce98d4eee8a2ffa61681da1df2199e4"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the request side as first written: every request's guard, the route table, the session store, the encryption key"
+
+[[signed]]
+path = "pkg/middleware/session.go"
+sha256 = "33fa19a0233260e941df64e5533572c5e539a2746658d60ee44eff8353218ca5"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the request side as first written: every request's guard, the route table, the session store, the encryption key"
+
+[[signed]]
+path = "pkg/middleware/session_test.go"
+sha256 = "1325d5dfcb791881dd933d50eaeb38a922a8acd6825f12faea5d74b7000467cb"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the request side as first written: every request's guard, the route table, the session store, the encryption key"
+
+[[signed]]
+path = "pkg/middleware/user.go"
+sha256 = "b75b21e456bea2dc7d1c5bae436d65146905dacf3f87018d5629931cb73bff82"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the request side as first written: every request's guard, the route table, the session store, the encryption key"
+
+[[signed]]
+path = "pkg/handlers/handler.go"
+sha256 = "f1c4f8aeabb48c1aac1b2c909b9cd08eff74376d8b1329f7dd56688f8ba232f1"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the request side as first written: every request's guard, the route table, the session store, the encryption key"
+
+[[signed]]
+path = "pkg/handlers/router.go"
+sha256 = "cf0ec2745fc6c93ea737447f88b4d9d90caf425eb723985411f5cd9227166052"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the request side as first written: every request's guard, the route table, the session store, the encryption key"
+
+[[signed]]
+path = "pkg/handlers/router_test.go"
+sha256 = "e37a56d914585fa8c8a952d1ce65fc57283fd389a9b14be2b994961b13393721"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the request side as first written: every request's guard, the route table, the session store, the encryption key"
+
+[[signed]]
+path = "pkg/services/encryption_key.go"
+sha256 = "f60c13671aae6e2e321690849e1a1a92f6037eb0a3885fc41e418ef118098374"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the request side as first written: every request's guard, the route table, the session store, the encryption key"
+
+[[signed]]
+path = "pkg/services/encryption_key_test.go"
+sha256 = "8a68cf90c41fca3e7996eb8bef0ac5e5a8a286a1ec5be413e22ac89c8704c68c"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the request side as first written: every request's guard, the route table, the session store, the encryption key"
+
+[[signed]]
+path = "layout.toml"
+sha256 = "851b6017a9634759db4fdfc6d563b4cf5b242bd8ee45ed8d2d2ada910b63da80"
+date = "2026-11-28"
+by = "Claude Fable 5.2"
+why = "the request side: signed rows for the route table and the encryption key"

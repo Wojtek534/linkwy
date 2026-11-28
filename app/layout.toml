@@ -89,6 +89,27 @@ edit = "signed"
 tier = "flagship"
 
 [[path]]
+match = "pkg/services/encryption_key*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg/handlers/handler.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg/handlers/router*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
 match = "pkg/middleware"
 role = "code"
 writer = "hand"

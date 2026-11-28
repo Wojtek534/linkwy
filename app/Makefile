@@ -17,6 +17,9 @@ VERSION ?= dev
 # never opens the library of an installed Linkwy. A value of LW_DATA_DIR already set is left as it is.
 DEV_DATA_DIR := .data
 
+# The port a development run listens on: the desktop's own, which the browser extension looks for.
+DEV_PORT := 8455
+
 # Tailwind's standalone binary: one exact release, fetched once into .tools/ and held to the sum its
 # release publishes. To move to a new release, change the version and the four sums together.
 TAILWIND_VERSION := 4.3.5
@@ -37,15 +40,21 @@ TAILWIND_SHA256 := ffcd0d21dbd7c605dc12743ff0c0b47debc963c86b399674084c1c8f2c96e
 endif
 TAILWIND := .tools/$(TAILWIND_ASSET)-$(TAILWIND_VERSION)
 
-# Run the program, on the development data.
+# Run the program at http://127.0.0.1:$(DEV_PORT), on the development data.
 .PHONY: run
 run:
-	LW_DATA_DIR="$${LW_DATA_DIR:-$(DEV_DATA_DIR)}" go run ./cmd/linkwy
+	LW_DATA_DIR="$${LW_DATA_DIR:-$(DEV_DATA_DIR)}" LW_HTTP_PORT="$${LW_HTTP_PORT:-$(DEV_PORT)}" go run ./cmd/linkwy
 
-# Run the program under Air, rebuilt on every change, on the development data.
+# Run the program under Air, rebuilt on every change, at the same address and on the same data.
 .PHONY: watch
-watch:
-	LW_DATA_DIR="$${LW_DATA_DIR:-$(DEV_DATA_DIR)}" air
+watch: clear-port
+	LW_DATA_DIR="$${LW_DATA_DIR:-$(DEV_DATA_DIR)}" LW_HTTP_PORT="$${LW_HTTP_PORT:-$(DEV_PORT)}" air
+
+# Stop a development build an earlier watch left running, which would still hold the port. Only Air's own
+# build is stopped, by its path: never another program on the port, and never an installed Linkwy.
+.PHONY: clear-port
+clear-port:
+	@pkill -f '[.]/build/linkwy' 2>/dev/null || true
 
 # Generate Ent's code from ent/schema. Run it after every change to a schema, before `make migrate`.
 .PHONY: ent-gen

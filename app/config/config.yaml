@@ -9,3 +9,14 @@ data:
   # The folder that holds the database and everything beside it. Empty takes the edition's own: the system's
   # folder for an application's data on the desktop, /data on a server.
   dir: ""
+
+http:
+  # The address a server listens on; empty is every address. The desktop listens on 127.0.0.1 alone, whatever
+  # stands here: it has no sign-in, so it must never answer another computer.
+  host: ""
+  # The port; 0 takes the edition's own: 8455 on the desktop, 8080 on a server.
+  port: 0
+
+log:
+  # The lowest level that is written: debug, info, warn or error.
+  level: info

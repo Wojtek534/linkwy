@@ -4,6 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
+	"os"
+	"path/filepath"
 
 	"entgo.io/ent/dialect"
 	entsql "entgo.io/ent/dialect/sql"
@@ -11,41 +14,107 @@ import (
 	"github.com/wojtek534/linkwy/app/config"
 	"github.com/wojtek534/linkwy/app/ent"
 	"github.com/wojtek534/linkwy/app/ent/migrate/migrations"
+	"github.com/wojtek534/linkwy/app/pkg/domain"
+	"github.com/wojtek534/linkwy/app/pkg/logx"
+	"github.com/wojtek534/linkwy/app/pkg/tasks"
+	"github.com/wojtek534/linkwy/app/templates"
 )
+
+// logDir is the folder of the data folder the desktop's log is written into.
+const logDir = "logs"
 
 // Container holds everything the program builds once at its start and shares from then on.
 type Container struct {
+	// Version is the build's version.
+	Version string
 	// Config is the settings the program started with.
 	Config config.Config
+	// DataDir is the folder that holds the database and everything beside it.
+	DataDir string
 	// Database is the SQLite file and its pool.
 	Database *Database
 	// ORM is Ent's client on the same pool.
 	ORM *ent.Client
+	// EncryptionKey encrypts what Linkwy stores for later use; it never leaves the program.
+	EncryptionKey []byte
+	// LocalUser is the desktop's one user; a server has none.
+	LocalUser *ent.User
+	// Tasks is the task queue and the schedules.
+	Tasks *tasks.Service
+	// Renderer prints the pages.
+	Renderer *Renderer
+
+	logFile *logx.DailyFile
 }
 
-// NewContainer builds the container in the start's order: the settings are read, the data folder is opened, a
-// file from a newer Linkwy stops the start, and a pending migration runs after the file is copied aside. A
-// container that could not be built is closed again before the error is returned.
-func NewContainer(ctx context.Context) (*Container, error) {
-	c := new(Container)
-	var err error
+// NewContainer builds the container in the start's order. The settings are read and the data folder opened; a
+// file from a newer Linkwy stops the start, and a pending migration runs after the file is copied aside; the
+// task queue's tables are installed; on a first start the encryption key is made, and on the desktop the local
+// user. A container that could not be built is closed again before the error is returned.
+func NewContainer(ctx context.Context, version string) (c *Container, err error) {
+	c = &Container{Version: version}
+	defer func() {
+		if err != nil {
+			err = errors.Join(err, c.Shutdown(ctx))
+			c = nil
+		}
+	}()
 	if c.Config, err = config.Load(); err != nil {
-		return nil, err
+		return c, err
 	}
-	dir, err := c.Config.DataDir()
-	if err != nil {
-		return nil, err
+	if c.DataDir, err = c.Config.DataDir(); err != nil {
+		return c, err
 	}
-	if c.Database, err = OpenDatabase(ctx, dir, migrations.Files); err != nil {
-		return nil, err
+	if err = c.initLog(); err != nil {
+		return c, err
+	}
+	if c.Database, err = OpenDatabase(ctx, c.DataDir, migrations.Files); err != nil {
+		return c, err
 	}
 	c.ORM = ent.NewClient(ent.Driver(entsql.OpenDB(dialect.SQLite, c.Database.DB)))
+	if c.Tasks, err = tasks.New(c.Database.DB, logx.With("part", "tasks")); err != nil {
+		return c, err
+	}
+	if c.EncryptionKey, err = LoadEncryptionKey(c.DataDir); err != nil {
+		return c, err
+	}
+	if c.Config.Edition == domain.EditionDesktop {
+		if c.LocalUser, err = EnsureLocalUser(ctx, c.ORM); err != nil {
+			return c, err
+		}
+	}
+	if c.Renderer, err = NewRenderer(templates.Files); err != nil {
+		return c, err
+	}
+	logx.Info("linkwy is ready", "version", version, "edition", string(c.Config.Edition), "schema", c.Database.SchemaVersion)
 	return c, nil
 }
 
-// Shutdown closes what the container holds, the database last.
-func (c *Container) Shutdown() error {
+// initLog sets where the log goes: JSON lines to standard output on a server, for whatever collects them; text
+// on the desktop, to the terminal and to one file a day in the data folder.
+func (c *Container) initLog() error {
+	level, err := c.Config.LogLevel()
+	if err != nil {
+		return err
+	}
+	if c.Config.Edition == domain.EditionServer {
+		logx.Init(os.Stdout, logx.FormatJSON, level)
+		return nil
+	}
+	if c.logFile, err = logx.NewDailyFile(filepath.Join(c.DataDir, logDir)); err != nil {
+		return err
+	}
+	logx.Init(io.MultiWriter(os.Stderr, c.logFile), logx.FormatText, level)
+	return nil
+}
+
+// Shutdown stops and closes what the container holds, in the reverse of the order it was built in: the tasks
+// first, the database after them, the log last. It does so even where ctx is already done.
+func (c *Container) Shutdown(ctx context.Context) error {
 	var err error
+	if c.Tasks != nil {
+		err = errors.Join(err, c.Tasks.Stop(ctx))
+	}
 	if c.ORM != nil {
 		// Ent's client closes the pool it was given, which is the database's own.
 		if closeErr := c.ORM.Close(); closeErr != nil {
@@ -53,6 +122,9 @@ func (c *Container) Shutdown() error {
 		}
 	} else if c.Database != nil {
 		err = errors.Join(err, c.Database.Close())
+	}
+	if c.logFile != nil {
+		err = errors.Join(err, c.logFile.Close())
 	}
 	return err
 }

@@ -1,0 +1,86 @@
+package handlers
+
+import (
+	"errors"
+	"fmt"
+	"net/http"
+
+	"github.com/labstack/echo/v4"
+	echomw "github.com/labstack/echo/v4/middleware"
+
+	"github.com/wojtek534/linkwy/app/pkg/domain"
+	"github.com/wojtek534/linkwy/app/pkg/middleware"
+	"github.com/wojtek534/linkwy/app/pkg/services"
+)
+
+// NewRouter builds the program's router: every request's middleware in its order, then the route table of the
+// registered handlers and of extra, each route in the group of its guard. It fails — and the program does not
+// start — on a route that names no guard, has no name or stands twice.
+func NewRouter(c *services.Container, extra ...Route) (*echo.Echo, error) {
+	routes, err := routeTable(c, extra)
+	if err != nil {
+		return nil, err
+	}
+	e := echo.New()
+	e.HideBanner = true
+	e.HidePort = true
+	e.IPExtractor = echo.ExtractIPDirect() // the sender is who the connection comes from, never a header's word
+	e.HTTPErrorHandler = errorHandler(c)
+
+	// Before the route is found, so that a refusal, a redirect and an unknown address pass through them too.
+	e.Pre(middleware.Recover(), middleware.Request(), middleware.SecurityHeaders(c.Config.Edition))
+	if c.Config.Edition == domain.EditionDesktop {
+		e.Pre(middleware.HostCheck(c.Config.Port()))
+	}
+	e.Pre(echomw.RemoveTrailingSlashWithConfig(echomw.TrailingSlashConfig{RedirectCode: http.StatusPermanentRedirect}))
+	e.Use(middleware.RateLimit())
+
+	// Each route is given the chain of its guard. A route that takes a cookie reads the session's user and is
+	// checked for forgery; the API's takes a key alone. An address in no row has no chain and no handler: the
+	// router answers it as not found.
+	store := middleware.NewSessionStore(c.ORM, c.Config.Edition)
+	user := middleware.LoadUser(c.Config.Edition, c.ORM, store, c.LocalUser)
+	csrf := middleware.CSRF(c.Config.Edition)
+	chains := map[Guard][]echo.MiddlewareFunc{
+		GuardPublic: {user, csrf},
+		GuardUser:   {user, csrf, middleware.RequireUser()},
+		GuardAdmin:  {user, csrf, middleware.RequireAdmin()},
+		GuardAPIKey: {middleware.RequireAPIKey(c.ORM)},
+	}
+	for _, route := range routes {
+		e.Add(route.Method, route.Path, route.Handler, chains[route.Guard]...).Name = route.Name
+	}
+	return e, nil
+}
+
+// routeTable returns every route of the registered handlers and of extra, and fails on a row the router must
+// not serve.
+func routeTable(c *services.Container, extra []Route) ([]Route, error) {
+	var routes []Route
+	for _, h := range registered {
+		if err := h.Init(c); err != nil {
+			return nil, fmt.Errorf("starting the handler %T: %w", h, err)
+		}
+		routes = append(routes, h.Routes()...)
+	}
+	routes = append(routes, extra...)
+	names, places := map[string]bool{}, map[string]bool{}
+	for _, route := range routes {
+		place := route.Method + " " + route.Path
+		switch {
+		case !route.Guard.IsValid():
+			return nil, fmt.Errorf("the route %s names no guard: it is refused", place)
+		case route.Name == "" || route.Handler == nil || route.Method == "" || route.Path == "":
+			return nil, fmt.Errorf("the route %s is not whole: it needs a method, a path, a name and a handler", place)
+		case names[route.Name]:
+			return nil, fmt.Errorf("the route name %q stands twice", route.Name)
+		case places[place]:
+			return nil, fmt.Errorf("the route %s stands twice", place)
+		}
+		names[route.Name], places[place] = true, true
+	}
+	if len(routes) == 0 {
+		return nil, errors.New("the route table is empty")
+	}
+	return routes, nil
+}

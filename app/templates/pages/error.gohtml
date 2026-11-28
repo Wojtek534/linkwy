@@ -1,0 +1,8 @@
+{{- /* pages/error — the page of a request that failed: the sentence for its user, and the request's identifier,
+       which its log lines carry. Nothing of the cause is printed. */ -}}
+{{ define "content" -}}
+<h1>{{ .Title }}</h1>
+<p>{{ .Data.Message }}</p>
+{{ with .Data.Details }}<p>{{ . }}</p>{{ end }}
+{{ with .RequestID }}<p>Request <code>{{ . }}</code></p>{{ end }}
+{{- end }}
