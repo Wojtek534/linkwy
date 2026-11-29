@@ -12,7 +12,7 @@ Linkwy is a bookmark manager built for organized work: one place for links and n
 | `extension/` | The browser extension for Chrome and Firefox |
 | `docs/` | The site published at linkwy.com |
 
-Each folder's `README.md` says how it builds. `.github/` holds the pipeline: one workflow that checks every push, and the updater's settings. `layout.toml` names the three folders as the repository's parts and lists what stands outside them; a part that has code keeps a `layout.toml` of its own.
+Each folder's `README.md` says how it builds. `.github/` holds the pipeline: the workflow that checks every push and builds the desktop app and the server image, the web view probe that is started by hand, and the updater's settings. `layout.toml` names the three folders as the repository's parts and lists what stands outside them; a part that has code keeps a `layout.toml` of its own.
 
 ## Licence
 

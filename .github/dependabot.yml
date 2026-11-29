@@ -10,6 +10,12 @@ updates:
     schedule:
       interval: weekly
 
+  # The two images the server image is built on, each pinned to a digest.
+  - package-ecosystem: docker
+    directory: /app
+    schedule:
+      interval: weekly
+
   # The actions the workflows run, each pinned to a commit.
   - package-ecosystem: github-actions
     directory: /

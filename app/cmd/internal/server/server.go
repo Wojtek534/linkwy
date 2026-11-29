@@ -1,0 +1,106 @@
+// Package server starts and stops Linkwy's HTTP server for the commands that run it: linkwy and the desktop app.
+package server
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"net"
+	"net/http"
+	"strconv"
+	"time"
+
+	"github.com/wojtek534/linkwy/app/pkg/handlers"
+	"github.com/wojtek534/linkwy/app/pkg/logx"
+	"github.com/wojtek534/linkwy/app/pkg/services"
+)
+
+const (
+	// No request may hold a connection for ever: its headers, its whole body and its answer each have a time.
+	readHeaderTimeout = 10 * time.Second
+	readTimeout       = 30 * time.Second
+	writeTimeout      = 60 * time.Second
+	idleTimeout       = 2 * time.Minute
+	shutdownTimeout   = 10 * time.Second // how long a stop waits for the requests being answered
+
+	loopback = "127.0.0.1"
+)
+
+// Server is Linkwy as it runs: the container, and the HTTP server that answers on its address.
+type Server struct {
+	container *services.Container
+	http      *http.Server
+	failed    chan error
+}
+
+// Start builds the container, takes the address and begins to answer requests and to run the tasks. It fails
+// when the program cannot start or the address is taken, and then leaves nothing open.
+func Start(ctx context.Context, version string) (s *Server, err error) {
+	c, err := services.NewContainer(ctx, version)
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		if err != nil {
+			err = errors.Join(err, c.Shutdown(ctx))
+		}
+	}()
+	router, err := handlers.NewRouter(c)
+	if err != nil {
+		return nil, err
+	}
+	address := c.Config.Address()
+	var listen net.ListenConfig
+	listener, err := listen.Listen(ctx, "tcp", address)
+	if err != nil {
+		return nil, fmt.Errorf("listening on %s: %w", address, err)
+	}
+
+	s = &Server{
+		container: c,
+		http: &http.Server{
+			Handler:           router,
+			ReadHeaderTimeout: readHeaderTimeout,
+			ReadTimeout:       readTimeout,
+			WriteTimeout:      writeTimeout,
+			IdleTimeout:       idleTimeout,
+		},
+		failed: make(chan error, 1),
+	}
+	c.Tasks.Start(context.WithoutCancel(ctx)) // the tasks end at Stop, never with the caller's context
+	go func() {                               // ends when Stop shuts the server down, or when it can no longer answer
+		if serveErr := s.http.Serve(listener); !errors.Is(serveErr, http.ErrServerClosed) {
+			s.failed <- fmt.Errorf("serving on %s: %w", address, serveErr)
+		}
+	}()
+	logx.Info("linkwy is listening", "address", address)
+	return s, nil
+}
+
+// URL returns the address a program on this computer reaches Linkwy at: the loopback address and the port.
+func (s *Server) URL() string {
+	return "http://" + net.JoinHostPort(loopback, strconv.Itoa(s.container.Config.Port()))
+}
+
+// DataDir returns the folder Linkwy keeps its data in.
+func (s *Server) DataDir() string {
+	return s.container.DataDir
+}
+
+// Failed returns the channel that carries the error of a server that stopped answering on its own.
+func (s *Server) Failed() <-chan error {
+	return s.failed
+}
+
+// Stop lets the requests being answered end, then stops the tasks and closes what Start opened. It runs to its
+// end even when ctx is already cancelled, as it is after the signal that asked for the stop.
+func (s *Server) Stop(ctx context.Context) error {
+	logx.Info("linkwy is stopping")
+	stopping, cancel := context.WithTimeout(context.WithoutCancel(ctx), shutdownTimeout)
+	defer cancel()
+	var err error
+	if shutdownErr := s.http.Shutdown(stopping); shutdownErr != nil {
+		err = fmt.Errorf("stopping the server: %w", shutdownErr)
+	}
+	return errors.Join(err, s.container.Shutdown(ctx))
+}

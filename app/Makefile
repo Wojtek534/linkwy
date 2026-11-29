@@ -20,6 +20,15 @@ DEV_DATA_DIR := .data
 # The port a development run listens on: the desktop's own, which the browser extension looks for.
 DEV_PORT := 8455
 
+# The oldest macOS the desktop app runs on: the one Go itself builds for. The system's compiler is told as
+# well, or it compiles the window's part for the newest macOS and the linker warns at every build and test.
+MACOS_MIN := 13.0
+ifeq ($(shell uname -s),Darwin)
+export MACOSX_DEPLOYMENT_TARGET := $(MACOS_MIN)
+export CGO_CFLAGS := -O2 -g -mmacosx-version-min=$(MACOS_MIN)
+export CGO_LDFLAGS := -O2 -g -mmacosx-version-min=$(MACOS_MIN)
+endif
+
 # Tailwind's standalone binary: one exact release, fetched once into .tools/ and held to the sum its
 # release publishes. To move to a new release, change the version and the four sums together.
 TAILWIND_VERSION := 4.3.5
@@ -110,10 +119,43 @@ endif
 build:
 	go build -trimpath -ldflags "-X main.version=$(VERSION)" -o build/linkwy ./cmd/linkwy
 
-# The commands whose subject is not written yet. Each says what it waits for and fails, so none passes by doing nothing.
+# The desktop app is built for one system and processor: this computer's, or the ones GOOS and GOARCH name.
+# The Windows app builds on any computer; the macOS app builds on a Mac alone, since its window is compiled
+# against the system's own libraries.
+DESKTOP_GOOS = $(or $(GOOS),$(shell go env GOOS))
+DESKTOP_GOARCH = $(or $(GOARCH),$(shell go env GOARCH))
+DESKTOP_OUT = build/linkwy-desktop-$(DESKTOP_GOOS)-$(DESKTOP_GOARCH)$(if $(filter windows,$(DESKTOP_GOOS)),.exe)
+# A Windows program opens a console unless it is linked as a window's.
+DESKTOP_LDFLAGS = $(if $(filter windows,$(DESKTOP_GOOS)),-H windowsgui) -X 'main.version=$(VERSION)'
+DESKTOP_CGO = $(if $(filter darwin,$(DESKTOP_GOOS)),1,0)
+
+# Build the desktop app into build/: Linkwy's server, its window and its tray icon in one program.
+.PHONY: desktop
+desktop:
+	@test -n "$(filter darwin windows,$(DESKTOP_GOOS))" || { echo "make desktop: the desktop app is built for macOS and Windows, not for $(DESKTOP_GOOS)" >&2; exit 1; }
+	GOOS=$(DESKTOP_GOOS) GOARCH=$(DESKTOP_GOARCH) CGO_ENABLED=$(DESKTOP_CGO) go build -trimpath -tags production -ldflags "$(DESKTOP_LDFLAGS)" -o $(DESKTOP_OUT) ./cmd/desktop
+
+# Run the desktop app as a development build, with the web view's inspector, on the development data.
+.PHONY: desktop-run
+desktop-run:
+	LW_DATA_DIR="$${LW_DATA_DIR:-$(DEV_DATA_DIR)}" LW_HTTP_PORT="$${LW_HTTP_PORT:-$(DEV_PORT)}" go run ./cmd/desktop
+
+# Ask this computer's web view which cookies it keeps on a plain loopback address, and print its answer.
+.PHONY: webview-probe
+webview-probe:
+	go run ./cmd/webviewprobe
+
+# The server image's name, and the platform it is built for: this computer's unless PLATFORM names another.
+IMAGE ?= linkwy
+PLATFORM ?=
+
+# Build the server image as $(IMAGE):$(VERSION). The CSS is compiled first: the image holds what this folder holds.
+.PHONY: image
+image: css
+	docker build $(if $(PLATFORM),--platform $(PLATFORM)) --build-arg VERSION=$(VERSION) --tag $(IMAGE):$(VERSION) .
+
+# The command whose subject is not written yet. It says what it waits for and fails, so it never passes by doing nothing.
 NOT_YET_editor := the notes editor's bundle
-NOT_YET_desktop := the desktop window
-NOT_YET_image := the server image
-.PHONY: editor desktop image
-editor desktop image:
+.PHONY: editor
+editor:
 	@echo "make $@: not built yet — it waits for $(NOT_YET_$@)" >&2; exit 1

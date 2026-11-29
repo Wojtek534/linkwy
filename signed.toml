@@ -15,3 +15,24 @@ sha256 = "84752cba7e6089c4dbbbb392ad7de1a549409f90e1c782b292eb162da7e89f5c"
 date = "2026-11-28"
 by = "Claude Fable 5.2"
 why = "the pipeline's workflow as first written, with its Edit line"
+
+[[signed]]
+path = ".github/workflows/check.yml"
+sha256 = "1049c49111cdf8087ad5314e0b4d4379c962a12e5af3d19c6d9c4e79b720f45c"
+date = "2026-11-29"
+by = "Claude Fable 5.2"
+why = "Foundation step 5: the desktop and image jobs, with the analysers run on the desktop's code for each system"
+
+[[signed]]
+path = ".github/workflows/webview.yml"
+sha256 = "a46d96e2ed006c17b7546a9223f2433b5058500953b78221032793fee748cc63"
+date = "2026-11-29"
+by = "Claude Fable 5.2"
+why = "Foundation step 5: the web view probe, started by hand on macOS and Windows"
+
+[[signed]]
+path = ".github/workflows/check.yml"
+sha256 = "6fcbfd7d16024bbd3ef22bd9dee74270b2b408a6dafb10e0c4f56527260a1807"
+date = "2026-11-29"
+by = "Claude Fable 5.2"
+why = "Foundation step 5: the macOS job runs the tests through make, which sets the oldest macOS they are built for"

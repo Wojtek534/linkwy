@@ -1,0 +1,43 @@
+# .github/workflows/webview.yml — the web view probe, run by hand: which cookies each system's web view keeps.
+# Written by: hand.
+# Read by: GitHub Actions, when the maintainer starts it; the updater, which proposes each action's next version.
+# Edit: signed — flagship (Peak Warden — Repository Standard RP22).
+
+name: Web view probe
+
+# It opens a window, so it is never part of a push's checks: it runs when it is started from the Actions page.
+on:
+  workflow_dispatch:
+
+# The token reads the repository and nothing more; no job widens it.
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: The web view of ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26, macos-15, windows-2025]
+    defaults:
+      run:
+        working-directory: app
+        shell: bash
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go, at the version go.mod names
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: app/go.mod
+          cache-dependency-path: app/go.mod
+
+      # No make here: a Windows runner has none.
+      - name: Ask the web view which cookies it keeps on the loopback address
+        run: go run ./cmd/webviewprobe

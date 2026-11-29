@@ -358,3 +358,10 @@ sha256 = "851b6017a9634759db4fdfc6d563b4cf5b242bd8ee45ed8d2d2ada910b63da80"
 date = "2026-11-28"
 by = "Claude Fable 5.2"
 why = "the request side: signed rows for the route table and the encryption key"
+
+[[signed]]
+path = "layout.toml"
+sha256 = "d7b3309bbe3fd7fa68c8d8906de16491d746f2e93dcff90de7518a81b1d82f1b"
+date = "2026-11-29"
+by = "Claude Fable 5.2"
+why = "Foundation step 5: the Dockerfile and its ignore list join the root and get their rows"

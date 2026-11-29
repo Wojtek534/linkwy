@@ -13,6 +13,9 @@ import (
 
 const pageHome = "pages/home"
 
+// PathUp is the address that answers whether the program runs; the health command asks it.
+const PathUp = "/up"
+
 // Home serves what the bare program has: its first page, and the answer that it runs.
 type Home struct {
 	renderer *services.Renderer
@@ -36,7 +39,7 @@ func (h *Home) Init(c *services.Container) error {
 func (h *Home) Routes() []Route {
 	return []Route{
 		{Method: http.MethodGet, Path: "/", Name: routenames.Home, Guard: GuardUser, Handler: h.Page},
-		{Method: http.MethodGet, Path: "/up", Name: routenames.Up, Guard: GuardPublic, Handler: h.Up},
+		{Method: http.MethodGet, Path: PathUp, Name: routenames.Up, Guard: GuardPublic, Handler: h.Up},
 	}
 }
 

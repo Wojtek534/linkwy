@@ -1,0 +1,15 @@
+# .dockerignore — what never enters the image's build: this machine's data, tools, settings and built files.
+# Written by: hand.
+# Read by: docker build (make image).
+
+# A development run's data, fetched tools, built programs and scratch.
+.data
+.tools
+build
+tmp
+
+# This machine's own settings, and a session's briefing.
+local.mk
+CLAUDE.md
+.env
+.env.*

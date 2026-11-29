@@ -1,4 +1,4 @@
-# .github/workflows/check.yml — the pipeline's one workflow: every check a push must pass.
+# .github/workflows/check.yml — the pipeline's workflow for a push: every check it must pass, and every build.
 # Written by: hand.
 # Read by: GitHub Actions, on every push; the updater, which proposes each action's next version.
 # Edit: signed — flagship (Peak Warden — Repository Standard RP22).
@@ -25,6 +25,8 @@ env:
   ACTIONLINT_VERSION: v1.7.12
   GITLEAKS_VERSION: 8.30.1
   GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+  # The name the image is built under here; nothing is pushed to a registry.
+  IMAGE: linkwy-ci
 
 jobs:
   app:
@@ -66,6 +68,127 @@ jobs:
 
       - name: Run govulncheck
         run: go run "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}" ./...
+
+  desktop:
+    name: The desktop app, ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # The macOS app is compiled against the system's own libraries, so it builds on a Mac. The Windows
+        # app is Go alone, so it builds here on Linux, byte for byte what a Windows machine would build.
+        # The analysers read the desktop's code once for each system, not once for each processor.
+        include:
+          - name: macOS on Apple silicon
+            runner: macos-26
+            goos: darwin
+            goarch: arm64
+            analyse: true
+          - name: macOS on Intel
+            runner: macos-26
+            goos: darwin
+            goarch: amd64
+            analyse: false
+          - name: Windows
+            runner: ubuntu-24.04
+            goos: windows
+            goarch: amd64
+            analyse: true
+    defaults:
+      run:
+        working-directory: app
+    env:
+      GOOS: ${{ matrix.goos }}
+      GOARCH: ${{ matrix.goarch }}
+      CGO_ENABLED: ${{ matrix.goos == 'darwin' && '1' || '0' }}
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go, at the version go.mod names
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: app/go.mod
+          cache-dependency-path: app/go.mod
+
+      - name: Build the desktop app
+        run: make desktop VERSION="${GITHUB_SHA}"
+
+      - name: Run go vet on the commands, as this system builds them
+        if: matrix.analyse
+        run: go vet ./cmd/...
+
+      - name: Run the tests on this system, the probe's among them
+        if: matrix.analyse && matrix.goos == 'darwin'
+        run: make test
+
+      # An analyser is a program of the runner's own, so it is built for the runner and reads the code for the target.
+      - name: Run staticcheck on them
+        if: matrix.analyse
+        run: |
+          GOOS= GOARCH= CGO_ENABLED= GOBIN="${RUNNER_TEMP}" go install "honnef.co/go/tools/cmd/staticcheck@${STATICCHECK_VERSION}"
+          "${RUNNER_TEMP}/staticcheck" ./cmd/...
+
+      - name: Run gosec on them
+        if: matrix.analyse
+        run: |
+          GOOS= GOARCH= CGO_ENABLED= GOBIN="${RUNNER_TEMP}" go install "github.com/securego/gosec/v2/cmd/gosec@${GOSEC_VERSION}"
+          "${RUNNER_TEMP}/gosec" ./cmd/...
+
+      - name: Run govulncheck on them
+        if: matrix.analyse
+        run: |
+          GOOS= GOARCH= CGO_ENABLED= GOBIN="${RUNNER_TEMP}" go install "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}"
+          "${RUNNER_TEMP}/govulncheck" ./cmd/...
+
+      - name: Keep the build for a week, to be opened on its own system
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linkwy-desktop-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: app/build/linkwy-desktop-*
+          if-no-files-found: error
+          retention-days: 7
+
+  image:
+    name: The server image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the image for both processors
+        run: |
+          make image IMAGE="${IMAGE}" VERSION="${GITHUB_SHA}" PLATFORM=linux/amd64
+          make image IMAGE="${IMAGE}-arm64" VERSION="${GITHUB_SHA}" PLATFORM=linux/arm64
+
+      # The image runs as it is meant to be run: its files read-only, no capability, no way to gain one.
+      - name: Start it, and wait for its own health check
+        run: |
+          docker run --detach --name linkwy --read-only --tmpfs /tmp --cap-drop ALL \
+            --security-opt no-new-privileges "${IMAGE}:${GITHUB_SHA}"
+          status=starting
+          for _ in $(seq 30); do
+            status="$(docker inspect --format '{{.State.Health.Status}}' linkwy)"
+            if [ "${status}" = healthy ]; then break; fi
+            sleep 2
+          done
+          docker logs linkwy
+          test "${status}" = healthy
+
+      - name: Check that it does not run as root, and stops when asked
+        run: |
+          test "$(docker inspect --format '{{.Config.User}}' "${IMAGE}:${GITHUB_SHA}")" = "65532:65532"
+          docker stop --time 15 linkwy
+          test "$(docker inspect --format '{{.State.ExitCode}}' linkwy)" = 0
 
   repository:
     name: The repository

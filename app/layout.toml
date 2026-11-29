@@ -6,7 +6,7 @@
 kind = "app"
 strict = true
 adopted = "2026-11-28"
-root = [".data", ".tools", "build", "editor", "local.mk"]
+root = [".data", ".dockerignore", ".tools", "Dockerfile", "build", "editor", "local.mk"]
 
 # --- the rules themselves -------------------------------------------------------------------------
 
@@ -25,6 +25,18 @@ edit = "generated"
 
 [[path]]
 match = "local.mk"
+role = "config"
+writer = "hand"
+
+# --- the server image ------------------------------------------------------------------------------
+
+[[path]]
+match = "Dockerfile"
+role = "config"
+writer = "hand"
+
+[[path]]
+match = ".dockerignore"
 role = "config"
 writer = "hand"
 

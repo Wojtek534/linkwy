@@ -5,29 +5,26 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"syscall"
 	"time"
 
+	"github.com/wojtek534/linkwy/app/cmd/internal/server"
+	"github.com/wojtek534/linkwy/app/config"
 	"github.com/wojtek534/linkwy/app/pkg/handlers"
-	"github.com/wojtek534/linkwy/app/pkg/logx"
-	"github.com/wojtek534/linkwy/app/pkg/services"
 )
 
 // version is the build's version: a release build sets it through the linker, any other build keeps "dev".
 var version = "dev"
 
 const (
-	usage = "usage: linkwy [serve | version]"
+	usage = "usage: linkwy [serve | health | version]"
 
-	// No request may hold a connection for ever: its headers, its whole body and its answer each have a time.
-	readHeaderTimeout = 10 * time.Second
-	readTimeout       = 30 * time.Second
-	writeTimeout      = 60 * time.Second
-	idleTimeout       = 2 * time.Minute
-	shutdownTimeout   = 10 * time.Second // how long a stop waits for the requests being answered
+	healthTimeout = 3 * time.Second // how long health waits for the running program's answer
 )
 
 func main() {
@@ -35,63 +32,71 @@ func main() {
 }
 
 // run carries out the command the arguments name and returns the program's exit code: 0 when it went well,
-// 1 when the program could not start or stopped on an error, 2 when the arguments name no command.
+// 1 when the program could not start, stopped on an error or does not answer, 2 when the arguments name no command.
 func run(ctx context.Context, args []string) int {
-	switch {
-	case len(args) == 1 && args[0] == "version":
-		fmt.Println("linkwy", version)
-		return 0
-	case len(args) == 0, len(args) == 1 && args[0] == "serve":
-		if err := serve(ctx); err != nil {
-			fmt.Fprintln(os.Stderr, "linkwy:", err)
-			return 1
-		}
-		return 0
-	default:
+	commands := map[string]func(context.Context) error{
+		"serve":   serve,
+		"health":  health,
+		"version": printVersion,
+	}
+	name := "serve"
+	if len(args) == 1 {
+		name = args[0]
+	}
+	command, known := commands[name]
+	if len(args) > 1 || !known {
 		fmt.Fprintln(os.Stderr, usage)
 		return 2
 	}
+	if err := command(ctx); err != nil {
+		fmt.Fprintln(os.Stderr, "linkwy:", err)
+		return 1
+	}
+	return 0
 }
 
-// serve builds the container, starts the tasks and answers requests until the program is told to stop; it then
-// lets the requests being answered end, and closes what it opened.
-func serve(ctx context.Context) (err error) {
-	c, err := services.NewContainer(ctx, version)
-	if err != nil {
-		return err
-	}
-	defer func() { err = errors.Join(err, c.Shutdown(ctx)) }()
-	router, err := handlers.NewRouter(c)
-	if err != nil {
-		return err
-	}
-	server := &http.Server{
-		Addr:              c.Config.Address(),
-		Handler:           router,
-		ReadHeaderTimeout: readHeaderTimeout,
-		ReadTimeout:       readTimeout,
-		WriteTimeout:      writeTimeout,
-		IdleTimeout:       idleTimeout,
-	}
+// printVersion prints the build's version.
+func printVersion(context.Context) error {
+	fmt.Println("linkwy", version)
+	return nil
+}
 
+// serve answers requests until the program is told to stop or the server fails, then closes what it opened.
+func serve(ctx context.Context) error {
 	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	c.Tasks.Start(ctx)
-
-	failed := make(chan error, 1)
-	go func() { failed <- server.ListenAndServe() }() // ends when the server is shut down below, or cannot listen
-	logx.Info("linkwy is listening", "address", server.Addr)
-
+	s, err := server.Start(ctx, version)
+	if err != nil {
+		return err
+	}
 	select {
-	case err := <-failed:
-		return fmt.Errorf("listening on %s: %w", server.Addr, err)
+	case err = <-s.Failed():
 	case <-ctx.Done():
 	}
-	logx.Info("linkwy is stopping")
-	stopping, cancel := context.WithTimeout(context.WithoutCancel(ctx), shutdownTimeout)
+	return errors.Join(err, s.Stop(ctx))
+}
+
+// health asks the Linkwy running on this computer whether it answers, on the port the settings name; it is
+// what a container's health check runs, in an image that holds no other program to ask with.
+func health(ctx context.Context) error {
+	c, err := config.Load()
+	if err != nil {
+		return err
+	}
+	address := "http://" + net.JoinHostPort("127.0.0.1", strconv.Itoa(c.Port())) + handlers.PathUp
+	ctx, cancel := context.WithTimeout(ctx, healthTimeout)
 	defer cancel()
-	if err := server.Shutdown(stopping); err != nil {
-		return fmt.Errorf("stopping the server: %w", err)
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, address, http.NoBody)
+	if err != nil {
+		return fmt.Errorf("asking %s: %w", address, err)
+	}
+	response, err := http.DefaultClient.Do(request)
+	if err != nil {
+		return fmt.Errorf("asking %s: %w", address, err)
+	}
+	defer response.Body.Close()
+	if response.StatusCode != http.StatusOK {
+		return fmt.Errorf("asking %s: it answered %d", address, response.StatusCode)
 	}
 	return nil
 }
