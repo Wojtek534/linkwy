@@ -1,0 +1,15 @@
+{{- /* components/checkbox — one of several things to pick, or one thing to agree to. Printed from webcomponents.Checkbox. */ -}}
+{{ define "checkbox" -}}
+<div class="lw-checkbox">
+  <input data-part="control" type="checkbox" id="{{ .ID }}" name="{{ .Name }}" value="{{ .Value }}"
+    {{- if .Checked }} checked{{ end }}
+    {{- if .Help }} aria-describedby="{{ .HelpID }}"{{ end }}
+    {{- if .Error }} aria-invalid="true" aria-errormessage="{{ .ErrorID }}"{{ end }}
+    {{- if .Disabled }} disabled{{ end }}>
+  <div data-part="text">
+    <label data-part="label" for="{{ .ID }}">{{ .Label }}</label>
+    {{- if .Help }}<p data-part="help" id="{{ .HelpID }}">{{ .Help }}</p>{{ end }}
+    {{- if .Error }}<p data-part="error" id="{{ .ErrorID }}">{{ icon "danger" "sm" }}<span>{{ .Error }}</span></p>{{ end }}
+  </div>
+</div>
+{{- end }}

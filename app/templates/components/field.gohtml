@@ -1,0 +1,32 @@
+{{- /* components/field — one question of a form: the label above, its help, the input, the error beside it. Printed from webcomponents.Field; a text area and a select print the same frame around their own control. */ -}}
+{{ define "field" -}}
+<div class="lw-field"{{ if .Width }} data-size="{{ .Width }}"{{ end }}>
+  {{ template "field-label" . }}
+  <input data-part="control" id="{{ .ID }}" name="{{ .Name }}" type="{{ .Type }}" value="{{ .Value }}"
+    {{- if .Placeholder }} placeholder="{{ .Placeholder }}"{{ end }}
+    {{- if .Autocomplete }} autocomplete="{{ .Autocomplete }}"{{ end }}
+    {{- template "field-state" . }}>
+  {{ template "field-error" . }}
+</div>
+{{- end }}
+
+{{- /* The label, with its mark where the field is optional, and the help under it. */ -}}
+{{ define "field-label" -}}
+<label data-part="label" for="{{ .ID }}">{{ .Label }}{{ if .Optional }} <span data-part="optional">(optional)</span>{{ end }}</label>
+{{- if .Help }}
+  <p data-part="help" id="{{ .HelpID }}">{{ .Help }}</p>
+{{- end }}
+{{- end }}
+
+{{- /* What a control says of its own state, to a screen reader as to the stylesheet. */ -}}
+{{ define "field-state" -}}
+{{- if not .Optional }} aria-required="true"{{ end }}
+{{- if .DescribedBy }} aria-describedby="{{ .DescribedBy }}"{{ end }}
+{{- if .Error }} aria-invalid="true"{{ end }}
+{{- if .Disabled }} disabled{{ end }}
+{{- end }}
+
+{{- /* The error: an icon and words, so that colour is not its only sign. */ -}}
+{{ define "field-error" -}}
+{{- if .Error }}<p data-part="error" id="{{ .ErrorID }}">{{ icon "danger" "sm" }}<span>{{ .Error }}</span></p>{{ end }}
+{{- end }}

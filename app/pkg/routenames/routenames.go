@@ -14,6 +14,8 @@ const (
 
 // The development pages, which a release does not have.
 const (
+	// DevComponents is the page that shows every component in every state, in both modes.
+	DevComponents = "dev.components"
 	// DevScripts is the page on which every vendored script is set to work.
 	DevScripts = "dev.scripts"
 	// DevScriptsFragment is the part of that page htmx fetches.

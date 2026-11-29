@@ -1,0 +1,26 @@
+/*
+ * styles/components/select.css — the select: a field whose control opens the system's own list of choices.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-select [data-part="choice"] {
+  position: relative;
+}
+
+/* The system's arrow is dropped for the pack's, which stands over the control's end and lets a press through. */
+.lw-select [data-part="control"] {
+  padding-right: calc(var(--space-3) * 2 + var(--icon-size-sm));
+  appearance: none;
+  cursor: pointer;
+}
+
+.lw-select [data-part="icon"] {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  display: inline-flex;
+  color: var(--color-content-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}

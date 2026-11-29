@@ -58,6 +58,9 @@ func TestNew_PrintsWhatATemplateAsksFor(t *testing.T) {
 		{name: "a route nobody declared", template: `{{ route "nowhere" }}`, wantErr: `no route named "nowhere"`},
 		{name: "a static file", template: `<link href="{{ static "css/app.css" }}">`, want: `<link href="/static/abc/css/app.css">`},
 		{name: "a static file nobody built", template: `{{ static "css/none.css" }}`, wantErr: "no static file named css/none.css"},
+		{name: "several named values", template: `{{ with dict "Title" "Button" "Count" 2 }}{{ .Title }} {{ .Count }}{{ end }}`, want: "Button 2"},
+		{name: "a name with no value", template: `{{ dict "Title" }}`, wantErr: "a name with no value"},
+		{name: "a value where a name stands", template: `{{ dict 1 "Button" }}`, wantErr: "where a name stands"},
 	}
 	funcs := New(fakeIcons{}, fakeStatic{}, routes())
 	for _, tt := range tests {

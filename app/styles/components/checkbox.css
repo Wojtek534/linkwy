@@ -1,0 +1,91 @@
+/*
+ * styles/components/checkbox.css — the checkbox: a box to tick, with its label, its help and its error beside it.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-checkbox {
+  --checkbox-surface: var(--color-surface);
+  --checkbox-line: var(--color-line-strong);
+  --checkbox-on: var(--color-accent);
+  --checkbox-mark: var(--color-on-accent);
+  --checkbox-focus: var(--color-focus);
+  --checkbox-size: 1.125rem;
+
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.lw-checkbox [data-part="control"] {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-content: center;
+  width: var(--checkbox-size);
+  height: var(--checkbox-size);
+  margin-top: 0.1875rem;
+  border: 1px solid var(--checkbox-line);
+  border-radius: var(--radius-sm);
+  background-color: var(--checkbox-surface);
+  appearance: none;
+  cursor: pointer;
+  transition: background-color var(--duration-state) ease-out;
+}
+
+.lw-checkbox [data-part="control"]:hover {
+  background-color: var(--color-surface-hover);
+}
+
+/* The tick: two sides of a small box, turned. It is drawn here, so the page loads no image for it. */
+.lw-checkbox [data-part="control"]::after {
+  content: "";
+  width: 0.3125rem;
+  height: 0.625rem;
+  border: solid var(--checkbox-mark);
+  border-width: 0 2px 2px 0;
+  opacity: 0;
+  transform: translateY(-12%) rotate(45deg);
+}
+
+/* Ticked: the box fills and the tick shows, so that the colour is not the only sign. */
+.lw-checkbox [data-part="control"]:checked {
+  border-color: var(--checkbox-on);
+  background-color: var(--checkbox-on);
+}
+
+.lw-checkbox [data-part="control"]:checked::after {
+  opacity: 1;
+}
+
+.lw-checkbox [data-part="control"]:focus-visible {
+  outline: 2px solid var(--checkbox-focus);
+  outline-offset: 2px;
+}
+
+.lw-checkbox [data-part="control"]:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.lw-checkbox [data-part="control"][aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.lw-checkbox [data-part="text"],
+.lw-switch [data-part="text"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.lw-checkbox [data-part="label"],
+.lw-switch [data-part="label"] {
+  color: var(--color-content);
+  cursor: pointer;
+}
+
+.lw-checkbox [data-part="help"],
+.lw-switch [data-part="help"] {
+  color: var(--color-content-muted);
+  font-size: var(--font-size-sm);
+}

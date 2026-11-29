@@ -43,7 +43,8 @@ func (r *Routes) Path(name string, params ...any) (string, error) {
 }
 
 // New returns the functions under the names a template calls them by: `icon "plus"` or `icon "plus" "sm"`,
-// `route "home"`, `static "css/app.css"`.
+// `route "home"`, `static "css/app.css"`, and `dict "Title" "Button" "Samples" .Buttons`, which hands a
+// template several named values at once.
 func New(icons Icons, static Static, routes *Routes) template.FuncMap {
 	return template.FuncMap{
 		"icon": func(name string, size ...string) (template.HTML, error) {
@@ -58,5 +59,22 @@ func New(icons Icons, static Static, routes *Routes) template.FuncMap {
 		},
 		"route":  routes.Path,
 		"static": static.Path,
+		"dict":   dict,
 	}
+}
+
+// dict returns the values under their names, given in turn: a name, its value, the next name.
+func dict(pairs ...any) (map[string]any, error) {
+	if len(pairs)%2 != 0 {
+		return nil, errors.New("dict is given a name with no value")
+	}
+	values := make(map[string]any, len(pairs)/2)
+	for i := 0; i < len(pairs); i += 2 {
+		name, ok := pairs[i].(string)
+		if !ok {
+			return nil, fmt.Errorf("dict is given %v where a name stands", pairs[i])
+		}
+		values[name] = pairs[i+1]
+	}
+	return values, nil
 }

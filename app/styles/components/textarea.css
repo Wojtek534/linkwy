@@ -1,0 +1,14 @@
+/*
+ * styles/components/textarea.css — the text area: a field whose control holds several lines.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+/* Its height is its rows', and its user may drag it taller, never wider than its column. */
+.lw-textarea [data-part="control"] {
+  height: auto;
+  min-height: calc(var(--field-height) * 2);
+  padding: var(--space-2) var(--space-3);
+  line-height: var(--line-height-text);
+  resize: vertical;
+}

@@ -1,0 +1,13 @@
+{{- /* components/button — an action: neutral, accent or danger; with an icon, as an icon alone, busy or disabled. Printed from webcomponents.Button. */ -}}
+{{ define "button" -}}
+<button class="lw-button" type="{{ .Type }}" data-variant="{{ .Variant }}"
+  {{- if .Square }} data-size="square" aria-label="{{ .Label }}" title="{{ .Label }}"{{ end }}
+  {{- if .Name }} name="{{ .Name }}" value="{{ .Value }}"{{ end }}
+  {{- if .Busy }} aria-busy="true"{{ end }}
+  {{- if .Disabled }} disabled{{ end }}>
+  <span data-part="spinner">{{ icon "rotate" "sm" }}</span>
+  {{- if and .Icon (not .IconAfter) }}<span data-part="icon">{{ icon .Icon "sm" }}</span>{{ end }}
+  {{- if not .Square }}<span data-part="label">{{ .Label }}</span>{{ end }}
+  {{- if and .Icon .IconAfter }}<span data-part="icon">{{ icon .Icon "sm" }}</span>{{ end -}}
+</button>
+{{- end }}

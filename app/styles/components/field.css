@@ -1,0 +1,93 @@
+/*
+ * styles/components/field.css — a form's question: the label above, its help, the input, the error beside it.
+ * Written by: hand, on the Color Standard's section 16.
+ * Read by: styles/app.css; cmd/styles; the text area and the select, which stand in the same frame.
+ */
+
+.lw-field {
+  --field-surface: var(--color-surface);
+  --field-content: var(--color-content);
+  --field-line: var(--color-line);
+  --field-line-invalid: var(--color-danger);
+  --field-placeholder: var(--color-content-disabled);
+  --field-focus: var(--color-focus);
+  --field-radius: var(--radius-sm);
+  --field-height: var(--control-height);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+}
+
+/* The control's width hints at the length of the answer; the notes keep the column's. */
+.lw-field[data-size="short"] :is([data-part="control"], [data-part="choice"]) {
+  max-width: 8rem;
+}
+
+.lw-field[data-size="medium"] :is([data-part="control"], [data-part="choice"]) {
+  max-width: 20rem;
+}
+
+.lw-field [data-part="label"] {
+  color: var(--color-content);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.lw-field [data-part="optional"] {
+  color: var(--color-content-muted);
+  font-weight: var(--font-weight-regular);
+}
+
+.lw-field [data-part="help"] {
+  color: var(--color-content-muted);
+  font-size: var(--font-size-sm);
+}
+
+.lw-field [data-part="control"] {
+  width: 100%;
+  height: var(--field-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--field-line);
+  border-radius: var(--field-radius);
+  background-color: var(--field-surface);
+  color: var(--field-content);
+  font-family: var(--font-interface);
+  font-size: var(--font-size-base);
+  transition: border-color var(--duration-state) ease-out;
+}
+
+.lw-field [data-part="control"]::placeholder {
+  color: var(--field-placeholder);
+}
+
+.lw-field [data-part="control"]:hover {
+  border-color: var(--color-line-strong);
+}
+
+/* Focus: the border and a ring one pixel wide both take the focus colour. */
+.lw-field [data-part="control"]:focus-visible {
+  border-color: var(--field-focus);
+  outline: 1px solid var(--field-focus);
+  outline-offset: 0;
+}
+
+.lw-field [data-part="control"]:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* An error marks the field's edge, and says in words under it what is wrong. */
+.lw-field [data-part="control"][aria-invalid="true"] {
+  border-color: var(--field-line-invalid);
+}
+
+.lw-field [data-part="error"],
+.lw-checkbox [data-part="error"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}

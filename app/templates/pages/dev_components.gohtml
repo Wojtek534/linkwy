@@ -1,0 +1,42 @@
+{{- /* pages/dev_components — the state sheet: every component in every state, once in Linkwy Light and once in Linkwy Dark. A development page. */ -}}
+{{ define "content" -}}
+<h1>Components</h1>
+<p>Every component in every state a page can print. Hover, focus and press are the browser's own: move over a control, reach it with the Tab key, press it.</p>
+<div class="grid gap-6 lg:grid-cols-2">
+  {{- range .Data.Sheets }}
+  <section class="{{ .Scope }} flex flex-col gap-8 bg-surface p-6 text-content-secondary" data-sheet="{{ .Scope }}">
+    <h2>{{ .Title }}</h2>
+    {{ template "dev-samples" (dict "Title" "Button" "Component" "button" "Samples" .Buttons) }}
+    {{ template "dev-samples" (dict "Title" "Link" "Component" "link" "Samples" .Links) }}
+    {{ template "dev-samples" (dict "Title" "Field" "Component" "field" "Samples" .Fields) }}
+    {{ template "dev-samples" (dict "Title" "Text area" "Component" "textarea" "Samples" .TextAreas) }}
+    {{ template "dev-samples" (dict "Title" "Select" "Component" "select" "Samples" .Selects) }}
+    {{ template "dev-samples" (dict "Title" "Checkbox" "Component" "checkbox" "Samples" .Checkboxes) }}
+    {{ template "dev-samples" (dict "Title" "Switch" "Component" "switch" "Samples" .Switches) }}
+  </section>
+  {{- end }}
+</div>
+{{- end }}
+
+{{- /* One component's samples, each over the words that say its state. */ -}}
+{{ define "dev-samples" -}}
+<div class="flex flex-col gap-4" data-samples="{{ .Component }}">
+  <h3>{{ .Title }}</h3>
+  {{- $component := .Component }}
+  {{- range .Samples }}
+  <figure class="flex flex-col gap-2" data-sample="{{ .Caption }}">
+    <div>
+      {{- if eq $component "button" }}{{ template "button" .Component }}
+      {{- else if eq $component "link" }}{{ template "link" .Component }}
+      {{- else if eq $component "field" }}{{ template "field" .Component }}
+      {{- else if eq $component "textarea" }}{{ template "textarea" .Component }}
+      {{- else if eq $component "select" }}{{ template "select" .Component }}
+      {{- else if eq $component "checkbox" }}{{ template "checkbox" .Component }}
+      {{- else if eq $component "switch" }}{{ template "switch" .Component }}
+      {{- end -}}
+    </div>
+    <figcaption class="text-content-muted">{{ .Caption }}</figcaption>
+  </figure>
+  {{- end }}
+</div>
+{{- end }}

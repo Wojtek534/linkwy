@@ -1,0 +1,11 @@
+{{- /* components/link — a way to another place: on its own, in a sentence, the current item, or leaving Linkwy. Printed from webcomponents.Link. */ -}}
+{{ define "link" -}}
+<a class="lw-link" href="{{ .Href }}"
+  {{- if .Inline }} data-variant="inline"{{ end }}
+  {{- if .Current }} aria-current="page"{{ end }}
+  {{- if .External }} target="_blank" rel="noopener noreferrer"{{ end }}>
+  {{- if .Icon }}<span data-part="icon">{{ icon .Icon "sm" }}</span>{{ end -}}
+  <span data-part="label">{{ .Label }}</span>
+  {{- if .External }}<span data-part="icon">{{ icon "external" "sm" }}</span>{{ end -}}
+</a>
+{{- end }}

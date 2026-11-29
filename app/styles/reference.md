@@ -188,6 +188,71 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 | `--object-color` | `var(--color-object-pink)` — `#ec4899` | `var(--color-object-pink)` — `#ec4899` |
 | `--object-color` | `var(--color-object-brown)` — `#964b00` | `var(--color-object-brown)` — `#964b00` |
 
+## Variables of `styles/components/button.css`
+
+| Variable | Value |
+|---|---|
+| `--btn-surface` | `var(--color-surface)` — `#fefefe` |
+| `--btn-surface-hover` | `var(--color-surface-hover)` — `#edeef7` |
+| `--btn-content` | `var(--color-content-secondary)` — `#1f2937` |
+| `--btn-line` | `var(--color-line-strong)` — `#e0e1f1` |
+| `--btn-focus` | `var(--color-focus)` — `#4b4b4b` |
+| `--btn-radius` | `var(--radius-md)` — `0.4rem` |
+| `--btn-height` | `var(--control-height)` — `2.25rem` |
+| `--btn-surface` | `var(--color-accent)` — `#147187` |
+| `--btn-surface-hover` | `var(--color-accent-hover)` — `#0e5a6a` |
+| `--btn-content` | `var(--color-on-accent)` — `#ffffff` |
+| `--btn-line` | `var(--color-accent)` — `#147187` |
+| `--btn-focus` | `var(--color-accent-hover)` — `#0e5a6a` |
+| `--btn-content` | `var(--color-danger)` — `#c41e3a` |
+| `--btn-line` | `var(--color-danger)` — `#c41e3a` |
+| `--btn-focus` | `var(--color-danger)` — `#c41e3a` |
+
+## Variables of `styles/components/link.css`
+
+| Variable | Value |
+|---|---|
+| `--link-content` | `var(--color-content-secondary)` — `#1f2937` |
+| `--link-content-hover` | `var(--color-accent)` — `#147187` |
+| `--link-content-current` | `var(--color-content)` — `#111827` |
+| `--link-focus` | `var(--color-focus)` — `#4b4b4b` |
+| `--link-radius` | `var(--radius-md)` — `0.4rem` |
+
+## Variables of `styles/components/field.css`
+
+| Variable | Value |
+|---|---|
+| `--field-surface` | `var(--color-surface)` — `#fefefe` |
+| `--field-content` | `var(--color-content)` — `#111827` |
+| `--field-line` | `var(--color-line)` — `#e7e8f4` |
+| `--field-line-invalid` | `var(--color-danger)` — `#c41e3a` |
+| `--field-placeholder` | `var(--color-content-disabled)` — `#64748b` |
+| `--field-focus` | `var(--color-focus)` — `#4b4b4b` |
+| `--field-radius` | `var(--radius-sm)` — `0.25rem` |
+| `--field-height` | `var(--control-height)` — `2.25rem` |
+
+## Variables of `styles/components/checkbox.css`
+
+| Variable | Value |
+|---|---|
+| `--checkbox-surface` | `var(--color-surface)` — `#fefefe` |
+| `--checkbox-line` | `var(--color-line-strong)` — `#e0e1f1` |
+| `--checkbox-on` | `var(--color-accent)` — `#147187` |
+| `--checkbox-mark` | `var(--color-on-accent)` — `#ffffff` |
+| `--checkbox-focus` | `var(--color-focus)` — `#4b4b4b` |
+| `--checkbox-size` | `1.125rem` |
+
+## Variables of `styles/components/switch.css`
+
+| Variable | Value |
+|---|---|
+| `--switch-track` | `var(--color-content-disabled)` — `#64748b` |
+| `--switch-track-on` | `var(--color-accent)` — `#147187` |
+| `--switch-thumb` | `var(--color-neutral-0)` — `#ffffff` |
+| `--switch-focus` | `var(--color-focus)` — `#4b4b4b` |
+| `--switch-width` | `2.5rem` |
+| `--switch-height` | `1.375rem` |
+
 ## Hooks
 
 A hook is a class a component always carries; its variants, sizes and parts are attributes.
@@ -195,6 +260,15 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | Class | Attributes | File |
 |---|---|---|
 | `.lw-icon` | `data-size`: `sm`, `lg` | `styles/components/icon.css` |
+| `.lw-button` | `data-part`: `icon`, `spinner`; `data-size`: `square`; `data-variant`: `accent`, `danger` | `styles/components/button.css` |
+| `.lw-link` | `data-part`: `icon`; `data-variant`: `inline` | `styles/components/link.css` |
+| `.lw-checkbox` | `data-part`: `error` | `styles/components/field.css` |
+| `.lw-field` | `data-part`: `control`, `choice`, `label`, `optional`, `help`, `error`; `data-size`: `short`, `medium` | `styles/components/field.css` |
+| `.lw-textarea` | `data-part`: `control` | `styles/components/textarea.css` |
+| `.lw-select` | `data-part`: `choice`, `control`, `icon` | `styles/components/select.css` |
+| `.lw-checkbox` | `data-part`: `control`, `text`, `label`, `help` | `styles/components/checkbox.css` |
+| `.lw-switch` | `data-part`: `text`, `label`, `help` | `styles/components/checkbox.css` |
+| `.lw-switch` | `data-part`: `control` | `styles/components/switch.css` |
 
 ## Object colours
 

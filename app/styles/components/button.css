@@ -1,0 +1,120 @@
+/*
+ * styles/components/button.css — the button: neutral, accent or danger; with an icon, as an icon alone, busy or disabled.
+ * Written by: hand, on the Color Standard's section 15.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-button {
+  --btn-surface: var(--color-surface);
+  --btn-surface-hover: var(--color-surface-hover);
+  --btn-content: var(--color-content-secondary);
+  --btn-line: var(--color-line-strong);
+  --btn-focus: var(--color-focus);
+  --btn-radius: var(--radius-md);
+  --btn-height: var(--control-height);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--btn-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--btn-line);
+  border-radius: var(--btn-radius);
+  background-color: var(--btn-surface);
+  color: var(--btn-content);
+  font-family: var(--font-interface);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-control);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-state) ease-out,
+    transform var(--duration-state) ease-out;
+}
+
+.lw-button:hover {
+  background-color: var(--btn-surface-hover);
+}
+
+.lw-button:focus-visible {
+  outline: 2px solid var(--btn-focus);
+  outline-offset: 2px;
+}
+
+/* The press: the button dips, and springs back. */
+.lw-button:active {
+  transform: scale(0.97);
+}
+
+.lw-button:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* The accent: the one main action of a screen. Its focus deepens the fill as its hover does. */
+.lw-button[data-variant="accent"] {
+  --btn-surface: var(--color-accent);
+  --btn-surface-hover: var(--color-accent-hover);
+  --btn-content: var(--color-on-accent);
+  --btn-line: var(--color-accent);
+  --btn-focus: var(--color-accent-hover);
+}
+
+.lw-button[data-variant="accent"]:focus-visible {
+  background-color: var(--btn-surface-hover);
+}
+
+/* The danger: an action that deletes. It is set apart by its colour and never filled, so it is never the main one. */
+.lw-button[data-variant="danger"] {
+  --btn-content: var(--color-danger);
+  --btn-line: var(--color-danger);
+  --btn-focus: var(--color-danger);
+}
+
+/* An icon alone: as wide as it is high. */
+.lw-button[data-size="square"] {
+  justify-content: center;
+  width: var(--btn-height);
+  padding: 0;
+}
+
+.lw-button [data-part="icon"],
+.lw-button [data-part="spinner"] {
+  display: inline-flex;
+}
+
+/* Busy: the spinner takes the icon's place, and a second press does nothing. */
+.lw-button [data-part="spinner"] {
+  display: none;
+}
+
+.lw-button[aria-busy="true"] {
+  pointer-events: none;
+}
+
+.lw-button[aria-busy="true"] [data-part="spinner"] {
+  display: inline-flex;
+  animation: lw-button-spin 1s linear infinite;
+}
+
+.lw-button[aria-busy="true"] [data-part="icon"] {
+  display: none;
+}
+
+@keyframes lw-button-spin {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+/* Where the user asks for less motion, the button does not dip and the spinner stands still. */
+@media (prefers-reduced-motion: reduce) {
+  .lw-button:active {
+    transform: none;
+  }
+
+  .lw-button[aria-busy="true"] [data-part="spinner"] {
+    animation: none;
+  }
+}

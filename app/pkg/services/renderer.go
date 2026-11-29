@@ -18,6 +18,7 @@ import (
 
 const (
 	templateSuffix  = ".gohtml"
+	templateParts   = "components"
 	templateLayouts = "layouts"
 	templatePages   = "pages"
 	templateContent = "content" // the block a page's file defines and its layout prints
@@ -30,9 +31,14 @@ type Renderer struct {
 	pages map[string]*template.Template
 }
 
-// NewRenderer parses every template in files: each page with all the layouts, so a page can stand in any of
-// them. funcs are the functions a template may call; one that calls any other does not parse.
+// NewRenderer parses every template in files: each page with all the layouts and all the components, so a
+// page can stand in any layout and print any component. funcs are the functions a template may call; one that
+// calls any other does not parse.
 func NewRenderer(files fs.FS, funcs template.FuncMap) (*Renderer, error) {
+	components, err := templateNames(files, templateParts)
+	if err != nil {
+		return nil, err
+	}
 	layouts, err := templateNames(files, templateLayouts)
 	if err != nil {
 		return nil, err
@@ -45,7 +51,7 @@ func NewRenderer(files fs.FS, funcs template.FuncMap) (*Renderer, error) {
 	for _, name := range pages {
 		// The set has a name no file can have: a template made under the set's own name would take its place.
 		set := template.New(templateSet).Funcs(funcs)
-		for _, member := range slices.Concat(layouts, []string{name}) {
+		for _, member := range slices.Concat(components, layouts, []string{name}) {
 			content, err := fs.ReadFile(files, member+templateSuffix)
 			if err != nil {
 				return nil, fmt.Errorf("reading the template %s: %w", member, err)

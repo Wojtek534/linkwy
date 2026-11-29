@@ -1,0 +1,52 @@
+/*
+ * styles/components/link.css — the link: on its own, in a sentence, the current item, or leaving Linkwy.
+ * Written by: hand, on the Color Standard's section 14.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-link {
+  --link-content: var(--color-content-secondary);
+  --link-content-hover: var(--color-accent);
+  --link-content-current: var(--color-content);
+  --link-focus: var(--color-focus);
+  --link-radius: var(--radius-md);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-radius: var(--link-radius);
+  color: var(--link-content);
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: color var(--duration-state) ease-out;
+}
+
+.lw-link:hover {
+  color: var(--link-content-hover);
+  text-decoration: underline;
+}
+
+.lw-link:focus-visible {
+  outline: 2px solid var(--link-focus);
+  outline-offset: 2px;
+}
+
+/* In a sentence the link is underlined at rest and keeps the sentence's weight: colour alone does not mark it. */
+.lw-link[data-variant="inline"] {
+  display: inline;
+  font-weight: inherit;
+  text-decoration: underline;
+}
+
+/* The current item of a navigation: a stronger colour and a rule beside it, so that colour is not its only sign. */
+.lw-link[aria-current="page"] {
+  color: var(--link-content-current);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+
+.lw-link [data-part="icon"] {
+  display: inline-flex;
+}

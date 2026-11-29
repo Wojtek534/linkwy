@@ -1,0 +1,10 @@
+{{- /* components/textarea — a field for an answer of several lines. Printed from webcomponents.TextArea, in the field's frame. */ -}}
+{{ define "textarea" -}}
+<div class="lw-field lw-textarea"{{ if .Width }} data-size="{{ .Width }}"{{ end }}>
+  {{ template "field-label" . }}
+  <textarea data-part="control" id="{{ .ID }}" name="{{ .Name }}" rows="{{ .Rows }}"
+    {{- if .Placeholder }} placeholder="{{ .Placeholder }}"{{ end }}
+    {{- template "field-state" . }}>{{ .Value }}</textarea>
+  {{ template "field-error" . }}
+</div>
+{{- end }}

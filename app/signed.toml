@@ -435,3 +435,10 @@ sha256 = "79c239e86432d27dc267ae9270a1da72646dd6d56fad615f0119e1e9307fc9c7"
 date = "2026-11-29"
 by = "Claude Fable 5.2"
 why = "Foundation step 6: the design system's base — written new on the Color and UI Standards"
+
+[[signed]]
+path = "styles/app.css"
+sha256 = "32be2d04c80963c179b720b4fc05e43e4575f235ab0bdacc99e313eda614f66b"
+date = "2026-11-29"
+by = "Claude Fable 5.2"
+why = "Foundation step 7: the first seven components join the components layer"

@@ -1,0 +1,13 @@
+{{- /* components/switch — one setting with two states that takes effect at once. Printed from webcomponents.Switch. */ -}}
+{{ define "switch" -}}
+<div class="lw-switch">
+  <input data-part="control" type="checkbox" role="switch" id="{{ .ID }}" name="{{ .Name }}"
+    {{- if .On }} checked{{ end }}
+    {{- if .Help }} aria-describedby="{{ .HelpID }}"{{ end }}
+    {{- if .Disabled }} disabled{{ end }}>
+  <div data-part="text">
+    <label data-part="label" for="{{ .ID }}">{{ .Label }}</label>
+    {{- if .Help }}<p data-part="help" id="{{ .HelpID }}">{{ .Help }}</p>{{ end }}
+  </div>
+</div>
+{{- end }}

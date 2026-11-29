@@ -1,0 +1,92 @@
+package webcomponents
+
+// ButtonVariant is the kind of a button: the neutral one of every action, the accent of a screen's one main
+// action, or the danger of an action that deletes.
+type ButtonVariant string
+
+// The kinds of a button.
+const (
+	ButtonNeutral ButtonVariant = "neutral"
+	ButtonAccent  ButtonVariant = "accent"
+	ButtonDanger  ButtonVariant = "danger"
+)
+
+// The types of a button element: one that acts on its own, and one that sends its form.
+const (
+	buttonTypeButton = "button"
+	buttonTypeSubmit = "submit"
+)
+
+// Button is an action. Its label says what it does, as a verb and its object.
+type Button struct {
+	// Label is the button's words; a square button keeps them as its accessible name and its tooltip.
+	Label string
+	// Icon is the name of the icon beside the label, or the only thing a square button shows.
+	Icon string
+	// IconAfter puts the icon after the label.
+	IconAfter bool
+	// Variant is the button's kind.
+	Variant ButtonVariant
+	// Type is the element's type: button, or submit.
+	Type string
+	// Square makes a button of an icon alone, for the few icons everyone knows: search, close, menu.
+	Square bool
+	// Name and Value are what the button sends with its form.
+	Name  string
+	Value string
+	// Busy says the button's action is under way: it shows a spinner and takes no second press.
+	Busy bool
+	// Disabled says the action cannot apply; the page says why beside the button.
+	Disabled bool
+}
+
+// NewButton returns a neutral button that acts on its own.
+func NewButton(label string) *Button {
+	return &Button{Label: label, Variant: ButtonNeutral, Type: buttonTypeButton}
+}
+
+// WithVariant sets the button's kind.
+func (c *Button) WithVariant(variant ButtonVariant) *Button {
+	c.Variant = variant
+	return c
+}
+
+// WithIcon puts an icon before the label.
+func (c *Button) WithIcon(name string) *Button {
+	c.Icon = name
+	return c
+}
+
+// WithIconAfter puts an icon after the label.
+func (c *Button) WithIconAfter(name string) *Button {
+	c.Icon = name
+	c.IconAfter = true
+	return c
+}
+
+// AsSubmit makes the button send its form, with a name and a value where the form has several.
+func (c *Button) AsSubmit(name, value string) *Button {
+	c.Type = buttonTypeSubmit
+	c.Name = name
+	c.Value = value
+	return c
+}
+
+// AsSquare makes a button of the icon alone; its label stays as its name for a screen reader and its tooltip.
+func (c *Button) AsSquare(icon string) *Button {
+	c.Icon = icon
+	c.Square = true
+	return c
+}
+
+// WithBusy marks the action as under way.
+func (c *Button) WithBusy() *Button {
+	c.Busy = true
+	return c
+}
+
+// WithDisabled marks the action as one that cannot apply.
+func (c *Button) WithDisabled() *Button {
+	c.Disabled = true
+	return c
+}

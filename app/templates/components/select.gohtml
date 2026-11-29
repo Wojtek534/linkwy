@@ -1,0 +1,16 @@
+{{- /* components/select — a field with one choice of a short list. Printed from webcomponents.Select, in the field's frame. */ -}}
+{{ define "select" -}}
+<div class="lw-field lw-select"{{ if .Width }} data-size="{{ .Width }}"{{ end }}>
+  {{ template "field-label" . }}
+  <div data-part="choice">
+    <select data-part="control" id="{{ .ID }}" name="{{ .Name }}"{{ template "field-state" . }}>
+      {{- $chosen := .Value }}
+      {{- range .Options }}
+      <option value="{{ .Value }}"{{ if eq .Value $chosen }} selected{{ end }}>{{ .Label }}</option>
+      {{- end }}
+    </select>
+    <span data-part="icon">{{ icon "dropdown-arrow" "sm" }}</span>
+  </div>
+  {{ template "field-error" . }}
+</div>
+{{- end }}

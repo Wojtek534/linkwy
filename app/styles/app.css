@@ -23,6 +23,13 @@
 @import "./base/elements.css" layer(base);
 
 @import "./components/icon.css" layer(components);
+@import "./components/button.css" layer(components);
+@import "./components/link.css" layer(components);
+@import "./components/field.css" layer(components);
+@import "./components/textarea.css" layer(components);
+@import "./components/select.css" layer(components);
+@import "./components/checkbox.css" layer(components);
+@import "./components/switch.css" layer(components);
 
 /* Tailwind looks for class names in the templates, and nowhere else. */
 @source "../templates";
