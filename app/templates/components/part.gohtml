@@ -36,5 +36,7 @@
 {{- else if eq .Kind "tabs" }}{{ template "tabs" .Component }}
 {{- else if eq .Kind "tagrow" }}{{ template "tagrow" .Component }}
 {{- else if eq .Kind "textarea" }}{{ template "textarea" .Component }}
+{{- else if eq .Kind "workpodcard" }}{{ template "workpodcard" .Component }}
+{{- else if eq .Kind "workspaceboard" }}{{ template "workspaceboard" .Component }}
 {{- end -}}
 {{- end }}

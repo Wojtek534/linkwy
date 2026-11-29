@@ -1,0 +1,260 @@
+/*
+ * styles/components/workpodcard.css — the workpod card: on a board, a workpod's lines under their headers; in All workpods, one row.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-workpodcard {
+  --workpodcard-surface: var(--color-surface);
+  --workpodcard-line: var(--color-line);
+  --workpodcard-content: var(--color-content);
+  --workpodcard-name: var(--color-accent);
+  --workpodcard-muted: var(--color-content-muted);
+  --workpodcard-surface-hover: var(--color-surface-hover);
+  --workpodcard-rule: 4px;
+
+  border: 1px solid var(--workpodcard-line);
+  border-radius: var(--radius-lg);
+  background-color: var(--workpodcard-surface);
+  color: var(--workpodcard-content);
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+/* The head carries the workpod's colour as a rule at its start, beside the name's own icon in it. */
+.lw-workpodcard > [data-part="head"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--workpodcard-line);
+  border-left: var(--workpodcard-rule) solid var(--object-color, transparent);
+}
+
+.lw-workpodcard [data-part="title"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-size: var(--font-size-lg);
+}
+
+.lw-workpodcard [data-part="title"] > [data-part="icon"] {
+  display: inline-flex;
+  color: var(--object-color, var(--workpodcard-muted));
+}
+
+.lw-workpodcard [data-part="title"] > a {
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  color: var(--workpodcard-content);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lw-workpodcard a:hover {
+  text-decoration: underline;
+}
+
+.lw-workpodcard a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.lw-workpodcard [data-part="count"] {
+  color: var(--workpodcard-muted);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.lw-workpodcard [data-part="actions"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+.lw-workpodcard [data-part="pinned"] {
+  display: inline-flex;
+  color: var(--workpodcard-muted);
+}
+
+.lw-workpodcard [data-part="hidden"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lw-workpodcard [data-part="handle"] {
+  display: inline-flex;
+  color: var(--workpodcard-muted);
+  cursor: grab;
+  touch-action: none;
+}
+
+.lw-workpodcard > [data-part="body"] {
+  padding: var(--space-1) var(--space-2) var(--space-2);
+}
+
+/* A full card spans the board, its lines in two columns. */
+.lw-workpodcard[data-size="full"] > [data-part="body"] {
+  column-gap: var(--space-8);
+  columns: 2;
+}
+
+.lw-workpodcard [data-part="group"] {
+  break-inside: avoid;
+}
+
+/* A header is a label over its lines, not a heading of the page's own weight. */
+.lw-workpodcard [data-part="header"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-3) var(--space-2) var(--space-1);
+  color: var(--workpodcard-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.lw-workpodcard [data-part="line"] {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.5rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-md);
+}
+
+.lw-workpodcard [data-part="line"]:hover {
+  background-color: var(--workpodcard-surface-hover);
+}
+
+.lw-workpodcard [data-part="line"] > [data-part="icon"] {
+  display: inline-flex;
+  color: var(--workpodcard-muted);
+}
+
+.lw-workpodcard [data-part="line"] img {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  border-radius: var(--radius-sm);
+}
+
+.lw-workpodcard [data-part="line"] > [data-part="name"] {
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  color: var(--workpodcard-name);
+  font-weight: var(--font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lw-workpodcard [data-part="line"] > [data-part="site"] {
+  color: var(--workpodcard-muted);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.lw-workpodcard [data-part="empty"] {
+  padding: var(--space-4) var(--space-2);
+  color: var(--workpodcard-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* In a narrow card the count goes under the name and a line drops its site, so the names keep their room. */
+@container (width < 20rem) {
+  .lw-workpodcard [data-part="line"] {
+    grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+  }
+
+  .lw-workpodcard [data-part="line"] > [data-part="site"] {
+    display: none;
+  }
+
+  .lw-workpodcard > [data-part="head"] {
+    flex-wrap: wrap;
+  }
+
+  .lw-workpodcard > [data-part="head"] > [data-part="count"] {
+    order: 3;
+    width: 100%;
+    padding-left: var(--space-6);
+  }
+}
+
+/* The row of All workpods: its box, its icon, its name and counts, its day, its menu. */
+.lw-workpodcard[data-variant="row"] {
+  display: grid;
+  grid-template-columns: 1.5rem 1.75rem minmax(0, 1fr) 11rem 4.5rem;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background-color: transparent;
+  overflow: visible;
+}
+
+.lw-workpodcard[data-variant="row"]:hover {
+  background-color: var(--workpodcard-surface-hover);
+}
+
+.lw-workpodcard[data-variant="row"] > [data-part="select"] {
+  display: inline-flex;
+}
+
+.lw-workpodcard[data-variant="row"] > [data-part="icon"] {
+  display: inline-flex;
+  color: var(--object-color, var(--workpodcard-muted));
+}
+
+.lw-workpodcard[data-variant="row"] [data-part="title"] {
+  font-size: var(--font-size-base);
+}
+
+.lw-workpodcard[data-variant="row"] [data-part="meta"] {
+  margin-top: 0.125rem;
+  color: var(--workpodcard-muted);
+  font-size: var(--font-size-sm);
+}
+
+.lw-workpodcard[data-variant="row"] [data-part="date"] {
+  color: var(--workpodcard-muted);
+  font-size: var(--font-size-sm);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* At phone width a line drops its site and a row its box and its day; the text is set at 16 px. */
+@media (width < 48rem) {
+  .lw-workpodcard[data-size="full"] > [data-part="body"] {
+    columns: 1;
+  }
+
+  .lw-workpodcard [data-part="line"] {
+    grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+  }
+
+  .lw-workpodcard [data-part="line"] > [data-part="site"] {
+    display: none;
+  }
+
+  .lw-workpodcard[data-variant="row"] {
+    grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+  }
+
+  .lw-workpodcard[data-variant="row"] > [data-part="select"],
+  .lw-workpodcard[data-variant="row"] > [data-part="date"] {
+    display: none;
+  }
+
+  .lw-workpodcard [data-part="line"] > [data-part="name"],
+  .lw-workpodcard[data-variant="row"] [data-part="meta"] {
+    font-size: var(--font-size-base);
+  }
+}

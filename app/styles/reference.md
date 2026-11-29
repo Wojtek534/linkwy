@@ -587,6 +587,25 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 | `--colorpicker-size` | `1.75rem` |
 | `--colorpicker-ring` | `var(--color-content)` — `#111827` |
 
+## Variables of `styles/components/workpodcard.css`
+
+| Variable | Value |
+|---|---|
+| `--workpodcard-surface` | `var(--color-surface)` — `#fefefe` |
+| `--workpodcard-line` | `var(--color-line)` — `#e7e8f4` |
+| `--workpodcard-content` | `var(--color-content)` — `#111827` |
+| `--workpodcard-name` | `var(--color-accent)` — `#147187` |
+| `--workpodcard-muted` | `var(--color-content-muted)` — `#475569` |
+| `--workpodcard-surface-hover` | `var(--color-surface-hover)` — `#edeef7` |
+| `--workpodcard-rule` | `4px` |
+
+## Variables of `styles/components/workspaceboard.css`
+
+| Variable | Value |
+|---|---|
+| `--workspaceboard-gap` | `var(--space-6)` — `1.5rem` |
+| `--workspaceboard-line` | `var(--color-line-strong)` — `#e0e1f1` |
+
 ## Hooks
 
 A hook is a class a component always carries; its variants, sizes and parts are attributes.
@@ -656,6 +675,8 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-clipboard` | `data-part`: `value`, `done` | `styles/components/clipboard.css` |
 | `.lw-colorpicker` | `data-part`: `legend`, `swatches`, `label`, `swatch`, `mark` | `styles/components/colorpicker.css` |
 | `.lw-icon` | `data-part`: `mark` | `styles/components/colorpicker.css` |
+| `.lw-workpodcard` | `data-part`: `head`, `title`, `icon`, `count`, `actions`, `pinned`, `hidden`, `handle`, `body`, `group`, `header`, `line`, `name`, `site`, `empty`, `select`, `meta`, `date`; `data-size`: `full`; `data-variant`: `row` | `styles/components/workpodcard.css` |
+| `.lw-workspaceboard` | `data-dragging`: —; `data-part`: `cards`, `slot`; `data-size`: `full`; `data-variant`: `board`, `list` | `styles/components/workspaceboard.css` |
 
 ## Object colours
 

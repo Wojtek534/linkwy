@@ -484,3 +484,10 @@ sha256 = "bec501899719a24d99d8fda7a5606edce3aab70958e8b406168b306fd1275e3c"
 date = "2026-11-29"
 by = "Claude Opus 5.5"
 why = "Foundation step 7, third group: imports the stylesheets of the six shell components — sidebar, bottom bar, palette, mode, clipboard, colour picker"
+
+[[signed]]
+path = "styles/app.css"
+sha256 = "55fbef9370cbe433b6dfb188e319a72dd9c086490601c1eeed626b2dde0a3611"
+date = "2026-11-29"
+by = "Claude Opus 5.5"
+why = "Foundation step 7, third group: imports the workpod card's and the workspace board's stylesheets"

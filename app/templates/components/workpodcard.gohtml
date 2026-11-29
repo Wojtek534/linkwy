@@ -1,0 +1,52 @@
+{{- /* components/workpodcard — a workpod: on a board, a card of its lines under their headers; in All workpods, one row. Printed from webcomponents.WorkpodCard. */ -}}
+{{ define "workpodcard" -}}
+{{- if .Row }}
+<article class="lw-workpodcard" id="{{ .ID }}" data-variant="row" aria-labelledby="{{ .TitleID }}">
+  <span data-part="select"><span class="lw-checkbox" data-variant="bare"><input data-part="control" type="checkbox" name="workpod" value="{{ .ID }}" aria-label="Select {{ .Name }}"></span></span>
+  <span data-part="icon"{{ if .Color }} data-color="{{ .Color }}"{{ end }}>{{ icon "workpod" }}</span>
+  <div data-part="text">
+    <h2 data-part="title" id="{{ .TitleID }}"><a data-part="name" href="{{ .Href }}">{{ .Name }}</a></h2>
+    {{- if .Meta }}<p data-part="meta">{{ .Meta }}</p>{{ end }}
+  </div>
+  <span data-part="date">{{ .Date }}</span>
+  <span data-part="actions">
+    {{- if .Pinned }}<span data-part="pinned" title="Pinned">{{ icon "pin" "sm" }}<span data-part="hidden">Pinned</span></span>{{ end }}
+    {{- if .Actions }}{{ template "dropdown" .Actions }}{{ end -}}
+  </span>
+</article>
+{{- else }}
+<article class="lw-workpodcard" id="{{ .ID }}"{{ if .Color }} data-color="{{ .Color }}"{{ end }}{{ if .Full }} data-size="full"{{ end }} aria-labelledby="{{ .TitleID }}">
+  <header data-part="head">
+    {{- if .Handle }}<span data-part="handle" title="Drag to move">{{ icon "sortable" "sm" }}</span>{{ end }}
+    <h2 data-part="title" id="{{ .TitleID }}"><span data-part="icon">{{ icon "workpod" "sm" }}</span><a data-part="name" href="{{ .Href }}">{{ .Name }}</a></h2>
+    {{- if .Count }}<span data-part="count">{{ .Count }}</span>{{ end }}
+    <span data-part="actions">
+      {{- if .Pinned }}<span data-part="pinned" title="Pinned">{{ icon "pin" "sm" }}<span data-part="hidden">Pinned</span></span>{{ end }}
+      {{- if .Add }}{{ template "dropdown" .Add }}{{ end }}
+      {{- if .Actions }}{{ template "dropdown" .Actions }}{{ end -}}
+    </span>
+  </header>
+  <div data-part="body">
+    {{- if .Lines }}
+    {{- range .Groups }}
+    <section data-part="group"{{ if .Label }} aria-label="{{ .Label }}"{{ end }}>
+      {{- if .Label }}<h3 data-part="header">{{ if .Icon }}{{ icon .Icon "sm" }}{{ end }}<span>{{ .Label }}</span></h3>{{ end }}
+      <ul data-part="lines">
+        {{- range .Lines }}
+        <li data-part="line" data-type="{{ .Type }}" data-id="{{ .ID }}">
+          <span data-part="icon">{{ if .Icon }}<img src="{{ .Icon }}" alt="" width="20" height="20" loading="lazy">{{ else }}{{ icon .Drawing "sm" }}{{ end }}</span>
+          <a data-part="name" href="{{ .Href }}" title="{{ .Name }}">{{ .Name }}</a>
+          <span data-part="site">{{ .Site }}</span>
+          {{- if .Actions }}{{ template "dropdown" .Actions }}{{ end }}
+        </li>
+        {{- end }}
+      </ul>
+    </section>
+    {{- end }}
+    {{- else }}
+    <p data-part="empty">{{ .Empty }}</p>
+    {{- end }}
+  </div>
+</article>
+{{- end }}
+{{- end }}

@@ -406,6 +406,23 @@ var devShellWants = []devWant{
 	{"the colour picker, named", "fieldset.lw-colorpicker > legend", 1},
 	{"its thirteen colours, each named", `.lw-colorpicker label[data-part="swatch"][data-color] > input[type="radio"][name="color"] + [data-part="mark"] + [data-part="label"]`, 13},
 	{"the colour chosen", `.lw-colorpicker input[value="teal"][checked]`, 1},
+	{"the boards, each named", `section.lw-workspaceboard[data-variant="board"][aria-label]`, 3},
+	{"the list of All workpods", `section.lw-workspaceboard[data-variant="list"][aria-label] > ul[data-part="cards"] > li > article.lw-workpodcard[data-variant="row"]`, 3},
+	{"the cards on the boards, each named by its title", `.lw-workspaceboard[data-variant="board"] li[data-part="slot"] > article.lw-workpodcard[aria-labelledby] > header[data-part="head"] > h2[data-part="title"]`, 6},
+	{"the card across the board", `li[data-part="slot"][data-size="full"] > .lw-workpodcard[data-size="full"]`, 1},
+	{"the cards in a colour, which their rule takes", `.lw-workspaceboard[data-variant="board"] .lw-workpodcard[data-color]`, 5},
+	{"the headers over their lines", `.lw-workpodcard section[data-part="group"][aria-label] > h3[data-part="header"] + ul[data-part="lines"]`, 2},
+	{"the lines, each its item's name and site", `.lw-workpodcard li[data-part="line"][data-type][data-id] > [data-part="icon"] + a[data-part="name"][href^="#item-"] + [data-part="site"]`, 12},
+	{"the notes among them, each with its drawing", `.lw-workpodcard li[data-part="line"][data-type="note"] > [data-part="icon"] > svg[data-icon="note"]`, 3},
+	{"the card with nothing in it, which says so", `.lw-workpodcard [data-part="body"] > p[data-part="empty"]`, 1},
+	{"Add on each card of the first board", `.lw-workpodcard [data-part="actions"] > .lw-dropdown > summary[aria-label^="Add to "]`, 4},
+	{"the arranged board, a drag order", `.lw-workspaceboard ul[data-part="cards"][data-sortable] > li[data-sortable-item][data-id]`, 2},
+	{"each arranged card's handle", `li[data-sortable-item] .lw-workpodcard > header > [data-part="handle"]:first-child`, 2},
+	{"the form an arranged board sends its order with", `.lw-workspaceboard > form[data-sortable-form][hx-post]`, 1},
+	{"each row's box, named", `.lw-workpodcard[data-variant="row"] > [data-part="select"] input[name="workpod"][aria-label]`, 3},
+	{"each row's counts and day", `.lw-workpodcard[data-variant="row"] > [data-part="text"] > [data-part="meta"] ~ *, .lw-workpodcard[data-variant="row"] > [data-part="text"] + [data-part="date"]`, 3},
+	{"the pinned workpods, each with its mark", `.lw-workpodcard [data-part="pinned"] > svg[data-icon="pin"]`, 2},
+	{"the workspace with no workpod, which says so", ".lw-workspaceboard > .lw-emptystate", 1},
 }
 
 // TestDev_SearchAnswersWithItsGroups opens a database in a temporary folder.

@@ -66,6 +66,8 @@
 @import "./components/mode.css" layer(components);
 @import "./components/clipboard.css" layer(components);
 @import "./components/colorpicker.css" layer(components);
+@import "./components/workpodcard.css" layer(components);
+@import "./components/workspaceboard.css" layer(components);
 
 /* Tailwind looks for class names in the templates, and nowhere else. */
 @source "../templates";

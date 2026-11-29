@@ -108,7 +108,7 @@ func newDevShell(mode, csrf string) []devGroup {
 		AddSection(webcomponents.SidebarSection{Title: "People", Items: []webcomponents.SidebarItem{{ID: name("admin-users"), Label: "Users", Href: "#", Icon: "users"}}}).
 		AddSection(webcomponents.SidebarSection{Title: "Content", Items: []webcomponents.SidebarItem{{ID: name("admin-trusted"), Label: "Trusted domains", Href: "#", Icon: "globe"}}}).
 		AddSection(webcomponents.SidebarSection{Title: "System", Items: []webcomponents.SidebarItem{{ID: name("admin-tasks"), Label: "Tasks", Href: "#", Icon: "cron", Current: true}}})
-	return []devGroup{
+	return append([]devGroup{
 		{"Sidebar", webcomponents.KindSidebar, []devSample{
 			{"The app's: the mark and Add, the search, the places, a tree with the open page's level open, three tags then Show 2 more, the foot", sidebar},
 			{"The admin area's: Back to the app first, its groups, no Add", admin},
@@ -131,5 +131,5 @@ func newDevShell(mode, csrf string) []devGroup {
 		{"Colour picker", webcomponents.KindColorPicker, []devSample{
 			{"The thirteen colours, Teal chosen", webcomponents.NewColorPicker(name("color"), "color", "Colour", "teal")},
 		}},
-	}
+	}, newDevWork(mode, csrf)...)
 }

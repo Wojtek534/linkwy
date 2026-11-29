@@ -1,0 +1,36 @@
+/*
+ * styles/components/workspaceboard.css — the workspace board: workpod cards in two columns, a full card across both, or the rows of All workpods.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-workspaceboard {
+  --workspaceboard-gap: var(--space-6);
+  --workspaceboard-line: var(--color-line-strong);
+}
+
+.lw-workspaceboard[data-variant="board"] > [data-part="cards"] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--workspaceboard-gap);
+}
+
+.lw-workspaceboard [data-part="slot"][data-size="full"] {
+  grid-column: 1 / -1;
+}
+
+.lw-workspaceboard [data-part="slot"][data-dragging] {
+  opacity: 0.6;
+}
+
+.lw-workspaceboard[data-variant="list"] > [data-part="cards"] {
+  border-top: 1px solid var(--workspaceboard-line);
+}
+
+@media (width < 48rem) {
+  .lw-workspaceboard[data-variant="board"] > [data-part="cards"] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+}
