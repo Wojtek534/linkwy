@@ -3,6 +3,11 @@ package webcomponents
 // The kinds of a part, each the name of the component's template. A form's struct names one in a field's
 // `kind` tag, or the field takes the kind of its Go type.
 const (
+	KindCreator        = "creator"
+	KindEditor         = "editor"
+	KindIconPicker     = "iconpicker"
+	KindMarkdown       = "markdown"
+	KindNote           = "note"
 	KindAutocomplete   = "autocomplete"
 	KindBadge          = "badge"
 	KindBottomBar      = "bottombar"

@@ -1,0 +1,164 @@
+/*
+ * styles/components/iconpicker.css — the icon picker: an object's icon from the pack in use, in its colour, the chosen one ringed.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-iconpicker {
+  --iconpicker-cell: 2.5rem;
+  --iconpicker-height: 11.5rem;
+  --iconpicker-line: var(--color-line);
+  --iconpicker-content: var(--color-content);
+  --iconpicker-muted: var(--color-content-muted);
+  --iconpicker-ring: var(--color-content);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.lw-iconpicker [data-part="legend"] {
+  margin-bottom: var(--space-1);
+  color: var(--iconpicker-content);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.lw-iconpicker [data-part="filter"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.lw-iconpicker [data-part="filter"][hidden],
+.lw-iconpicker [data-part="option"][hidden],
+.lw-iconpicker [data-part="nomatch"][hidden] {
+  display: none;
+}
+
+.lw-iconpicker [data-part="filter"] label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lw-iconpicker [data-part="search"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--iconpicker-line);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  color: var(--iconpicker-muted);
+}
+
+.lw-iconpicker [data-part="search"]:focus-within {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.lw-iconpicker [data-part="search"] input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: transparent;
+  color: var(--iconpicker-content);
+  outline: none;
+}
+
+.lw-iconpicker [data-part="search"] input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+/* The grid scrolls in its own box; every icon takes the object's colour. */
+.lw-iconpicker [data-part="grid"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--iconpicker-cell), 1fr));
+  gap: var(--space-1);
+  max-height: var(--iconpicker-height);
+  padding: var(--space-1);
+  overflow-y: auto;
+  border: 1px solid var(--iconpicker-line);
+  border-radius: var(--radius-md);
+}
+
+.lw-iconpicker [data-part="option"] input,
+.lw-iconpicker [data-part="option"] [data-part="label"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lw-iconpicker [data-part="option"] label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--iconpicker-cell);
+  border-radius: var(--radius-md);
+  color: var(--object-color, var(--color-content-secondary));
+  cursor: pointer;
+}
+
+.lw-iconpicker [data-part="option"] label:hover {
+  background-color: var(--color-surface-hover);
+}
+
+/* The chosen icon: a ring and a surface, so its colour is not its only sign. */
+.lw-iconpicker [data-part="option"] input:checked + label {
+  background-color: var(--color-surface-active);
+  box-shadow: inset 0 0 0 2px var(--iconpicker-ring);
+}
+
+.lw-iconpicker [data-part="option"] input:focus-visible + label {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.lw-iconpicker [data-part="none"] {
+  color: var(--iconpicker-muted);
+  font-size: var(--font-size-xs);
+}
+
+.lw-iconpicker [data-part="count"],
+.lw-iconpicker [data-part="nomatch"] {
+  color: var(--iconpicker-muted);
+  font-size: var(--font-size-xs);
+}
+
+.lw-iconpicker [data-part="preview"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-subtle);
+  color: var(--iconpicker-content);
+  font-size: var(--font-size-sm);
+}
+
+.lw-iconpicker [data-part="preview-icon"] {
+  display: inline-flex;
+  width: var(--icon-size-sm);
+  color: var(--object-color, var(--iconpicker-muted));
+}
+
+.lw-iconpicker [data-part="preview-icon"] svg {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+}
+
+.lw-iconpicker [data-part="preview"] em {
+  margin-left: auto;
+  color: var(--iconpicker-muted);
+  font-size: var(--font-size-xs);
+  font-style: normal;
+}

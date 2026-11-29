@@ -1,0 +1,240 @@
+/*
+ * styles/components/creator.css — the creator: the first run, one step a page, over the templates the program ships.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-creator {
+  --creator-width: 52rem;
+  --creator-content: var(--color-content);
+  --creator-muted: var(--color-content-muted);
+  --creator-line: var(--color-line);
+  --creator-surface: var(--color-surface);
+  --creator-step: var(--color-line-strong);
+  --creator-step-done: var(--color-accent);
+
+  display: block;
+  max-width: var(--creator-width);
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6) var(--space-16);
+}
+
+.lw-creator [data-part="brand"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--creator-content);
+  font-family: var(--font-interface);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+/* The steps: a bar each, the done and the current filled, the current one's words in weight. */
+.lw-creator [data-part="steps"] {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-8);
+}
+
+.lw-creator [data-part="steps"] > li {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--creator-muted);
+  font-size: var(--font-size-sm);
+}
+
+.lw-creator [data-part="steps"] > li::before {
+  content: "";
+  height: 4px;
+  border-radius: var(--radius-full);
+  background-color: var(--creator-step);
+}
+
+.lw-creator [data-part="steps"] > li[data-done]::before,
+.lw-creator [data-part="steps"] > li[aria-current]::before {
+  background-color: var(--creator-step-done);
+}
+
+.lw-creator [data-part="steps"] > li[aria-current] {
+  color: var(--creator-content);
+  font-weight: var(--font-weight-semibold);
+}
+
+.lw-creator [data-part="title"] {
+  margin-top: var(--space-8);
+  color: var(--creator-content);
+  font-size: var(--font-size-3xl);
+  line-height: var(--line-height-heading);
+}
+
+.lw-creator [data-part="lead"] {
+  max-width: 40rem;
+  margin-top: var(--space-2);
+  color: var(--color-content-secondary);
+  font-size: var(--font-size-lg);
+}
+
+.lw-creator [data-part="groups"] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+.lw-creator [data-part="group"] {
+  min-width: 0;
+  border: 1px solid var(--creator-line);
+  border-radius: var(--radius-lg);
+  background-color: var(--creator-surface);
+  overflow: hidden;
+}
+
+.lw-creator [data-part="group-head"] {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--creator-line);
+}
+
+.lw-creator [data-part="group-box"][hidden] {
+  display: none;
+}
+
+.lw-creator [data-part="group-name"] {
+  color: var(--creator-content);
+  font-weight: var(--font-weight-semibold);
+}
+
+.lw-creator [data-part="group-desc"] {
+  color: var(--creator-muted);
+  font-size: var(--font-size-sm);
+}
+
+.lw-creator [data-part="group-count"] {
+  margin-left: auto;
+  color: var(--creator-muted);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+.lw-creator [data-part="templates"] {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2) var(--space-4) var(--space-3);
+}
+
+/* A template's row: its box, its icon in its colour, its name, its rules; the box's own parts join the row. */
+.lw-creator [data-part="template"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-height);
+}
+
+.lw-creator [data-part="template"] > .lw-checkbox {
+  display: contents;
+}
+
+.lw-creator [data-part="template"] > .lw-checkbox > [data-part="control"] {
+  order: 1;
+}
+
+.lw-creator [data-part="template"] > [data-part="icon"] {
+  display: inline-flex;
+  order: 2;
+  color: var(--object-color, var(--creator-muted));
+}
+
+.lw-creator [data-part="template"] > .lw-checkbox > [data-part="text"] {
+  order: 3;
+  min-width: 0;
+}
+
+.lw-creator [data-part="rules"] {
+  order: 4;
+  margin-left: auto;
+  color: var(--creator-muted);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+.lw-creator [data-part="bar"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--creator-line);
+}
+
+.lw-creator [data-part="total"],
+.lw-creator [data-part="space"] {
+  margin-right: auto;
+  color: var(--creator-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* At phone width the groups stand in one column and the actions hold to the foot of the screen. */
+@media (width < 48rem) {
+  .lw-creator {
+    padding: var(--space-4) var(--space-4) 8rem;
+  }
+
+  .lw-creator [data-part="steps"] {
+    margin-top: var(--space-6);
+  }
+
+  .lw-creator [data-part="steps"] > li > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  }
+
+  .lw-creator [data-part="steps"] > li[aria-current] > span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+
+  .lw-creator [data-part="title"] {
+    margin-top: var(--space-4);
+    font-size: var(--font-size-2xl);
+  }
+
+  .lw-creator [data-part="lead"] {
+    font-size: var(--font-size-base);
+  }
+
+  .lw-creator [data-part="groups"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lw-creator [data-part="bar"] {
+    position: fixed;
+    z-index: 5;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    background-color: var(--creator-surface);
+  }
+
+  .lw-creator [data-part="total"] {
+    width: 100%;
+  }
+
+  .lw-creator [data-part="bar"] .lw-button[data-variant="accent"] {
+    flex: 1;
+    justify-content: center;
+  }
+}

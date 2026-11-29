@@ -1,0 +1,236 @@
+/*
+ * styles/components/note.css — the note: its head, its chips, and the reading view with On this page, or the editor.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-note {
+  --note-measure: 44rem;
+  --note-toc-width: 13rem;
+  --note-content: var(--color-content);
+  --note-muted: var(--color-content-muted);
+  --note-line: var(--color-line);
+
+  max-width: calc(var(--note-measure) + var(--note-toc-width) + var(--space-12));
+}
+
+.lw-note > [data-part="head"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: var(--note-measure);
+}
+
+.lw-note [data-part="row"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.lw-note [data-part="title"] {
+  flex: 1;
+  min-width: 0;
+  color: var(--note-content);
+  font-size: var(--font-size-3xl);
+  line-height: var(--line-height-heading);
+  overflow-wrap: anywhere;
+}
+
+.lw-note [data-part="actions"] {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.lw-note kbd {
+  margin-left: var(--space-1);
+  padding: 0 var(--space-1);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-regular);
+  opacity: 0.75;
+}
+
+.lw-note [data-part="meta"] {
+  color: var(--note-muted);
+  font-size: var(--font-size-sm);
+}
+
+.lw-note [data-part="chips"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.lw-note [data-part="chip"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 1.5rem;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-full);
+  color: var(--color-content-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.lw-note [data-part="chip"]:hover {
+  color: var(--note-content);
+  text-decoration: underline;
+}
+
+.lw-note [data-part="chip"]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.lw-note [data-part="chip"] [data-part="mark"] {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background-color: var(--object-color, var(--note-muted));
+}
+
+.lw-note [data-part="chip"] .lw-icon {
+  color: var(--object-color, var(--note-muted));
+}
+
+/* The text at the measure, On this page beside it and held in view. */
+.lw-note [data-part="layout"] {
+  display: grid;
+  grid-template-columns: minmax(0, var(--note-measure)) var(--note-toc-width);
+  gap: var(--space-12);
+  margin-top: var(--space-8);
+}
+
+.lw-note [data-part="toc"] {
+  position: sticky;
+  top: var(--space-6);
+  order: 2;
+  align-self: start;
+  font-size: var(--font-size-sm);
+}
+
+.lw-note [data-part="toc"] summary {
+  margin-bottom: var(--space-2);
+  color: var(--note-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  list-style: none;
+  cursor: pointer;
+}
+
+.lw-note [data-part="toc"] summary::-webkit-details-marker {
+  display: none;
+}
+
+.lw-note [data-part="toc"] ol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--note-line);
+}
+
+.lw-note [data-part="toc"] a {
+  border-radius: var(--radius-sm);
+  color: var(--color-content-secondary);
+}
+
+.lw-note [data-part="toc"] a:hover {
+  color: var(--note-content);
+  text-decoration: underline;
+}
+
+.lw-note [data-part="toc"] a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Editing: the title is a field, the save's state stands beside it, the editor takes the text's place. */
+/* The title's field keeps room for a title: the save's state and Done go under it before it narrows. */
+.lw-note [data-part="title-field"] {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.lw-note [data-part="title-field"] input {
+  width: 100%;
+  padding: var(--space-1) 0;
+  border-bottom: 1px dashed var(--color-line-strong);
+  background: transparent;
+  color: var(--note-content);
+  font-family: var(--font-interface);
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.lw-note [data-part="title-field"] input:focus-visible {
+  border-bottom-style: solid;
+  border-bottom-color: var(--color-focus);
+  outline: none;
+}
+
+.lw-note [data-part="saved"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--note-muted);
+  font-size: var(--font-size-sm);
+}
+
+.lw-note [data-part="saved"] .lw-icon {
+  color: var(--color-success);
+}
+
+.lw-note [data-part="form"] {
+  max-width: var(--note-measure);
+  margin-top: var(--space-6);
+}
+
+.lw-note [data-part="hidden"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Below 64 rem On this page stands folded above the text. */
+@media (width < 64rem) {
+  .lw-note [data-part="layout"] {
+    display: block;
+    margin-top: var(--space-6);
+  }
+
+  .lw-note [data-part="toc"] {
+    position: static;
+    margin-bottom: var(--space-6);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--note-line);
+    border-radius: var(--radius-md);
+  }
+
+  .lw-note [data-part="toc"] summary {
+    margin-bottom: 0;
+  }
+
+  .lw-note [data-part="toc"] details[open] summary {
+    margin-bottom: var(--space-2);
+  }
+}
+
+@media (width < 48rem) {
+  .lw-note [data-part="title"],
+  .lw-note [data-part="title-field"] input {
+    font-size: var(--font-size-2xl);
+  }
+
+  .lw-note kbd {
+    display: none;
+  }
+}

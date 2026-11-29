@@ -6,11 +6,14 @@
 import "./busy.js";
 import "./choice.js";
 import "./clipboard.js";
+import "./creator.js";
 import "./dialog.js";
 import "./dropdown.js";
+import "./iconpicker.js";
 import "./library.js";
 import "./menu.js";
 import "./mode.js";
+import "./note.js";
 import "./palette.js";
 import "./picker.js";
 import "./sidebar.js";

@@ -1,0 +1,8 @@
+{{- /* components/editor — the frame a note's Markdown is edited in: a text area with no script, which the note's editor takes over. Printed from webcomponents.Editor. */ -}}
+{{ define "editor" -}}
+<div class="lw-editor" id="{{ .ID }}" data-editor>
+  <label data-part="label" for="{{ .ID }}-source">{{ .Label }}</label>
+  <textarea data-part="source" id="{{ .ID }}-source" name="{{ .Name }}" spellcheck="true" rows="24">{{ .Source }}</textarea>
+  <input type="hidden" name="version" value="{{ .Version }}">
+</div>
+{{- end }}

@@ -1,0 +1,148 @@
+/*
+ * styles/components/markdown.css — the Markdown view: a note's text as a post reads, at the measure.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-markdown {
+  --markdown-content: var(--color-content-secondary);
+  --markdown-strong: var(--color-content);
+  --markdown-muted: var(--color-content-muted);
+  --markdown-line: var(--color-line);
+  --markdown-inset: var(--color-surface-inset);
+
+  color: var(--markdown-content);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-text);
+  overflow-wrap: anywhere;
+}
+
+.lw-markdown > * + * {
+  margin-top: var(--space-4);
+}
+
+.lw-markdown h2,
+.lw-markdown h3,
+.lw-markdown h4 {
+  margin-top: var(--space-8);
+  color: var(--markdown-strong);
+  scroll-margin-top: var(--space-6);
+}
+
+.lw-markdown h2 {
+  font-size: var(--font-size-h2);
+}
+
+.lw-markdown h3 {
+  font-size: var(--font-size-h3);
+}
+
+.lw-markdown strong {
+  color: var(--markdown-strong);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* A link in the text is underlined, as a link in a sentence is. */
+.lw-markdown a {
+  border-radius: var(--radius-sm);
+  color: var(--markdown-strong);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.lw-markdown a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.lw-markdown ol {
+  padding-left: var(--space-6);
+  list-style: decimal;
+}
+
+.lw-markdown ul {
+  padding-left: var(--space-6);
+  list-style: disc;
+}
+
+.lw-markdown li + li {
+  margin-top: var(--space-1);
+}
+
+.lw-markdown code {
+  padding: 0.1em 0.3em;
+  border-radius: var(--radius-sm);
+  background-color: var(--markdown-inset);
+  font-family: var(--font-monospace);
+  font-size: 0.875em;
+}
+
+.lw-markdown pre {
+  padding: var(--space-3) var(--space-4);
+  overflow-x: auto;
+  border: 1px solid var(--markdown-line);
+  border-radius: var(--radius-md);
+  background-color: var(--markdown-inset);
+}
+
+.lw-markdown pre code {
+  padding: 0;
+  background: none;
+}
+
+.lw-markdown blockquote {
+  padding-left: var(--space-4);
+  border-left: 3px solid var(--color-line-strong);
+  color: var(--markdown-muted);
+}
+
+.lw-markdown table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-top: 1px solid var(--color-line-strong);
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.lw-markdown th,
+.lw-markdown td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--markdown-line);
+  text-align: left;
+}
+
+.lw-markdown th {
+  color: var(--markdown-strong);
+  font-weight: var(--font-weight-semibold);
+}
+
+.lw-markdown [align="right"] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A task list's boxes show what is done; they are not controls. */
+.lw-markdown li:has(> input[type="checkbox"]) {
+  margin-left: calc(-1 * var(--space-6));
+  list-style: none;
+}
+
+.lw-markdown input[type="checkbox"] {
+  margin-right: var(--space-2);
+  accent-color: var(--color-accent);
+}
+
+.lw-markdown del {
+  color: var(--markdown-muted);
+}
+
+/* A picture at an outside address is not loaded: the renderer prints a link in its place. */
+.lw-markdown [data-outside] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  border: 1px dashed var(--color-line-strong);
+  border-radius: var(--radius-md);
+}

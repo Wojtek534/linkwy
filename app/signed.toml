@@ -491,3 +491,10 @@ sha256 = "55fbef9370cbe433b6dfb188e319a72dd9c086490601c1eeed626b2dde0a3611"
 date = "2026-11-29"
 by = "Claude Opus 5.5"
 why = "Foundation step 7, third group: imports the workpod card's and the workspace board's stylesheets"
+
+[[signed]]
+path = "styles/app.css"
+sha256 = "f5c1c3a72d3cabe59e2e476b6c53ef24540fbb0226d215e7617e372d666b6040"
+date = "2026-11-29"
+by = "Claude Opus 5.5"
+why = "Imports the mark, the icon picker, the Markdown view, the editor's frame, the note and the creator: the four drawings chosen on 29 November (Foundation plan, decision 3)"

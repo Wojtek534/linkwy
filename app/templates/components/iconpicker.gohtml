@@ -1,0 +1,23 @@
+{{- /* components/iconpicker — an object's icon from the pack in use: a filter over a grid of the pack's icons, None first, the chosen one ringed, all in the object's colour, and the object as the sidebar shows it. Printed from webcomponents.IconPicker; static/js/picker.js shows the filter and narrows the grid, static/js/iconpicker.js follows the colour and the choice. */ -}}
+{{ define "iconpicker" -}}
+<fieldset class="lw-iconpicker" id="{{ .ID }}" data-picker data-iconpicker{{ if .Color }} data-color="{{ .Color }}"{{ end }}>
+  <legend data-part="legend">{{ .Label }}</legend>
+  <div data-part="filter" hidden>
+    <label for="{{ .FilterID }}">Find an icon</label>
+    <span data-part="search">{{ icon "search" "sm" }}<input id="{{ .FilterID }}" type="search" autocomplete="off" aria-controls="{{ .GridID }}"></span>
+  </div>
+  <div data-part="grid" id="{{ .GridID }}">
+    <span data-part="option"><input id="{{ .None.ID }}" type="radio" name="{{ .Name }}" value=""{{ if .None.Checked }} checked{{ end }}><label for="{{ .None.ID }}" title="None: the {{ .Fallback }} icon"><span data-part="none">None</span></label></span>
+    {{- range .Options }}
+    <span data-part="option"><input id="{{ .ID }}" type="radio" name="{{ $.Name }}" value="{{ .Value }}"{{ if .Checked }} checked{{ end }}><label for="{{ .ID }}" title="{{ .Label }}">{{ icon .Value }}<span data-part="label">{{ .Label }}</span></label></span>
+    {{- end }}
+  </div>
+  <p data-part="nomatch" role="status" hidden>No icon matches.</p>
+  <p data-part="count">{{ len .Options }} icons, from the {{ .Pack }} pack.</p>
+  {{- if .Preview }}
+  <p data-part="preview"{{ if .Color }} data-color="{{ .Color }}"{{ end }}>
+    <span data-part="preview-icon">{{ if .PreviewIcon }}{{ icon .PreviewIcon "sm" }}{{ end }}</span>{{ if .Fallback }}<template data-part="fallback">{{ icon .Fallback "sm" }}</template>{{ end }}<span>{{ .Preview }}</span><em>As the sidebar shows it</em>
+  </p>
+  {{- end }}
+</fieldset>
+{{- end }}

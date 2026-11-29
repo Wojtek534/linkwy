@@ -606,6 +606,64 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 | `--workspaceboard-gap` | `var(--space-6)` — `1.5rem` |
 | `--workspaceboard-line` | `var(--color-line-strong)` — `#e0e1f1` |
 
+## Variables of `styles/components/mark.css`
+
+| Variable | Linkwy Light | Linkwy Dark |
+|---|---|---|
+| `--mark-light` | `inline-flex` | `none` |
+| `--mark-dark` | `none` | `inline-flex` |
+
+## Variables of `styles/components/iconpicker.css`
+
+| Variable | Value |
+|---|---|
+| `--iconpicker-cell` | `2.5rem` |
+| `--iconpicker-height` | `11.5rem` |
+| `--iconpicker-line` | `var(--color-line)` — `#e7e8f4` |
+| `--iconpicker-content` | `var(--color-content)` — `#111827` |
+| `--iconpicker-muted` | `var(--color-content-muted)` — `#475569` |
+| `--iconpicker-ring` | `var(--color-content)` — `#111827` |
+
+## Variables of `styles/components/markdown.css`
+
+| Variable | Value |
+|---|---|
+| `--markdown-content` | `var(--color-content-secondary)` — `#1f2937` |
+| `--markdown-strong` | `var(--color-content)` — `#111827` |
+| `--markdown-muted` | `var(--color-content-muted)` — `#475569` |
+| `--markdown-line` | `var(--color-line)` — `#e7e8f4` |
+| `--markdown-inset` | `var(--color-surface-inset)` — `#fdfdfe` |
+
+## Variables of `styles/components/editor.css`
+
+| Variable | Value |
+|---|---|
+| `--editor-surface` | `var(--color-surface-subtle)` — `#fcfcfe` |
+| `--editor-line` | `var(--color-line)` — `#e7e8f4` |
+| `--editor-content` | `var(--color-content)` — `#111827` |
+
+## Variables of `styles/components/note.css`
+
+| Variable | Value |
+|---|---|
+| `--note-measure` | `44rem` |
+| `--note-toc-width` | `13rem` |
+| `--note-content` | `var(--color-content)` — `#111827` |
+| `--note-muted` | `var(--color-content-muted)` — `#475569` |
+| `--note-line` | `var(--color-line)` — `#e7e8f4` |
+
+## Variables of `styles/components/creator.css`
+
+| Variable | Value |
+|---|---|
+| `--creator-width` | `52rem` |
+| `--creator-content` | `var(--color-content)` — `#111827` |
+| `--creator-muted` | `var(--color-content-muted)` — `#475569` |
+| `--creator-line` | `var(--color-line)` — `#e7e8f4` |
+| `--creator-surface` | `var(--color-surface)` — `#fefefe` |
+| `--creator-step` | `var(--color-line-strong)` — `#e0e1f1` |
+| `--creator-step-done` | `var(--color-accent)` — `#147187` |
+
 ## Hooks
 
 A hook is a class a component always carries; its variants, sizes and parts are attributes.
@@ -677,6 +735,15 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-icon` | `data-part`: `mark` | `styles/components/colorpicker.css` |
 | `.lw-workpodcard` | `data-part`: `head`, `title`, `icon`, `count`, `actions`, `pinned`, `hidden`, `handle`, `body`, `group`, `header`, `line`, `name`, `site`, `empty`, `select`, `meta`, `date`; `data-size`: `full`; `data-variant`: `row` | `styles/components/workpodcard.css` |
 | `.lw-workspaceboard` | `data-dragging`: —; `data-part`: `cards`, `slot`; `data-size`: `full`; `data-variant`: `board`, `list` | `styles/components/workspaceboard.css` |
+| `.lw-mark` | `data-for`: `light`, `dark` | `styles/components/mark.css` |
+| `.lw-iconpicker` | `data-part`: `legend`, `filter`, `option`, `nomatch`, `search`, `grid`, `label`, `none`, `count`, `preview`, `preview-icon` | `styles/components/iconpicker.css` |
+| `.lw-markdown` | `data-outside`: — | `styles/components/markdown.css` |
+| `.lw-editor` | `data-part`: `label`, `source` | `styles/components/editor.css` |
+| `.lw-icon` | `data-part`: `chip`, `saved` | `styles/components/note.css` |
+| `.lw-note` | `data-part`: `head`, `row`, `title`, `actions`, `meta`, `chips`, `chip`, `mark`, `layout`, `toc`, `title-field`, `saved`, `form`, `hidden` | `styles/components/note.css` |
+| `.lw-button` | `data-part`: `bar`; `data-variant`: `accent` | `styles/components/creator.css` |
+| `.lw-checkbox` | `data-part`: `template`, `control`, `text` | `styles/components/creator.css` |
+| `.lw-creator` | `data-done`: —; `data-part`: `brand`, `steps`, `title`, `lead`, `groups`, `group`, `group-head`, `group-box`, `group-name`, `group-desc`, `group-count`, `templates`, `template`, `control`, `icon`, `text`, `rules`, `bar`, `total`, `space`; `data-variant`: `accent` | `styles/components/creator.css` |
 
 ## Object colours
 

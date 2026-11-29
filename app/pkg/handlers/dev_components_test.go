@@ -24,10 +24,10 @@ func TestDev_ComponentsPrintsEveryComponentInEveryState(t *testing.T) {
 	require.Equal(t, http.StatusOK, response.Code)
 	document := response.Document()
 
-	// The sheet shows a page's heading once a mode, beside the page's own: three titles on this one page, where
-	// a page of the app has one.
+	// The sheet shows the title of a page in its heading, a note read and two first runs, once a mode, beside
+	// the page's own: nine titles on this one page, where a page of the app has one.
 	assert.Equal(t, 1, document.Find("main > h1").Length())
-	assert.Equal(t, 3, document.Find("h1").Length())
+	assert.Equal(t, 9, document.Find("h1").Length())
 	assert.Equal(t, 0, document.Find("[style], style").Length(), "a component carries a style of its own")
 	ids := map[string]bool{}
 	document.Find("[id]").Each(func(_ int, element *goquery.Selection) {
@@ -73,7 +73,8 @@ func TestDev_ComponentsPrintsEveryComponentInEveryState(t *testing.T) {
 		sheet.Find(`[data-part="select"] input`).Each(func(_ int, box *goquery.Selection) {
 			assert.NotEmpty(t, box.AttrOr("aria-label", ""), "%s: a row's box has no name", mode)
 		})
-		sheet.Find(`input:not([data-part="search"]):not([type="hidden"]), textarea, select`).Not(`[data-part="select"] input`).Each(func(_ int, control *goquery.Selection) {
+		// A group's box in the first run is named by its words; a task's box in a note's text is shown, not used.
+		sheet.Find(`input:not([data-part="search"]):not([type="hidden"]), textarea, select`).Not(`[data-part="select"] input, [data-part="group-box"] input, .lw-markdown input`).Each(func(_ int, control *goquery.Selection) {
 			id := control.AttrOr("id", "")
 			assert.Equal(t, 1, sheet.Find(`label[for="`+id+`"]`).Length(), "%s: the control %s has no label", mode, id)
 			for note := range strings.FieldsSeq(control.AttrOr("aria-describedby", "") + " " + control.AttrOr("aria-errormessage", "")) {
@@ -403,9 +404,9 @@ var devShellWants = []devWant{
 	{"the mode chosen", `.lw-mode input[value="system"][checked]`, 2},
 	{"the clipboards, each saying when it copied", `.lw-clipboard[data-clipboard] > button[data-clipboard-value] + [data-part="done"][role="status"]`, 2},
 	{"the value shown beside its button", `.lw-clipboard > code[data-part="value"]`, 1},
-	{"the colour picker, named", "fieldset.lw-colorpicker > legend", 1},
-	{"its thirteen colours, each named", `.lw-colorpicker label[data-part="swatch"][data-color] > input[type="radio"][name="color"] + [data-part="mark"] + [data-part="label"]`, 13},
-	{"the colour chosen", `.lw-colorpicker input[value="teal"][checked]`, 1},
+	{"the colour picker, named", `[data-samples="colorpicker"] fieldset.lw-colorpicker > legend`, 1},
+	{"its thirteen colours, each named", `[data-samples="colorpicker"] .lw-colorpicker label[data-part="swatch"][data-color] > input[type="radio"][name="color"] + [data-part="mark"] + [data-part="label"]`, 13},
+	{"the colour chosen", `[data-samples="colorpicker"] .lw-colorpicker input[value="teal"][checked]`, 1},
 	{"the boards, each named", `section.lw-workspaceboard[data-variant="board"][aria-label]`, 3},
 	{"the list of All workpods", `section.lw-workspaceboard[data-variant="list"][aria-label] > ul[data-part="cards"] > li > article.lw-workpodcard[data-variant="row"]`, 3},
 	{"the cards on the boards, each named by its title", `.lw-workspaceboard[data-variant="board"] li[data-part="slot"] > article.lw-workpodcard[aria-labelledby] > header[data-part="head"] > h2[data-part="title"]`, 6},
@@ -423,6 +424,34 @@ var devShellWants = []devWant{
 	{"each row's counts and day", `.lw-workpodcard[data-variant="row"] > [data-part="text"] > [data-part="meta"] ~ *, .lw-workpodcard[data-variant="row"] > [data-part="text"] + [data-part="date"]`, 3},
 	{"the pinned workpods, each with its mark", `.lw-workpodcard [data-part="pinned"] > svg[data-icon="pin"]`, 2},
 	{"the workspace with no workpod, which says so", ".lw-workspaceboard > .lw-emptystate", 1},
+	{"the mark in each sidebar and each first run, in both its files", `.lw-mark > [data-for="light"] > svg[data-icon="logo"] + *, .lw-mark > [data-for="dark"] > svg[data-icon="logo-reverse"]`, 4},
+	{"the icon picker beside its form's colour picker, in its colour", `form.lw-form > .lw-colorpicker + fieldset.lw-iconpicker[data-picker][data-iconpicker][data-color="red"] > legend`, 1},
+	{"its filter, shown by the script, with its label", `.lw-iconpicker [data-part="filter"][hidden] > label[for] + [data-part="search"] > input[type="search"][aria-controls]`, 1},
+	{"its None first, then the pack's icons, each named", `.lw-iconpicker [data-part="grid"] > [data-part="option"]:first-child > input[value=""] + label[for]`, 1},
+	{"the pack's icons, the marks left out", `.lw-iconpicker [data-part="option"] > input[type="radio"][name="icon"] + label > svg.lw-icon + [data-part="label"]`, 137},
+	{"the icon chosen", `.lw-iconpicker input[value="images"][checked]`, 1},
+	{"the preview, in the colour and with the icon chosen", `.lw-iconpicker [data-part="preview"][data-color="red"] > [data-part="preview-icon"] > svg[data-icon="images"]`, 1},
+	{"the fallback the preview shows with None", `.lw-iconpicker [data-part="preview"] > template[data-part="fallback"]`, 1},
+	{"the notes, each named by its title", `article.lw-note[data-note][aria-labelledby]`, 2},
+	{"the reading view's title, its Edit and its shortcut", `.lw-note[data-view="reading"] h1[data-part="title"] + [data-part="actions"] > a[data-note-toggle][data-variant="neutral"][aria-keyshortcuts] > kbd[data-shortcut-edit]`, 1},
+	{"the chips of what a note belongs to", `.lw-note ul[data-part="chips"] > li > a[data-part="chip"][data-color]`, 6},
+	{"On this page, a link a heading", `.lw-note nav[data-part="toc"][aria-label] details[open] li > a[href^="#"]`, 4},
+	{"the headings On this page leads to", `.lw-note .lw-markdown h2[id]`, 4},
+	{"the text's link in place of an outside picture", `.lw-markdown a[data-outside]`, 1},
+	{"the editing view's title field, labelled", `.lw-note[data-view="editing"] [data-part="title-field"] > label[for] + input[name="title"][form]`, 1},
+	{"the save's state beside it, said to a screen reader", `.lw-note[data-view="editing"] [data-part="saved"][role="status"]`, 1},
+	{"Done, the accent, with its shortcut", `.lw-note[data-view="editing"] a[data-note-toggle][data-variant="accent"] > kbd`, 1},
+	{"the editor's frame: the source, labelled, and its version", `.lw-note form[data-part="form"] > .lw-editor[data-editor] > label[for] + textarea[name="body"] + input[type="hidden"][name="version"][value="7"]`, 1},
+	{"the first runs, each a form with its token", `form.lw-creator[data-creator][method="post"] > input[name="_csrf"]`, 2},
+	{"their steps, the current one marked", `.lw-creator ol[data-part="steps"] > li[aria-current="step"]`, 2},
+	{"the steps done", `.lw-creator ol[data-part="steps"] > li[data-done]`, 1},
+	{"the groups of templates, each named", `.lw-creator fieldset[data-part="group"][aria-labelledby]`, 2},
+	{"each group's box, shown by the script, its state said", `.lw-creator [data-part="group-box"][hidden] > input[aria-label][data-state]`, 2},
+	{"the group all of whose templates are ticked", `.lw-creator [data-part="group-box"] > input[data-state="all"][checked]`, 1},
+	{"the templates, each a box with its rules", `.lw-creator [data-part="template"][data-rules] > .lw-checkbox + [data-part="icon"] + [data-part="rules"]`, 5},
+	{"the count of what is chosen", `.lw-creator [data-part="total"][data-noun="catalog"][role="status"]`, 1},
+	{"Back, Skip and Next", `.lw-creator [data-part="bar"] > .lw-link + button[name="skip"] + button[data-variant="accent"]`, 1},
+	{"the welcome, which offers no templates", `.lw-creator:not(:has([data-part="groups"])) [data-part="bar"] > button[data-variant="accent"]`, 1},
 }
 
 // TestDev_SearchAnswersWithItsGroups opens a database in a temporary folder.

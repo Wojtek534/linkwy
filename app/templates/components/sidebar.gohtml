@@ -2,8 +2,8 @@
 {{ define "sidebar" -}}
 <aside class="lw-sidebar" id="{{ .ID }}" data-sidebar{{ if .Admin }} data-variant="admin"{{ end }} aria-label="{{ if .Admin }}Admin{{ else }}Places{{ end }}">
   <div data-part="head">
-    {{- if .Home }}<a data-part="brand" href="{{ .Home.Href }}"{{ if .Home.External }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ icon "logo" }}<span data-part="label">Linkwy</span></a>
-    {{- else }}<span data-part="brand">{{ icon "logo" }}<span data-part="label">Linkwy</span></span>{{ end }}
+    {{- if .Home }}<a data-part="brand" href="{{ .Home.Href }}"{{ if .Home.External }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ template "mark" }}<span data-part="label">Linkwy</span></a>
+    {{- else }}<span data-part="brand">{{ template "mark" }}<span data-part="label">Linkwy</span></span>{{ end }}
     {{- if .Admin }}<span data-part="admin">{{ template "badge" (dict "Label" "Admin" "Icon" "" "Variant" "neutral") }}</span>{{ end }}
     {{- if .Add }}<span data-part="add">{{ template "dropdown" .Add }}</span>{{ end }}
   </div>

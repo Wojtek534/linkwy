@@ -1,0 +1,42 @@
+{{- /* components/creator — the first run, one step a page: the steps' bar, what the step asks, the templates in their groups, the count of what is chosen, Back, Skip and Next. Printed from webcomponents.Creator; static/js/creator.js ticks a group's templates from its box and keeps the count. */ -}}
+{{ define "creator" -}}
+<form class="lw-creator" data-creator method="post" action="{{ .Action }}">
+  <input type="hidden" name="_csrf" value="{{ .CSRF }}">
+  <div data-part="brand">{{ template "mark" }}<span>Linkwy</span></div>
+  <ol data-part="steps" aria-label="Steps">
+    {{- range .Steps }}
+    <li{{ if .Done }} data-done{{ end }}{{ if .Current }} aria-current="step"{{ end }}><span>{{ .Label }}</span></li>
+    {{- end }}
+  </ol>
+  <h1 data-part="title">{{ .Title }}</h1>
+  {{- if .Lead }}<p data-part="lead">{{ .Lead }}</p>{{ end }}
+  {{- if not .Welcome }}
+  <div data-part="groups">
+    {{- range .Groups }}
+    <fieldset data-part="group" aria-labelledby="{{ .ID }}-name">
+      <div data-part="group-head">
+        <span class="lw-checkbox" data-variant="bare" data-part="group-box" hidden><input data-part="control" type="checkbox" aria-label="All of {{ .Name }}" data-state="{{ .State }}"{{ if eq .State "all" }} checked{{ end }}></span>
+        <div><p data-part="group-name" id="{{ .ID }}-name">{{ .Name }}</p>{{ if .Description }}<p data-part="group-desc">{{ .Description }}</p>{{ end }}</div>
+        <span data-part="group-count"><span data-part="chosen">{{ .Chosen }}</span> of {{ len .Templates }}</span>
+      </div>
+      <div data-part="templates">
+        {{- range .Templates }}
+        <div data-part="template" data-rules="{{ .Rules }}">
+          {{ template "checkbox" .Box }}
+          <span data-part="icon"{{ if .Color }} data-color="{{ .Color }}"{{ end }}>{{ icon .Icon "sm" }}</span>
+          <span data-part="rules">{{ .Rules }} rules</span>
+        </div>
+        {{- end }}
+      </div>
+    </fieldset>
+    {{- end }}
+  </div>
+  {{- end }}
+  <div data-part="bar">
+    {{- if not .Welcome }}<p data-part="total" data-noun="{{ .Noun }}" role="status">{{ .Total }}</p>{{ else }}<span data-part="space"></span>{{ end }}
+    {{- if .Back }}{{ template "link" .Back }}{{ end }}
+    {{- if .Skip }}{{ template "button" .Skip }}{{ end }}
+    {{- if .Next }}{{ template "button" .Next }}{{ end }}
+  </div>
+</form>
+{{- end }}

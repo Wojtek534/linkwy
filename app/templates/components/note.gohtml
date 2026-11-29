@@ -1,0 +1,52 @@
+{{- /* components/note — a note's page, reading or editing: its head with the title, the toggle and the chips, then its text with On this page, or its editor. Printed from webcomponents.Note; static/js/note.js swaps the views with Ctrl+E or ⌘E. */ -}}
+{{ define "note" -}}
+<article class="lw-note" id="{{ .ID }}" data-note data-view="{{ .View }}" aria-labelledby="{{ .TitleID }}">
+  <header data-part="head">
+    {{- if .Trail }}{{ template "trail" .Trail }}{{ end }}
+    <div data-part="row">
+      {{- if .Editing }}
+      <span data-part="title-field"><label data-part="hidden" id="{{ .TitleID }}" for="{{ .ID }}-title-field">Title</label><input id="{{ .ID }}-title-field" type="text" name="title" value="{{ .Title }}" form="{{ .ID }}-form"></span>
+      <p data-part="saved" role="status">{{ icon "check" "sm" }}<span>Saved</span></p>
+      {{- else }}
+      <h1 data-part="title" id="{{ .TitleID }}">{{ .Title }}</h1>
+      {{- end }}
+      <div data-part="actions">
+        {{- if .Toggle }}
+        <a class="lw-button" data-variant="{{ if .Editing }}accent{{ else }}neutral{{ end }}" href="{{ .Toggle }}" data-note-toggle aria-keyshortcuts="Control+E Meta+E">
+          <span data-part="icon">{{ if .Editing }}{{ icon "book-open" "sm" }}{{ else }}{{ icon "edit" "sm" }}{{ end }}</span><span data-part="label">{{ if .Editing }}Done{{ else }}Edit{{ end }}</span><kbd data-shortcut-edit>Ctrl E</kbd></a>
+        {{- end }}
+        {{- if .Actions }}{{ template "dropdown" .Actions }}{{ end -}}
+      </div>
+    </div>
+    {{- if .Meta }}<p data-part="meta">{{ .Meta }}</p>{{ end }}
+    {{- if .Chips }}
+    <ul data-part="chips">
+      {{- range .Chips }}
+      <li><a data-part="chip" href="{{ .Href }}"{{ if .Color }} data-color="{{ .Color }}"{{ end }}>{{ if .Icon }}{{ icon .Icon "sm" }}{{ else }}<span data-part="mark"></span>{{ end }}<span>{{ .Label }}</span></a></li>
+      {{- end }}
+    </ul>
+    {{- end }}
+  </header>
+  {{- if .Editing }}
+  <form id="{{ .ID }}-form" data-part="form" method="post" action="{{ .Toggle }}">
+    {{ template "editor" .Editor }}
+  </form>
+  {{- else }}
+  <div data-part="layout">
+    {{- if .Headings }}
+    <nav data-part="toc" aria-label="On this page">
+      <details open>
+        <summary>On this page</summary>
+        <ol>
+          {{- range .Headings }}
+          <li><a href="#{{ .ID }}">{{ .Label }}</a></li>
+          {{- end }}
+        </ol>
+      </details>
+    </nav>
+    {{- end }}
+    {{ if .Text }}{{ template "markdown" .Text }}{{ end }}
+  </div>
+  {{- end }}
+</article>
+{{- end }}

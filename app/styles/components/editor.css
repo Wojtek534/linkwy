@@ -1,0 +1,42 @@
+/*
+ * styles/components/editor.css — the editor's frame: a note's Markdown in a text area, which the note's editor takes over.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-editor {
+  --editor-surface: var(--color-surface-subtle);
+  --editor-line: var(--color-line);
+  --editor-content: var(--color-content);
+
+  display: flex;
+  flex-direction: column;
+}
+
+.lw-editor [data-part="label"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lw-editor [data-part="source"] {
+  width: 100%;
+  min-height: 24rem;
+  padding: var(--space-4);
+  border: 1px solid var(--editor-line);
+  border-radius: var(--radius-lg);
+  background-color: var(--editor-surface);
+  color: var(--editor-content);
+  font-family: var(--font-monospace);
+  font-size: var(--font-size-sm);
+  line-height: 1.7;
+  resize: vertical;
+}
+
+.lw-editor [data-part="source"]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}

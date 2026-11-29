@@ -1,0 +1,29 @@
+/*
+ * styles/components/mark.css — Linkwy's mark: the light file in Linkwy Light, the reverse file in Linkwy Dark.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+/* Each mode's scope says which file shows, so a part of a page in the other mode shows the other file. */
+:root,
+.theme-light {
+  --mark-light: inline-flex;
+  --mark-dark: none;
+}
+
+.theme-dark {
+  --mark-light: none;
+  --mark-dark: inline-flex;
+}
+
+.lw-mark {
+  display: inline-flex;
+}
+
+.lw-mark > [data-for="light"] {
+  display: var(--mark-light);
+}
+
+.lw-mark > [data-for="dark"] {
+  display: var(--mark-dark);
+}

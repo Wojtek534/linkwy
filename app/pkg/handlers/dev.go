@@ -31,6 +31,7 @@ type devCheck struct {
 // unless the build is a developer's own.
 type Dev struct {
 	renderer    *services.Renderer
+	icons       []string
 	development bool
 }
 
@@ -41,6 +42,7 @@ func init() {
 // Init takes what the handler needs from the container.
 func (h *Dev) Init(c *services.Container) error {
 	h.renderer = c.Renderer
+	h.icons = c.Icons.Names()
 	h.development = c.Development
 	return nil
 }
@@ -196,8 +198,8 @@ func (h *Dev) components(ctx echo.Context, values devForm, errors map[string]str
 	}
 	p.Data = map[string]any{
 		"Sheets": []devSheet{
-			newDevSheet("Linkwy Light", "theme-light", "light", p.CSRF),
-			newDevSheet("Linkwy Dark", "theme-dark", "dark", p.CSRF),
+			newDevSheet("Linkwy Light", "theme-light", "light", p.CSRF, h.icons),
+			newDevSheet("Linkwy Dark", "theme-dark", "dark", p.CSRF, h.icons),
 		},
 		"Form":   sample,
 		"Passed": passed,
@@ -272,14 +274,14 @@ func devCatalogs() []webcomponents.Option {
 
 // newDevSheet builds one mode's sheet. The mode ends every field's name, so that no two controls of the page
 // share an id.
-func newDevSheet(title, scope, mode, csrf string) devSheet {
+func newDevSheet(title, scope, mode, csrf string, icons []string) devSheet {
 	name := func(field string) string { return field + "-" + mode }
 	return devSheet{
 		Title:     title,
 		Scope:     scope,
 		Structure: newDevStructure(mode, csrf),
 		Lists:     newDevLists(mode, csrf),
-		Shell:     newDevShell(mode, csrf),
+		Shell:     append(newDevShell(mode, csrf), newDevContent(mode, csrf, icons)...),
 		Dropdowns: []devSample{
 			{"The main action's menu", webcomponents.NewDropdown(
 				webcomponents.NewButton("Add").WithVariant(webcomponents.ButtonAccent).WithIcon("plus"),
