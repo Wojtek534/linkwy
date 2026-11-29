@@ -1,0 +1,17 @@
+{{- /* components/keyvalue — a list of facts or settings, each on a row: its name and a note at the start, its value or its control at the end. Printed from webcomponents.KeyValue. */ -}}
+{{ define "keyvalue" -}}
+<dl class="lw-keyvalue">
+  {{- range .Rows }}
+  <div data-part="row">
+    <dt data-part="key">{{ .Key }}</dt>
+    {{- if .Note }}
+    <dd data-part="note">{{ .Note }}</dd>
+    {{- end }}
+    <dd data-part="value"{{ if .Mono }} data-variant="mono"{{ end }}>
+      {{- if .Value }}<span>{{ .Value }}</span>{{ end }}
+      {{- if .Control }}{{ template "part" .Control }}{{ end -}}
+    </dd>
+  </div>
+  {{- end }}
+</dl>
+{{- end }}

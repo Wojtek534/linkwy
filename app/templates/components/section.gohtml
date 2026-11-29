@@ -1,0 +1,22 @@
+{{- /* components/section — a part of a page under a title of its own, set apart by space alone. Printed from webcomponents.Section whole; a page that writes the body itself prints section-start, its markup, then section-end. */ -}}
+{{ define "section-start" -}}
+<section class="lw-section" id="{{ .ID }}" aria-labelledby="{{ .TitleID }}">
+  <h2 data-part="title" id="{{ .TitleID }}">{{ .Title }}</h2>
+  {{- if .Text }}
+  <p data-part="text">{{ .Text }}</p>
+  {{- end }}
+  <div data-part="body">
+{{- end }}
+
+{{ define "section-end" -}}
+  </div>
+</section>
+{{- end }}
+
+{{ define "section" -}}
+{{ template "section-start" . }}
+    {{- range .Body }}
+    {{ template "part" . }}
+    {{- end }}
+{{ template "section-end" . }}
+{{- end }}

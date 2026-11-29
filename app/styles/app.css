@@ -40,6 +40,19 @@
 @import "./components/confirm.css" layer(components);
 @import "./components/message.css" layer(components);
 @import "./components/toast.css" layer(components);
+@import "./components/tabs.css" layer(components);
+@import "./components/trail.css" layer(components);
+@import "./components/heading.css" layer(components);
+@import "./components/section.css" layer(components);
+@import "./components/panel.css" layer(components);
+@import "./components/card.css" layer(components);
+@import "./components/fold.css" layer(components);
+@import "./components/badge.css" layer(components);
+@import "./components/keyvalue.css" layer(components);
+@import "./components/table.css" layer(components);
+@import "./components/pagination.css" layer(components);
+@import "./components/emptystate.css" layer(components);
+@import "./components/loading.css" layer(components);
 
 /* Tailwind looks for class names in the templates, and nowhere else. */
 @source "../templates";

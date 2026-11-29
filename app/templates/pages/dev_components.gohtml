@@ -2,7 +2,7 @@
 {{ define "content" -}}
 <h1>Components</h1>
 <p>Every component in every state a page can print. Hover, focus and press are the browser's own: move over a control, reach it with the Tab key, press it.</p>
-<div class="grid gap-6 lg:grid-cols-2">
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
   {{- range .Data.Sheets }}
   <section class="{{ .Scope }} flex flex-col gap-8 bg-surface p-6 text-content-secondary" data-sheet="{{ .Scope }}">
     <h2>{{ .Title }}</h2>
@@ -27,6 +27,9 @@
       {{- end }}
     </div>
     {{ template "dev-samples" (dict "Title" "Message" "Component" "message" "Samples" .Messages) }}
+    {{- range .Structure }}
+    {{ template "dev-samples" . }}
+    {{- end }}
   </section>
   {{- end }}
 </div>
@@ -68,6 +71,9 @@
       {{- else if eq $component "switch" }}{{ template "switch" .Component }}
       {{- else if eq $component "dropdown" }}{{ template "dropdown" .Component }}
       {{- else if eq $component "message" }}{{ template "message" .Component }}
+      {{- else if eq $component "heading" }}{{ template "heading" .Component }}
+      {{- else if eq $component "trail" }}{{ template "trail" .Component }}
+      {{- else }}{{ template "part" (dict "Kind" $component "Component" .Component) }}
       {{- end -}}
     </div>
     <figcaption class="text-content-muted">{{ .Caption }}</figcaption>

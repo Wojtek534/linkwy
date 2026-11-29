@@ -13,15 +13,7 @@
   </div>
   {{- end }}
   {{- range .Parts }}
-  {{ if eq .Kind "field" }}{{ template "field" .Component }}
-  {{- else if eq .Kind "textarea" }}{{ template "textarea" .Component }}
-  {{- else if eq .Kind "select" }}{{ template "select" .Component }}
-  {{- else if eq .Kind "combobox" }}{{ template "combobox" .Component }}
-  {{- else if eq .Kind "autocomplete" }}{{ template "autocomplete" .Component }}
-  {{- else if eq .Kind "checkbox" }}{{ template "checkbox" .Component }}
-  {{- else if eq .Kind "switch" }}{{ template "switch" .Component }}
-  {{- else if eq .Kind "fileupload" }}{{ template "fileupload" .Component }}
-  {{- end }}
+  {{ template "part" . }}
   {{- end }}
   <div data-part="actions">
     {{ template "button" .Submit }}

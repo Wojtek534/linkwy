@@ -123,6 +123,7 @@ type devSheet struct {
 	Dropdowns     []devSample
 	Dialogs       []devOpened
 	Messages      []devSample
+	Structure     []devGroup
 }
 
 // devOpened is a dialog with the button that opens it.
@@ -267,8 +268,9 @@ func devCatalogs() []webcomponents.Option {
 func newDevSheet(title, scope, mode, csrf string) devSheet {
 	name := func(field string) string { return field + "-" + mode }
 	return devSheet{
-		Title: title,
-		Scope: scope,
+		Title:     title,
+		Scope:     scope,
+		Structure: newDevStructure(mode, csrf),
 		Dropdowns: []devSample{
 			{"The main action's menu", webcomponents.NewDropdown(
 				webcomponents.NewButton("Add").WithVariant(webcomponents.ButtonAccent).WithIcon("plus"),

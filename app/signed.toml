@@ -463,3 +463,10 @@ sha256 = "d378077056e800a66fb7b1ad0f088f762db278768fb93cb26fbd5377a41292f7"
 date = "2026-11-29"
 by = "Claude Fable 5.2"
 why = "Foundation step 7, second group: imports the dropdown, menu, dialog, confirm, message and toast stylesheets"
+
+[[signed]]
+path = "styles/app.css"
+sha256 = "c340ce8ffaaf56218841441c89088a943ee12d0f92a36757bb9ce745211d9d76"
+date = "2026-11-29"
+by = "Claude Fable 5.2"
+why = "Foundation step 7, third group: imports the stylesheets of the thirteen components that give a page its structure"

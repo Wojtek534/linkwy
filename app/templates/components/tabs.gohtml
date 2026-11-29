@@ -1,0 +1,15 @@
+{{- /* components/tabs — the views of one thing, each a link to its address; the open one is marked by its weight and a rule, and named to a screen reader. Printed from webcomponents.Tabs. */ -}}
+{{ define "tabs" -}}
+<nav class="lw-tabs" aria-label="{{ .Label }}">
+  <ul>
+    {{- range .Items }}
+    <li>
+      <a data-part="tab" href="{{ .Href }}"{{ if .Current }} aria-current="page"{{ end }}>
+        <span data-part="label">{{ .Label }}</span>
+        {{- if .Count }}<span data-part="count">{{ .Count }}</span>{{ end -}}
+      </a>
+    </li>
+    {{- end }}
+  </ul>
+</nav>
+{{- end }}

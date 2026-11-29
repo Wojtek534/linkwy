@@ -1,0 +1,26 @@
+/*
+ * styles/components/pagination.css — the pagination: which records of a long list are shown, and the links to the pages beside this one.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-pagination {
+  --pagination-content: var(--color-content-secondary);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  color: var(--pagination-content);
+  font-size: var(--font-size-sm);
+}
+
+.lw-pagination [data-part="summary"] {
+  font-variant-numeric: tabular-nums;
+}
+
+.lw-pagination [data-part="steps"] {
+  display: flex;
+  gap: var(--space-4);
+}

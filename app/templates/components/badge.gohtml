@@ -1,0 +1,6 @@
+{{- /* components/badge — a word or two on an object's state or kind, in a pill; its words say the state, the colour only repeats them. Printed from webcomponents.Badge. */ -}}
+{{ define "badge" -}}
+<span class="lw-badge" data-variant="{{ .Variant }}">
+  {{- if .Icon }}{{ icon .Icon "sm" }}{{ end -}}
+  <span data-part="label">{{ .Label }}</span></span>
+{{- end }}

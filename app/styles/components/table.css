@@ -1,0 +1,161 @@
+/*
+ * styles/components/table.css — the table: records compared down their columns, in a box that scrolls sideways by itself.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-table {
+  --table-line: var(--color-line);
+  --table-line-head: var(--color-line-strong);
+  --table-surface: var(--color-surface);
+  --table-surface-hover: var(--color-surface-hover);
+  --table-head: var(--color-content-secondary);
+  --table-content: var(--color-content);
+  --table-muted: var(--color-content-muted);
+  --table-row-height: 3rem;
+
+  max-width: 100%;
+  overflow-x: auto;
+  container-type: inline-size;
+}
+
+.lw-table:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.lw-table > table {
+  width: 100%;
+  border-top: 1px solid var(--table-line-head);
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--font-size-sm);
+}
+
+/* The caption names the table to a screen reader; the page's own heading names it on screen. */
+.lw-table caption,
+.lw-table [data-part="hidden"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lw-table th,
+.lw-table td {
+  padding: 0 var(--space-3);
+  border-bottom: 1px solid var(--table-line);
+  color: var(--table-content);
+  font-weight: var(--font-weight-regular);
+  text-align: left;
+  vertical-align: middle;
+}
+
+/* The header stays in view over a table taller than the screen. */
+.lw-table thead th {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  height: 2.5rem;
+  border-bottom-color: var(--table-line-head);
+  background-color: var(--table-surface);
+  color: var(--table-head);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.lw-table tbody th,
+.lw-table tbody td {
+  height: var(--table-row-height);
+}
+
+/* Rows are parted by a rule, never by a tint as well; the row under the pointer is marked. */
+.lw-table tbody tr:not([data-part="empty"]):hover > * {
+  background-color: var(--table-surface-hover);
+}
+
+/* A number is set to the end, in figures of one width, and its header with it. */
+.lw-table [data-align="end"] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.lw-table [data-variant="mono"] {
+  font-family: var(--font-monospace);
+}
+
+.lw-table [data-variant="muted"] {
+  color: var(--table-muted);
+  white-space: nowrap;
+}
+
+.lw-table td[data-part="actions"] {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* A header the table can be sorted by is a link; the sorted one says its direction with an arrow. */
+.lw-table [data-part="sort"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border-radius: var(--radius-sm);
+  color: inherit;
+}
+
+.lw-table [data-part="sort"]:hover {
+  color: var(--table-content);
+}
+
+.lw-table [data-part="sort"]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.lw-table [data-part="sort"] .lw-icon {
+  color: var(--table-muted);
+}
+
+.lw-table [aria-sort] [data-part="sort"] {
+  color: var(--table-content);
+}
+
+.lw-table [aria-sort] [data-part="sort"] .lw-icon {
+  color: var(--table-content);
+}
+
+.lw-table [data-part="empty"] > td {
+  height: auto;
+  padding: 0;
+  border-bottom: 0;
+}
+
+/* What an empty table says stays in view, as wide as the box, however far its columns reach. */
+.lw-table [data-part="empty"] .lw-emptystate {
+  position: sticky;
+  left: 0;
+  width: 100cqi;
+}
+
+/* At phone width the first column, which names the row, is held in view while the rest scrolls. */
+@media (width < 40rem) {
+  .lw-table tbody th,
+  .lw-table thead th:first-child {
+    position: sticky;
+    z-index: 1;
+    left: 0;
+    background-color: var(--table-surface);
+  }
+
+  .lw-table thead th:first-child {
+    z-index: 3;
+  }
+
+  .lw-table th,
+  .lw-table td {
+    white-space: nowrap;
+  }
+}

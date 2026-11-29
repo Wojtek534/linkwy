@@ -1,0 +1,14 @@
+{{- /* components/pagination — under a list too long for one page: which records are shown, out of how many, and the links to the page before and the page after. Printed from webcomponents.Pagination. */ -}}
+{{ define "pagination" -}}
+<nav class="lw-pagination" aria-label="Pages">
+  <p data-part="summary">{{ .From }}–{{ .To }} of {{ .Total }}</p>
+  <ul data-part="steps">
+    {{- if .Previous }}
+    <li><a class="lw-link" href="{{ .Previous }}" rel="prev"><span data-part="icon">{{ icon "previous" "sm" }}</span><span data-part="label">Previous</span></a></li>
+    {{- end }}
+    {{- if .Next }}
+    <li><a class="lw-link" href="{{ .Next }}" rel="next"><span data-part="label">Next</span><span data-part="icon">{{ icon "next" "sm" }}</span></a></li>
+    {{- end }}
+  </ul>
+</nav>
+{{- end }}

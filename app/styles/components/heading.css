@@ -1,0 +1,62 @@
+/*
+ * styles/components/heading.css — the heading: a page's one title, with its trail, its count and its actions.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-heading {
+  --heading-content: var(--color-content);
+  --heading-count: var(--color-content-muted);
+  --heading-icon: var(--color-content-muted);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* The title and the count stand at the row's start, the actions at its end; at phone width the row wraps. */
+.lw-heading [data-part="row"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.lw-heading [data-part="title"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--heading-content);
+  overflow-wrap: anywhere;
+}
+
+/* An object's icon takes the object's colour, where the markup gives it one. */
+.lw-heading [data-part="icon"] {
+  display: inline-flex;
+  color: var(--object-color, var(--heading-icon));
+}
+
+.lw-heading [data-part="count"] {
+  color: var(--heading-count);
+  font-size: var(--font-size-sm);
+}
+
+.lw-heading [data-part="actions"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+/* At phone width the actions take a row of their own from its start, and the count the row after. */
+@media (width < 40rem) {
+  .lw-heading [data-part="actions"] {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .lw-heading [data-part="count"] {
+    order: 3;
+    width: 100%;
+  }
+}

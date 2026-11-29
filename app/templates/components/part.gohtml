@@ -1,0 +1,28 @@
+{{- /* components/part — a component that stands inside another, printed by the template its kind names. Printed from webcomponents.Part; a kind no component has prints nothing, and pkg/webcomponents' test holds the two lists together. */ -}}
+{{ define "part" -}}
+{{- if eq .Kind "autocomplete" }}{{ template "autocomplete" .Component }}
+{{- else if eq .Kind "badge" }}{{ template "badge" .Component }}
+{{- else if eq .Kind "button" }}{{ template "button" .Component }}
+{{- else if eq .Kind "card" }}{{ template "card" .Component }}
+{{- else if eq .Kind "checkbox" }}{{ template "checkbox" .Component }}
+{{- else if eq .Kind "combobox" }}{{ template "combobox" .Component }}
+{{- else if eq .Kind "dropdown" }}{{ template "dropdown" .Component }}
+{{- else if eq .Kind "emptystate" }}{{ template "emptystate" .Component }}
+{{- else if eq .Kind "field" }}{{ template "field" .Component }}
+{{- else if eq .Kind "fileupload" }}{{ template "fileupload" .Component }}
+{{- else if eq .Kind "fold" }}{{ template "fold" .Component }}
+{{- else if eq .Kind "form" }}{{ template "form" .Component }}
+{{- else if eq .Kind "keyvalue" }}{{ template "keyvalue" .Component }}
+{{- else if eq .Kind "link" }}{{ template "link" .Component }}
+{{- else if eq .Kind "loading" }}{{ template "loading" .Component }}
+{{- else if eq .Kind "message" }}{{ template "message" .Component }}
+{{- else if eq .Kind "pagination" }}{{ template "pagination" .Component }}
+{{- else if eq .Kind "panel" }}{{ template "panel" .Component }}
+{{- else if eq .Kind "section" }}{{ template "section" .Component }}
+{{- else if eq .Kind "select" }}{{ template "select" .Component }}
+{{- else if eq .Kind "switch" }}{{ template "switch" .Component }}
+{{- else if eq .Kind "table" }}{{ template "table" .Component }}
+{{- else if eq .Kind "tabs" }}{{ template "tabs" .Component }}
+{{- else if eq .Kind "textarea" }}{{ template "textarea" .Component }}
+{{- end -}}
+{{- end }}

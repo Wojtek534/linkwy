@@ -7,19 +7,6 @@ import (
 	"github.com/wojtek534/linkwy/app/pkg/form"
 )
 
-// The kinds of a form's part, each the name of the component's template; a struct's field names one in its
-// `kind` tag, or takes the kind of its Go type.
-const (
-	KindField        = "field"
-	KindTextArea     = "textarea"
-	KindSelect       = "select"
-	KindCombobox     = "combobox"
-	KindAutocomplete = "autocomplete"
-	KindCheckbox     = "checkbox"
-	KindSwitch       = "switch"
-	KindFileUpload   = "fileupload"
-)
-
 // The tags a form's struct carries beside pkg/form's: what kind of control a field is, and its words.
 const (
 	tagKind         = "kind"
@@ -30,12 +17,6 @@ const (
 	tagAccept       = "accept"
 	tagSource       = "source"
 )
-
-// FormPart is one component of a form, with the kind that says which template prints it.
-type FormPart struct {
-	Kind      string
-	Component any
-}
 
 // FormError is one thing to put right, with the id of the control it stands beside.
 type FormError struct {
@@ -53,7 +34,7 @@ type Form struct {
 	// Multipart says the form carries a file.
 	Multipart bool
 	// Parts are the form's components, in the order they are asked.
-	Parts []FormPart
+	Parts []Part
 	// Errors lists what is wrong, in the parts' order.
 	Errors []FormError
 	// Submit is the form's action.
@@ -78,7 +59,7 @@ func (c *Form) WithCancel(label, href string) *Form {
 // Add puts a component at the form's end. A field's error joins the list at the top, and the first field in
 // error takes the focus.
 func (c *Form) Add(kind string, component any) *Form {
-	c.Parts = append(c.Parts, FormPart{Kind: kind, Component: component})
+	c.Parts = append(c.Parts, Part{Kind: kind, Component: component})
 	var field *Field
 	switch part := component.(type) {
 	case *Field:

@@ -328,6 +328,131 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 | `--toast-width` | `26rem` |
 | `--toast-accent` | `var(--color-success)` — `#006400` |
 
+## Variables of `styles/components/tabs.css`
+
+| Variable | Value |
+|---|---|
+| `--tabs-line` | `var(--color-line-strong)` — `#e0e1f1` |
+| `--tabs-content` | `var(--color-content-secondary)` — `#1f2937` |
+| `--tabs-content-current` | `var(--color-content)` — `#111827` |
+| `--tabs-count` | `var(--color-content-muted)` — `#475569` |
+| `--tabs-marker` | `var(--color-accent)` — `#147187` |
+| `--tabs-surface-hover` | `var(--color-surface-hover)` — `#edeef7` |
+
+## Variables of `styles/components/trail.css`
+
+| Variable | Value |
+|---|---|
+| `--trail-content` | `var(--color-content-muted)` — `#475569` |
+| `--trail-content-current` | `var(--color-content-secondary)` — `#1f2937` |
+| `--link-content` | `var(--trail-content)` — `#475569` |
+
+## Variables of `styles/components/heading.css`
+
+| Variable | Value |
+|---|---|
+| `--heading-content` | `var(--color-content)` — `#111827` |
+| `--heading-count` | `var(--color-content-muted)` — `#475569` |
+| `--heading-icon` | `var(--color-content-muted)` — `#475569` |
+
+## Variables of `styles/components/section.css`
+
+| Variable | Value |
+|---|---|
+| `--section-gap` | `var(--space-4)` — `1rem` |
+| `--section-content` | `var(--color-content)` — `#111827` |
+| `--section-text` | `var(--color-content-muted)` — `#475569` |
+
+## Variables of `styles/components/panel.css`
+
+| Variable | Value |
+|---|---|
+| `--panel-surface` | `var(--color-surface)` — `#fefefe` |
+| `--panel-line` | `var(--color-line)` — `#e7e8f4` |
+| `--panel-radius` | `var(--radius-lg)` — `0.6rem` |
+| `--panel-content` | `var(--color-content)` — `#111827` |
+| `--panel-muted` | `var(--color-content-muted)` — `#475569` |
+
+## Variables of `styles/components/card.css`
+
+| Variable | Value |
+|---|---|
+| `--card-surface` | `var(--color-surface)` — `#fefefe` |
+| `--card-line` | `var(--color-line)` — `#e7e8f4` |
+| `--card-radius` | `var(--radius-lg)` — `0.6rem` |
+| `--card-content` | `var(--color-content)` — `#111827` |
+| `--card-muted` | `var(--color-content-muted)` — `#475569` |
+
+## Variables of `styles/components/fold.css`
+
+| Variable | Value |
+|---|---|
+| `--fold-content` | `var(--color-content)` — `#111827` |
+| `--fold-muted` | `var(--color-content-muted)` — `#475569` |
+| `--fold-surface-hover` | `var(--color-surface-hover)` — `#edeef7` |
+| `--fold-radius` | `var(--radius-md)` — `0.4rem` |
+
+## Variables of `styles/components/badge.css`
+
+| Variable | Value |
+|---|---|
+| `--badge-content` | `var(--color-content-secondary)` — `#1f2937` |
+| `--badge-line` | `var(--color-line-strong)` — `#e0e1f1` |
+| `--badge-mark` | `var(--color-content-muted)` — `#475569` |
+| `--badge-height` | `1.5rem` |
+| `--badge-mark` | `var(--color-info)` — `#14387f` |
+| `--badge-line` | `var(--color-info)` — `#14387f` |
+| `--badge-mark` | `var(--color-success)` — `#006400` |
+| `--badge-line` | `var(--color-success)` — `#006400` |
+| `--badge-mark` | `var(--color-warning)` — `#b8860b` |
+| `--badge-line` | `var(--color-warning)` — `#b8860b` |
+| `--badge-mark` | `var(--color-danger)` — `#c41e3a` |
+| `--badge-line` | `var(--color-danger)` — `#c41e3a` |
+
+## Variables of `styles/components/keyvalue.css`
+
+| Variable | Value |
+|---|---|
+| `--keyvalue-line` | `var(--color-line)` — `#e7e8f4` |
+| `--keyvalue-key` | `var(--color-content)` — `#111827` |
+| `--keyvalue-note` | `var(--color-content-muted)` — `#475569` |
+| `--keyvalue-value` | `var(--color-content-secondary)` — `#1f2937` |
+
+## Variables of `styles/components/table.css`
+
+| Variable | Value |
+|---|---|
+| `--table-line` | `var(--color-line)` — `#e7e8f4` |
+| `--table-line-head` | `var(--color-line-strong)` — `#e0e1f1` |
+| `--table-surface` | `var(--color-surface)` — `#fefefe` |
+| `--table-surface-hover` | `var(--color-surface-hover)` — `#edeef7` |
+| `--table-head` | `var(--color-content-secondary)` — `#1f2937` |
+| `--table-content` | `var(--color-content)` — `#111827` |
+| `--table-muted` | `var(--color-content-muted)` — `#475569` |
+| `--table-row-height` | `3rem` |
+
+## Variables of `styles/components/pagination.css`
+
+| Variable | Value |
+|---|---|
+| `--pagination-content` | `var(--color-content-secondary)` — `#1f2937` |
+
+## Variables of `styles/components/emptystate.css`
+
+| Variable | Value |
+|---|---|
+| `--emptystate-content` | `var(--color-content)` — `#111827` |
+| `--emptystate-text` | `var(--color-content-muted)` — `#475569` |
+| `--emptystate-icon` | `var(--color-content-muted)` — `#475569` |
+| `--emptystate-icon` | `var(--color-danger)` — `#c41e3a` |
+
+## Variables of `styles/components/loading.css`
+
+| Variable | Value |
+|---|---|
+| `--loading-surface` | `var(--color-surface-active)` — `#e7e8f4` |
+| `--loading-row-height` | `var(--control-height)` — `2.25rem` |
+
 ## Hooks
 
 A hook is a class a component always carries; its variants, sizes and parts are attributes.
@@ -349,7 +474,7 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-combobox` | `data-part`: `choice`, `control`, `search`, `icon`, `list`, `empty` | `styles/components/combobox.css` |
 | `.lw-autocomplete` | `data-part`: `control` | `styles/components/autocomplete.css` |
 | `.lw-form` | `data-part`: `summary`, `summary-title`, `actions` | `styles/components/form.css` |
-| `.lw-dropdown` | `data-align`: `end`; `data-part`: `panel` | `styles/components/dropdown.css` |
+| `.lw-dropdown` | `data-align`: `end`; `data-part`: `panel`; `data-placed`: — | `styles/components/dropdown.css` |
 | `.lw-icon` | `data-part`: `item`; `data-variant`: `danger` | `styles/components/menu.css` |
 | `.lw-menu` | `data-part`: `item`, `check`, `separator`; `data-variant`: `danger` | `styles/components/menu.css` |
 | `.lw-dialog` | `data-part`: `title`, `actions` | `styles/components/dialog.css` |
@@ -358,6 +483,25 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-message` | `data-part`: `icon`, `text`, `title`; `data-variant`: `success`, `warning`, `danger` | `styles/components/message.css` |
 | `.lw-toast` | `data-for`: `info`, `success`; `data-part`: `icon`, `text`, `action`; `data-variant`: `success`, `info` | `styles/components/toast.css` |
 | `.lw-toasts` | — | `styles/components/toast.css` |
+| `.lw-tabs` | `data-part`: `tab`, `count` | `styles/components/tabs.css` |
+| `.lw-link` | — | `styles/components/trail.css` |
+| `.lw-trail` | `data-part`: `separator`, `current` | `styles/components/trail.css` |
+| `.lw-heading` | `data-part`: `row`, `title`, `icon`, `count`, `actions` | `styles/components/heading.css` |
+| `.lw-section` | `data-part`: `title`, `text`, `body` | `styles/components/section.css` |
+| `.lw-panel` | `data-part`: `head`, `title`, `icon`, `count`, `more`, `body` | `styles/components/panel.css` |
+| `.lw-card` | `data-part`: `head`, `title`, `text`, `body` | `styles/components/card.css` |
+| `.lw-keyvalue` | `data-part`: `body` | `styles/components/card.css` |
+| `.lw-table` | `data-part`: `body` | `styles/components/card.css` |
+| `.lw-fold` | `data-part`: `marker`, `count`, `body` | `styles/components/fold.css` |
+| `.lw-badge` | `data-variant`: `info`, `success`, `warning`, `danger` | `styles/components/badge.css` |
+| `.lw-icon` | — | `styles/components/badge.css` |
+| `.lw-keyvalue` | `data-part`: `row`, `key`, `note`, `value`; `data-variant`: `mono` | `styles/components/keyvalue.css` |
+| `.lw-emptystate` | `data-part`: `empty` | `styles/components/table.css` |
+| `.lw-icon` | `data-part`: `sort` | `styles/components/table.css` |
+| `.lw-table` | `data-align`: `end`; `data-part`: `hidden`, `empty`, `actions`, `sort`; `data-variant`: `mono`, `muted` | `styles/components/table.css` |
+| `.lw-pagination` | `data-part`: `summary`, `steps` | `styles/components/pagination.css` |
+| `.lw-emptystate` | `data-part`: `icon`, `title`, `text`, `action`; `data-variant`: `failed` | `styles/components/emptystate.css` |
+| `.lw-loading` | `data-part`: `row`, `mark`, `line` | `styles/components/loading.css` |
 
 ## Object colours
 

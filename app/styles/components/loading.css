@@ -1,0 +1,66 @@
+/*
+ * styles/components/loading.css — the loading state: a skeleton of the rows a block will hold, so that nothing jumps when they arrive.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-loading {
+  --loading-surface: var(--color-surface-active);
+  --loading-row-height: var(--control-height);
+
+  display: flex;
+  flex-direction: column;
+}
+
+.lw-loading [data-part="row"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--loading-row-height);
+  padding: 0 var(--space-3);
+}
+
+.lw-loading [data-part="mark"],
+.lw-loading [data-part="line"] {
+  height: var(--space-3);
+  border-radius: var(--radius-sm);
+  background-color: var(--loading-surface);
+  animation: lw-loading-pulse 1.2s ease-in-out infinite alternate;
+}
+
+.lw-loading [data-part="mark"] {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+.lw-loading [data-part="line"] {
+  flex: 1;
+  max-width: 24rem;
+}
+
+/* The rows are of three lengths in turn, as a list's words would be. */
+.lw-loading [data-part="row"]:nth-child(3n + 2) [data-part="line"] {
+  max-width: 16rem;
+}
+
+.lw-loading [data-part="row"]:nth-child(3n) [data-part="line"] {
+  max-width: 20rem;
+}
+
+@keyframes lw-loading-pulse {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.5;
+  }
+}
+
+/* The skeleton keeps still for a user who asked for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .lw-loading [data-part="mark"],
+  .lw-loading [data-part="line"] {
+    animation: none;
+  }
+}

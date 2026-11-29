@@ -1,0 +1,21 @@
+{{- /* components/heading — the head of a page: the trail, the one title that names the page, how much it holds, and its actions. Printed from webcomponents.Heading. */ -}}
+{{ define "heading" -}}
+<header class="lw-heading">
+  {{- if .Trail }}
+  {{ template "trail" .Trail }}
+  {{- end }}
+  <div data-part="row">
+    <h1 data-part="title">
+      {{- if .Icon }}<span data-part="icon"{{ if .Color }} data-color="{{ .Color }}"{{ end }}>{{ icon .Icon }}</span>{{ end -}}
+      <span>{{ .Title }}</span></h1>
+    {{- if .Count }}
+    <p data-part="count">{{ .Count }}</p>
+    {{- end }}
+    {{- if .Actions }}
+    <div data-part="actions">
+      {{- range .Actions }}{{ template "part" . }}{{ end -}}
+    </div>
+    {{- end }}
+  </div>
+</header>
+{{- end }}

@@ -1,0 +1,24 @@
+{{- /* components/card — a group of settings or facts on the raised surface, under a title and a sentence on what the group is. Printed from webcomponents.Card whole; a page that writes the body itself prints card-start, its markup, then card-end. */ -}}
+{{ define "card-start" -}}
+<section class="lw-card" id="{{ .ID }}" aria-labelledby="{{ .TitleID }}">
+  <header data-part="head">
+    <h2 data-part="title" id="{{ .TitleID }}">{{ .Title }}</h2>
+    {{- if .Text }}
+    <p data-part="text">{{ .Text }}</p>
+    {{- end }}
+  </header>
+  <div data-part="body">
+{{- end }}
+
+{{ define "card-end" -}}
+  </div>
+</section>
+{{- end }}
+
+{{ define "card" -}}
+{{ template "card-start" . }}
+    {{- range .Body }}
+    {{ template "part" . }}
+    {{- end }}
+{{ template "card-end" . }}
+{{- end }}

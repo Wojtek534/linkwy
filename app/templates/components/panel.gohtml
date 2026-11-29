@@ -1,0 +1,24 @@
+{{- /* components/panel — a block of a page on the raised surface, under a head with its icon, its count and the way to the whole. Printed from webcomponents.Panel whole; a page that writes the body itself prints panel-start, its markup, then panel-end. */ -}}
+{{ define "panel-start" -}}
+<section class="lw-panel" id="{{ .ID }}" aria-labelledby="{{ .TitleID }}">
+  <header data-part="head">
+    {{- if .Icon }}<span data-part="icon">{{ icon .Icon }}</span>{{ end }}
+    <h2 data-part="title" id="{{ .TitleID }}">{{ .Title }}</h2>
+    {{- if .Count }}<span data-part="count">{{ .Count }}</span>{{ end }}
+    {{- if .More }}<span data-part="more">{{ template "link" .More }}</span>{{ end }}
+  </header>
+  <div data-part="body">
+{{- end }}
+
+{{ define "panel-end" -}}
+  </div>
+</section>
+{{- end }}
+
+{{ define "panel" -}}
+{{ template "panel-start" . }}
+    {{- range .Body }}
+    {{ template "part" . }}
+    {{- end }}
+{{ template "panel-end" . }}
+{{- end }}

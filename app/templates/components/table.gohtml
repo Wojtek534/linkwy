@@ -1,0 +1,48 @@
+{{- /* components/table — records compared down their columns, in a box that scrolls sideways by itself at phone width; with no row it prints its empty state. Printed from webcomponents.Table. */ -}}
+{{ define "table" -}}
+<div class="lw-table" role="region" aria-label="{{ .Caption }}" tabindex="0">
+  <table>
+    <caption>{{ .Caption }}</caption>
+    <thead>
+      <tr>
+        {{- range .Columns }}
+        <th scope="col"{{ if .Numeric }} data-align="end"{{ end }}{{ if .Actions }} data-part="actions"{{ end }}{{ if .Sort }} aria-sort="{{ .Sort }}"{{ end }}>
+          {{- if .Actions }}<span data-part="hidden">{{ .Label }}</span>
+          {{- else if .SortHref }}<a data-part="sort" href="{{ .SortHref }}"><span>{{ .Label }}</span>
+            {{- if eq .Sort "ascending" }}{{ icon "arrowup" "sm" }}{{ else if eq .Sort "descending" }}{{ icon "arrowdown" "sm" }}{{ else }}{{ icon "arrowupdown" "sm" }}{{ end }}</a>
+          {{- else }}{{ .Label }}{{ end -}}
+        </th>
+        {{- end }}
+      </tr>
+    </thead>
+    <tbody>
+      {{- $columns := .Columns }}
+      {{- range .Rows }}
+      <tr>
+        {{- range $index, $cell := .Cells }}
+        {{- $column := index $columns $index }}
+        {{- if $index }}
+        <td{{ if $column.Numeric }} data-align="end"{{ end }}{{ if $column.Actions }} data-part="actions"{{ end }}{{ if $cell.Mono }} data-variant="mono"{{ else if $cell.Muted }} data-variant="muted"{{ end }}>{{ template "table-cell" $cell }}</td>
+        {{- else }}
+        <th scope="row"{{ if $cell.Mono }} data-variant="mono"{{ end }}>{{ template "table-cell" $cell }}</th>
+        {{- end }}
+        {{- end }}
+      </tr>
+      {{- else }}
+      {{- if .Empty }}
+      <tr data-part="empty">
+        <td colspan="{{ len .Columns }}">{{ template "emptystate" .Empty }}</td>
+      </tr>
+      {{- end }}
+      {{- end }}
+    </tbody>
+  </table>
+</div>
+{{- end }}
+
+{{- /* What one cell holds: a component, a link, or words. */ -}}
+{{ define "table-cell" -}}
+{{- if .Part }}{{ template "part" .Part }}
+{{- else if .Href }}<a class="lw-link" href="{{ .Href }}"><span data-part="label">{{ .Text }}</span></a>
+{{- else }}{{ .Text }}{{ end -}}
+{{- end }}

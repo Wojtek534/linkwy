@@ -1,0 +1,8 @@
+{{- /* components/loading — a block whose data is on its way: a skeleton of as many rows as the block will hold. Printed from webcomponents.Loading. */ -}}
+{{ define "loading" -}}
+<div class="lw-loading" role="status" aria-label="{{ .Label }}" aria-busy="true">
+  {{- range .Lines }}
+  <span data-part="row"><span data-part="mark"></span><span data-part="line"></span></span>
+  {{- end }}
+</div>
+{{- end }}

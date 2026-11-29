@@ -1,0 +1,42 @@
+/*
+ * styles/components/emptystate.css — the empty state: what a block says with nothing to show, empty or failed.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-emptystate {
+  --emptystate-content: var(--color-content);
+  --emptystate-text: var(--color-content-muted);
+  --emptystate-icon: var(--color-content-muted);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+}
+
+.lw-emptystate[data-variant="failed"] {
+  --emptystate-icon: var(--color-danger);
+}
+
+.lw-emptystate [data-part="icon"] {
+  display: inline-flex;
+  color: var(--emptystate-icon);
+}
+
+.lw-emptystate [data-part="title"] {
+  color: var(--emptystate-content);
+  font-weight: var(--font-weight-semibold);
+}
+
+.lw-emptystate [data-part="text"] {
+  max-width: 48ch;
+  color: var(--emptystate-text);
+  font-size: var(--font-size-sm);
+}
+
+.lw-emptystate [data-part="action"] {
+  padding-top: var(--space-2);
+}

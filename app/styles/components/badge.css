@@ -1,0 +1,49 @@
+/*
+ * styles/components/badge.css — the badge: a word or two on an object's state or kind, in a pill.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-badge {
+  --badge-content: var(--color-content-secondary);
+  --badge-line: var(--color-line-strong);
+  --badge-mark: var(--color-content-muted);
+  --badge-height: 1.5rem;
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--badge-height);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--badge-line);
+  border-radius: var(--radius-full);
+  color: var(--badge-content);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-control);
+  white-space: nowrap;
+}
+
+/* A state colours the badge's icon and its edge; the words stay in the text's colour, and say the state. */
+.lw-badge .lw-icon {
+  color: var(--badge-mark);
+}
+
+.lw-badge[data-variant="info"] {
+  --badge-mark: var(--color-info);
+  --badge-line: var(--color-info);
+}
+
+.lw-badge[data-variant="success"] {
+  --badge-mark: var(--color-success);
+  --badge-line: var(--color-success);
+}
+
+.lw-badge[data-variant="warning"] {
+  --badge-mark: var(--color-warning);
+  --badge-line: var(--color-warning);
+}
+
+.lw-badge[data-variant="danger"] {
+  --badge-mark: var(--color-danger);
+  --badge-line: var(--color-danger);
+}

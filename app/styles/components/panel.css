@@ -1,0 +1,53 @@
+/*
+ * styles/components/panel.css — the panel: a block of a page on the raised surface, under a head with its icon, its count and the way to the whole.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-panel {
+  --panel-surface: var(--color-surface);
+  --panel-line: var(--color-line);
+  --panel-radius: var(--radius-lg);
+  --panel-content: var(--color-content);
+  --panel-muted: var(--color-content-muted);
+
+  border: 1px solid var(--panel-line);
+  border-radius: var(--panel-radius);
+  background-color: var(--panel-surface);
+  overflow: hidden;
+}
+
+.lw-panel > [data-part="head"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--panel-line);
+}
+
+.lw-panel [data-part="title"] {
+  color: var(--panel-content);
+  font-size: var(--font-size-base);
+}
+
+.lw-panel > [data-part="head"] > [data-part="icon"] {
+  display: inline-flex;
+  color: var(--panel-muted);
+}
+
+.lw-panel [data-part="count"] {
+  color: var(--panel-muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The way to the whole stands at the head's end. */
+.lw-panel [data-part="more"] {
+  margin-left: auto;
+  color: var(--panel-muted);
+  font-size: var(--font-size-sm);
+}
+
+.lw-panel > [data-part="body"] {
+  padding: var(--space-2);
+}

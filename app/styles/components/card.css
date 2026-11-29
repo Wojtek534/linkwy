@@ -1,0 +1,38 @@
+/*
+ * styles/components/card.css — the card: a group of settings or facts on the raised surface, under its title and a sentence.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-card {
+  --card-surface: var(--color-surface);
+  --card-line: var(--color-line);
+  --card-radius: var(--radius-lg);
+  --card-content: var(--color-content);
+  --card-muted: var(--color-content-muted);
+
+  border: 1px solid var(--card-line);
+  border-radius: var(--card-radius);
+  background-color: var(--card-surface);
+  overflow: hidden;
+}
+
+.lw-card > [data-part="head"] {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--card-line);
+}
+
+.lw-card [data-part="title"] {
+  color: var(--card-content);
+  font-size: var(--font-size-base);
+}
+
+.lw-card > [data-part="head"] > [data-part="text"] {
+  color: var(--card-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* A card's rows bring their own padding: the body adds none, so a row's rule runs from edge to edge. */
+.lw-card > [data-part="body"] > :not(.lw-keyvalue, .lw-table) {
+  margin: var(--space-4);
+}

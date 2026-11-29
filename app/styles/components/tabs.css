@@ -1,0 +1,59 @@
+/*
+ * styles/components/tabs.css — the tabs: the views of one thing in a row, the open one marked by its weight and a rule.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-tabs {
+  --tabs-line: var(--color-line-strong);
+  --tabs-content: var(--color-content-secondary);
+  --tabs-content-current: var(--color-content);
+  --tabs-count: var(--color-content-muted);
+  --tabs-marker: var(--color-accent);
+  --tabs-surface-hover: var(--color-surface-hover);
+
+  border-bottom: 1px solid var(--tabs-line);
+  overflow-x: auto;
+}
+
+.lw-tabs > ul {
+  display: flex;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+
+/* A tab's rule sits on the row's own, so the open tab's replaces it under its words. */
+.lw-tabs [data-part="tab"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: -1px;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 2px solid transparent;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  color: var(--tabs-content);
+  font-size: var(--font-size-sm);
+  transition: background-color var(--duration-state) ease-out;
+}
+
+.lw-tabs [data-part="tab"]:hover {
+  background-color: var(--tabs-surface-hover);
+}
+
+.lw-tabs [data-part="tab"]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+/* The open view: its weight and its rule say so, beside its colour. */
+.lw-tabs [data-part="tab"][aria-current="page"] {
+  border-bottom-color: var(--tabs-marker);
+  color: var(--tabs-content-current);
+  font-weight: var(--font-weight-semibold);
+}
+
+.lw-tabs [data-part="count"] {
+  color: var(--tabs-count);
+  font-weight: var(--font-weight-regular);
+  font-variant-numeric: tabular-nums;
+}

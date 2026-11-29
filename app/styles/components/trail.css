@@ -1,0 +1,36 @@
+/*
+ * styles/components/trail.css — the trail: the way down to the open page, in small words above its title.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-trail {
+  --trail-content: var(--color-content-muted);
+  --trail-content-current: var(--color-content-secondary);
+
+  color: var(--trail-content);
+  font-size: var(--font-size-sm);
+}
+
+.lw-trail > ol,
+.lw-trail li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* A place above the page is a link in the trail's own quiet weight; the link's hover and focus stay its own. */
+.lw-trail .lw-link {
+  --link-content: var(--trail-content);
+
+  font-weight: var(--font-weight-regular);
+}
+
+.lw-trail [data-part="separator"] {
+  display: inline-flex;
+}
+
+.lw-trail [data-part="current"] {
+  color: var(--trail-content-current);
+}

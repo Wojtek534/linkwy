@@ -1,0 +1,65 @@
+/*
+ * styles/components/keyvalue.css — the key and value: a list of facts or settings, each on a row, its name at the start and its value at the end.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-keyvalue {
+  --keyvalue-line: var(--color-line);
+  --keyvalue-key: var(--color-content);
+  --keyvalue-note: var(--color-content-muted);
+  --keyvalue-value: var(--color-content-secondary);
+}
+
+/* The name and its note stand in the first column, the value beside both. */
+.lw-keyvalue [data-part="row"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--keyvalue-line);
+  font-size: var(--font-size-sm);
+}
+
+.lw-keyvalue [data-part="row"]:last-child {
+  border-bottom: 0;
+}
+
+.lw-keyvalue [data-part="key"] {
+  grid-column: 1;
+  color: var(--keyvalue-key);
+  font-weight: var(--font-weight-semibold);
+}
+
+.lw-keyvalue [data-part="note"] {
+  grid-column: 1;
+  color: var(--keyvalue-note);
+}
+
+.lw-keyvalue [data-part="value"] {
+  display: flex;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--keyvalue-value);
+  overflow-wrap: anywhere;
+}
+
+.lw-keyvalue [data-part="value"][data-variant="mono"] {
+  font-family: var(--font-monospace);
+}
+
+/* At phone width the value stands under its name. */
+@media (width < 40rem) {
+  .lw-keyvalue [data-part="row"] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2) 0;
+  }
+
+  .lw-keyvalue [data-part="value"] {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}

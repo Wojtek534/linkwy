@@ -1,0 +1,33 @@
+/*
+ * styles/components/section.css — the section: a part of a page under its own title, set apart by space alone.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-section {
+  --section-gap: var(--space-4);
+  --section-content: var(--color-content);
+  --section-text: var(--color-content-muted);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.lw-section > [data-part="title"] {
+  color: var(--section-content);
+  font-size: var(--font-size-lg);
+}
+
+.lw-section > [data-part="text"] {
+  max-width: 80ch;
+  color: var(--section-text);
+  font-size: var(--font-size-sm);
+}
+
+.lw-section > [data-part="body"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+  padding-top: var(--space-3);
+}

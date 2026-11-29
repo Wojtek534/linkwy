@@ -1,0 +1,23 @@
+{{- /* components/fold — a part of a page that its title opens and closes, as a details element: it works with no script. Printed from webcomponents.Fold whole; a page that writes the body itself prints fold-start, its markup, then fold-end. */ -}}
+{{ define "fold-start" -}}
+<details class="lw-fold" id="{{ .ID }}"{{ if .Open }} open{{ end }}>
+  <summary>
+    <span data-part="marker">{{ icon "dropdown-arrow" "sm" }}</span>
+    <span data-part="title" id="{{ .TitleID }}">{{ .Title }}</span>
+    {{- if .Count }}<span data-part="count">{{ .Count }}</span>{{ end }}
+  </summary>
+  <div data-part="body">
+{{- end }}
+
+{{ define "fold-end" -}}
+  </div>
+</details>
+{{- end }}
+
+{{ define "fold" -}}
+{{ template "fold-start" . }}
+    {{- range .Body }}
+    {{ template "part" . }}
+    {{- end }}
+{{ template "fold-end" . }}
+{{- end }}

@@ -1,0 +1,14 @@
+{{- /* components/trail — the way from the top of the app down to the open page: each place above as a link, the page itself as words. Printed from webcomponents.Trail, above a page's title. */ -}}
+{{ define "trail" -}}
+<nav class="lw-trail" aria-label="Breadcrumb">
+  <ol>
+    {{- range $index, $item := .Items }}
+    <li>
+      {{- if $index }}<span data-part="separator">{{ icon "breadcrumbs-arrow" "sm" }}</span>{{ end }}
+      {{- if $item.Current }}<span data-part="current" aria-current="page">{{ $item.Label }}</span>
+      {{- else }}{{ template "link" $item }}{{ end -}}
+    </li>
+    {{- end }}
+  </ol>
+</nav>
+{{- end }}

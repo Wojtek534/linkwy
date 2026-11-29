@@ -1,0 +1,13 @@
+{{- /* components/emptystate — what a block says with nothing to show: empty, what belongs here and the action that fills it; failed, what happened and what to do next. Printed from webcomponents.EmptyState. */ -}}
+{{ define "emptystate" -}}
+<div class="lw-emptystate" data-variant="{{ if .Failed }}failed{{ else }}empty{{ end }}"{{ if .Failed }} role="alert"{{ end }}>
+  <span data-part="icon">{{ icon .Icon "lg" }}</span>
+  <p data-part="title">{{ .Title }}</p>
+  {{- if .Text }}
+  <p data-part="text">{{ .Text }}</p>
+  {{- end }}
+  {{- if .Action }}
+  <div data-part="action">{{ template "part" .Action }}</div>
+  {{- end }}
+</div>
+{{- end }}

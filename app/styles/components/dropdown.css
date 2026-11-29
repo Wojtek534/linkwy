@@ -47,3 +47,10 @@
   right: 0;
   left: auto;
 }
+
+/* Placed by the page's script, the panel is held to the window, so that a box that scrolls — a table, a pane —
+   cannot cut it off. Without the script it hangs from its trigger, as above. */
+.lw-dropdown > [data-part="panel"][data-placed] {
+  position: fixed;
+  right: auto;
+}
