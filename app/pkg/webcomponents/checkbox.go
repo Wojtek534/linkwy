@@ -1,6 +1,6 @@
 package webcomponents
 
-const checkboxValue = "on" // what a ticked box sends where its form gives it no value of its own
+const checkboxValue = "true" // what a ticked box sends where it is given no value of its own: a form reads it as yes
 
 // Checkbox is one of several things to pick, or one thing to agree to. It waits for its form's action.
 type Checkbox struct {

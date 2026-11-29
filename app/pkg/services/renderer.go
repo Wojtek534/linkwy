@@ -29,6 +29,7 @@ const (
 // one that does not parse stops the start and never fails a request.
 type Renderer struct {
 	pages map[string]*template.Template
+	parts *template.Template // the components alone, for an answer that is one part of a page
 }
 
 // NewRenderer parses every template in files: each page with all the layouts and all the components, so a
@@ -47,7 +48,16 @@ func NewRenderer(files fs.FS, funcs template.FuncMap) (*Renderer, error) {
 	if err != nil {
 		return nil, err
 	}
-	r := &Renderer{pages: make(map[string]*template.Template, len(pages))}
+	r := &Renderer{pages: make(map[string]*template.Template, len(pages)), parts: template.New(templateSet).Funcs(funcs)}
+	for _, member := range components {
+		content, err := fs.ReadFile(files, member+templateSuffix)
+		if err != nil {
+			return nil, fmt.Errorf("reading the template %s: %w", member, err)
+		}
+		if _, err := r.parts.New(member).Parse(string(content)); err != nil {
+			return nil, fmt.Errorf("parsing the template %s: %w", member, err)
+		}
+	}
 	for _, name := range pages {
 		// The set has a name no file can have: a template made under the set's own name would take its place.
 		set := template.New(templateSet).Funcs(funcs)
@@ -109,4 +119,17 @@ func (r *Renderer) RenderPage(ctx echo.Context, p page.Page) error {
 		return fmt.Errorf("rendering %q: %d is no status", p.Name, status)
 	}
 	return ctx.HTMLBlob(status, out.Bytes())
+}
+
+// RenderPart sends one part of a page — a template a component's file defines, as "autocomplete-options" —
+// filled with data. It is what htmx fetches into a page that already stands.
+func (r *Renderer) RenderPart(ctx echo.Context, name string, data any) error {
+	if r.parts.Lookup(name) == nil {
+		return fmt.Errorf("rendering %q: no component defines it", name)
+	}
+	var out bytes.Buffer
+	if err := r.parts.ExecuteTemplate(&out, name, data); err != nil {
+		return fmt.Errorf("rendering %q: %w", name, err)
+	}
+	return ctx.HTMLBlob(http.StatusOK, out.Bytes())
 }

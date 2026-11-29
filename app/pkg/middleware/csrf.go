@@ -4,13 +4,14 @@ import (
 	"github.com/labstack/echo/v4"
 	echomw "github.com/labstack/echo/v4/middleware"
 
+	"github.com/wojtek534/linkwy/app/pkg/contextx"
 	"github.com/wojtek534/linkwy/app/pkg/domain"
 	"github.com/wojtek534/linkwy/app/pkg/logx"
 )
 
 const (
 	// CSRFContextKey is where a request's forgery token stands for the templates, which print it into each form.
-	CSRFContextKey = "linkwy.csrf"
+	CSRFContextKey = contextx.CSRFKey
 	// CSRFFormField is the name of the form field the token comes back in.
 	CSRFFormField = "_csrf"
 	// CSRFHeader is the name of the header the token comes back in, where a script sends the request.

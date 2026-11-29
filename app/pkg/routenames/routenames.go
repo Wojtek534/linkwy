@@ -16,6 +16,10 @@ const (
 const (
 	// DevComponents is the page that shows every component in every state, in both modes.
 	DevComponents = "dev.components"
+	// DevComponentsSubmit takes the sample form of that page.
+	DevComponentsSubmit = "dev.components.submit"
+	// DevComponentsSuggest answers the sample autocomplete of that page.
+	DevComponentsSuggest = "dev.components.suggest"
 	// DevScripts is the page on which every vendored script is set to work.
 	DevScripts = "dev.scripts"
 	// DevScriptsFragment is the part of that page htmx fetches.

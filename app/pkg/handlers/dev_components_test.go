@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"net/http"
+	"net/url"
 	"strings"
 	"testing"
 
@@ -50,18 +51,25 @@ func TestDev_ComponentsPrintsEveryComponentInEveryState(t *testing.T) {
 		{"the current link", `.lw-link[aria-current="page"]`, 1},
 		{"the link in a sentence", `.lw-link[data-variant="inline"]`, 1},
 		{"the link that leaves", `.lw-link[target="_blank"][rel="noopener noreferrer"]`, 1},
-		{"the fields, the text areas and the selects", ".lw-field", 9},
-		{"the inputs", `.lw-field input[data-part="control"]`, 5},
+		{"every component that stands in the field's frame", ".lw-field", 14},
+		{"the inputs", `.lw-field input[data-part="control"]`, 8},
 		{"the text areas", `.lw-textarea textarea[data-part="control"]`, 2},
 		{"the selects", `.lw-select select[data-part="control"]`, 2},
 		{"the choice a select was given", `.lw-select option[selected]`, 2},
-		{"the fields in error, each naming its error", `.lw-field [data-part="control"][aria-invalid="true"][aria-describedby$="-error"]`, 2},
-		{"an error with its icon and its words", `.lw-field [data-part="error"] svg.lw-icon + span`, 2},
-		{"the optional fields, marked", `.lw-field [data-part="optional"]`, 2},
-		{"the required fields, said to a screen reader", `.lw-field [data-part="control"][aria-required="true"]`, 7},
+		{"the fields in error, each naming its error", `.lw-field [data-part="control"][aria-invalid="true"][aria-describedby$="-error"]`, 4},
+		{"an error with its icon and its words", `.lw-field [data-part="error"] svg.lw-icon + span`, 4},
+		{"the optional fields, marked", `.lw-field [data-part="optional"]`, 4},
+		{"the required fields, said to a screen reader", `.lw-field [data-part="control"][aria-required="true"]`, 10},
 		{"the disabled controls of a field", `.lw-field [data-part="control"][disabled]`, 2},
-		{"a field's help, named by its control", `.lw-field [data-part="control"][aria-describedby$="-help"]`, 1},
-		{"the short and the medium fields", ".lw-field[data-size]", 4},
+		{"a field's help, named by its control", `.lw-field [data-part="control"][aria-describedby$="-help"]`, 3},
+		{"the short and the medium fields", ".lw-field[data-size]", 7},
+		{"the comboboxes, each a select until the script comes", `.lw-combobox[data-combobox] select[data-part="control"]`, 2},
+		{"a combobox's search, hidden until then", `.lw-combobox input[data-part="search"][role="combobox"][hidden]`, 2},
+		{"a combobox's list, named by its search", `.lw-combobox ul[role="listbox"][hidden]`, 2},
+		{"the choice a combobox was given", ".lw-combobox option[selected]", 1},
+		{"the empty choice of an optional combobox", `.lw-combobox option[value=""]`, 1},
+		{"the autocomplete, fed by htmx", `.lw-autocomplete[data-autocomplete] input[role="combobox"][hx-get][hx-target]`, 1},
+		{"the file uploads", `.lw-fileupload input[type="file"][accept=".zip"]`, 2},
 		{"the checkboxes", `.lw-checkbox input[type="checkbox"]`, 4},
 		{"the ticked boxes", ".lw-checkbox input[checked]", 2},
 		{"the box in error", `.lw-checkbox input[aria-invalid="true"][aria-errormessage]`, 1},
@@ -78,7 +86,7 @@ func TestDev_ComponentsPrintsEveryComponentInEveryState(t *testing.T) {
 			assert.Equal(t, tt.count, sheet.Find(tt.selector).Length(), "%s: %s", mode, tt.name)
 		}
 		// Every control has a label tied to it, and every note a control names is on the page.
-		sheet.Find("input, textarea, select").Each(func(_ int, control *goquery.Selection) {
+		sheet.Find(`input:not([data-part="search"]), textarea, select`).Each(func(_ int, control *goquery.Selection) {
 			id := control.AttrOr("id", "")
 			assert.Equal(t, 1, sheet.Find(`label[for="`+id+`"]`).Length(), "%s: the control %s has no label", mode, id)
 			for note := range strings.FieldsSeq(control.AttrOr("aria-describedby", "") + " " + control.AttrOr("aria-errormessage", "")) {
@@ -86,4 +94,58 @@ func TestDev_ComponentsPrintsEveryComponentInEveryState(t *testing.T) {
 			}
 		})
 	})
+}
+
+// TestDev_SampleFormSaysWhatIsWrongBesideEachField opens a database in a temporary folder.
+func TestDev_SampleFormSaysWhatIsWrongBesideEachField(t *testing.T) {
+	c, _ := tests.NewContainer(t, domain.EditionDesktop)
+	c.Development = true
+	router, err := NewRouter(c)
+	require.NoError(t, err)
+	post := func(values url.Values) *tests.Response {
+		return tests.NewRequest(t, router, "/dev/components").Host(tests.DesktopHost).Header("Sec-Fetch-Site", "same-origin").Post(values).Do()
+	}
+
+	// At rest: one part for each control, the token every form sends back, and an action that is never disabled.
+	form := tests.NewRequest(t, router, "/dev/components").Host(tests.DesktopHost).Do().Document().Find("form.lw-form")
+	require.Equal(t, 1, form.Length())
+	assert.Equal(t, "post", form.AttrOr("method", ""))
+	assert.Equal(t, "multipart/form-data", form.AttrOr("enctype", ""), "a form with a file is not sent in parts")
+	assert.NotEmpty(t, form.Find(`input[type="hidden"][name="_csrf"]`).AttrOr("value", ""))
+	assert.Equal(t, 9, form.Find(".lw-field, .lw-checkbox, .lw-switch").Length())
+	assert.Equal(t, 1, form.Find(`button.lw-button[type="submit"][data-variant="accent"]:not([disabled])`).Length())
+	assert.Equal(t, 0, form.Find(`[data-part="summary"], [aria-invalid]`).Length(), "a form at rest shows an error")
+
+	// Sent with one answer wrong and two missing: what was typed is kept, each error stands beside its field
+	// and in the list at the top, and the first field in error takes the focus.
+	response := post(url.Values{"address": {"linkwy"}, "title": {"Linkwy"}})
+	require.Equal(t, http.StatusUnprocessableEntity, response.Code)
+	form = response.Document().Find("form.lw-form")
+	assert.Equal(t, "linkwy", form.Find("#field-address").AttrOr("value", ""))
+	assert.Equal(t, "Linkwy", form.Find("#field-title").AttrOr("value", ""))
+	assert.Equal(t, "Enter a web address, as https://example.com.", form.Find("#field-address-error span").Text())
+	assert.Equal(t, "Display is needed.", form.Find("#field-display-error span").Text())
+	assert.Equal(t, "Catalog is needed.", form.Find("#field-catalog-error span").Text())
+	assert.Equal(t, 3, form.Find(`[data-part="control"][aria-invalid="true"]`).Length())
+	assert.Equal(t, 1, form.Find("[autofocus]").Length())
+	assert.Equal(t, "field-address", form.Find("[autofocus]").AttrOr("id", ""))
+	summary := form.Find(`[data-part="summary"][role="alert"] a`)
+	require.Equal(t, 3, summary.Length())
+	summary.Each(func(_ int, link *goquery.Selection) {
+		assert.Equal(t, 1, form.Find(link.AttrOr("href", "")).Length(), "the list names %s, which is no field", link.AttrOr("href", ""))
+	})
+
+	// Sent whole: nothing is wrong, and the page says so.
+	response = post(url.Values{"address": {"https://linkwy.com"}, "display": {"cards"}, "catalog": {"reading"}, "pinned": {"true"}})
+	require.Equal(t, http.StatusOK, response.Code)
+	document := response.Document()
+	assert.Equal(t, 1, document.Find(`[role="status"]`).Length())
+	assert.Equal(t, 0, document.Find("form.lw-form [aria-invalid]").Length())
+	assert.Equal(t, 1, document.Find("form.lw-form #field-pinned[checked]").Length(), "a ticked box came back empty")
+	assert.Equal(t, "cards", document.Find("form.lw-form #field-display option[selected]").AttrOr("value", ""))
+
+	// The autocomplete's source answers with the options alone.
+	suggestions := tests.NewRequest(t, router, "/dev/components/suggest?tag=re").Host(tests.DesktopHost).Do()
+	require.Equal(t, http.StatusOK, suggestions.Code)
+	assert.Equal(t, `<li role="option" data-value="recipe">recipe</li><li role="option" data-value="reference">reference</li>`, suggestions.Body.String())
 }

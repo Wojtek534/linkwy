@@ -1,0 +1,31 @@
+{{- /* components/form — a set of questions sent together: what is wrong listed at the top, each component in its order, then the action. Printed from webcomponents.Form. */ -}}
+{{ define "form" -}}
+<form class="lw-form" method="post" action="{{ .Action }}" novalidate{{ if .Multipart }} enctype="multipart/form-data"{{ end }}>
+  <input type="hidden" name="_csrf" value="{{ .CSRF }}">
+  {{- if .Errors }}
+  <div data-part="summary" role="alert">
+    <p data-part="summary-title">{{ icon "danger" "sm" }}<span>{{ len .Errors }} to put right before this is saved</span></p>
+    <ul>
+      {{- range .Errors }}
+      <li><a class="lw-link" data-variant="inline" href="#{{ .ID }}"><span data-part="label">{{ .Message }}</span></a></li>
+      {{- end }}
+    </ul>
+  </div>
+  {{- end }}
+  {{- range .Parts }}
+  {{ if eq .Kind "field" }}{{ template "field" .Component }}
+  {{- else if eq .Kind "textarea" }}{{ template "textarea" .Component }}
+  {{- else if eq .Kind "select" }}{{ template "select" .Component }}
+  {{- else if eq .Kind "combobox" }}{{ template "combobox" .Component }}
+  {{- else if eq .Kind "autocomplete" }}{{ template "autocomplete" .Component }}
+  {{- else if eq .Kind "checkbox" }}{{ template "checkbox" .Component }}
+  {{- else if eq .Kind "switch" }}{{ template "switch" .Component }}
+  {{- else if eq .Kind "fileupload" }}{{ template "fileupload" .Component }}
+  {{- end }}
+  {{- end }}
+  <div data-part="actions">
+    {{ template "button" .Submit }}
+    {{- if .Cancel }}{{ template "link" .Cancel }}{{ end }}
+  </div>
+</form>
+{{- end }}

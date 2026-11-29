@@ -24,6 +24,7 @@
 {{- if .DescribedBy }} aria-describedby="{{ .DescribedBy }}"{{ end }}
 {{- if .Error }} aria-invalid="true"{{ end }}
 {{- if .Disabled }} disabled{{ end }}
+{{- if .Autofocus }} autofocus{{ end }}
 {{- end }}
 
 {{- /* The error: an icon and words, so that colour is not its only sign. */ -}}

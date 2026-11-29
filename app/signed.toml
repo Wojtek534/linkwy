@@ -442,3 +442,17 @@ sha256 = "32be2d04c80963c179b720b4fc05e43e4575f235ab0bdacc99e313eda614f66b"
 date = "2026-11-29"
 by = "Claude Fable 5.2"
 why = "Foundation step 7: the first seven components join the components layer"
+
+[[signed]]
+path = "styles/app.css"
+sha256 = "03dbad6d68854d174e1e817210ea54f4fbb74d06a129a3103976d52503f947fc"
+date = "2026-11-29"
+by = "Claude Fable 5.2"
+why = "Foundation step 7: the rest of the controls and forms — four components more in the layer; the forgery token's key named where a page can read it"
+
+[[signed]]
+path = "pkg/middleware/csrf.go"
+sha256 = "bc6a6b19c5b541eb6a9d0ceba7c5c7b25bc9d23312177b8349257cf57e136b15"
+date = "2026-11-29"
+by = "Claude Fable 5.2"
+why = "Foundation step 7: the rest of the controls and forms — four components more in the layer; the forgery token's key named where a page can read it"

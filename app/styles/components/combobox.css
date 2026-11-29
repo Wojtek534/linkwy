@@ -1,0 +1,114 @@
+/*
+ * styles/components/combobox.css — the combobox: a field whose choices drop under it and narrow as the user types.
+ * Written by: hand, on the Color Standard's section 17.
+ * Read by: styles/app.css; cmd/styles; the autocomplete, whose list is the same.
+ */
+
+.lw-combobox,
+.lw-autocomplete {
+  --list-surface: var(--color-surface-raised);
+  --list-line: var(--color-line);
+  --list-content: var(--color-content);
+  --list-surface-active: var(--color-surface-hover);
+  --list-radius: var(--radius-sm);
+  --list-shadow: var(--shadow-lg);
+  --list-height: 16rem;
+}
+
+.lw-combobox [data-part="choice"],
+.lw-autocomplete [data-part="choice"] {
+  position: relative;
+}
+
+/* Until the script has put the search over it, the combobox is a select, with the select's arrow. */
+.lw-combobox [data-part="control"],
+.lw-combobox [data-part="search"] {
+  padding-right: calc(var(--space-3) * 2 + var(--icon-size-sm));
+  appearance: none;
+}
+
+/* The search is the field's control in every way but its part's name. */
+.lw-combobox [data-part="search"] {
+  width: 100%;
+  height: var(--field-height);
+  padding-left: var(--space-3);
+  border: 1px solid var(--field-line);
+  border-radius: var(--field-radius);
+  background-color: var(--field-surface);
+  color: var(--field-content);
+  font-family: var(--font-interface);
+  font-size: var(--font-size-base);
+}
+
+.lw-combobox [data-part="search"]:focus-visible {
+  border-color: var(--field-focus);
+  outline: 1px solid var(--field-focus);
+  outline-offset: 0;
+}
+
+.lw-combobox [data-part="search"][aria-invalid="true"] {
+  border-color: var(--field-line-invalid);
+}
+
+.lw-combobox [data-part="search"]:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.lw-combobox [data-part="icon"] {
+  position: absolute;
+  top: calc(var(--field-height) / 2);
+  right: var(--space-3);
+  display: inline-flex;
+  color: var(--color-content-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* The list floats over what follows the field, and scrolls where it is longer than its room. */
+.lw-combobox [data-part="list"],
+.lw-combobox [data-part="empty"],
+.lw-autocomplete [data-part="list"] {
+  position: absolute;
+  z-index: 50;
+  top: calc(var(--field-height) + var(--space-1));
+  right: 0;
+  left: 0;
+  max-height: var(--list-height);
+  padding: var(--space-1);
+  overflow-y: auto;
+  border: 1px solid var(--list-line);
+  border-radius: var(--list-radius);
+  background-color: var(--list-surface);
+  box-shadow: var(--list-shadow);
+  color: var(--list-content);
+}
+
+.lw-combobox [data-part="empty"] {
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-content-muted);
+}
+
+.lw-combobox [role="option"],
+.lw-autocomplete [role="option"] {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border-radius: var(--list-radius);
+  cursor: pointer;
+}
+
+/* The option under the pointer and the one the arrow keys stand on look alike: either is what Enter takes. */
+.lw-combobox [role="option"]:hover,
+.lw-combobox [role="option"][aria-selected="true"],
+.lw-autocomplete [role="option"]:hover,
+.lw-autocomplete [role="option"][aria-selected="true"] {
+  background-color: var(--list-surface-active);
+}
+
+/* An element the script has hidden stays hidden, whatever a rule above gives its display. */
+.lw-combobox [hidden],
+.lw-autocomplete [hidden] {
+  display: none;
+}

@@ -65,7 +65,7 @@ func TestDev_PagesStandOnlyInADevelopmentBuild(t *testing.T) {
 
 	// Every script runs by the response's nonce, and each address is a file of this build.
 	scripts := document.Find("script")
-	assert.Equal(t, 9, scripts.Length())
+	assert.Equal(t, 10, scripts.Length())
 	nonce, _ := scripts.First().Attr("nonce")
 	assert.Contains(t, response.Header().Get("Content-Security-Policy"), "script-src 'nonce-"+nonce+"'")
 	for i := range scripts.Length() {

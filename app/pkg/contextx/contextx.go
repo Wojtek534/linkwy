@@ -59,3 +59,13 @@ func Nonce(ctx echo.Context) string {
 	nonce, _ := ctx.Get(keyNonce).(string)
 	return nonce
 }
+
+// CSRFKey is where the forgery check leaves a request's token.
+const CSRFKey = "linkwy.csrf"
+
+// CSRFToken returns the request's forgery token, which every form of its page sends back; it is empty where
+// the request passed no forgery check.
+func CSRFToken(ctx echo.Context) string {
+	token, _ := ctx.Get(CSRFKey).(string)
+	return token
+}

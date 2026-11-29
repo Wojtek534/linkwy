@@ -253,6 +253,25 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 | `--switch-width` | `2.5rem` |
 | `--switch-height` | `1.375rem` |
 
+## Variables of `styles/components/combobox.css`
+
+| Variable | Value |
+|---|---|
+| `--list-surface` | `var(--color-surface-raised)` — `#fafafd` |
+| `--list-line` | `var(--color-line)` — `#e7e8f4` |
+| `--list-content` | `var(--color-content)` — `#111827` |
+| `--list-surface-active` | `var(--color-surface-hover)` — `#edeef7` |
+| `--list-radius` | `var(--radius-sm)` — `0.25rem` |
+| `--list-shadow` | `var(--shadow-lg)` — `0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)` |
+| `--list-height` | `16rem` |
+
+## Variables of `styles/components/form.css`
+
+| Variable | Value |
+|---|---|
+| `--form-gap` | `var(--space-4)` — `1rem` |
+| `--form-width` | `32rem` |
+
 ## Hooks
 
 A hook is a class a component always carries; its variants, sizes and parts are attributes.
@@ -269,6 +288,11 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-checkbox` | `data-part`: `control`, `text`, `label`, `help` | `styles/components/checkbox.css` |
 | `.lw-switch` | `data-part`: `text`, `label`, `help` | `styles/components/checkbox.css` |
 | `.lw-switch` | `data-part`: `control` | `styles/components/switch.css` |
+| `.lw-fileupload` | `data-part`: `control` | `styles/components/fileupload.css` |
+| `.lw-autocomplete` | `data-part`: `choice`, `list`, `empty` | `styles/components/combobox.css` |
+| `.lw-combobox` | `data-part`: `choice`, `control`, `search`, `icon`, `list`, `empty` | `styles/components/combobox.css` |
+| `.lw-autocomplete` | `data-part`: `control` | `styles/components/autocomplete.css` |
+| `.lw-form` | `data-part`: `summary`, `summary-title`, `actions` | `styles/components/form.css` |
 
 ## Object colours
 

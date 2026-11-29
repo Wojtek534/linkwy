@@ -16,6 +16,7 @@
   <script defer nonce="{{ .Nonce }}" src="{{ static "vendor/alpine-collapse.min.js" }}"></script>
   <script defer nonce="{{ .Nonce }}" src="{{ static "vendor/alpine-anchor.min.js" }}"></script>
   <script defer nonce="{{ .Nonce }}" src="{{ static "vendor/alpine-intersect.min.js" }}"></script>
+  <script type="module" nonce="{{ .Nonce }}" src="{{ static "js/app.js" }}"></script>
   {{ block "scripts" . }}{{ end }}
   <script defer nonce="{{ .Nonce }}" src="{{ static "vendor/alpine-csp.min.js" }}"></script>
   <script defer nonce="{{ .Nonce }}" src="{{ static "vendor/htmx.min.js" }}"></script>

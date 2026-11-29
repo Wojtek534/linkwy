@@ -2,10 +2,12 @@ package handlers
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/labstack/echo/v4"
 
 	"github.com/wojtek534/linkwy/app/pkg/domain"
+	"github.com/wojtek534/linkwy/app/pkg/form"
 	"github.com/wojtek534/linkwy/app/pkg/page"
 	"github.com/wojtek534/linkwy/app/pkg/routenames"
 	"github.com/wojtek534/linkwy/app/pkg/services"
@@ -49,6 +51,8 @@ func (h *Dev) Routes() []Route {
 	}
 	return []Route{
 		{Method: http.MethodGet, Path: "/dev/components", Name: routenames.DevComponents, Guard: GuardUser, Handler: h.Components},
+		{Method: http.MethodPost, Path: "/dev/components", Name: routenames.DevComponentsSubmit, Guard: GuardUser, Handler: h.ComponentsSubmit},
+		{Method: http.MethodGet, Path: "/dev/components/suggest", Name: routenames.DevComponentsSuggest, Guard: GuardUser, Handler: h.Suggest},
 		{Method: http.MethodGet, Path: "/dev/scripts", Name: routenames.DevScripts, Guard: GuardUser, Handler: h.Scripts},
 		{Method: http.MethodGet, Path: "/dev/scripts/fragment", Name: routenames.DevScriptsFragment, Guard: GuardUser, Handler: h.Fragment},
 	}
@@ -102,34 +106,126 @@ type devSample struct {
 
 // devSheet is every component in every state a page can print, in one mode.
 type devSheet struct {
-	Title      string
-	Scope      string // the class that sets the mode for everything inside
-	Buttons    []devSample
-	Links      []devSample
-	Fields     []devSample
-	TextAreas  []devSample
-	Selects    []devSample
-	Checkboxes []devSample
-	Switches   []devSample
+	Title         string
+	Scope         string // the class that sets the mode for everything inside
+	Buttons       []devSample
+	Links         []devSample
+	Fields        []devSample
+	TextAreas     []devSample
+	Selects       []devSample
+	Comboboxes    []devSample
+	Autocompletes []devSample
+	FileUploads   []devSample
+	Checkboxes    []devSample
+	Switches      []devSample
+}
+
+// devSuggestPath is the address the sample autocompletes are fed from.
+const devSuggestPath = "/dev/components/suggest"
+
+// devForm is the sample form: one field of each control, as a handler declares a form.
+type devForm struct {
+	Address string `form:"address" label:"Address" kind:"url" validate:"required,http_url,max=2000" help:"The page the link opens." placeholder:"https://example.com" autocomplete:"url"`
+	Title   string `form:"title" label:"Title" validate:"max=200"`
+	Notes   string `form:"notes" label:"Notes" kind:"textarea" validate:"max=2000"`
+	Display string `form:"display" label:"Display" kind:"select" validate:"required,oneof=headlines list cards" width:"medium"`
+	Catalog string `form:"catalog" label:"Catalog" kind:"combobox" validate:"required" width:"medium"`
+	Tag     string `form:"tag" label:"Tag" kind:"autocomplete" source:"/dev/components/suggest" validate:"max=50" width:"medium"`
+	Archive string `form:"archive" label:"Archive" kind:"fileupload" accept:".zip" help:"Not read: the sample only shows the control."`
+	Pinned  bool   `form:"pinned" label:"Pin it to the sidebar"`
+	Refetch bool   `form:"refetch" label:"Fetch the page's title" kind:"switch" help:"A switch in a form is sent with it."`
 }
 
 // Components renders the state sheet: every component in every state, once in Linkwy Light and once in
-// Linkwy Dark. Hover, focus and press are the browser's own, and show when a control is used.
+// Linkwy Dark, then one whole form to fill in. Hover, focus and press are the browser's own, and show when a
+// control is used.
 func (h *Dev) Components(ctx echo.Context) error {
+	return h.components(ctx, devForm{Display: "list"}, nil, false)
+}
+
+// ComponentsSubmit takes the sample form and shows it again: with what is wrong beside each field, or with the
+// word that everything passed. It stores nothing.
+func (h *Dev) ComponentsSubmit(ctx echo.Context) error {
+	var sent devForm
+	submission, err := form.Submit(ctx, &sent)
+	if err != nil {
+		return domain.NewValidationError("That form could not be read")
+	}
+	return h.components(ctx, sent, submission.Errors(), submission.Valid())
+}
+
+// components renders the page around the sample form as it stands.
+func (h *Dev) components(ctx echo.Context, values devForm, errors map[string]string, passed bool) error {
 	p := page.New(ctx)
 	p.Layout = page.LayoutDev
 	p.Name = pageDevComponents
 	p.Title = "Components"
+	sample, err := webcomponents.NewForm("/dev/components", p.CSRF, "Save link").
+		WithCancel("Cancel", "/dev/components").
+		From(values, errors, map[string][]webcomponents.Option{
+			"display": devDisplays(),
+			"catalog": append([]webcomponents.Option{{Value: "", Label: ""}}, devCatalogs()...),
+		})
+	if err != nil {
+		return domain.NewInternalError(err)
+	}
+	if len(errors) > 0 {
+		p.StatusCode = http.StatusUnprocessableEntity
+	}
 	p.Data = map[string]any{
 		"Sheets": []devSheet{
 			newDevSheet("Linkwy Light", "theme-light", "light"),
 			newDevSheet("Linkwy Dark", "theme-dark", "dark"),
 		},
+		"Form":   sample,
+		"Passed": passed,
 	}
 	if err := h.renderer.RenderPage(ctx, p); err != nil {
 		return domain.NewInternalError(err)
 	}
 	return nil
+}
+
+// Suggest answers a sample autocomplete: the tags that hold what was typed, as the options alone.
+func (h *Dev) Suggest(ctx echo.Context) error {
+	typed := ""
+	for _, values := range ctx.QueryParams() {
+		if len(values) > 0 && strings.TrimSpace(values[0]) != "" {
+			typed = strings.ToLower(strings.TrimSpace(values[0]))
+		}
+	}
+	var matches []webcomponents.Option
+	for _, tag := range []string{"article", "book", "design", "go", "htmx", "later", "recipe", "reference", "tool", "video"} {
+		if typed != "" && strings.Contains(tag, typed) {
+			matches = append(matches, webcomponents.Option{Value: tag, Label: tag})
+		}
+	}
+	if err := h.renderer.RenderPart(ctx, "autocomplete-options", matches); err != nil {
+		return domain.NewInternalError(err)
+	}
+	return nil
+}
+
+// devDisplays returns the library's three ways to show its items.
+func devDisplays() []webcomponents.Option {
+	return []webcomponents.Option{
+		{Value: "headlines", Label: "Headlines"},
+		{Value: "list", Label: "List"},
+		{Value: "cards", Label: "Cards"},
+	}
+}
+
+// devCatalogs returns catalogs enough to need a search: more than fifteen.
+func devCatalogs() []webcomponents.Option {
+	names := []string{
+		"Accounts", "Articles", "Books", "Cooking", "Design", "Films", "Finance", "Games", "Go", "Health", "Home",
+		"Music", "News", "Photography", "Reading", "Reference", "Shopping", "Travel", "Videos", "Work",
+	}
+	catalogs := make([]webcomponents.Option, 0, len(names))
+	for _, name := range names {
+		catalogs = append(catalogs, webcomponents.Option{Value: strings.ToLower(name), Label: name})
+	}
+	return catalogs
 }
 
 // newDevSheet builds one mode's sheet. The mode ends every field's name, so that no two controls of the page
@@ -174,6 +270,17 @@ func newDevSheet(title, scope, mode string) devSheet {
 			{"A choice made", newDevSelect(webcomponents.NewField(name("display"), "Display").WithValue("list").WithWidth(webcomponents.FieldMedium))},
 			{"Disabled", newDevSelect(webcomponents.NewField(name("display-fixed"), "Display").WithValue("cards").WithWidth(webcomponents.FieldMedium).WithDisabled())},
 		},
+		Comboboxes: []devSample{
+			{"A choice made: type to search", webcomponents.NewCombobox(webcomponents.NewField(name("catalog"), "Catalog").WithValue("reading").WithWidth(webcomponents.FieldMedium), devCatalogs()...)},
+			{"Optional and in error", webcomponents.NewCombobox(webcomponents.NewField(name("parent"), "Parent catalog").AsOptional().WithWidth(webcomponents.FieldMedium).WithError("A catalog cannot stand inside itself. Choose another."), devCatalogs()...)},
+		},
+		Autocompletes: []devSample{
+			{"Suggestions as the user types", webcomponents.NewAutocomplete(webcomponents.NewField(name("tag"), "Tag").AsOptional().WithWidth(webcomponents.FieldMedium).WithHelp("Type a letter: the tags you have are offered."), devSuggestPath)},
+		},
+		FileUploads: []devSample{
+			{"At rest", webcomponents.NewFileUpload(webcomponents.NewField(name("archive"), "Linkwy archive").WithHelp("The .zip file an export wrote."), ".zip")},
+			{"In error", webcomponents.NewFileUpload(webcomponents.NewField(name("pack"), "Icon pack").WithError("The file is larger than 5 MB. Choose a smaller pack."), ".zip")},
+		},
 		Checkboxes: []devSample{
 			{"Empty", webcomponents.NewCheckbox(name("tags"), "Copy the tags")},
 			{"Ticked, with help", webcomponents.NewCheckbox(name("notes"), "Include notes").WithChecked().WithHelp("Each note is written as a Markdown file.")},
@@ -190,9 +297,5 @@ func newDevSheet(title, scope, mode string) devSheet {
 
 // newDevSelect returns the sheet's select: the library's three ways to show its items, around the field.
 func newDevSelect(field *webcomponents.Field) *webcomponents.Select {
-	return webcomponents.NewSelect(field,
-		webcomponents.Option{Value: "headlines", Label: "Headlines"},
-		webcomponents.Option{Value: "list", Label: "List"},
-		webcomponents.Option{Value: "cards", Label: "Cards"},
-	)
+	return webcomponents.NewSelect(field, devDisplays()...)
 }

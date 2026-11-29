@@ -1,0 +1,22 @@
+{{- /* components/combobox — a field with one choice of a long list, searched as the user types. Printed from webcomponents.Combobox as a select, which works with no script; static/js/choice.js puts the search over it. */ -}}
+{{ define "combobox" -}}
+<div class="lw-field lw-combobox" data-combobox{{ if .Width }} data-size="{{ .Width }}"{{ end }}>
+  {{ template "field-label" . }}
+  <div data-part="choice">
+    <select data-part="control" id="{{ .ID }}" name="{{ .Name }}"{{ template "field-state" . }}>
+      {{- $chosen := .Value }}
+      {{- if .Optional }}
+      <option value=""></option>
+      {{- end }}
+      {{- range .Options }}
+      <option value="{{ .Value }}"{{ if eq .Value $chosen }} selected{{ end }}>{{ .Label }}</option>
+      {{- end }}
+    </select>
+    <input data-part="search" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="{{ .ListID }}" autocomplete="off" hidden>
+    <span data-part="icon">{{ icon "dropdown-arrow" "sm" }}</span>
+    <ul data-part="list" role="listbox" id="{{ .ListID }}" aria-label="{{ .Label }}" hidden></ul>
+    <p data-part="empty" hidden>{{ .Empty }}</p>
+  </div>
+  {{ template "field-error" . }}
+</div>
+{{- end }}

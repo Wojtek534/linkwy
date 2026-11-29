@@ -11,11 +11,22 @@
     {{ template "dev-samples" (dict "Title" "Field" "Component" "field" "Samples" .Fields) }}
     {{ template "dev-samples" (dict "Title" "Text area" "Component" "textarea" "Samples" .TextAreas) }}
     {{ template "dev-samples" (dict "Title" "Select" "Component" "select" "Samples" .Selects) }}
+    {{ template "dev-samples" (dict "Title" "Combobox" "Component" "combobox" "Samples" .Comboboxes) }}
+    {{ template "dev-samples" (dict "Title" "Autocomplete" "Component" "autocomplete" "Samples" .Autocompletes) }}
+    {{ template "dev-samples" (dict "Title" "File upload" "Component" "fileupload" "Samples" .FileUploads) }}
     {{ template "dev-samples" (dict "Title" "Checkbox" "Component" "checkbox" "Samples" .Checkboxes) }}
     {{ template "dev-samples" (dict "Title" "Switch" "Component" "switch" "Samples" .Switches) }}
   </section>
   {{- end }}
 </div>
+<section class="flex flex-col gap-4" data-form-sample>
+  <h2>Form</h2>
+  <p>One field of each control, built from a struct. Send it empty: what is missing is said beside each field and listed at the top, and the first of them takes the focus. Nothing is stored.</p>
+  {{- if .Data.Passed }}
+  <p role="status">Every field passed.</p>
+  {{- end }}
+  {{ template "form" .Data.Form }}
+</section>
 {{- end }}
 
 {{- /* One component's samples, each over the words that say its state. */ -}}
@@ -31,6 +42,9 @@
       {{- else if eq $component "field" }}{{ template "field" .Component }}
       {{- else if eq $component "textarea" }}{{ template "textarea" .Component }}
       {{- else if eq $component "select" }}{{ template "select" .Component }}
+      {{- else if eq $component "combobox" }}{{ template "combobox" .Component }}
+      {{- else if eq $component "autocomplete" }}{{ template "autocomplete" .Component }}
+      {{- else if eq $component "fileupload" }}{{ template "fileupload" .Component }}
       {{- else if eq $component "checkbox" }}{{ template "checkbox" .Component }}
       {{- else if eq $component "switch" }}{{ template "switch" .Component }}
       {{- end -}}

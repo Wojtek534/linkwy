@@ -1,0 +1,11 @@
+{{- /* components/fileupload — a field that takes a file from the user's computer. Printed from webcomponents.FileUpload, in the field's frame. */ -}}
+{{ define "fileupload" -}}
+<div class="lw-field lw-fileupload"{{ if .Width }} data-size="{{ .Width }}"{{ end }}>
+  {{ template "field-label" . }}
+  <input data-part="control" type="file" id="{{ .ID }}" name="{{ .Name }}"
+    {{- if .Accept }} accept="{{ .Accept }}"{{ end }}
+    {{- if .Multiple }} multiple{{ end }}
+    {{- template "field-state" . }}>
+  {{ template "field-error" . }}
+</div>
+{{- end }}

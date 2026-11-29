@@ -46,5 +46,5 @@ func TestCheckbox_WithValue_GivesEachBoxOfANameItsOwnID(t *testing.T) {
 	assert.Equal(t, "field-color-red", red.ID)
 	assert.Equal(t, "field-color-blue", blue.ID)
 	assert.Equal(t, "field-color-red-error", red.ErrorID())
-	assert.Equal(t, "on", NewCheckbox("agree", "I agree").Value)
+	assert.Equal(t, "true", NewCheckbox("agree", "I agree").Value)
 }

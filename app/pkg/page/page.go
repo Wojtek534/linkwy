@@ -40,6 +40,8 @@ type Page struct {
 	RequestID string
 	// Nonce is what a script element must carry to run under the page's content security policy.
 	Nonce string
+	// CSRF is the request's forgery token, which every form of the page sends back.
+	CSRF string
 	// IsHTMX says the request came from htmx, which wants the content alone, without its layout.
 	IsHTMX bool
 }
@@ -53,6 +55,7 @@ func New(ctx echo.Context) Page {
 		User:       contextx.User(ctx),
 		RequestID:  contextx.RequestID(ctx),
 		Nonce:      contextx.Nonce(ctx),
+		CSRF:       contextx.CSRFToken(ctx),
 		IsHTMX:     ctx.Request().Header.Get(headerHTMX) == "true",
 	}
 }

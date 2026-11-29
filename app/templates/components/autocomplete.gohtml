@@ -1,0 +1,20 @@
+{{- /* components/autocomplete — a text field that offers what the program already knows as the user types. Printed from webcomponents.Autocomplete; htmx fetches the options and static/js/choice.js lets one be taken. Without a script it is a text field. */ -}}
+{{ define "autocomplete" -}}
+<div class="lw-field lw-autocomplete" data-autocomplete{{ if .Width }} data-size="{{ .Width }}"{{ end }}>
+  {{ template "field-label" . }}
+  <div data-part="choice">
+    <input data-part="control" type="text" id="{{ .ID }}" name="{{ .Name }}" value="{{ .Value }}" autocomplete="off"
+      role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="{{ .ListID }}"
+      hx-get="{{ .Source }}" hx-trigger="input changed delay:250ms" hx-target="#{{ .ListID }}" hx-swap="innerHTML"
+      {{- if .Placeholder }} placeholder="{{ .Placeholder }}"{{ end }}
+      {{- template "field-state" . }}>
+    <ul data-part="list" role="listbox" id="{{ .ListID }}" aria-label="{{ .Label }}" hidden></ul>
+  </div>
+  {{ template "field-error" . }}
+</div>
+{{- end }}
+
+{{- /* The options an autocomplete's source answers with: a list of webcomponents.Option. */ -}}
+{{ define "autocomplete-options" -}}
+{{- range . }}<li role="option" data-value="{{ .Value }}">{{ .Label }}</li>{{ end }}
+{{- end }}

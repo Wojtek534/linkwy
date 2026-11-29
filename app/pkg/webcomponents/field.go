@@ -49,6 +49,9 @@ type Field struct {
 	Error string
 	// Disabled says the field cannot be changed here.
 	Disabled bool
+	// Autofocus puts the focus on the field when the page opens: on the first field in error of a form that
+	// came back.
+	Autofocus bool
 }
 
 // NewField returns a required text field.
