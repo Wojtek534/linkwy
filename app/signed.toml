@@ -470,3 +470,17 @@ sha256 = "c340ce8ffaaf56218841441c89088a943ee12d0f92a36757bb9ce745211d9d76"
 date = "2026-11-29"
 by = "Claude Fable 5.2"
 why = "Foundation step 7, third group: imports the stylesheets of the thirteen components that give a page its structure"
+
+[[signed]]
+path = "styles/app.css"
+sha256 = "5c71f07becf7c10fcbadc03b2e4050505ed3049b2fb50bf3ee32ef7b3b6a057d"
+date = "2026-11-29"
+by = "Claude Opus 5.5"
+why = "Foundation step 7, third group: imports the stylesheets of the seven list components — row, library, pane, picker, sortable, tag row, rules list"
+
+[[signed]]
+path = "styles/app.css"
+sha256 = "bec501899719a24d99d8fda7a5606edce3aab70958e8b406168b306fd1275e3c"
+date = "2026-11-29"
+by = "Claude Opus 5.5"
+why = "Foundation step 7, third group: imports the stylesheets of the six shell components — sidebar, bottom bar, palette, mode, clipboard, colour picker"

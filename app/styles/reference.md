@@ -453,6 +453,140 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 | `--loading-surface` | `var(--color-surface-active)` — `#e7e8f4` |
 | `--loading-row-height` | `var(--control-height)` — `2.25rem` |
 
+## Variables of `styles/components/row.css`
+
+| Variable | Value |
+|---|---|
+| `--row-line` | `var(--color-line)` — `#e7e8f4` |
+| `--row-name` | `var(--color-accent)` — `#147187` |
+| `--row-content` | `var(--color-content-secondary)` — `#1f2937` |
+| `--row-muted` | `var(--color-content-muted)` — `#475569` |
+| `--row-surface-hover` | `var(--color-surface-hover)` — `#edeef7` |
+| `--row-surface-current` | `var(--color-surface-active)` — `#e7e8f4` |
+| `--row-marker` | `var(--color-accent)` — `#147187` |
+| `--row-radius` | `var(--radius-md)` — `0.4rem` |
+| `--row-height` | `3rem` |
+
+## Variables of `styles/components/library.css`
+
+| Variable | Value |
+|---|---|
+| `--library-line-head` | `var(--color-line-strong)` — `#e0e1f1` |
+| `--library-head` | `var(--color-content-secondary)` — `#1f2937` |
+| `--library-columns` | `1.75rem 1.5rem minmax(0, 1fr) 9.5rem 4.5rem` |
+| `--library-gap` | `var(--space-3)` — `0.75rem` |
+| `--library-card-width` | `15rem` |
+
+## Variables of `styles/components/pane.css`
+
+| Variable | Value |
+|---|---|
+| `--pane-width` | `21rem` |
+| `--pane-line` | `var(--color-line)` — `#e7e8f4` |
+| `--pane-content` | `var(--color-content)` — `#111827` |
+| `--pane-text` | `var(--color-content-secondary)` — `#1f2937` |
+| `--pane-muted` | `var(--color-content-muted)` — `#475569` |
+| `--pane-chip-line` | `var(--color-line-strong)` — `#e0e1f1` |
+| `--link-content` | `var(--color-accent)` — `#147187` |
+
+## Variables of `styles/components/picker.css`
+
+| Variable | Value |
+|---|---|
+| `--picker-width` | `18rem` |
+| `--picker-list-height` | `15rem` |
+| `--picker-content` | `var(--color-content)` — `#111827` |
+| `--picker-muted` | `var(--color-content-muted)` — `#475569` |
+| `--picker-line` | `var(--color-line)` — `#e7e8f4` |
+| `--picker-surface` | `var(--color-surface)` — `#fefefe` |
+
+## Variables of `styles/components/sortable.css`
+
+| Variable | Value |
+|---|---|
+| `--sortable-line` | `var(--color-line)` — `#e7e8f4` |
+| `--sortable-content` | `var(--color-content)` — `#111827` |
+| `--sortable-muted` | `var(--color-content-muted)` — `#475569` |
+| `--sortable-surface-drag` | `var(--color-surface-active)` — `#e7e8f4` |
+| `--sortable-height` | `3rem` |
+
+## Variables of `styles/components/tagrow.css`
+
+| Variable | Value |
+|---|---|
+| `--tagrow-name` | `var(--color-accent)` — `#147187` |
+| `--tagrow-muted` | `var(--color-content-muted)` — `#475569` |
+
+## Variables of `styles/components/ruleslist.css`
+
+| Variable | Value |
+|---|---|
+| `--ruleslist-gap` | `var(--space-4)` — `1rem` |
+| `--ruleslist-lead` | `var(--color-content-muted)` — `#475569` |
+
+## Variables of `styles/components/sidebar.css`
+
+| Variable | Value |
+|---|---|
+| `--sidebar-width` | `16rem` |
+| `--sidebar-width-folded` | `3.75rem` |
+| `--sidebar-surface` | `var(--color-surface-subtle)` — `#fcfcfe` |
+| `--sidebar-line` | `var(--color-line)` — `#e7e8f4` |
+| `--sidebar-content` | `var(--color-content-secondary)` — `#1f2937` |
+| `--sidebar-content-current` | `var(--color-content)` — `#111827` |
+| `--sidebar-muted` | `var(--color-content-muted)` — `#475569` |
+| `--sidebar-surface-hover` | `var(--color-surface-hover)` — `#edeef7` |
+| `--sidebar-surface-current` | `var(--color-surface-active)` — `#e7e8f4` |
+| `--sidebar-item-height` | `1.875rem` |
+| `--sidebar-radius` | `var(--radius-md)` — `0.4rem` |
+
+## Variables of `styles/components/bottombar.css`
+
+| Variable | Value |
+|---|---|
+| `--bottombar-height` | `5rem` |
+| `--bottombar-surface` | `var(--color-surface)` — `#fefefe` |
+| `--bottombar-line` | `var(--color-line)` — `#e7e8f4` |
+| `--bottombar-content` | `var(--color-content-muted)` — `#475569` |
+| `--bottombar-content-current` | `var(--color-content)` — `#111827` |
+
+## Variables of `styles/components/palette.css`
+
+| Variable | Value |
+|---|---|
+| `--palette-width` | `40rem` |
+| `--palette-surface` | `var(--color-surface-raised)` — `#fafafd` |
+| `--palette-line` | `var(--color-line)` — `#e7e8f4` |
+| `--palette-content` | `var(--color-content)` — `#111827` |
+| `--palette-muted` | `var(--color-content-muted)` — `#475569` |
+| `--palette-surface-selected` | `var(--color-surface-active)` — `#e7e8f4` |
+| `--palette-backdrop` | `rgb(3 7 18 / 0.5)` |
+
+## Variables of `styles/components/mode.css`
+
+| Variable | Value |
+|---|---|
+| `--mode-line` | `var(--color-line-strong)` — `#e0e1f1` |
+| `--mode-content` | `var(--color-content-secondary)` — `#1f2937` |
+| `--mode-content-checked` | `var(--color-content)` — `#111827` |
+| `--mode-surface-checked` | `var(--color-surface-active)` — `#e7e8f4` |
+| `--mode-radius` | `var(--radius-md)` — `0.4rem` |
+
+## Variables of `styles/components/clipboard.css`
+
+| Variable | Value |
+|---|---|
+| `--clipboard-value` | `var(--color-content)` — `#111827` |
+| `--clipboard-surface` | `var(--color-surface-inset)` — `#fdfdfe` |
+| `--clipboard-done` | `var(--color-success)` — `#006400` |
+
+## Variables of `styles/components/colorpicker.css`
+
+| Variable | Value |
+|---|---|
+| `--colorpicker-size` | `1.75rem` |
+| `--colorpicker-ring` | `var(--color-content)` — `#111827` |
+
 ## Hooks
 
 A hook is a class a component always carries; its variants, sizes and parts are attributes.
@@ -498,10 +632,30 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-keyvalue` | `data-part`: `row`, `key`, `note`, `value`; `data-variant`: `mono` | `styles/components/keyvalue.css` |
 | `.lw-emptystate` | `data-part`: `empty` | `styles/components/table.css` |
 | `.lw-icon` | `data-part`: `sort` | `styles/components/table.css` |
-| `.lw-table` | `data-align`: `end`; `data-part`: `hidden`, `empty`, `actions`, `sort`; `data-variant`: `mono`, `muted` | `styles/components/table.css` |
+| `.lw-table` | `data-align`: `end`; `data-part`: `hidden`, `empty`, `actions`, `sort`, `handle`; `data-variant`: `mono`, `muted` | `styles/components/table.css` |
 | `.lw-pagination` | `data-part`: `summary`, `steps` | `styles/components/pagination.css` |
 | `.lw-emptystate` | `data-part`: `icon`, `title`, `text`, `action`; `data-variant`: `failed` | `styles/components/emptystate.css` |
 | `.lw-loading` | `data-part`: `row`, `mark`, `line` | `styles/components/loading.css` |
+| `.lw-row` | `data-mode`: `list`, `cards`; `data-part`: `select`, `icon`, `text`, `name`, `description`, `meta`, `site`, `actions`, `pinned`, `hidden` | `styles/components/row.css` |
+| `.lw-library` | `data-mode`: `list`, `cards`; `data-part`: `head`, `select`, `site`, `rows` | `styles/components/library.css` |
+| `.lw-pagination` | — | `styles/components/library.css` |
+| `.lw-pane` | `data-part`: `head`, `item`, `icon`, `title`, `site`, `description`, `facts`, `fact`, `none`, `chip`, `mark`, `actions`, `delete` | `styles/components/pane.css` |
+| `.lw-picker` | `data-depth`: `1`, `2`, `3`, `4`; `data-part`: `title`, `filter`, `search`, `options`, `option`, `mark`, `nomatch`, `actions` | `styles/components/picker.css` |
+| `.lw-sortable` | `data-dragging`: —; `data-part`: `item`, `handle`, `icon`, `label`, `note`; `data-sortable-item`: — | `styles/components/sortable.css` |
+| `.lw-table` | `data-dragging`: —; `data-part`: `handle`; `data-sortable-item`: — | `styles/components/sortable.css` |
+| `.lw-tagrow` | `data-part`: `mark`, `text`, `name`, `description` | `styles/components/tagrow.css` |
+| `.lw-ruleslist` | `data-part`: `lead` | `styles/components/ruleslist.css` |
+| `.lw-icon` | `data-folded`: —; `data-part`: `twist`; `data-sidebar-fold`: — | `styles/components/sidebar.css` |
+| `.lw-link` | `data-folded`: —; `data-part`: `foot`, `foot-row` | `styles/components/sidebar.css` |
+| `.lw-mode` | `data-folded`: —; `data-part`: `head`, `foot-row` | `styles/components/sidebar.css` |
+| `.lw-sidebar` | `data-folded`: —; `data-part`: `head`, `brand`, `link`, `twist`, `new`, `search`, `more`, `shortcut`, `places`, `items`, `children`, `item`, `icon`, `label`, `count`, `title`, `section`, `opened`, `closed`, `foot`, `foot-row`, `space`, `admin`; `data-sidebar-fold`: — | `styles/components/sidebar.css` |
+| `.lw-bottombar` | `data-part`: `item`, `add` | `styles/components/bottombar.css` |
+| `.lw-dropdown` | `data-part`: `add` | `styles/components/bottombar.css` |
+| `.lw-palette` | `data-part`: `label`, `field`, `shortcut`, `results`, `hint`, `group`, `group-title`, `result`, `icon`, `name`, `meta` | `styles/components/palette.css` |
+| `.lw-mode` | `data-part`: `legend`, `label`, `option`; `data-size`: `compact` | `styles/components/mode.css` |
+| `.lw-clipboard` | `data-part`: `value`, `done` | `styles/components/clipboard.css` |
+| `.lw-colorpicker` | `data-part`: `legend`, `swatches`, `label`, `swatch`, `mark` | `styles/components/colorpicker.css` |
+| `.lw-icon` | `data-part`: `mark` | `styles/components/colorpicker.css` |
 
 ## Object colours
 

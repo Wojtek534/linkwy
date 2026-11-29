@@ -1,0 +1,146 @@
+/*
+ * styles/components/palette.css — the search palette: a window with the field that searches and the results the arrow keys walk.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-palette {
+  --palette-width: 40rem;
+  --palette-surface: var(--color-surface-raised);
+  --palette-line: var(--color-line);
+  --palette-content: var(--color-content);
+  --palette-muted: var(--color-content-muted);
+  --palette-surface-selected: var(--color-surface-active);
+  --palette-backdrop: rgb(3 7 18 / 0.5);
+
+  width: calc(100% - var(--space-8));
+  max-width: var(--palette-width);
+  margin: 12vh auto auto;
+  padding: 0;
+  border: 1px solid var(--palette-line);
+  border-radius: var(--radius-lg);
+  background-color: var(--palette-surface);
+  box-shadow: var(--shadow-lg);
+  color: var(--palette-content);
+}
+
+.lw-palette::backdrop {
+  background-color: var(--palette-backdrop);
+}
+
+.lw-palette [data-part="label"] {
+  display: block;
+  padding: var(--space-3) var(--space-4) 0;
+  color: var(--palette-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.lw-palette [data-part="field"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  border-bottom: 1px solid var(--palette-line);
+  color: var(--palette-muted);
+}
+
+.lw-palette [data-part="field"] input {
+  flex: 1;
+  min-width: 0;
+  height: var(--control-height);
+  background: transparent;
+  color: var(--palette-content);
+  font-size: var(--font-size-lg);
+  outline: none;
+}
+
+.lw-palette [data-part="field"]:focus-within {
+  box-shadow: inset 0 -2px 0 var(--color-focus);
+}
+
+.lw-palette [data-part="shortcut"] {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--palette-line);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+}
+
+.lw-palette [data-part="results"] {
+  max-height: 24rem;
+  padding: var(--space-2);
+  overflow-y: auto;
+}
+
+.lw-palette [data-part="hint"] {
+  padding: var(--space-4);
+  color: var(--palette-muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+.lw-palette [data-part="group"] + [data-part="group"] {
+  margin-top: var(--space-2);
+}
+
+.lw-palette [data-part="group-title"] {
+  padding: var(--space-1) var(--space-2);
+  color: var(--palette-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.lw-palette [data-part="result"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-height);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-md);
+  color: var(--palette-content);
+}
+
+.lw-palette [data-part="result"]:hover {
+  background-color: var(--color-surface-hover);
+}
+
+/* The result the arrow keys stand on, which Enter opens: its surface and a rule at its start. */
+.lw-palette [data-part="result"][aria-selected="true"] {
+  background-color: var(--palette-surface-selected);
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+
+.lw-palette [data-part="result"] [data-part="icon"] {
+  display: inline-flex;
+  color: var(--object-color, var(--palette-muted));
+}
+
+.lw-palette [data-part="name"] {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lw-palette [data-part="meta"] {
+  color: var(--palette-muted);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+@media (width < 48rem) {
+  .lw-palette {
+    width: 100%;
+    max-width: 100%;
+    margin-top: 0;
+    border-width: 0 0 1px;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+}
+
+/* The browser's own clearing cross is dropped: it takes a colour of its own, and Escape or the field's words clear it. */
+.lw-palette input[type="search"]::-webkit-search-cancel-button {
+  appearance: none;
+}

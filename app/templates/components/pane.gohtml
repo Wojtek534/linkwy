@@ -1,0 +1,53 @@
+{{- /* components/pane — one item opened beside the library: its name, site and description, what it belongs to, its facts and its actions, the one that deletes set apart. Printed from webcomponents.Pane; static/js/library.js closes it. */ -}}
+{{ define "pane" -}}
+<aside class="lw-pane" id="{{ .ID }}" data-pane-item aria-labelledby="{{ .TitleID }}">
+  <header data-part="head">
+    <span data-part="type">{{ .Type }}</span>
+    <button class="lw-button" data-variant="neutral" data-size="square" type="button" data-pane-close aria-label="Close details" title="Close details">
+      <span data-part="icon">{{ icon "close" "sm" }}</span>
+    </button>
+  </header>
+  <div data-part="item">
+    <span data-part="icon">
+      {{- if .Icon }}<img src="{{ .Icon }}" alt="" width="20" height="20">{{ else }}{{ icon .Drawing }}{{ end -}}
+    </span>
+    <div>
+      <h2 data-part="title" id="{{ .TitleID }}" tabindex="-1">{{ .Name }}</h2>
+      {{- if .SiteURL }}
+      <a class="lw-link" data-part="site" href="{{ .SiteURL }}" target="_blank" rel="noopener noreferrer"><span data-part="label">{{ .Site }}</span><span data-part="icon">{{ icon "external" "sm" }}</span></a>
+      {{- end }}
+    </div>
+  </div>
+  {{- if .Description }}
+  <p data-part="description">{{ .Description }}</p>
+  {{- end }}
+  <dl data-part="facts">
+    {{- range .Relations }}
+    <div data-part="fact">
+      <dt>{{ .Label }}</dt>
+      <dd>
+        {{- range .Chips }}<a data-part="chip" href="{{ .Href }}"{{ if .Color }} data-color="{{ .Color }}"{{ end }}><span data-part="mark"></span><span>{{ .Label }}</span></a>{{ else }}<span data-part="none">None</span>{{ end }}
+        {{- if .Add }}{{ template "dropdown" .Add }}{{ end -}}
+      </dd>
+    </div>
+    {{- end }}
+    {{- range .Facts }}
+    <div data-part="fact">
+      <dt>{{ .Key }}</dt>
+      <dd>{{ .Value }}</dd>
+    </div>
+    {{- end }}
+  </dl>
+  <div data-part="actions">
+    {{- if .PinAction }}
+    <form method="post" action="{{ .PinAction }}"><input type="hidden" name="_csrf" value="{{ .CSRF }}">{{ template "button" .Pin }}</form>
+    {{- end }}
+    {{ template "link" .Page }}
+    {{- if .Edit }}{{ template "link" .Edit }}{{ end }}
+    {{- if .More }}{{ template "dropdown" .More }}{{ end }}
+    {{- if .Delete }}
+    <form data-part="delete" method="post" action="{{ .DeleteAction }}"><input type="hidden" name="_csrf" value="{{ .CSRF }}">{{ template "button" .Delete }}</form>
+    {{- end }}
+  </div>
+</aside>
+{{- end }}

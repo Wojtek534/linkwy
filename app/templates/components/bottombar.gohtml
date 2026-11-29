@@ -1,0 +1,12 @@
+{{- /* components/bottombar — the bar at the foot of a phone's screen: two places, Add, two places. Printed from webcomponents.BottomBar; the layout shows it below 768 px. */ -}}
+{{ define "bottombar" -}}
+<nav class="lw-bottombar" aria-label="{{ .Label }}">
+  {{- range .Start }}{{ template "bottombar-item" . }}{{ end }}
+  <span data-part="add">{{ template "dropdown" .Add }}</span>
+  {{- range .End }}{{ template "bottombar-item" . }}{{ end }}
+</nav>
+{{- end }}
+
+{{ define "bottombar-item" -}}
+<a data-part="item" href="{{ .Href }}"{{ if .Current }} aria-current="page"{{ end }}>{{ icon .Icon }}<span data-part="label">{{ .Label }}</span></a>
+{{- end }}

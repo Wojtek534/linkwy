@@ -1,0 +1,32 @@
+/*
+ * styles/components/clipboard.css — the clipboard: a value, shown where it should be, the button that copies it, and the word that it did.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-clipboard {
+  --clipboard-value: var(--color-content);
+  --clipboard-surface: var(--color-surface-inset);
+  --clipboard-done: var(--color-success);
+
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.lw-clipboard [data-part="value"] {
+  max-width: 100%;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background-color: var(--clipboard-surface);
+  color: var(--clipboard-value);
+  font-family: var(--font-monospace);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.lw-clipboard [data-part="done"] {
+  color: var(--clipboard-done);
+  font-size: var(--font-size-sm);
+}

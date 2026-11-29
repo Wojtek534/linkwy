@@ -5,6 +5,9 @@
     <caption>{{ .Caption }}</caption>
     <thead>
       <tr>
+        {{- if .Order }}
+        <th scope="col" data-part="handle"><span data-part="hidden">Order</span></th>
+        {{- end }}
         {{- range .Columns }}
         <th scope="col"{{ if .Numeric }} data-align="end"{{ end }}{{ if .Actions }} data-part="actions"{{ end }}{{ if .Sort }} aria-sort="{{ .Sort }}"{{ end }}>
           {{- if .Actions }}<span data-part="hidden">{{ .Label }}</span>
@@ -15,10 +18,14 @@
         {{- end }}
       </tr>
     </thead>
-    <tbody>
+    <tbody{{ if .Order }} data-sortable="{{ .Order.ID }}"{{ end }}>
       {{- $columns := .Columns }}
+      {{- $order := .Order }}
       {{- range .Rows }}
-      <tr>
+      <tr{{ if $order }} data-sortable-item data-id="{{ .ID }}"{{ end }}>
+        {{- if $order }}
+        <td data-part="handle"><span title="Drag to move">{{ icon "sortable" "sm" }}</span></td>
+        {{- end }}
         {{- range $index, $cell := .Cells }}
         {{- $column := index $columns $index }}
         {{- if $index }}
@@ -31,12 +38,15 @@
       {{- else }}
       {{- if .Empty }}
       <tr data-part="empty">
-        <td colspan="{{ len .Columns }}">{{ template "emptystate" .Empty }}</td>
+        <td colspan="{{ .Span }}">{{ template "emptystate" .Empty }}</td>
       </tr>
       {{- end }}
       {{- end }}
     </tbody>
   </table>
+  {{- if .Order }}
+  {{ template "sortable-order" (dict "ID" .Order.ID "Action" .Order.Action "CSRF" .Order.CSRF) }}
+  {{- end }}
 </div>
 {{- end }}
 

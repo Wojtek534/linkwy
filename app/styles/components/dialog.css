@@ -53,7 +53,7 @@
 }
 
 /* At phone width a dialog takes the full width, and stands at the screen's foot, under the thumb. */
-@media (width < 40rem) {
+@media (width < 48rem) {
   .lw-dialog {
     width: 100%;
     max-width: 100%;

@@ -8,6 +8,8 @@ type Dropdown struct {
 	Trigger *Button
 	// Menu is the list that hangs from the trigger.
 	Menu *Menu
+	// Picker hangs from the trigger in the menu's place: an Add to… picker.
+	Picker *Picker
 	// AlignEnd hangs the menu from the trigger's end, for a dropdown at the end of a row.
 	AlignEnd bool
 }
@@ -15,6 +17,11 @@ type Dropdown struct {
 // NewDropdown returns a dropdown whose trigger opens the menu.
 func NewDropdown(trigger *Button, menu *Menu) *Dropdown {
 	return &Dropdown{Trigger: trigger, Menu: menu}
+}
+
+// NewPickerDropdown returns a dropdown whose trigger opens a picker.
+func NewPickerDropdown(trigger *Button, picker *Picker) *Dropdown {
+	return &Dropdown{Trigger: trigger, Picker: picker}
 }
 
 // WithAlignEnd hangs the menu from the trigger's end.

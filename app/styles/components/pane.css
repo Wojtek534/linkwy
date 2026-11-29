@@ -1,0 +1,160 @@
+/*
+ * styles/components/pane.css — the detail pane: one item opened beside the library, its facts and its actions.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-pane {
+  --pane-width: 21rem;
+  --pane-line: var(--color-line);
+  --pane-content: var(--color-content);
+  --pane-text: var(--color-content-secondary);
+  --pane-muted: var(--color-content-muted);
+  --pane-chip-line: var(--color-line-strong);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: var(--pane-width);
+  color: var(--pane-text);
+  font-size: var(--font-size-sm);
+}
+
+.lw-pane [data-part="head"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--pane-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.lw-pane [data-part="item"] {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.lw-pane [data-part="item"] > [data-part="icon"] {
+  display: inline-flex;
+  padding-top: 0.25rem;
+  color: var(--pane-muted);
+}
+
+.lw-pane [data-part="item"] img {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  border-radius: var(--radius-sm);
+}
+
+.lw-pane [data-part="title"] {
+  color: var(--pane-content);
+  font-size: var(--font-size-xl);
+  overflow-wrap: anywhere;
+}
+
+.lw-pane [data-part="title"]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* The site is the link that leaves Linkwy: it takes the accent, under the title. */
+.lw-pane [data-part="site"] {
+  --link-content: var(--color-accent);
+
+  margin-top: var(--space-1);
+  font-weight: var(--font-weight-regular);
+}
+
+.lw-pane [data-part="description"] {
+  color: var(--pane-text);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-text);
+  overflow-wrap: anywhere;
+}
+
+.lw-pane [data-part="facts"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.lw-pane [data-part="fact"] {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.lw-pane dt {
+  color: var(--pane-muted);
+}
+
+.lw-pane dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.lw-pane [data-part="none"] {
+  color: var(--pane-muted);
+}
+
+/* A catalog, a tag or a workpod the item belongs to: a pill with its colour's mark, leading to it. */
+.lw-pane [data-part="chip"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 1.5rem;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--pane-chip-line);
+  border-radius: var(--radius-full);
+  color: var(--pane-text);
+  font-size: var(--font-size-xs);
+}
+
+.lw-pane [data-part="chip"]:hover {
+  color: var(--pane-content);
+  text-decoration: underline;
+}
+
+.lw-pane [data-part="chip"]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.lw-pane [data-part="chip"] [data-part="mark"] {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background-color: var(--object-color, var(--pane-muted));
+}
+
+.lw-pane [data-part="actions"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--pane-line);
+}
+
+/* The action that deletes is set apart: it stands at the row's end, away from the rest. */
+.lw-pane [data-part="delete"] {
+  margin-left: auto;
+}
+
+/* At phone width the pane takes the width, and each fact's value stands under its name. */
+@media (width < 48rem) {
+  .lw-pane {
+    max-width: none;
+    font-size: var(--font-size-base);
+  }
+
+  .lw-pane [data-part="fact"] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+}

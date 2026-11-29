@@ -1,0 +1,20 @@
+/*
+ * styles/components/ruleslist.css — the rules list: what a catalog's or a tag's rules do, the form that adds one, and the table of them.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-ruleslist {
+  --ruleslist-gap: var(--space-4);
+  --ruleslist-lead: var(--color-content-muted);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruleslist-gap);
+}
+
+.lw-ruleslist [data-part="lead"] {
+  max-width: 80ch;
+  color: var(--ruleslist-lead);
+  font-size: var(--font-size-sm);
+}

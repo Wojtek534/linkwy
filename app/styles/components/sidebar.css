@@ -1,0 +1,310 @@
+/*
+ * styles/components/sidebar.css — the sidebar: the app's column of places, or the admin area's, folded to its icons on demand.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-sidebar {
+  --sidebar-width: 16rem;
+  --sidebar-width-folded: 3.75rem;
+  --sidebar-surface: var(--color-surface-subtle);
+  --sidebar-line: var(--color-line);
+  --sidebar-content: var(--color-content-secondary);
+  --sidebar-content-current: var(--color-content);
+  --sidebar-muted: var(--color-content-muted);
+  --sidebar-surface-hover: var(--color-surface-hover);
+  --sidebar-surface-current: var(--color-surface-active);
+  --sidebar-item-height: 1.875rem;
+  --sidebar-radius: var(--radius-md);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: var(--sidebar-width);
+  padding: var(--space-4) var(--space-3);
+  border-right: 1px solid var(--sidebar-line);
+  background-color: var(--sidebar-surface);
+  color: var(--sidebar-content);
+  font-size: var(--font-size-sm);
+}
+
+.lw-sidebar [data-part="head"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2) var(--space-3);
+}
+
+.lw-sidebar [data-part="brand"] {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  border-radius: var(--radius-sm);
+  color: var(--sidebar-content-current);
+  font-family: var(--font-interface);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.lw-sidebar [data-part="brand"]:focus-visible,
+.lw-sidebar [data-part="link"]:focus-visible,
+.lw-sidebar [data-part="twist"]:focus-visible,
+.lw-sidebar [data-part="new"]:focus-visible,
+.lw-sidebar [data-part="search"]:focus-visible,
+.lw-sidebar [data-part="more"] > summary:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+/* The search is a field's look on a button: it opens the palette. */
+.lw-sidebar [data-part="search"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 2rem;
+  margin-bottom: var(--space-2);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--sidebar-radius);
+  background-color: var(--color-surface);
+  color: var(--sidebar-muted);
+  cursor: pointer;
+}
+
+.lw-sidebar [data-part="shortcut"] {
+  margin-left: auto;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--sidebar-line);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+}
+
+.lw-sidebar [data-part="places"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.lw-sidebar [data-part="items"],
+.lw-sidebar [data-part="children"] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.lw-sidebar [data-part="children"] {
+  padding-left: var(--space-4);
+}
+
+.lw-sidebar [data-part="item"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.lw-sidebar [data-part="link"] {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  height: var(--sidebar-item-height);
+  padding: 0 var(--space-2);
+  border-radius: var(--sidebar-radius);
+  color: var(--sidebar-content);
+  white-space: nowrap;
+  transition: background-color var(--duration-state) ease-out;
+}
+
+.lw-sidebar [data-part="link"]:hover {
+  background-color: var(--sidebar-surface-hover);
+}
+
+/* The open page's place: its surface, its weight and its colour say so. */
+.lw-sidebar [data-part="link"][aria-current="page"] {
+  background-color: var(--sidebar-surface-current);
+  color: var(--sidebar-content-current);
+  font-weight: var(--font-weight-semibold);
+}
+
+.lw-sidebar [data-part="link"] [data-part="icon"] {
+  display: inline-flex;
+  flex: none;
+  width: var(--icon-size-sm);
+  color: var(--object-color, var(--sidebar-muted));
+}
+
+.lw-sidebar [data-part="link"] [data-part="label"] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lw-sidebar [data-part="count"] {
+  margin-left: auto;
+  color: var(--sidebar-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The control that opens a level, or its room where a place has no children. */
+.lw-sidebar [data-part="twist"] {
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  width: 1.125rem;
+  border-radius: var(--radius-sm);
+  color: var(--sidebar-muted);
+  cursor: pointer;
+}
+
+.lw-sidebar button[data-part="twist"] .lw-icon {
+  transform: rotate(-90deg);
+  transition: transform var(--duration-state) ease-out;
+}
+
+.lw-sidebar button[data-part="twist"][aria-expanded="true"] .lw-icon {
+  transform: none;
+}
+
+.lw-sidebar [data-part="title"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 1.5rem;
+  margin: 0 var(--space-2) var(--space-1);
+  color: var(--sidebar-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The + beside a title shows under the pointer and to the keyboard; on a touch screen it always shows. */
+.lw-sidebar [data-part="new"] {
+  display: inline-flex;
+  border-radius: var(--radius-sm);
+  color: var(--sidebar-muted);
+  opacity: 0;
+}
+
+.lw-sidebar [data-part="section"]:hover [data-part="new"],
+.lw-sidebar [data-part="new"]:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .lw-sidebar [data-part="new"] {
+    opacity: 1;
+  }
+}
+
+.lw-sidebar [data-part="more"] > summary {
+  width: fit-content;
+  margin: var(--space-1) var(--space-2) 0 var(--space-8);
+  border-radius: var(--radius-sm);
+  color: var(--sidebar-muted);
+  font-size: var(--font-size-xs);
+  text-decoration: underline;
+  list-style: none;
+  cursor: pointer;
+}
+
+.lw-sidebar [data-part="more"] > summary::-webkit-details-marker {
+  display: none;
+}
+
+.lw-sidebar [data-part="more"] [data-part="opened"],
+.lw-sidebar [data-part="more"][open] [data-part="closed"] {
+  display: none;
+}
+
+.lw-sidebar [data-part="more"][open] [data-part="opened"] {
+  display: inline;
+}
+
+.lw-sidebar [data-part="more"][open] > summary {
+  margin-bottom: var(--space-1);
+}
+
+/* The foot: the settings and the user's menu, then the mode and the control that folds the sidebar. */
+.lw-sidebar [data-part="foot"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--sidebar-line);
+}
+
+.lw-sidebar [data-part="foot-row"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.lw-sidebar [data-part="foot"] > .lw-link {
+  font-weight: var(--font-weight-regular);
+}
+
+.lw-sidebar [data-part="space"] {
+  flex: 1;
+}
+
+/* Folded: the icons alone, each place named by its tooltip and to a screen reader. */
+.lw-sidebar[data-folded] {
+  width: var(--sidebar-width-folded);
+  padding-right: var(--space-2);
+  padding-left: var(--space-2);
+}
+
+.lw-sidebar[data-folded] [data-part="label"],
+.lw-sidebar[data-folded] [data-part="count"],
+.lw-sidebar[data-folded] [data-part="shortcut"],
+.lw-sidebar[data-folded] [data-part="title"] > span,
+.lw-sidebar[data-folded] [data-part="admin"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lw-sidebar[data-folded] [data-part="head"],
+.lw-sidebar[data-folded] [data-part="foot-row"],
+.lw-sidebar[data-folded] .lw-mode {
+  flex-direction: column;
+  padding-right: 0;
+  padding-left: 0;
+}
+
+.lw-sidebar[data-folded] [data-part="foot"] > [data-part="foot-row"] > .lw-link {
+  justify-content: center;
+}
+
+.lw-sidebar[data-folded] [data-part="twist"],
+.lw-sidebar[data-folded] [data-part="children"],
+.lw-sidebar[data-folded] [data-part="more"],
+.lw-sidebar[data-folded] [data-part="new"],
+.lw-sidebar[data-folded] [data-part="space"] {
+  display: none;
+}
+
+.lw-sidebar[data-folded] [data-part="link"],
+.lw-sidebar[data-folded] [data-part="search"] {
+  justify-content: center;
+  padding: 0;
+}
+
+.lw-sidebar[data-folded] [data-part="title"] {
+  min-height: 0;
+  border-top: 1px solid var(--sidebar-line);
+}
+
+.lw-sidebar[data-folded] [data-sidebar-fold] .lw-icon {
+  transform: scaleX(-1);
+}

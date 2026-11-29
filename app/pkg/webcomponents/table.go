@@ -35,9 +35,21 @@ type TableCell struct {
 	Part *Part
 }
 
-// TableRow is one row, a cell for each column. Its first cell names the row.
+// TableRow is one row, a cell for each column. Its first cell names the row. A row of a table in a drag
+// order carries the id of the thing it shows.
 type TableRow struct {
+	ID    string
 	Cells []TableCell
+}
+
+// TableOrder makes a table's rows a drag order: each row has a handle, and a new order is sent to Action.
+type TableOrder struct {
+	// ID is the id of the form a new order is sent with.
+	ID string
+	// Action is where the order is sent, by POST, as the rows' ids in their order.
+	Action string
+	// CSRF is the request's forgery token, which the order sends back.
+	CSRF string
 }
 
 // Table shows records that are compared down their columns, in Settings and the admin area: the library's
@@ -51,6 +63,8 @@ type Table struct {
 	Rows []TableRow
 	// Empty is what the table says with no row.
 	Empty *EmptyState
+	// Order makes the rows a drag order, where they are one.
+	Order *TableOrder
 }
 
 // NewTable returns an empty table under its name.
@@ -90,6 +104,26 @@ func (c *Table) WithSort(href, direction string) *Table {
 func (c *Table) AddRow(cells ...TableCell) *Table {
 	c.Rows = append(c.Rows, TableRow{Cells: cells})
 	return c
+}
+
+// WithOrder makes the rows a drag order, sent to the action by the form of that id.
+func (c *Table) WithOrder(id, action, csrf string) *Table {
+	c.Order = &TableOrder{ID: id, Action: action, CSRF: csrf}
+	return c
+}
+
+// AddSortableRow adds a record of a drag order: the id of the thing it shows, then a cell for each column.
+func (c *Table) AddSortableRow(id string, cells ...TableCell) *Table {
+	c.Rows = append(c.Rows, TableRow{ID: id, Cells: cells})
+	return c
+}
+
+// Span returns how many columns the table prints, the handle's among them.
+func (c *Table) Span() int {
+	if c.Order != nil {
+		return len(c.Columns) + 1
+	}
+	return len(c.Columns)
 }
 
 // WithEmpty sets what the table says with no row.

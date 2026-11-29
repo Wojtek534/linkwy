@@ -1,0 +1,75 @@
+/*
+ * styles/components/colorpicker.css — the colour picker: the palette's thirteen colours as swatches, the chosen one ringed and ticked.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-colorpicker {
+  --colorpicker-size: 1.75rem;
+  --colorpicker-ring: var(--color-content);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.lw-colorpicker [data-part="legend"] {
+  margin-bottom: var(--space-2);
+  color: var(--color-content);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.lw-colorpicker [data-part="swatches"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.lw-colorpicker input,
+.lw-colorpicker [data-part="label"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lw-colorpicker [data-part="swatch"] {
+  cursor: pointer;
+}
+
+.lw-colorpicker [data-part="mark"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--colorpicker-size);
+  height: var(--colorpicker-size);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-full);
+  background-color: var(--object-color);
+}
+
+/* The tick stands on a disc of the surface, so it reads on the lightest colour and the darkest alike. */
+.lw-colorpicker [data-part="mark"] .lw-icon {
+  padding: 0.125rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  color: var(--color-content);
+  visibility: hidden;
+}
+
+/* The chosen colour: a ring around it and a tick in it, so that its colour is not its only sign. */
+.lw-colorpicker input:checked + [data-part="mark"] {
+  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--colorpicker-ring);
+}
+
+.lw-colorpicker input:checked + [data-part="mark"] .lw-icon {
+  visibility: visible;
+}
+
+.lw-colorpicker input:focus-visible + [data-part="mark"] {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
+}

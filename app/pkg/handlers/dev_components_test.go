@@ -36,118 +36,32 @@ func TestDev_ComponentsPrintsEveryComponentInEveryState(t *testing.T) {
 		ids[id] = true
 	})
 
-	// What each mode's sheet must show: a selector, and how many times it stands there.
-	want := []struct {
-		name     string
-		selector string
-		count    int
-	}{
-		{"a button of each kind and state, with a dialog's and a block's", "button.lw-button", 21},
-		{"the neutral buttons", `button.lw-button[data-variant="neutral"]`, 14},
-		{"the accent buttons, a dialog's action and an empty block's with them", `button.lw-button[data-variant="accent"]`, 4},
-		{"the danger buttons", `button.lw-button[data-variant="danger"]`, 3},
-		{"the busy buttons", `.lw-button[aria-busy="true"]`, 2},
-		{"the disabled button", ".lw-button[disabled]", 1},
-		{"the icon alone, with its name and its tooltip", `.lw-button[data-size="square"][aria-label="Search"][title="Search"]`, 1},
-		{"the buttons that act on their own", `button.lw-button[type="button"]`, 18},
-		{"the links, with a message's, a trail's, a panel's, a fold's and a pagination's", "a.lw-link[href]", 17},
-		{"the current link", `.lw-link[aria-current="page"]`, 1},
-		{"the links in a sentence", `.lw-link[data-variant="inline"]`, 4},
-		{"the link that leaves", `.lw-link[target="_blank"][rel="noopener noreferrer"]`, 1},
-		{"every component that stands in the field's frame", ".lw-field", 15},
-		{"the inputs", `.lw-field input[data-part="control"]`, 9},
-		{"the text areas", `.lw-textarea textarea[data-part="control"]`, 2},
-		{"the selects", `.lw-select select[data-part="control"]`, 2},
-		{"the choice a select was given", `.lw-select option[selected]`, 2},
-		{"the fields in error, each naming its error", `.lw-field [data-part="control"][aria-invalid="true"][aria-describedby$="-error"]`, 4},
-		{"an error with its icon and its words", `.lw-field [data-part="error"] svg.lw-icon + span`, 4},
-		{"the optional fields, marked", `.lw-field [data-part="optional"]`, 4},
-		{"the required fields, said to a screen reader", `.lw-field [data-part="control"][aria-required="true"]`, 11},
-		{"the disabled controls of a field", `.lw-field [data-part="control"][disabled]`, 2},
-		{"a field's help, named by its control", `.lw-field [data-part="control"][aria-describedby$="-help"]`, 3},
-		{"the short and the medium fields", ".lw-field[data-size]", 7},
-		{"the comboboxes, each a select until the script comes", `.lw-combobox[data-combobox] select[data-part="control"]`, 2},
-		{"a combobox's search, hidden until then", `.lw-combobox input[data-part="search"][role="combobox"][hidden]`, 2},
-		{"a combobox's list, named by its search", `.lw-combobox ul[role="listbox"][hidden]`, 2},
-		{"the choice a combobox was given", ".lw-combobox option[selected]", 1},
-		{"the empty choice of an optional combobox", `.lw-combobox option[value=""]`, 1},
-		{"the autocomplete, fed by htmx", `.lw-autocomplete[data-autocomplete] input[role="combobox"][hx-get][hx-target]`, 1},
-		{"the file uploads", `.lw-fileupload input[type="file"][accept=".zip"]`, 2},
-		{"the checkboxes", `.lw-checkbox input[type="checkbox"]`, 4},
-		{"the ticked boxes", ".lw-checkbox input[checked]", 2},
-		{"the box in error", `.lw-checkbox input[aria-invalid="true"][aria-errormessage]`, 1},
-		{"the dropdowns, each open with no script", "details.lw-dropdown[data-dropdown] > summary.lw-button[aria-haspopup=\"menu\"]", 7},
-		{"the menu in each dropdown's panel", `.lw-dropdown > [data-part="panel"] > ul.lw-menu[data-menu][role="menu"]`, 7},
-		{"a menu's entries", `.lw-menu[role="menu"] [role="menuitem"]`, 19},
-		{"the entries that lead somewhere", `.lw-menu a[data-part="item"][href]`, 13},
-		{"the entries that act, each sent with the token", `.lw-menu form[method="post"] input[name="_csrf"] + button[role="menuitem"]`, 6},
-		{"the entry that deletes", `.lw-menu [data-part="item"][data-variant="danger"]`, 5},
-		{"the choice in force, with its check", `.lw-menu [aria-current="true"] [data-part="check"]`, 1},
-		{"the rule between two groups", `.lw-menu [role="separator"]`, 5},
-		{"the dropdown hung from its end, opened by an icon with a name", `.lw-dropdown[data-align="end"] > summary[data-size="square"][aria-label]`, 5},
-		{"the dialogs, each named by its title", "dialog.lw-dialog[data-dialog][aria-labelledby][aria-describedby]", 2},
-		{"the confirm", `dialog.lw-confirm[role="alertdialog"]`, 1},
-		{"the buttons that open a dialog", `button[data-dialog-open][aria-haspopup="dialog"]`, 2},
-		{"the confirmed action, sent with the token by the danger button", `.lw-confirm form[method="post"] input[name="_csrf"] + button[data-variant="danger"]`, 1},
-		{"the task of a dialog, with its one action", `dialog.lw-dialog:not(.lw-confirm) form.lw-form[method="post"] button[type="submit"][data-variant="accent"]`, 1},
-		{"the way out of a dialog, which sends nothing", `.lw-dialog .lw-form button[type="button"][data-dialog-close]`, 1},
-		{"the way out of a confirm, where the focus opens", `.lw-confirm form[method="dialog"] button[type="submit"][autofocus]`, 1},
-		{"the messages, each with its icon", `.lw-message > [data-part="icon"] svg.lw-icon`, 4},
-		{"the messages that wait their turn", `.lw-message[role="status"]`, 3},
-		{"the message that interrupts", `.lw-message[data-variant="danger"][role="alert"]`, 1},
-		{"the heading: a page's one title, under its trail", `header.lw-heading > nav.lw-trail + [data-part="row"] > h1[data-part="title"]`, 1},
-		{"the heading's icon, in the object's colour", `.lw-heading h1 > [data-part="icon"][data-color="red"] svg.lw-icon`, 1},
-		{"the heading's count and its two actions", `.lw-heading [data-part="count"] + [data-part="actions"] > *`, 2},
-		{"the trails", `nav.lw-trail[aria-label="Breadcrumb"] > ol`, 2},
-		{"a trail's places above the page, each a link", ".lw-trail li > a.lw-link[href]", 3},
-		{"a trail's open page, as words", `.lw-trail li:last-child > [data-part="current"][aria-current="page"]`, 2},
-		{"a trail's marks between two places", `.lw-trail [data-part="separator"] svg.lw-icon`, 3},
-		{"the sets of tabs, each named", "nav.lw-tabs[aria-label] > ul", 2},
-		{"the tabs, each a link to its view", `.lw-tabs a[data-part="tab"][href]`, 8},
-		{"the open view of each set", `.lw-tabs a[data-part="tab"][aria-current="page"]`, 2},
-		{"the views that say how many they hold", `.lw-tabs [data-part="label"] + [data-part="count"]`, 4},
-		{"the section, named by its title", `section.lw-section[aria-labelledby] > h2[data-part="title"] + [data-part="text"] + [data-part="body"]`, 1},
-		{"the panels, each under its head", `section.lw-panel[aria-labelledby] > header[data-part="head"] + [data-part="body"]`, 2},
-		{"the panel's count and its way to the whole", `.lw-panel [data-part="count"] + [data-part="more"] a.lw-link[data-variant="inline"]`, 1},
-		{"the cards", `section.lw-card[aria-labelledby] > header[data-part="head"] + [data-part="body"]`, 2},
-		{"the card's sentence on what it holds", `.lw-card > [data-part="head"] > h2 + [data-part="text"]`, 1},
-		{"the lists of facts", "dl.lw-keyvalue", 3},
-		{"a fact's row: its name, then its value", `.lw-keyvalue [data-part="row"] > dt[data-part="key"] ~ dd[data-part="value"]`, 8},
-		{"a row's note, under its name", `.lw-keyvalue dt + dd[data-part="note"]`, 2},
-		{"the values in the monospace face", `.lw-keyvalue [data-part="value"][data-variant="mono"]`, 3},
-		{"the rows that hold a control", `.lw-keyvalue [data-part="value"] > .lw-button, .lw-keyvalue [data-part="value"] > .lw-badge`, 3},
-		{"the folds, each opened by its title", "details.lw-fold > summary + [data-part=\"body\"]", 2},
-		{"the fold printed open, with its count", `details.lw-fold[open] > summary [data-part="count"]`, 1},
-		{"the badges, each with its words", `.lw-badge[data-variant] > [data-part="label"]`, 9},
-		{"the badges of a state, each with an icon beside its colour", `.lw-badge:not([data-variant="neutral"]) > svg.lw-icon`, 8},
-		{"the tables, each in a box a keyboard reaches", `.lw-table[role="region"][aria-label][tabindex="0"] > table > caption`, 2},
-		{"a table's headers", `.lw-table thead th[scope="col"]`, 12},
-		{"the sorted column, which says its direction", `.lw-table th[aria-sort="ascending"] > a[data-part="sort"] svg[data-icon="arrowup"]`, 2},
-		{"the column that can be sorted and is not", `.lw-table th:not([aria-sort]) > a[data-part="sort"] svg[data-icon="arrowupdown"]`, 2},
-		{"the column of numbers, set to the end with its header", `.lw-table th[data-align="end"], .lw-table td[data-align="end"]`, 5},
-		{"the header of a row's actions, said and not shown", `.lw-table th[data-part="actions"] > [data-part="hidden"]`, 2},
-		{"a row's name, in its first cell", `.lw-table tbody th[scope="row"][data-variant="mono"]`, 3},
-		{"a row's actions", `.lw-table td[data-part="actions"] details.lw-dropdown[data-align="end"]`, 3},
-		{"the table with no row, which says so across its columns", `.lw-table tr[data-part="empty"] > td[colspan="6"] > .lw-emptystate`, 1},
-		{"the paginations", `nav.lw-pagination[aria-label="Pages"] > [data-part="summary"]`, 2},
-		{"the ways to the page before and the page after", `.lw-pagination [data-part="steps"] a.lw-link[rel]`, 3},
-		{"what a block says when empty", `.lw-emptystate[data-variant="empty"]:not([role]) > [data-part="icon"] + [data-part="title"]`, 3},
-		{"what a block says when it failed, at once", `.lw-emptystate[data-variant="failed"][role="alert"] [data-part="action"] > .lw-button`, 1},
-		{"the skeletons, each named", `.lw-loading[role="status"][aria-busy="true"][aria-label]`, 2},
-		{"a skeleton's rows", `.lw-loading > [data-part="row"]`, 7},
-		{"the switches", `.lw-switch input[type="checkbox"][role="switch"]`, 4},
-		{"the switches that are on", ".lw-switch input[checked]", 2},
-		{"the disabled switch", ".lw-switch input[disabled]", 1},
-	}
 	sheets := document.Find("[data-sheet]")
 	require.Equal(t, 2, sheets.Length(), "the page shows one sheet a mode")
 	sheets.Each(func(_ int, sheet *goquery.Selection) {
 		mode := sheet.AttrOr("data-sheet", "")
 		assert.True(t, sheet.HasClass(mode), "the sheet of %s does not set its mode", mode)
-		for _, tt := range want {
-			assert.Equal(t, tt.count, sheet.Find(tt.selector).Length(), "%s: %s", mode, tt.name)
+		// The lists' and the shell's samples hold every kind of component again, in their rows and panes: the counts above are
+		// of the samples outside them, and the lists' own are counted on their own below.
+		for _, tt := range devSheetWants {
+			assert.Equal(t, tt.count, outsideLists(sheet.Find(tt.selector)).Length(), "%s: %s", mode, tt.name)
 		}
-		sheet.Find("dialog").Each(func(_ int, dialog *goquery.Selection) {
+		lists := sheet.Find(`[data-group="lists"]`)
+		require.Equal(t, 1, lists.Length())
+		for _, tt := range devListWants {
+			assert.Equal(t, tt.count, lists.Find(tt.selector).Length(), "%s: %s", mode, tt.name)
+		}
+		shell := sheet.Find(`[data-group="shell"]`)
+		require.Equal(t, 1, shell.Length())
+		for _, tt := range devShellWants {
+			assert.Equal(t, tt.count, shell.Find(tt.selector).Length(), "%s: %s", mode, tt.name)
+		}
+		// Every drag order names the form its new order is sent with, and the form stands on the page.
+		lists.Find("[data-sortable]").Each(func(_ int, order *goquery.Selection) {
+			form := sheet.Find("#" + order.AttrOr("data-sortable", ""))
+			assert.True(t, form.Is("form[data-sortable-form]"), "%s: the drag order names %s, which is not its form", mode, order.AttrOr("data-sortable", ""))
+		})
+		sheet.Find("dialog[data-dialog]").Each(func(_ int, dialog *goquery.Selection) {
 			for _, name := range []string{"aria-labelledby", "aria-describedby"} {
 				assert.True(t, ids[dialog.AttrOr(name, "")], "%s: a dialog names %s, which is not on the page", mode, dialog.AttrOr(name, ""))
 			}
@@ -155,7 +69,11 @@ func TestDev_ComponentsPrintsEveryComponentInEveryState(t *testing.T) {
 			assert.Equal(t, 1, opener.Length(), "%s: no button opens the dialog %s", mode, dialog.AttrOr("id", ""))
 		})
 		// Every control has a label tied to it, and every note a control names is on the page.
-		sheet.Find(`input:not([data-part="search"]):not([type="hidden"]), textarea, select`).Each(func(_ int, control *goquery.Selection) {
+		// A row's box and the box that ticks every row are named by their words alone: the row is their label.
+		sheet.Find(`[data-part="select"] input`).Each(func(_ int, box *goquery.Selection) {
+			assert.NotEmpty(t, box.AttrOr("aria-label", ""), "%s: a row's box has no name", mode)
+		})
+		sheet.Find(`input:not([data-part="search"]):not([type="hidden"]), textarea, select`).Not(`[data-part="select"] input`).Each(func(_ int, control *goquery.Selection) {
 			id := control.AttrOr("id", "")
 			assert.Equal(t, 1, sheet.Find(`label[for="`+id+`"]`).Length(), "%s: the control %s has no label", mode, id)
 			for note := range strings.FieldsSeq(control.AttrOr("aria-describedby", "") + " " + control.AttrOr("aria-errormessage", "")) {
@@ -244,6 +162,7 @@ func TestDev_ToastIsSentAsAnEvent(t *testing.T) {
 	}{
 		{name: "a result", path: "/dev/components/toast", want: `{"toast":{"variant":"success","text":"The link was saved."}}`},
 		{name: "an action that ran, with the way to undo it", path: "/dev/components/toast?kind=undo", want: `{"toast":{"variant":"info","text":"3 links moved to the trash.","actionLabel":"Undo","actionUrl":"/dev/components/toast"}}`},
+		{name: "a new order", path: "/dev/components/toast?kind=order", want: `{"toast":{"variant":"success","text":"The new order is saved."}}`},
 	}
 	for _, tt := range cases {
 		t.Run(tt.name, func(t *testing.T) {
@@ -259,4 +178,258 @@ func TestDev_ToastIsSentAsAnEvent(t *testing.T) {
 	assert.Equal(t, http.StatusSeeOther, plain.Code)
 	assert.Equal(t, "/dev/components", plain.Header().Get("Location"))
 	assert.Empty(t, plain.Header().Get("HX-Trigger"))
+}
+
+// outsideLists keeps the elements that stand outside the lists' and the shell's samples.
+func outsideLists(found *goquery.Selection) *goquery.Selection {
+	return found.FilterFunction(func(_ int, element *goquery.Selection) bool {
+		return element.Closest("[data-group]").Length() == 0
+	})
+}
+
+// TestDev_PaneIsSentForASampleItem opens a database in a temporary folder.
+func TestDev_PaneIsSentForASampleItem(t *testing.T) {
+	c, _ := tests.NewContainer(t, domain.EditionDesktop)
+	c.Development = true
+	router, err := NewRouter(c)
+	require.NoError(t, err)
+
+	// A row asks for its item's pane, which comes as a part: no page around it.
+	response := tests.NewRequest(t, router, "/dev/components/pane?id=3&mode=dark").Host(tests.DesktopHost).Do()
+	require.Equal(t, http.StatusOK, response.Code)
+	assert.NotContains(t, response.Body.String(), "<html")
+	pane := response.Document().Find("aside.lw-pane")
+	require.Equal(t, 1, pane.Length())
+	assert.Equal(t, "pane-dark", pane.AttrOr("id", ""))
+	assert.Equal(t, "Questions for the accountant", pane.Find("h2").Text())
+	assert.Equal(t, "Note", pane.Find(`[data-part="type"]`).Text())
+	assert.Equal(t, 0, pane.Find(`a[data-part="site"]`).Length(), "a note's pane leads to a site")
+	assert.Contains(t, pane.Find(`form[data-part="delete"] button`).Text(), "Delete note")
+	assert.NotEmpty(t, pane.Find(`input[name="_csrf"]`).First().AttrOr("value", ""))
+
+	for _, path := range []string{"/dev/components/pane?id=9&mode=dark", "/dev/components/pane?id=3&mode=sepia", "/dev/components/pane"} {
+		assert.Equal(t, http.StatusNotFound, tests.NewRequest(t, router, path).Host(tests.DesktopHost).Do().Code, path)
+	}
+}
+
+// devWant is what a mode's sheet must show: a selector, and how many times it stands there.
+type devWant struct {
+	name     string
+	selector string
+	count    int
+}
+
+// devSheetWants are counted on each sheet, outside the lists' samples.
+var devSheetWants = []devWant{
+	{"a button of each kind and state, with a dialog's and a block's", "button.lw-button", 21},
+	{"the neutral buttons", `button.lw-button[data-variant="neutral"]`, 14},
+	{"the accent buttons, a dialog's action and an empty block's with them", `button.lw-button[data-variant="accent"]`, 4},
+	{"the danger buttons", `button.lw-button[data-variant="danger"]`, 3},
+	{"the busy buttons", `.lw-button[aria-busy="true"]`, 2},
+	{"the disabled button", ".lw-button[disabled]", 1},
+	{"the icon alone, with its name and its tooltip", `.lw-button[data-size="square"][aria-label="Search"][title="Search"]`, 1},
+	{"the buttons that act on their own", `button.lw-button[type="button"]`, 18},
+	{"the links, with a message's, a trail's, a panel's, a fold's and a pagination's", "a.lw-link[href]", 17},
+	{"the current link", `.lw-link[aria-current="page"]`, 1},
+	{"the links in a sentence", `.lw-link[data-variant="inline"]`, 4},
+	{"the link that leaves", `.lw-link[target="_blank"][rel="noopener noreferrer"]`, 1},
+	{"every component that stands in the field's frame", ".lw-field", 15},
+	{"the inputs", `.lw-field input[data-part="control"]`, 9},
+	{"the text areas", `.lw-textarea textarea[data-part="control"]`, 2},
+	{"the selects", `.lw-select select[data-part="control"]`, 2},
+	{"the choice a select was given", `.lw-select option[selected]`, 2},
+	{"the fields in error, each naming its error", `.lw-field [data-part="control"][aria-invalid="true"][aria-describedby$="-error"]`, 4},
+	{"an error with its icon and its words", `.lw-field [data-part="error"] svg.lw-icon + span`, 4},
+	{"the optional fields, marked", `.lw-field [data-part="optional"]`, 4},
+	{"the required fields, said to a screen reader", `.lw-field [data-part="control"][aria-required="true"]`, 11},
+	{"the disabled controls of a field", `.lw-field [data-part="control"][disabled]`, 2},
+	{"a field's help, named by its control", `.lw-field [data-part="control"][aria-describedby$="-help"]`, 3},
+	{"the short and the medium fields", ".lw-field[data-size]", 7},
+	{"the comboboxes, each a select until the script comes", `.lw-combobox[data-combobox] select[data-part="control"]`, 2},
+	{"a combobox's search, hidden until then", `.lw-combobox input[data-part="search"][role="combobox"][hidden]`, 2},
+	{"a combobox's list, named by its search", `.lw-combobox ul[role="listbox"][hidden]`, 2},
+	{"the choice a combobox was given", ".lw-combobox option[selected]", 1},
+	{"the empty choice of an optional combobox", `.lw-combobox option[value=""]`, 1},
+	{"the autocomplete, fed by htmx", `.lw-autocomplete[data-autocomplete] input[role="combobox"][hx-get][hx-target]`, 1},
+	{"the file uploads", `.lw-fileupload input[type="file"][accept=".zip"]`, 2},
+	{"the checkboxes", `.lw-checkbox input[type="checkbox"]`, 4},
+	{"the ticked boxes", ".lw-checkbox input[checked]", 2},
+	{"the box in error", `.lw-checkbox input[aria-invalid="true"][aria-errormessage]`, 1},
+	{"the dropdowns, each open with no script", "details.lw-dropdown[data-dropdown] > summary.lw-button[aria-haspopup=\"menu\"]", 7},
+	{"the menu in each dropdown's panel", `.lw-dropdown > [data-part="panel"] > ul.lw-menu[data-menu][role="menu"]`, 7},
+	{"a menu's entries", `.lw-menu[role="menu"] [role="menuitem"]`, 19},
+	{"the entries that lead somewhere", `.lw-menu a[data-part="item"][href]`, 13},
+	{"the entries that act, each sent with the token", `.lw-menu form[method="post"] input[name="_csrf"] + button[role="menuitem"]`, 6},
+	{"the entry that deletes", `.lw-menu [data-part="item"][data-variant="danger"]`, 5},
+	{"the choice in force, with its check", `.lw-menu [aria-current="true"] [data-part="check"]`, 1},
+	{"the rule between two groups", `.lw-menu [role="separator"]`, 5},
+	{"the dropdown hung from its end, opened by an icon with a name", `.lw-dropdown[data-align="end"] > summary[data-size="square"][aria-label]`, 5},
+	{"the dialogs, each named by its title", "dialog.lw-dialog[data-dialog][aria-labelledby][aria-describedby]", 2},
+	{"the confirm", `dialog.lw-confirm[role="alertdialog"]`, 1},
+	{"the buttons that open a dialog", `button[data-dialog-open][aria-haspopup="dialog"]`, 2},
+	{"the confirmed action, sent with the token by the danger button", `.lw-confirm form[method="post"] input[name="_csrf"] + button[data-variant="danger"]`, 1},
+	{"the task of a dialog, with its one action", `dialog.lw-dialog:not(.lw-confirm) form.lw-form[method="post"] button[type="submit"][data-variant="accent"]`, 1},
+	{"the way out of a dialog, which sends nothing", `.lw-dialog .lw-form button[type="button"][data-dialog-close]`, 1},
+	{"the way out of a confirm, where the focus opens", `.lw-confirm form[method="dialog"] button[type="submit"][autofocus]`, 1},
+	{"the messages, each with its icon", `.lw-message > [data-part="icon"] svg.lw-icon`, 4},
+	{"the messages that wait their turn", `.lw-message[role="status"]`, 3},
+	{"the message that interrupts", `.lw-message[data-variant="danger"][role="alert"]`, 1},
+	{"the heading: a page's one title, under its trail", `header.lw-heading > nav.lw-trail + [data-part="row"] > h1[data-part="title"]`, 1},
+	{"the heading's icon, in the object's colour", `.lw-heading h1 > [data-part="icon"][data-color="red"] svg.lw-icon`, 1},
+	{"the heading's count and its two actions", `.lw-heading [data-part="count"] + [data-part="actions"] > *`, 2},
+	{"the trails", `nav.lw-trail[aria-label="Breadcrumb"] > ol`, 2},
+	{"a trail's places above the page, each a link", ".lw-trail li > a.lw-link[href]", 3},
+	{"a trail's open page, as words", `.lw-trail li:last-child > [data-part="current"][aria-current="page"]`, 2},
+	{"a trail's marks between two places", `.lw-trail [data-part="separator"] svg.lw-icon`, 3},
+	{"the sets of tabs, each named", "nav.lw-tabs[aria-label] > ul", 2},
+	{"the tabs, each a link to its view", `.lw-tabs a[data-part="tab"][href]`, 8},
+	{"the open view of each set", `.lw-tabs a[data-part="tab"][aria-current="page"]`, 2},
+	{"the views that say how many they hold", `.lw-tabs [data-part="label"] + [data-part="count"]`, 4},
+	{"the section, named by its title", `section.lw-section[aria-labelledby] > h2[data-part="title"] + [data-part="text"] + [data-part="body"]`, 1},
+	{"the panels, each under its head", `section.lw-panel[aria-labelledby] > header[data-part="head"] + [data-part="body"]`, 2},
+	{"the panel's count and its way to the whole", `.lw-panel [data-part="count"] + [data-part="more"] a.lw-link[data-variant="inline"]`, 1},
+	{"the cards", `section.lw-card[aria-labelledby] > header[data-part="head"] + [data-part="body"]`, 2},
+	{"the card's sentence on what it holds", `.lw-card > [data-part="head"] > h2 + [data-part="text"]`, 1},
+	{"the lists of facts", "dl.lw-keyvalue", 3},
+	{"a fact's row: its name, then its value", `.lw-keyvalue [data-part="row"] > dt[data-part="key"] ~ dd[data-part="value"]`, 8},
+	{"a row's note, under its name", `.lw-keyvalue dt + dd[data-part="note"]`, 2},
+	{"the values in the monospace face", `.lw-keyvalue [data-part="value"][data-variant="mono"]`, 3},
+	{"the rows that hold a control", `.lw-keyvalue [data-part="value"] > .lw-button, .lw-keyvalue [data-part="value"] > .lw-badge`, 3},
+	{"the folds, each opened by its title", "details.lw-fold > summary + [data-part=\"body\"]", 2},
+	{"the fold printed open, with its count", `details.lw-fold[open] > summary [data-part="count"]`, 1},
+	{"the badges, each with its words", `.lw-badge[data-variant] > [data-part="label"]`, 9},
+	{"the badges of a state, each with an icon beside its colour", `.lw-badge:not([data-variant="neutral"]) > svg.lw-icon`, 8},
+	{"the tables, each in a box a keyboard reaches", `.lw-table[role="region"][aria-label][tabindex="0"] > table > caption`, 2},
+	{"a table's headers", `.lw-table thead th[scope="col"]`, 12},
+	{"the sorted column, which says its direction", `.lw-table th[aria-sort="ascending"] > a[data-part="sort"] svg[data-icon="arrowup"]`, 2},
+	{"the column that can be sorted and is not", `.lw-table th:not([aria-sort]) > a[data-part="sort"] svg[data-icon="arrowupdown"]`, 2},
+	{"the column of numbers, set to the end with its header", `.lw-table th[data-align="end"], .lw-table td[data-align="end"]`, 5},
+	{"the header of a row's actions, said and not shown", `.lw-table th[data-part="actions"] > [data-part="hidden"]`, 2},
+	{"a row's name, in its first cell", `.lw-table tbody th[scope="row"][data-variant="mono"]`, 3},
+	{"a row's actions", `.lw-table td[data-part="actions"] details.lw-dropdown[data-align="end"]`, 3},
+	{"the table with no row, which says so across its columns", `.lw-table tr[data-part="empty"] > td[colspan="6"] > .lw-emptystate`, 1},
+	{"the paginations", `nav.lw-pagination[aria-label="Pages"] > [data-part="summary"]`, 2},
+	{"the ways to the page before and the page after", `.lw-pagination [data-part="steps"] a.lw-link[rel]`, 3},
+	{"what a block says when empty", `.lw-emptystate[data-variant="empty"]:not([role]) > [data-part="icon"] + [data-part="title"]`, 3},
+	{"what a block says when it failed, at once", `.lw-emptystate[data-variant="failed"][role="alert"] [data-part="action"] > .lw-button`, 1},
+	{"the skeletons, each named", `.lw-loading[role="status"][aria-busy="true"][aria-label]`, 2},
+	{"a skeleton's rows", `.lw-loading > [data-part="row"]`, 7},
+	{"the switches", `.lw-switch input[type="checkbox"][role="switch"]`, 4},
+	{"the switches that are on", ".lw-switch input[checked]", 2},
+	{"the disabled switch", ".lw-switch input[disabled]", 1},
+}
+
+// devListWants are counted inside the lists' samples.
+var devListWants = []devWant{
+	{"the item lists, each naming its source", "section.lw-library[data-library][aria-label]", 4},
+	{"the list in List", `section.lw-library[data-mode="list"]`, 1},
+	{"the list in Cards", `section.lw-library[data-mode="cards"]`, 1},
+	{"the head of the columns, with the box that ticks every row", `.lw-library > [data-part="head"] input[data-select-all][aria-label="Select all"]`, 2},
+	{"the rows, each one a drag can take to the sidebar", `ul[data-part="rows"] > li.lw-row[data-row][draggable="true"]`, 11},
+	{"the rows of notes, each carrying its kind", `.lw-row[data-type="note"]`, 3},
+	{"the rows of links", `.lw-row[data-type="link"]`, 8},
+	{"the rows of the list that opens the pane, each asking for its own", `.lw-library[data-pane-target^="#pane-region-"] .lw-row[data-pane^="/dev/components/pane?id="]`, 5},
+	{"the item open in the pane", `.lw-row[aria-current="true"]`, 1},
+	{"the pinned items, each with its mark and its word", `.lw-row [data-part="pinned"] > svg[data-icon="pin"] + [data-part="hidden"]`, 3},
+	{"each row's name, a link to the item's page", `.lw-row [data-part="text"] > a[data-part="name"][href^="#item-"]`, 11},
+	{"each row's box, sent under its item's id", `.lw-row [data-part="select"] input[type="checkbox"][name="item"]`, 11},
+	{"a note's drawing, in the place of a site's icon", `.lw-row [data-part="icon"] > svg[data-icon="note"]`, 3},
+	{"a note's empty site", `.lw-row[data-type="note"] > [data-part="site"]:empty`, 3},
+	{"each row's actions, hung from the end", `.lw-row [data-part="actions"] details.lw-dropdown[data-align="end"]`, 11},
+	{"the pagination under the list", ".lw-library > nav.lw-pagination", 1},
+	{"what an empty source says", ".lw-library > .lw-emptystate", 1},
+	{"the pane, in its region, named by its title", `[data-pane-region] > aside.lw-pane[data-pane-item][aria-labelledby]`, 1},
+	{"the pane's title, which takes the focus when it opens", `.lw-pane h2[data-part="title"][tabindex="-1"]`, 1},
+	{"the pane's close", `.lw-pane button[data-pane-close][aria-label="Close details"]`, 1},
+	{"the site, which leaves Linkwy in a new tab", `.lw-pane a[data-part="site"][target="_blank"][rel="noopener noreferrer"]`, 1},
+	{"the pane's facts", `.lw-pane dl[data-part="facts"] > [data-part="fact"] > dt + dd`, 5},
+	{"what the item belongs to, each a link in its colour", `.lw-pane a[data-part="chip"][data-color] > [data-part="mark"]`, 2},
+	{"a kind it belongs to none of", `.lw-pane [data-part="none"]`, 1},
+	{"the pickers that add more, each in a dropdown", `.lw-pane .lw-dropdown > [data-part="panel"] > form.lw-picker[data-picker]`, 2},
+	{"the pin and the delete, each sent with the token", `.lw-pane [data-part="actions"] > form[method="post"] > input[name="_csrf"] + button[type="submit"]`, 2},
+	{"the delete, set apart", `.lw-pane [data-part="actions"] > form[data-part="delete"]:last-child button[data-variant="danger"]`, 1},
+	{"the pickers, each a form sent with the token", `form.lw-picker[data-picker][method="post"] > input[name="_csrf"]`, 3},
+	{"each picker's filter, shown by the script, with its label", `.lw-picker [data-part="filter"][hidden] > label[for] + [data-part="search"] > input[type="search"][aria-controls]`, 3},
+	{"the things to tick, each a box with its label", `.lw-picker [data-part="option"] .lw-checkbox input[type="checkbox"] + [data-part="text"] > label`, 13},
+	{"each thing's colour", `.lw-picker [data-part="option"] > [data-part="mark"][data-color]`, 13},
+	{"a catalog one level down its tree", `.lw-picker [data-part="option"][data-depth="1"]`, 1},
+	{"the things the item belongs to, ticked", ".lw-picker input[checked]", 3},
+	{"what each picker says when nothing matches, until then hidden", `.lw-picker [data-part="nomatch"][role="status"][hidden]`, 3},
+	{"the drag order's items, each with its id", `.lw-sortable ul[data-sortable][aria-label] > li[data-sortable-item][data-id]`, 4},
+	{"each item's handle", `.lw-sortable [data-part="handle"] > svg[data-icon="sortable"]`, 4},
+	{"the moves, none up from the first and none down from the last", `.lw-sortable form[method="post"] > button[role="menuitem"]`, 6},
+	{"the forms that send a new order, by htmx", `form[data-sortable-form][hidden][hx-post][hx-swap="none"] > input[name="_csrf"]`, 2},
+	{"the tags' rows, a drag order", `.lw-table tbody[data-sortable] > tr[data-sortable-item][data-id]`, 3},
+	{"each tag's handle, in its own column", `.lw-table tr[data-sortable-item] > td[data-part="handle"]:first-child`, 3},
+	{"each tag's colour, name and description", `.lw-table th[scope="row"] .lw-tagrow[data-color] > [data-part="mark"] + [data-part="text"] > a[data-part="name"]`, 3},
+	{"the tags that have a description", `.lw-tagrow [data-part="description"]`, 2},
+	{"each tag's menu: Edit, the moves, Delete", `.lw-table tr[data-sortable-item] [role="menuitem"]`, 10},
+	{"the rules list: what the rules do, the form that adds one, the table", `.lw-ruleslist > [data-part="lead"] + form.lw-form + .lw-table`, 1},
+	{"the pattern a new rule takes, with its label", `.lw-ruleslist form.lw-form label[for] ~ input[name="pattern"], .lw-ruleslist form.lw-form input[name="pattern"]`, 1},
+	{"the rules, each named by its pattern", `.lw-ruleslist tbody > tr > th[scope="row"][data-variant="mono"]`, 3},
+	{"the active rules", `.lw-ruleslist .lw-badge[data-variant="success"]`, 2},
+	{"the paused rule", `.lw-ruleslist .lw-badge[data-variant="warning"]`, 1},
+}
+
+// devShellWants are counted inside the shell's samples.
+var devShellWants = []devWant{
+	{"the two sidebars, each named", "aside.lw-sidebar[data-sidebar][aria-label]", 2},
+	{"the admin area's", `aside.lw-sidebar[data-variant="admin"] [data-part="admin"] .lw-badge`, 1},
+	{"the mark, which leads to linkwy.com in a new tab", `.lw-sidebar a[data-part="brand"][href="https://linkwy.com/"][target="_blank"][rel="noopener noreferrer"]`, 1},
+	{"the admin area's mark, which leads nowhere", `.lw-sidebar span[data-part="brand"]`, 1},
+	{"Add, the sidebar's one accent button", `.lw-sidebar [data-part="add"] .lw-dropdown > summary[data-variant="accent"]`, 1},
+	{"the search, which opens the palette, with its shortcut", `.lw-sidebar button[data-part="search"][data-palette-open^="palette-"][aria-haspopup="dialog"] > kbd[data-shortcut]`, 1},
+	{"the places at the top, Back to the app among them", `.lw-sidebar nav[data-part="places"] > ul[data-part="items"] > li[data-part="entry"]`, 4},
+	{"the titled groups", `.lw-sidebar section[data-part="section"][aria-label] > h2[data-part="title"]`, 6},
+	{"the + that makes a catalog, named", `.lw-sidebar h2 > a[data-part="new"][aria-label="New catalog"]`, 1},
+	{"the controls that open a level", `.lw-sidebar button[data-part="twist"][aria-controls][data-sidebar-twist][aria-label]`, 2},
+	{"the level that holds the open page, open", `.lw-sidebar button[data-part="twist"][aria-expanded="true"]`, 1},
+	{"the level that does not, closed", `.lw-sidebar ul[data-part="children"][hidden]`, 1},
+	{"the room kept by a place with no level", `.lw-sidebar span[data-part="twist"]`, 5},
+	{"the open page's place", `.lw-sidebar a[data-part="link"][aria-current="page"]`, 2},
+	{"the places in their colour", `.lw-sidebar a[data-part="link"] [data-part="icon"][data-color]`, 12},
+	{"the counts", `.lw-sidebar [data-part="count"]`, 11},
+	{"the tags behind Show 2 more", `.lw-sidebar details[data-part="more"] li[data-part="entry"]`, 2},
+	{"the settings and the user's menu in the foot", `.lw-sidebar [data-part="foot"] > [data-part="foot-row"] > .lw-link + [data-part="space"] + .lw-dropdown[data-align="end"]`, 1},
+	{"the compact mode control and the fold under them", `.lw-sidebar [data-part="foot-row"] > fieldset.lw-mode[data-size="compact"] + [data-part="space"] + button[data-sidebar-fold]`, 1},
+	{"the control that folds each sidebar", `button[data-sidebar-fold][aria-pressed="false"][aria-label="Fold the sidebar"]`, 2},
+	{"the bottom bar: two places, Add, two places", `nav.lw-bottombar[aria-label] > a[data-part="item"] + a[data-part="item"] + [data-part="add"] + a[data-part="item"] + a[data-part="item"]`, 1},
+	{"the bottom bar's open place", `.lw-bottombar a[aria-current="page"]`, 1},
+	{"the palette, named by its label", `dialog.lw-palette[data-palette][aria-labelledby] > label[data-part="label"][for]`, 1},
+	{"the palette's field, which asks the source", `.lw-palette input[type="search"][role="combobox"][aria-controls][hx-get="/dev/components/search"][hx-target]`, 1},
+	{"what the palette says before anything is typed", `.lw-palette [role="listbox"] > [data-part="hint"]`, 1},
+	{"the mode controls, each named", "fieldset.lw-mode[data-mode-control] > legend", 2},
+	{"the modes to choose", `.lw-mode label[data-part="option"] > input[type="radio"]`, 6},
+	{"the mode chosen", `.lw-mode input[value="system"][checked]`, 2},
+	{"the clipboards, each saying when it copied", `.lw-clipboard[data-clipboard] > button[data-clipboard-value] + [data-part="done"][role="status"]`, 2},
+	{"the value shown beside its button", `.lw-clipboard > code[data-part="value"]`, 1},
+	{"the colour picker, named", "fieldset.lw-colorpicker > legend", 1},
+	{"its thirteen colours, each named", `.lw-colorpicker label[data-part="swatch"][data-color] > input[type="radio"][name="color"] + [data-part="mark"] + [data-part="label"]`, 13},
+	{"the colour chosen", `.lw-colorpicker input[value="teal"][checked]`, 1},
+}
+
+// TestDev_SearchAnswersWithItsGroups opens a database in a temporary folder.
+func TestDev_SearchAnswersWithItsGroups(t *testing.T) {
+	c, _ := tests.NewContainer(t, domain.EditionDesktop)
+	c.Development = true
+	router, err := NewRouter(c)
+	require.NoError(t, err)
+	search := func(typed string) *goquery.Document {
+		response := tests.NewRequest(t, router, "/dev/components/search?q="+url.QueryEscape(typed)).Host(tests.DesktopHost).Do()
+		require.Equal(t, http.StatusOK, response.Code)
+		assert.NotContains(t, response.Body.String(), "<html")
+		return response.Document()
+	}
+
+	found := search("go")
+	groups := found.Find(`[role="group"]`)
+	require.Equal(t, 2, groups.Length())
+	assert.Equal(t, "Links", groups.Eq(0).Find(`[data-part="group-title"]`).Text())
+	assert.Equal(t, "Catalogs", groups.Eq(1).Find(`[data-part="group-title"]`).Text())
+	assert.Equal(t, "#item-1", found.Find(`a[role="option"]`).First().AttrOr("href", ""))
+	assert.Equal(t, groups.Eq(0).AttrOr("aria-labelledby", ""), groups.Eq(0).Find("p").AttrOr("id", ""))
+
+	assert.Equal(t, "Notes", search("accountant").Find(`[data-part="group-title"]`).Text())
+	assert.Equal(t, "Nothing matches “zzz”.", search("zzz").Find(`[data-part="hint"][role="status"]`).Text())
+	assert.Equal(t, 0, search("").Find(`[role="option"]`).Length())
 }

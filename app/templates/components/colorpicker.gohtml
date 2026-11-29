@@ -1,0 +1,14 @@
+{{- /* components/colorpicker — an object's colour, from the thirteen of the palette: a swatch each, named for a screen reader, the chosen one ringed and ticked. Printed from webcomponents.ColorPicker. */ -}}
+{{ define "colorpicker" -}}
+<fieldset class="lw-colorpicker" id="{{ .ID }}">
+  <legend data-part="legend">{{ .Label }}</legend>
+  <div data-part="swatches">
+    {{- range .Options }}
+    <label data-part="swatch" for="{{ .ID }}" data-color="{{ .Value }}" title="{{ .Label }}">
+      <input id="{{ .ID }}" type="radio" name="{{ $.Name }}" value="{{ .Value }}"{{ if .Checked }} checked{{ end }}>
+      <span data-part="mark">{{ icon "check" "sm" }}</span><span data-part="label">{{ .Label }}</span>
+    </label>
+    {{- end }}
+  </div>
+</fieldset>
+{{- end }}

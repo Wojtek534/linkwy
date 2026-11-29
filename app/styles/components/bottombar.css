@@ -1,0 +1,50 @@
+/*
+ * styles/components/bottombar.css — the bottom bar: a phone's places at the foot of its screen, around the round Add.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-bottombar {
+  --bottombar-height: 5rem;
+  --bottombar-surface: var(--color-surface);
+  --bottombar-line: var(--color-line);
+  --bottombar-content: var(--color-content-muted);
+  --bottombar-content-current: var(--color-content);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  height: var(--bottombar-height);
+  border-top: 1px solid var(--bottombar-line);
+  background-color: var(--bottombar-surface);
+}
+
+.lw-bottombar [data-part="item"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 3.5rem;
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  color: var(--bottombar-content);
+  font-size: var(--font-size-xs);
+}
+
+.lw-bottombar [data-part="item"]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* The open place: its weight and its colour say so. */
+.lw-bottombar [data-part="item"][aria-current="page"] {
+  color: var(--bottombar-content-current);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Add is the bar's round accent button, the size of a thumb. */
+.lw-bottombar [data-part="add"] .lw-dropdown > summary {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius-full);
+}

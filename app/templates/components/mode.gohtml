@@ -1,0 +1,12 @@
+{{- /* components/mode — the mode control: System, Light, Dark, as three radio buttons; static/js/mode.js applies the choice and keeps it in the browser. Printed from webcomponents.ModeControl. */ -}}
+{{ define "mode" -}}
+<fieldset class="lw-mode" id="{{ .ID }}" data-mode-control{{ if .Compact }} data-size="compact"{{ end }}>
+  <legend data-part="legend">Mode</legend>
+  {{- range .Options }}
+  <label data-part="option" for="{{ .ID }}" title="{{ .Label }}">
+    <input id="{{ .ID }}" type="radio" name="{{ $.ID }}" value="{{ .Value }}"{{ if .Checked }} checked{{ end }}>
+    {{- icon .Icon "sm" }}<span data-part="label">{{ .Label }}</span>
+  </label>
+  {{- end }}
+</fieldset>
+{{- end }}

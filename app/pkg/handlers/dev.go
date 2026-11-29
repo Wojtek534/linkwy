@@ -54,6 +54,8 @@ func (h *Dev) Routes() []Route {
 		{Method: http.MethodGet, Path: "/dev/components", Name: routenames.DevComponents, Guard: GuardUser, Handler: h.Components},
 		{Method: http.MethodPost, Path: "/dev/components", Name: routenames.DevComponentsSubmit, Guard: GuardUser, Handler: h.ComponentsSubmit},
 		{Method: http.MethodPost, Path: devToastPath, Name: routenames.DevComponentsToast, Guard: GuardUser, Handler: h.Toast},
+		{Method: http.MethodGet, Path: devPanePath, Name: routenames.DevComponentsPane, Guard: GuardUser, Handler: h.Pane},
+		{Method: http.MethodGet, Path: devSearchPath, Name: routenames.DevComponentsSearch, Guard: GuardUser, Handler: h.Search},
 		{Method: http.MethodGet, Path: "/dev/components/suggest", Name: routenames.DevComponentsSuggest, Guard: GuardUser, Handler: h.Suggest},
 		{Method: http.MethodGet, Path: "/dev/scripts", Name: routenames.DevScripts, Guard: GuardUser, Handler: h.Scripts},
 		{Method: http.MethodGet, Path: "/dev/scripts/fragment", Name: routenames.DevScriptsFragment, Guard: GuardUser, Handler: h.Fragment},
@@ -124,6 +126,8 @@ type devSheet struct {
 	Dialogs       []devOpened
 	Messages      []devSample
 	Structure     []devGroup
+	Lists         []devGroup
+	Shell         []devGroup
 }
 
 // devOpened is a dialog with the button that opens it.
@@ -212,8 +216,11 @@ func (h *Dev) Toast(ctx echo.Context) error {
 		return ctx.Redirect(http.StatusSeeOther, ctx.Echo().Reverse(routenames.DevComponents))
 	}
 	toast := webcomponents.NewToast("The link was saved.")
-	if ctx.QueryParam("kind") == "undo" {
+	switch {
+	case ctx.QueryParam("kind") == "undo":
 		toast = webcomponents.NewToast("3 links moved to the trash.").WithVariant(webcomponents.ToastInfo).WithAction("Undo", devToastPath)
+	case ctx.QueryParam("kind") == "order":
+		toast = webcomponents.NewToast("The new order is saved.")
 	}
 	if err := htmx.Trigger(ctx, webcomponents.ToastEvent, toast); err != nil {
 		return domain.NewInternalError(err)
@@ -271,6 +278,8 @@ func newDevSheet(title, scope, mode, csrf string) devSheet {
 		Title:     title,
 		Scope:     scope,
 		Structure: newDevStructure(mode, csrf),
+		Lists:     newDevLists(mode, csrf),
+		Shell:     newDevShell(mode, csrf),
 		Dropdowns: []devSample{
 			{"The main action's menu", webcomponents.NewDropdown(
 				webcomponents.NewButton("Add").WithVariant(webcomponents.ButtonAccent).WithIcon("plus"),
@@ -300,12 +309,7 @@ func newDevSheet(title, scope, mode, csrf string) devSheet {
 					devToastPath, csrf, "Delete catalog"),
 			},
 		},
-		Messages: []devSample{
-			{"A note", webcomponents.NewMessage("A new release is ready", "Linkwy 1.2.0 can be downloaded.").WithLink("See what is new", "#")},
-			{"A result", webcomponents.NewMessage("The backup was written", "Today at 09:14, 2.1 MB.").WithVariant(webcomponents.MessageSuccess)},
-			{"A caution", webcomponents.NewMessage("No backup folder is set", "Linkwy writes a daily backup once you choose a folder.").WithVariant(webcomponents.MessageWarning).WithLink("Choose a folder", "#")},
-			{"A failure", webcomponents.NewMessage("The last backup failed", "The folder could not be written to. Check that it still exists.").WithVariant(webcomponents.MessageDanger)},
-		},
+		Messages: newDevMessages(),
 		Buttons: []devSample{
 			{"Neutral", webcomponents.NewButton("Add to catalog")},
 			{"Neutral, with an icon", webcomponents.NewButton("Import links").WithIcon("import")},
@@ -369,4 +373,14 @@ func newDevSheet(title, scope, mode, csrf string) devSheet {
 // newDevSelect returns the sheet's select: the library's three ways to show its items, around the field.
 func newDevSelect(field *webcomponents.Field) *webcomponents.Select {
 	return webcomponents.NewSelect(field, devDisplays()...)
+}
+
+// newDevMessages builds the sample messages: a note, a result, a caution and a failure.
+func newDevMessages() []devSample {
+	return []devSample{
+		{"A note", webcomponents.NewMessage("A new release is ready", "Linkwy 1.2.0 can be downloaded.").WithLink("See what is new", "#")},
+		{"A result", webcomponents.NewMessage("The backup was written", "Today at 09:14, 2.1 MB.").WithVariant(webcomponents.MessageSuccess)},
+		{"A caution", webcomponents.NewMessage("No backup folder is set", "Linkwy writes a daily backup once you choose a folder.").WithVariant(webcomponents.MessageWarning).WithLink("Choose a folder", "#")},
+		{"A failure", webcomponents.NewMessage("The last backup failed", "The folder could not be written to. Check that it still exists.").WithVariant(webcomponents.MessageDanger)},
+	}
 }

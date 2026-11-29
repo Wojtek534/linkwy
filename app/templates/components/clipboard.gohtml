@@ -1,0 +1,10 @@
+{{- /* components/clipboard — a button that copies a value, and says that it did; static/js/clipboard.js copies it. Printed from webcomponents.Clipboard. */ -}}
+{{ define "clipboard" -}}
+<span class="lw-clipboard" data-clipboard>
+  {{- if .Shown }}<code data-part="value">{{ .Value }}</code>{{ end }}
+  <button class="lw-button" data-variant="neutral" type="button" data-clipboard-value="{{ .Value }}">
+    <span data-part="icon">{{ icon "clipboard" "sm" }}</span><span data-part="label">{{ .Label }}</span>
+  </button>
+  <span data-part="done" role="status"></span>
+</span>
+{{- end }}

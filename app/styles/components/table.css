@@ -127,6 +127,12 @@
   color: var(--table-content);
 }
 
+/* The handle of a row in a drag order, in a narrow first column. */
+.lw-table [data-part="handle"] {
+  width: 1%;
+  padding-right: 0;
+}
+
 .lw-table [data-part="empty"] > td {
   height: auto;
   padding: 0;
@@ -141,7 +147,7 @@
 }
 
 /* At phone width the first column, which names the row, is held in view while the rest scrolls. */
-@media (width < 40rem) {
+@media (width < 48rem) {
   .lw-table tbody th,
   .lw-table thead th:first-child {
     position: sticky;

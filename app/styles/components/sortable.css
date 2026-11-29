@@ -1,0 +1,58 @@
+/*
+ * styles/components/sortable.css — the sortable list: things in the order the user sets, each dragged by its handle or moved by its menu.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-sortable {
+  --sortable-line: var(--color-line);
+  --sortable-content: var(--color-content);
+  --sortable-muted: var(--color-content-muted);
+  --sortable-surface-drag: var(--color-surface-active);
+  --sortable-height: 3rem;
+}
+
+.lw-sortable [data-part="item"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--sortable-height);
+  padding: 0 var(--space-3);
+  border-bottom: 1px solid var(--sortable-line);
+  color: var(--sortable-content);
+}
+
+/* The handle shows where a pointer takes hold; a keyboard moves an item with its menu instead. The same
+   handle stands in a table whose rows are a drag order. */
+.lw-sortable [data-part="handle"],
+.lw-table [data-part="handle"] > span {
+  display: inline-flex;
+  color: var(--sortable-muted, var(--color-content-muted));
+  cursor: grab;
+  touch-action: none;
+}
+
+.lw-sortable [data-sortable-item][data-dragging],
+.lw-table [data-sortable-item][data-dragging] > * {
+  background-color: var(--sortable-surface-drag, var(--color-surface-active));
+  opacity: 0.7;
+}
+
+.lw-sortable [data-part="icon"] {
+  display: inline-flex;
+  color: var(--object-color, var(--sortable-muted));
+}
+
+.lw-sortable [data-part="label"] {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lw-sortable [data-part="note"] {
+  color: var(--sortable-muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}

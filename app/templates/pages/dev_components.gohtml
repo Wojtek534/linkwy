@@ -30,6 +30,16 @@
     {{- range .Structure }}
     {{ template "dev-samples" . }}
     {{- end }}
+    <div class="flex flex-col gap-8" data-group="lists">
+      {{- range .Lists }}
+      {{ template "dev-samples" . }}
+      {{- end }}
+    </div>
+    <div class="flex flex-col gap-8" data-group="shell">
+      {{- range .Shell }}
+      {{ template "dev-samples" . }}
+      {{- end }}
+    </div>
   </section>
   {{- end }}
 </div>
@@ -73,6 +83,8 @@
       {{- else if eq $component "message" }}{{ template "message" .Component }}
       {{- else if eq $component "heading" }}{{ template "heading" .Component }}
       {{- else if eq $component "trail" }}{{ template "trail" .Component }}
+      {{- else if eq $component "palettesample" }}<button class="lw-button" data-variant="neutral" type="button" data-palette-open="{{ .Component.ID }}" aria-haspopup="dialog"><span data-part="icon">{{ icon "search" "sm" }}</span><span data-part="label">Open the search</span></button>{{ template "palette" .Component }}
+      {{- else if eq $component "paneregion" }}<div data-pane-region id="{{ .Component.ID }}">{{ template "pane" .Component.Pane }}</div>
       {{- else }}{{ template "part" (dict "Kind" $component "Component" .Component) }}
       {{- end -}}
     </div>

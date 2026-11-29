@@ -49,7 +49,7 @@
 }
 
 /* At phone width the actions take a row of their own from its start, and the count the row after. */
-@media (width < 40rem) {
+@media (width < 48rem) {
   .lw-heading [data-part="actions"] {
     width: 100%;
     margin-left: 0;

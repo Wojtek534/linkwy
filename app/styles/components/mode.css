@@ -1,0 +1,65 @@
+/*
+ * styles/components/mode.css — the mode control: System, Light and Dark, side by side, the chosen one marked.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-mode {
+  --mode-line: var(--color-line-strong);
+  --mode-content: var(--color-content-secondary);
+  --mode-content-checked: var(--color-content);
+  --mode-surface-checked: var(--color-surface-active);
+  --mode-radius: var(--radius-md);
+
+  display: inline-flex;
+  border: 1px solid var(--mode-line);
+  border-radius: var(--mode-radius);
+  overflow: hidden;
+}
+
+.lw-mode [data-part="legend"],
+.lw-mode input,
+.lw-mode[data-size="compact"] [data-part="label"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lw-mode [data-part="option"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: calc(var(--control-height) - 2px);
+  padding: 0 var(--space-3);
+  color: var(--mode-content);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.lw-mode [data-part="option"] + [data-part="option"] {
+  border-left: 1px solid var(--color-line);
+}
+
+.lw-mode[data-size="compact"] [data-part="option"] {
+  height: 1.75rem;
+  padding: 0 var(--space-2);
+}
+
+.lw-mode [data-part="option"]:hover {
+  background-color: var(--color-surface-hover);
+}
+
+/* The chosen mode: its surface and its weight say so. */
+.lw-mode [data-part="option"]:has(input:checked) {
+  background-color: var(--mode-surface-checked);
+  color: var(--mode-content-checked);
+  font-weight: var(--font-weight-semibold);
+}
+
+.lw-mode [data-part="option"]:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}

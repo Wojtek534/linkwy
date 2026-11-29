@@ -53,6 +53,19 @@
 @import "./components/pagination.css" layer(components);
 @import "./components/emptystate.css" layer(components);
 @import "./components/loading.css" layer(components);
+@import "./components/row.css" layer(components);
+@import "./components/library.css" layer(components);
+@import "./components/pane.css" layer(components);
+@import "./components/picker.css" layer(components);
+@import "./components/sortable.css" layer(components);
+@import "./components/tagrow.css" layer(components);
+@import "./components/ruleslist.css" layer(components);
+@import "./components/sidebar.css" layer(components);
+@import "./components/bottombar.css" layer(components);
+@import "./components/palette.css" layer(components);
+@import "./components/mode.css" layer(components);
+@import "./components/clipboard.css" layer(components);
+@import "./components/colorpicker.css" layer(components);
 
 /* Tailwind looks for class names in the templates, and nowhere else. */
 @source "../templates";

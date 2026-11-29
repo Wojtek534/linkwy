@@ -1,0 +1,26 @@
+{{- /* components/library — the links and notes of one source in a display mode: the head of its columns, its rows, its empty state, its pagination. Printed from webcomponents.Library. */ -}}
+{{ define "library" -}}
+<section class="lw-library" id="{{ .ID }}" data-library data-mode="{{ .Mode }}" aria-label="{{ .Label }}"{{ if .PaneTarget }} data-pane-target="{{ .PaneTarget }}"{{ end }}>
+  {{- if .Rows }}
+  {{- if .Columns }}
+  <div data-part="head">
+    <span data-part="select"><span class="lw-checkbox" data-variant="bare"><input data-part="control" type="checkbox" data-select-all aria-label="Select all"></span></span>
+    <span aria-hidden="true"></span>
+    <span aria-hidden="true">Name and description</span>
+    <span data-part="site" aria-hidden="true">Site</span>
+    <span aria-hidden="true"></span>
+  </div>
+  {{- end }}
+  <ul data-part="rows">
+    {{- range .Rows }}
+    {{ template "row" . }}
+    {{- end }}
+  </ul>
+  {{- if .Pagination }}
+  {{ template "pagination" .Pagination }}
+  {{- end }}
+  {{- else if .Empty }}
+  {{ template "emptystate" .Empty }}
+  {{- end }}
+</section>
+{{- end }}

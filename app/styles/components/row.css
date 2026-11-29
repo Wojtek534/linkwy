@@ -1,0 +1,270 @@
+/*
+ * styles/components/row.css — the row: one link or note of the library, laid out by its list's display mode.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-row {
+  --row-line: var(--color-line);
+  --row-name: var(--color-accent);
+  --row-content: var(--color-content-secondary);
+  --row-muted: var(--color-content-muted);
+  --row-surface-hover: var(--color-surface-hover);
+  --row-surface-current: var(--color-surface-active);
+  --row-marker: var(--color-accent);
+  --row-radius: var(--radius-md);
+  --row-height: 3rem;
+
+  display: grid;
+  grid-template-columns: var(--library-columns, 1.75rem 1.5rem minmax(0, 1fr) 9.5rem 4.5rem);
+  align-items: center;
+  gap: var(--library-gap, var(--space-3));
+  min-height: var(--row-height);
+  padding: 0 var(--space-3);
+  border-bottom: 1px solid var(--row-line);
+  color: var(--row-content);
+  transition: background-color var(--duration-state) ease-out;
+}
+
+.lw-row:hover {
+  background-color: var(--row-surface-hover);
+}
+
+/* The item open in the pane: its surface and a rule at its start say so. */
+.lw-row[aria-current="true"] {
+  border-radius: var(--row-radius);
+  background-color: var(--row-surface-current);
+  box-shadow: inset 3px 0 0 var(--row-marker);
+}
+
+.lw-row [data-part="select"],
+.lw-row [data-part="icon"] {
+  display: inline-flex;
+  align-items: center;
+  color: var(--row-muted);
+}
+
+.lw-row [data-part="icon"] img {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  border-radius: var(--radius-sm);
+}
+
+.lw-row [data-part="text"] {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.lw-row [data-part="name"] {
+  flex: none;
+  max-width: 70%;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  color: var(--row-name);
+  font-weight: var(--font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lw-row [data-part="name"]:hover {
+  text-decoration: underline;
+}
+
+.lw-row [data-part="name"]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.lw-row [data-part="description"] {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--row-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* In Headlines the description follows the name after an em dash, on the one line. */
+.lw-row [data-part="description"]::before {
+  content: "— ";
+}
+
+.lw-row [data-part="meta"] {
+  display: none;
+  color: var(--row-muted);
+  font-size: var(--font-size-xs);
+}
+
+.lw-row > [data-part="site"] {
+  overflow: hidden;
+  color: var(--row-muted);
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lw-row [data-part="actions"] {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.lw-row [data-part="pinned"] {
+  display: inline-flex;
+  color: var(--row-muted);
+}
+
+.lw-row [data-part="hidden"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* List: the name, two lines of description, then the site and the day; the site's column stays empty. */
+[data-mode="list"] .lw-row {
+  align-items: start;
+  padding-top: var(--space-3);
+  padding-bottom: var(--space-3);
+}
+
+[data-mode="list"] .lw-row [data-part="text"] {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-1);
+}
+
+[data-mode="list"] .lw-row [data-part="name"] {
+  max-width: 100%;
+}
+
+[data-mode="list"] .lw-row [data-part="description"] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+}
+
+[data-mode="list"] .lw-row [data-part="description"]::before,
+[data-mode="cards"] .lw-row [data-part="description"]::before {
+  content: none;
+}
+
+[data-mode="list"] .lw-row [data-part="meta"] {
+  display: block;
+}
+
+[data-mode="list"] .lw-row > [data-part="site"] {
+  visibility: hidden;
+}
+
+/* Cards: a box of its own — the icon and the actions on top, the name, three lines of description, the site. */
+[data-mode="cards"] .lw-row {
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    "icon . actions"
+    "text text text";
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--row-line);
+  border-radius: var(--radius-lg);
+}
+
+[data-mode="cards"] .lw-row [data-part="select"],
+[data-mode="cards"] .lw-row > [data-part="site"] {
+  display: none;
+}
+
+[data-mode="cards"] .lw-row [data-part="icon"] {
+  grid-area: icon;
+}
+
+[data-mode="cards"] .lw-row [data-part="actions"] {
+  grid-area: actions;
+}
+
+[data-mode="cards"] .lw-row [data-part="text"] {
+  grid-area: text;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+[data-mode="cards"] .lw-row [data-part="name"] {
+  max-width: 100%;
+  white-space: normal;
+}
+
+[data-mode="cards"] .lw-row [data-part="description"] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  white-space: normal;
+}
+
+[data-mode="cards"] .lw-row [data-part="meta"] {
+  display: block;
+}
+
+/* At phone width every mode is one compact row: the icon, the name on up to two lines, the site and the day,
+   the actions, the text at 16 px. */
+@media (width < 48rem) {
+  .lw-row,
+  [data-mode="list"] .lw-row,
+  [data-mode="cards"] .lw-row {
+    grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+    grid-template-areas: "icon text actions";
+    align-items: start;
+    padding: var(--space-3) 0;
+    border-width: 0 0 1px;
+    border-radius: 0;
+  }
+
+  .lw-row [data-part="select"],
+  .lw-row > [data-part="site"],
+  .lw-row [data-part="description"],
+  [data-mode="list"] .lw-row [data-part="description"],
+  [data-mode="cards"] .lw-row [data-part="description"] {
+    display: none;
+  }
+
+  .lw-row [data-part="icon"] {
+    grid-area: icon;
+    padding-top: 0.125rem;
+  }
+
+  .lw-row [data-part="text"],
+  [data-mode="list"] .lw-row [data-part="text"],
+  [data-mode="cards"] .lw-row [data-part="text"] {
+    grid-area: text;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+  }
+
+  .lw-row [data-part="actions"] {
+    grid-area: actions;
+  }
+
+  .lw-row [data-part="name"] {
+    display: -webkit-box;
+    max-width: 100%;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+  }
+
+  .lw-row [data-part="meta"] {
+    display: block;
+    font-size: var(--font-size-base);
+    overflow-wrap: anywhere;
+  }
+}

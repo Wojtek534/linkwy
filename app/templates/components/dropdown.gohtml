@@ -7,6 +7,6 @@
     {{- if not .Trigger.Square }}<span data-part="label">{{ .Trigger.Label }}</span>{{ end }}
     {{- if and .Trigger.Icon .Trigger.IconAfter }}<span data-part="icon">{{ icon .Trigger.Icon "sm" }}</span>{{ end -}}
   </summary>
-  <div data-part="panel">{{ template "menu" .Menu }}</div>
+  <div data-part="panel">{{ if .Picker }}{{ template "picker" .Picker }}{{ else }}{{ template "menu" .Menu }}{{ end }}</div>
 </details>
 {{- end }}

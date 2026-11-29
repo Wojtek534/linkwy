@@ -1,0 +1,61 @@
+/*
+ * styles/components/library.css — the library: the links and notes of one source, in Headlines, List or Cards, and as one compact list at phone width.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-library {
+  --library-line-head: var(--color-line-strong);
+  --library-head: var(--color-content-secondary);
+  --library-columns: 1.75rem 1.5rem minmax(0, 1fr) 9.5rem 4.5rem;
+  --library-gap: var(--space-3);
+  --library-card-width: 15rem;
+
+  display: flex;
+  flex-direction: column;
+}
+
+/* The head of the columns, over Headlines and List: the box that ticks every row, then the columns' names. */
+.lw-library > [data-part="head"] {
+  display: grid;
+  grid-template-columns: var(--library-columns);
+  align-items: center;
+  gap: var(--library-gap);
+  padding: var(--space-4) var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--library-line-head);
+  color: var(--library-head);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.lw-library > [data-part="head"] [data-part="select"] {
+  display: inline-flex;
+}
+
+/* List keeps the site's column empty, as its rows carry the site under their words. */
+.lw-library[data-mode="list"] > [data-part="head"] [data-part="site"] {
+  visibility: hidden;
+}
+
+.lw-library[data-mode="cards"] > [data-part="rows"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--library-card-width), 1fr));
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+}
+
+.lw-library > .lw-pagination {
+  padding-top: var(--space-4);
+}
+
+/* At phone width the head goes and every mode is one compact list. */
+@media (width < 48rem) {
+  .lw-library > [data-part="head"] {
+    display: none;
+  }
+
+  .lw-library[data-mode="cards"] > [data-part="rows"] {
+    display: block;
+    padding-top: 0;
+  }
+}

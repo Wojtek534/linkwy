@@ -1,0 +1,8 @@
+{{- /* components/ruleslist — a catalog's or a tag's Rules: what they do, the form that adds one, and the table of them. Printed from webcomponents.RulesList. */ -}}
+{{ define "ruleslist" -}}
+<div class="lw-ruleslist" id="{{ .ID }}">
+  <p data-part="lead">{{ .Lead }}</p>
+  {{ template "form" .Add }}
+  {{ template "table" .Table }}
+</div>
+{{- end }}

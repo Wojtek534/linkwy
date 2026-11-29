@@ -1,0 +1,78 @@
+{{- /* components/sidebar — the app's column of places, or the admin area's: the mark and Add, the search, the places, the titled groups, the foot. Printed from webcomponents.Sidebar; static/js/sidebar.js opens a tree's levels and folds the column, and keeps both in the browser. */ -}}
+{{ define "sidebar" -}}
+<aside class="lw-sidebar" id="{{ .ID }}" data-sidebar{{ if .Admin }} data-variant="admin"{{ end }} aria-label="{{ if .Admin }}Admin{{ else }}Places{{ end }}">
+  <div data-part="head">
+    {{- if .Home }}<a data-part="brand" href="{{ .Home.Href }}"{{ if .Home.External }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ icon "logo" }}<span data-part="label">Linkwy</span></a>
+    {{- else }}<span data-part="brand">{{ icon "logo" }}<span data-part="label">Linkwy</span></span>{{ end }}
+    {{- if .Admin }}<span data-part="admin">{{ template "badge" (dict "Label" "Admin" "Icon" "" "Variant" "neutral") }}</span>{{ end }}
+    {{- if .Add }}<span data-part="add">{{ template "dropdown" .Add }}</span>{{ end }}
+  </div>
+  {{- if .Search }}
+  <button data-part="search" type="button" data-palette-open="{{ .Search }}" aria-haspopup="dialog">
+    {{- icon "search" "sm" }}<span data-part="label">Search</span><kbd data-part="shortcut" data-shortcut>Ctrl K</kbd></button>
+  {{- end }}
+  <nav data-part="places" aria-label="{{ if .Admin }}Admin areas{{ else }}Library{{ end }}">
+    {{- if .Places }}
+    <ul data-part="items">
+      {{- range .Places }}{{ template "sidebar-item" (dict "Item" . "Tree" false) }}{{ end }}
+    </ul>
+    {{- end }}
+    {{- range .Sections }}
+    {{- $tree := .Tree }}
+    <section data-part="section" aria-label="{{ .Title }}">
+      <h2 data-part="title"><span>{{ .Title }}</span>
+        {{- if .Add }}<a data-part="new" href="{{ .Add.Href }}" aria-label="{{ .Add.Label }}" title="{{ .Add.Label }}">{{ icon "plus" "sm" }}</a>{{ end -}}
+      </h2>
+      <ul data-part="items">
+        {{- range .Visible }}{{ template "sidebar-item" (dict "Item" . "Tree" $tree) }}{{ end }}
+      </ul>
+      {{- if .Extra }}
+      <details data-part="more">
+        <summary><span data-part="closed">{{ .MoreLabel }}</span><span data-part="opened">Show fewer</span></summary>
+        <ul data-part="items">
+          {{- range .Extra }}{{ template "sidebar-item" (dict "Item" . "Tree" $tree) }}{{ end }}
+        </ul>
+      </details>
+      {{- end }}
+    </section>
+    {{- end }}
+  </nav>
+  <div data-part="foot">
+    {{- if or .Settings .User }}
+    <div data-part="foot-row">
+      {{- if .Settings }}{{ template "link" .Settings }}{{ end }}
+      <span data-part="space"></span>
+      {{- if .User }}{{ template "dropdown" .User }}{{ end }}
+    </div>
+    {{- end }}
+    <div data-part="foot-row">
+      {{- if .Mode }}{{ template "mode" .Mode }}{{ end }}
+      <span data-part="space"></span>
+      <button class="lw-button" data-variant="neutral" data-size="square" type="button" data-sidebar-fold aria-pressed="false" aria-label="Fold the sidebar" title="Fold the sidebar">
+        <span data-part="icon">{{ icon "toggleleft" "sm" }}</span>
+      </button>
+    </div>
+  </div>
+</aside>
+{{- end }}
+
+{{- /* One place, and the places under it: the control that opens them, the link with its icon, name and count. */ -}}
+{{ define "sidebar-item" -}}
+{{- $item := .Item }}
+<li data-part="entry">
+  <div data-part="item">
+    {{- if $item.Children }}<button data-part="twist" type="button" aria-expanded="{{ if $item.Open }}true{{ else }}false{{ end }}" aria-controls="{{ $item.ID }}-children" aria-label="Places in {{ $item.Label }}" data-sidebar-twist="{{ $item.ID }}">{{ icon "dropdown-arrow" "sm" }}</button>
+    {{- else if .Tree }}<span data-part="twist"></span>{{ end }}
+    <a data-part="link" href="{{ $item.Href }}" title="{{ $item.Label }}"{{ if $item.Current }} aria-current="page"{{ end }}>
+      <span data-part="icon"{{ if $item.Color }} data-color="{{ $item.Color }}"{{ end }}>{{ if $item.Icon }}{{ icon $item.Icon "sm" }}{{ end }}</span>
+      <span data-part="label">{{ $item.Label }}</span>
+      {{- if $item.Count }}<span data-part="count">{{ $item.Count }}</span>{{ end -}}
+    </a>
+  </div>
+  {{- if $item.Children }}
+  <ul data-part="children" id="{{ $item.ID }}-children"{{ if not $item.Open }} hidden{{ end }}>
+    {{- range $item.Children }}{{ template "sidebar-item" (dict "Item" . "Tree" true) }}{{ end }}
+  </ul>
+  {{- end }}
+</li>
+{{- end }}

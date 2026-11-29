@@ -1,0 +1,62 @@
+/*
+ * styles/components/tagrow.css — the tag's row: its colour, its name and its description, in the first cell of the tags' table.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-tagrow {
+  --tagrow-name: var(--color-accent);
+  --tagrow-muted: var(--color-content-muted);
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.lw-tagrow [data-part="mark"] {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--object-color, var(--tagrow-muted));
+}
+
+.lw-tagrow [data-part="text"] {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.lw-tagrow [data-part="name"] {
+  flex: none;
+  border-radius: var(--radius-sm);
+  color: var(--tagrow-name);
+  font-family: var(--font-interface);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.lw-tagrow [data-part="name"]:hover {
+  text-decoration: underline;
+}
+
+.lw-tagrow [data-part="name"]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.lw-tagrow [data-part="description"] {
+  max-width: 28rem;
+  overflow: hidden;
+  color: var(--tagrow-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (width < 48rem) {
+  .lw-tagrow [data-part="description"] {
+    display: none;
+  }
+}

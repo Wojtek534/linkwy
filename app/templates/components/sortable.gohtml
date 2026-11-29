@@ -1,0 +1,24 @@
+{{- /* components/sortable — one drag order: each item dragged by its handle, or moved with Move up and Move down in its menu; static/js/sortable.js sends a new order through the form beside the list. Printed from webcomponents.Sortable. */ -}}
+{{ define "sortable" -}}
+<div class="lw-sortable" id="{{ .ID }}">
+  <ul data-part="items" data-sortable="{{ .OrderID }}" aria-label="{{ .Label }}">
+    {{- range .Entries }}
+    <li data-part="item" data-sortable-item data-id="{{ .ID }}">
+      <span data-part="handle" title="Drag to move">{{ icon "sortable" "sm" }}</span>
+      {{- if .Icon }}<span data-part="icon"{{ if .Color }} data-color="{{ .Color }}"{{ end }}>{{ icon .Icon "sm" }}</span>{{ end }}
+      <span data-part="label">{{ .Label }}</span>
+      {{- if .Note }}<span data-part="note">{{ .Note }}</span>{{ end }}
+      {{ template "dropdown" .Actions }}
+    </li>
+    {{- end }}
+  </ul>
+  {{ template "sortable-order" (dict "ID" .OrderID "Action" .Action "CSRF" .CSRF) }}
+</div>
+{{- end }}
+
+{{- /* The form a new order is sent with: static/js/sortable.js fills it with the items' ids in their order. */ -}}
+{{ define "sortable-order" -}}
+<form id="{{ .ID }}" data-sortable-form method="post" action="{{ .Action }}" hx-post="{{ .Action }}" hx-swap="none" hidden>
+  <input type="hidden" name="_csrf" value="{{ .CSRF }}">
+</form>
+{{- end }}

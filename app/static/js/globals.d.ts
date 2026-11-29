@@ -1,6 +1,6 @@
 // static/js/globals.d.ts — the globals the vendored scripts put on a page, as far as the app's modules use them.
 // Written by: hand.
-// Read by: static/js/dev-scripts.js, and the compiler that checks the app's modules.
+// Read by: static/js/dev-scripts.js, static/js/library.js, and the compiler that checks the app's modules.
 
 /** what `$persist` hands back: the value, kept in the browser's storage under a key */
 interface AlpinePersisted<T> {
@@ -16,6 +16,7 @@ interface AlpineGlobal {
 /** htmx (static/vendor/htmx.min.js) */
 interface HtmxGlobal {
   config: { allowEval: boolean; allowScriptTags: boolean; includeIndicatorStyles: boolean };
+  ajax(verb: string, path: string, context: { target: Element; swap: string }): Promise<void>;
 }
 
 declare const Alpine: AlpineGlobal;

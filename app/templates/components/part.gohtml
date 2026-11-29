@@ -2,9 +2,12 @@
 {{ define "part" -}}
 {{- if eq .Kind "autocomplete" }}{{ template "autocomplete" .Component }}
 {{- else if eq .Kind "badge" }}{{ template "badge" .Component }}
+{{- else if eq .Kind "bottombar" }}{{ template "bottombar" .Component }}
 {{- else if eq .Kind "button" }}{{ template "button" .Component }}
 {{- else if eq .Kind "card" }}{{ template "card" .Component }}
 {{- else if eq .Kind "checkbox" }}{{ template "checkbox" .Component }}
+{{- else if eq .Kind "clipboard" }}{{ template "clipboard" .Component }}
+{{- else if eq .Kind "colorpicker" }}{{ template "colorpicker" .Component }}
 {{- else if eq .Kind "combobox" }}{{ template "combobox" .Component }}
 {{- else if eq .Kind "dropdown" }}{{ template "dropdown" .Component }}
 {{- else if eq .Kind "emptystate" }}{{ template "emptystate" .Component }}
@@ -13,16 +16,25 @@
 {{- else if eq .Kind "fold" }}{{ template "fold" .Component }}
 {{- else if eq .Kind "form" }}{{ template "form" .Component }}
 {{- else if eq .Kind "keyvalue" }}{{ template "keyvalue" .Component }}
+{{- else if eq .Kind "library" }}{{ template "library" .Component }}
 {{- else if eq .Kind "link" }}{{ template "link" .Component }}
 {{- else if eq .Kind "loading" }}{{ template "loading" .Component }}
 {{- else if eq .Kind "message" }}{{ template "message" .Component }}
+{{- else if eq .Kind "mode" }}{{ template "mode" .Component }}
 {{- else if eq .Kind "pagination" }}{{ template "pagination" .Component }}
+{{- else if eq .Kind "palette" }}{{ template "palette" .Component }}
+{{- else if eq .Kind "pane" }}{{ template "pane" .Component }}
 {{- else if eq .Kind "panel" }}{{ template "panel" .Component }}
+{{- else if eq .Kind "picker" }}{{ template "picker" .Component }}
+{{- else if eq .Kind "ruleslist" }}{{ template "ruleslist" .Component }}
 {{- else if eq .Kind "section" }}{{ template "section" .Component }}
 {{- else if eq .Kind "select" }}{{ template "select" .Component }}
+{{- else if eq .Kind "sidebar" }}{{ template "sidebar" .Component }}
+{{- else if eq .Kind "sortable" }}{{ template "sortable" .Component }}
 {{- else if eq .Kind "switch" }}{{ template "switch" .Component }}
 {{- else if eq .Kind "table" }}{{ template "table" .Component }}
 {{- else if eq .Kind "tabs" }}{{ template "tabs" .Component }}
+{{- else if eq .Kind "tagrow" }}{{ template "tagrow" .Component }}
 {{- else if eq .Kind "textarea" }}{{ template "textarea" .Component }}
 {{- end -}}
 {{- end }}

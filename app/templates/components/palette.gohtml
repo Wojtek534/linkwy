@@ -1,0 +1,34 @@
+{{- /* components/palette — the search palette: a window with a field that asks the source as the user types, and the results the arrow keys walk. Printed from webcomponents.Palette; static/js/palette.js opens it with ⌘K or Ctrl+K and walks its results. */ -}}
+{{ define "palette" -}}
+<dialog class="lw-palette" id="{{ .ID }}" data-palette aria-labelledby="{{ .FieldID }}-label">
+  <label data-part="label" id="{{ .FieldID }}-label" for="{{ .FieldID }}">{{ .Label }}</label>
+  <div data-part="field">
+    {{- icon "search" "sm" }}
+    <input id="{{ .FieldID }}" type="search" name="q" autocomplete="off" spellcheck="false"
+      role="combobox" aria-expanded="true" aria-controls="{{ .ResultsID }}" aria-autocomplete="list"
+      hx-get="{{ .Source }}" hx-trigger="input changed delay:150ms, search" hx-target="#{{ .ResultsID }}" hx-swap="innerHTML">
+    <kbd data-part="shortcut">Esc</kbd>
+  </div>
+  <div data-part="results" id="{{ .ResultsID }}" role="listbox" aria-label="Results">
+    <p data-part="hint">{{ .Hint }}</p>
+  </div>
+</dialog>
+{{- end }}
+
+{{- /* What the search answers: its groups of results, or the sentence that says it found nothing. Sent as a part into the palette. */ -}}
+{{ define "palette-results" -}}
+{{- range .Groups }}
+<div data-part="group" role="group" aria-labelledby="{{ .ID }}">
+  <p data-part="group-title" id="{{ .ID }}">{{ .Title }}</p>
+  {{- range .Items }}
+  <a data-part="result" role="option" id="{{ .ID }}" href="{{ .Href }}" aria-selected="false">
+    <span data-part="icon"{{ if .Color }} data-color="{{ .Color }}"{{ end }}>{{ icon .Icon "sm" }}</span>
+    <span data-part="name">{{ .Label }}</span>
+    {{- if .Meta }}<span data-part="meta">{{ .Meta }}</span>{{ end -}}
+  </a>
+  {{- end }}
+</div>
+{{- else }}
+<p data-part="hint" role="status">{{ .Empty }}</p>
+{{- end }}
+{{- end }}

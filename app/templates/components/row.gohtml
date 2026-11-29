@@ -1,0 +1,25 @@
+{{- /* components/row — one link or note of the library, one model for the three display modes, which its list sets. Printed from webcomponents.Row. The name leads to the item's page; static/js/library.js opens the pane in its place at desktop width. */ -}}
+{{ define "row" -}}
+<li class="lw-row" data-row data-type="{{ .Type }}" data-id="{{ .ID }}"{{ if .PaneURL }} data-pane="{{ .PaneURL }}"{{ end }} draggable="true"{{ if .Current }} aria-current="true"{{ end }}>
+  <span data-part="select"><span class="lw-checkbox" data-variant="bare"><input data-part="control" type="checkbox" name="item" value="{{ .ID }}" aria-label="Select {{ .Name }}"></span></span>
+  <span data-part="icon">
+    {{- if .Icon }}<img src="{{ .Icon }}" alt="" width="20" height="20" loading="lazy">{{ else }}{{ icon .Drawing }}{{ end -}}
+  </span>
+  <div data-part="text">
+    <a data-part="name" href="{{ .Href }}">{{ .Name }}</a>
+    {{- if .Description }}
+    <p data-part="description">{{ .Description }}</p>
+    {{- end }}
+    <p data-part="meta">
+      {{- if .Site }}<span>{{ .Site }}</span>{{ end }}
+      {{- if and .Site .Date }}<span aria-hidden="true"> | </span>{{ end }}
+      {{- if .Date }}<span>{{ .Date }}</span>{{ end -}}
+    </p>
+  </div>
+  <span data-part="site">{{ .Site }}</span>
+  <span data-part="actions">
+    {{- if .Pinned }}<span data-part="pinned" title="Pinned">{{ icon "pin" "sm" }}<span data-part="hidden">Pinned</span></span>{{ end }}
+    {{- if .Actions }}{{ template "dropdown" .Actions }}{{ end -}}
+  </span>
+</li>
+{{- end }}

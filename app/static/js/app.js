@@ -5,7 +5,14 @@
 
 import "./busy.js";
 import "./choice.js";
+import "./clipboard.js";
 import "./dialog.js";
 import "./dropdown.js";
+import "./library.js";
 import "./menu.js";
+import "./mode.js";
+import "./palette.js";
+import "./picker.js";
+import "./sidebar.js";
+import "./sortable.js";
 import "./toast.js";

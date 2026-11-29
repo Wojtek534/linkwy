@@ -20,6 +20,10 @@ const (
 	DevComponentsSubmit = "dev.components.submit"
 	// DevComponentsSuggest answers the sample autocomplete of that page.
 	DevComponentsSuggest = "dev.components.suggest"
+	// DevComponentsPane answers with a sample item's detail pane, as the library's rows ask for it.
+	DevComponentsPane = "dev.components.pane"
+	// DevComponentsSearch answers the sample search palette with what it found.
+	DevComponentsSearch = "dev.components.search"
 	// DevComponentsToast answers with a sample toast, as an action of that page.
 	DevComponentsToast = "dev.components.toast"
 	// DevScripts is the page on which every vendored script is set to work.

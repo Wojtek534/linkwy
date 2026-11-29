@@ -1,0 +1,10 @@
+{{- /* components/tagrow — one tag as its row names it: its colour, its name, its description. Printed from webcomponents.TagRow, in the first cell of the tags' table. */ -}}
+{{ define "tagrow" -}}
+<span class="lw-tagrow" data-color="{{ .Color }}">
+  <span data-part="mark"></span>
+  <span data-part="text">
+    <a data-part="name" href="{{ .Href }}">{{ .Name }}</a>
+    {{- if .Description }}<span data-part="description">{{ .Description }}</span>{{ end -}}
+  </span>
+</span>
+{{- end }}
