@@ -1,14 +1,15 @@
-{{- /* layouts/bare — the frame of a page that stands alone: a notice, an error. It carries no style and no script. */ -}}
+{{- /* layouts/bare — the frame of a page that stands alone: a notice, an error. It carries the stylesheet and no script. */ -}}
 <!doctype html>
-<html lang="en">
+<html lang="en" class="theme-light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>{{ .Title }} | Linkwy</title>
+  <link rel="stylesheet" href="{{ static "css/app.css" }}">
 </head>
 <body>
-  <main>
+  <main class="p-6">
     {{ template "content" . }}
   </main>
 </body>

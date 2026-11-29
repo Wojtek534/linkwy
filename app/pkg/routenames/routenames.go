@@ -8,4 +8,14 @@ const (
 	Home = "home"
 	// Up answers whether the program runs, to whatever watches it.
 	Up = "up"
+	// Static is a file built into the program: the stylesheet, a script, the font.
+	Static = "static"
+)
+
+// The development pages, which a release does not have.
+const (
+	// DevScripts is the page on which every vendored script is set to work.
+	DevScripts = "dev.scripts"
+	// DevScriptsFragment is the part of that page htmx fetches.
+	DevScriptsFragment = "dev.scripts.fragment"
 )

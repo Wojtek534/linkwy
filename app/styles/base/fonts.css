@@ -1,0 +1,39 @@
+/*
+ * styles/base/fonts.css — Inter, the typeface of the interface, in the four weights of the UI Standard's scale.
+ * Written by: hand.
+ * Read by: styles/app.css; the files stand in static/font and are built into the program.
+ * Edit: signed — flagship (Peak Warden — Repository Standard RP22).
+ */
+
+/* The address is relative to the compiled stylesheet, so it carries the same version as the page's other files. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../font/Inter-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../font/Inter-Medium.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../font/Inter-SemiBold.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../font/Inter-Bold.woff2") format("woff2");
+}

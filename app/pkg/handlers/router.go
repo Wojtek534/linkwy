@@ -50,6 +50,7 @@ func NewRouter(c *services.Container, extra ...Route) (*echo.Echo, error) {
 	for _, route := range routes {
 		e.Add(route.Method, route.Path, route.Handler, chains[route.Guard]...).Name = route.Name
 	}
+	c.Routes.Use(e.Reverse) // from here a template's `route` knows every address
 	return e, nil
 }
 

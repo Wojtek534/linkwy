@@ -1,0 +1,41 @@
+/*
+ * styles/tokens/theme.css — what Tailwind's utilities are built on: the spacing unit, the breakpoints, the colours' names.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ * Edit: signed — flagship (Peak Warden — Repository Standard RP22).
+ */
+
+/* The unit every placing utility multiplies — `gap-4` is 1rem — and the widths a layout changes at. */
+@theme static {
+  --spacing: 0.25rem;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+}
+
+/* The semantic colours, named so that a page's own surface can use `bg-surface` or `text-content-muted`
+   (Color Standard, rule A). Only the names stand here: each utility reads the variable of its name, whose
+   values are set once, in semantic.css, so a theme that sets the variable moves the utility with it. */
+@theme reference {
+  --color-surface: var(--color-surface);
+  --color-surface-subtle: var(--color-surface-subtle);
+  --color-surface-raised: var(--color-surface-raised);
+  --color-surface-inset: var(--color-surface-inset);
+  --color-surface-hover: var(--color-surface-hover);
+  --color-surface-active: var(--color-surface-active);
+  --color-content: var(--color-content);
+  --color-content-secondary: var(--color-content-secondary);
+  --color-content-muted: var(--color-content-muted);
+  --color-content-disabled: var(--color-content-disabled);
+  --color-on-accent: var(--color-on-accent);
+  --color-line: var(--color-line);
+  --color-line-strong: var(--color-line-strong);
+  --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-danger: var(--color-danger);
+  --color-info: var(--color-info);
+  --color-focus: var(--color-focus);
+}

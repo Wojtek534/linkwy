@@ -13,7 +13,10 @@ import (
 
 // The layouts a page can stand in, by their template's name.
 const (
+	// LayoutBare is the frame of a page that stands alone: a notice, an error.
 	LayoutBare = "layouts/bare"
+	// LayoutDev is the frame of a development page, with every script a page of the app loads.
+	LayoutDev = "layouts/dev"
 )
 
 // headerHTMX is the header htmx sends with a request of its own.

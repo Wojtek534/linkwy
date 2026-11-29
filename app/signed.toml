@@ -365,3 +365,73 @@ sha256 = "d7b3309bbe3fd7fa68c8d8906de16491d746f2e93dcff90de7518a81b1d82f1b"
 date = "2026-11-29"
 by = "Claude Fable 5.2"
 why = "Foundation step 5: the Dockerfile and its ignore list join the root and get their rows"
+
+[[signed]]
+path = "layout.toml"
+sha256 = "853dd7aa1aef4b56d0fcc268225d89e1ecf97c4fb773c8dcfc63ea6d558b6910"
+date = "2026-11-29"
+by = "Claude Fable 5.2"
+why = "Foundation step 6: the design system's base — rows for the styles, the reference, the vendored scripts, the font and the icon pack"
+
+[[signed]]
+path = "pkg/handlers/router.go"
+sha256 = "187558e510558ae73b4bc4f6250d6773accb59212356b77d425e40937415e807"
+date = "2026-11-29"
+by = "Claude Fable 5.2"
+why = "Foundation step 6: the design system's base — the router hands the templates its route addresses"
+
+[[signed]]
+path = "styles/app.css"
+sha256 = "65c00bfc027c9f78d9edea0b27a8a926f942cf50fb22fa5dddfbf33106591831"
+date = "2026-11-29"
+by = "Claude Fable 5.2"
+why = "Foundation step 6: the design system's base — written new on the Color and UI Standards"
+
+[[signed]]
+path = "styles/tokens/theme.css"
+sha256 = "7d7f805dd891cb814b16edb6ac6db6db89e1387a60ee8704bd5dd8ef6151d510"
+date = "2026-11-29"
+by = "Claude Fable 5.2"
+why = "Foundation step 6: the design system's base — written new on the Color and UI Standards"
+
+[[signed]]
+path = "styles/tokens/primitives.css"
+sha256 = "8b5d58fafee1d7e3c4a5ec1a65131d96cef5b517975d3c5235a38075e2ecf50a"
+date = "2026-11-29"
+by = "Claude Fable 5.2"
+why = "Foundation step 6: the design system's base — written new on the Color and UI Standards"
+
+[[signed]]
+path = "styles/tokens/semantic.css"
+sha256 = "d29bc7fec22587103891c0f8869ad3f36d8c8a2c47b6a1f0a1ab97c0735bb58b"
+date = "2026-11-29"
+by = "Claude Fable 5.2"
+why = "Foundation step 6: the design system's base — written new on the Color and UI Standards"
+
+[[signed]]
+path = "styles/tokens/scales.css"
+sha256 = "13c2060de1bf93cf6c47af7bce8c6e3268d4e9ecf6c4733e4d804c25f60564be"
+date = "2026-11-29"
+by = "Claude Fable 5.2"
+why = "Foundation step 6: the design system's base — written new on the Color and UI Standards"
+
+[[signed]]
+path = "styles/tokens/objects.css"
+sha256 = "3e281db2b440f39ef2518b030a3e57efd38994aff70750aa79df3be80379cd2f"
+date = "2026-11-29"
+by = "Claude Fable 5.2"
+why = "Foundation step 6: the design system's base — written new on the Color and UI Standards"
+
+[[signed]]
+path = "styles/base/fonts.css"
+sha256 = "4c913a09cc5479e2de5c231e62fbb574635cb47f53ce9e74fa5dfe63a362169b"
+date = "2026-11-29"
+by = "Claude Fable 5.2"
+why = "Foundation step 6: the design system's base — written new on the Color and UI Standards"
+
+[[signed]]
+path = "styles/base/elements.css"
+sha256 = "79c239e86432d27dc267ae9270a1da72646dd6d56fad615f0119e1e9307fc9c7"
+date = "2026-11-29"
+by = "Claude Fable 5.2"
+why = "Foundation step 6: the design system's base — written new on the Color and UI Standards"

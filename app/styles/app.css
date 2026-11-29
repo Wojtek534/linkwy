@@ -1,10 +1,31 @@
 /*
- * styles/app.css — the entry of the app's CSS: what `make css` compiles into static/css/app.css.
+ * styles/app.css — the entry of the app's CSS: the cascade's layers in their one order, and the files of each.
  * Written by: hand.
- * Read by: Makefile (make css).
+ * Read by: Makefile (make css); cmd/styles, which writes styles/reference.md from the files named here.
+ * Edit: signed — flagship (Peak Warden — Repository Standard RP22).
  */
 
-@import "tailwindcss";
+/* Linkwy's own styles stand in these layers, in this order. A user's theme, the quick settings and the
+   snippets load after this file and outside any layer, so each wins over the one before with no `!important`. */
+@layer theme, tokens, base, components, utilities;
+
+/* Tailwind places and never paints: its reset and its utilities are taken, its palette and scales are not. */
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@import "./tokens/theme.css" layer(theme);
+@import "./tokens/primitives.css" layer(tokens);
+@import "./tokens/semantic.css" layer(tokens);
+@import "./tokens/scales.css" layer(tokens);
+@import "./tokens/objects.css" layer(tokens);
+
+@import "./base/fonts.css" layer(base);
+@import "./base/elements.css" layer(base);
+
+@import "./components/icon.css" layer(components);
 
 /* Tailwind looks for class names in the templates, and nowhere else. */
 @source "../templates";
+
+/* The dark mode is a scope on <html>, as a theme writes it: `.theme-dark { … }`. */
+@custom-variant dark (&:where(.theme-dark, .theme-dark *));

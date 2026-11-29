@@ -1,0 +1,32 @@
+{{- /* pages/dev_scripts — a development page: every script the app vendors is set to work here, under the page's content policy, and each says whether it did. */ -}}
+{{ define "scripts" -}}
+<script type="module" nonce="{{ .Nonce }}" src="{{ static "js/dev-scripts.js" }}"></script>
+{{- end }}
+{{ define "content" -}}
+<h1>Scripts</h1>
+<p>htmx and Alpine run here as every page of the app loads them: by nonce, with nothing evaluated. Each row turns to <em>works</em> once its script has done its part.</p>
+<section x-data="scriptsProbe" class="flex flex-col gap-4">
+  <ul class="flex flex-col gap-1">
+    {{- range .Data.Checks }}
+    <li data-probe="{{ .Name }}" class="flex gap-2">{{ icon "check" "sm" }}<span>{{ .Label }}</span> — <span data-probe-state>waiting</span></li>
+    {{- end }}
+  </ul>
+  <p>Visits this browser remembers: <span x-text="visits"></span></p>
+  <div x-show="open" x-collapse data-probe-collapse>
+    <p>Opened by the collapse plugin.</p>
+  </div>
+  <div x-trap="trapped">
+    <button type="button" data-probe-focus>Held by the focus plugin</button>
+  </div>
+  <p x-intersect="markSeen">Seen by the intersect plugin.</p>
+  <div class="relative">
+    <button type="button" x-ref="anchor">The anchor</button>
+    <p x-anchor="$refs.anchor" data-probe-anchor>Placed by the anchor plugin.</p>
+  </div>
+  <ul x-sort data-probe-sort>
+    <li x-sort:item>One, to drag</li>
+    <li x-sort:item>Two, to drag</li>
+  </ul>
+  <div hx-get="{{ route .Data.FragmentRoute }}" hx-trigger="load" hx-swap="innerHTML"></div>
+</section>
+{{- end }}

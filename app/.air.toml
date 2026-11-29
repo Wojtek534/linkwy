@@ -9,11 +9,12 @@ tmp_dir = "build"
   # The build goes to a second name and takes the binary's place only when it succeeds: a build that
   # fails or is interrupted removes its own output, and Air would then start a file that is gone.
   # The compiler's errors are kept in a file and printed again, since Air's own log shows only the exit status.
-  cmd = "go build -o ./build/linkwy.next ./cmd/linkwy 2> ./build/compile-errors.log && mv -f ./build/linkwy.next ./build/linkwy || { cat ./build/compile-errors.log >&2; false; }"
+  # The CSS is compiled first: the program holds it, and a template's change may name a new class.
+  cmd = "make -s css && go build -o ./build/linkwy.next ./cmd/linkwy 2> ./build/compile-errors.log && mv -f ./build/linkwy.next ./build/linkwy || { cat ./build/compile-errors.log >&2; false; }"
   entrypoint = "./build/linkwy"
   delay = 1000
-  include_ext = ["go", "gohtml", "sql", "yaml"]
-  exclude_dir = [".data", ".tools", "build", "editor", "node_modules", "static", "styles", "tmp"]
+  include_ext = ["css", "go", "gohtml", "js", "json", "sql", "svg", "yaml"]
+  exclude_dir = [".data", ".tools", "build", "editor", "node_modules", "static/css", "static/vendor", "tmp"]
   exclude_regex = ["_test\\.go$"]
   exclude_unchanged = true
   kill_delay = "3s"

@@ -30,8 +30,9 @@ type Renderer struct {
 	pages map[string]*template.Template
 }
 
-// NewRenderer parses every template in files: each page with all the layouts, so a page can stand in any of them.
-func NewRenderer(files fs.FS) (*Renderer, error) {
+// NewRenderer parses every template in files: each page with all the layouts, so a page can stand in any of
+// them. funcs are the functions a template may call; one that calls any other does not parse.
+func NewRenderer(files fs.FS, funcs template.FuncMap) (*Renderer, error) {
 	layouts, err := templateNames(files, templateLayouts)
 	if err != nil {
 		return nil, err
@@ -43,7 +44,7 @@ func NewRenderer(files fs.FS) (*Renderer, error) {
 	r := &Renderer{pages: make(map[string]*template.Template, len(pages))}
 	for _, name := range pages {
 		// The set has a name no file can have: a template made under the set's own name would take its place.
-		set := template.New(templateSet)
+		set := template.New(templateSet).Funcs(funcs)
 		for _, member := range slices.Concat(layouts, []string{name}) {
 			content, err := fs.ReadFile(files, member+templateSuffix)
 			if err != nil {

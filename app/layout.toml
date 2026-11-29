@@ -156,14 +156,63 @@ role = "chrome"
 writer = "hand"
 
 [[path]]
+match = "styles/reference.md"
+role = "record"
+writer = "cmd/styles/main.go"
+edit = "generated"
+
+[[path]]
+match = "styles/app.css"
+role = "chrome"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "styles/tokens"
+role = "chrome"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "styles/base"
+role = "chrome"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
 match = "styles"
 role = "chrome"
+writer = "hand"
+
+[[path]]
+match = "static/vendor"
+role = "source"
+writer = "hand"
+
+[[path]]
+match = "static/font"
+role = "source"
 writer = "hand"
 
 [[path]]
 match = "static"
 role = "chrome"
 writer = "hand"
+
+[[path]]
+match = "data/icons/linkwy/manifest.json"
+role = "reference"
+writer = "hand"
+note = "The Linkwy icon pack's manifest: its name, version, author and licence."
+
+[[path]]
+match = "data/icons/linkwy/origins.json"
+role = "reference"
+writer = "hand"
+note = "Where each drawing of the Linkwy icon pack comes from: Lucide's icon of that name, or Linkwy itself."
 
 [[path]]
 match = "data"

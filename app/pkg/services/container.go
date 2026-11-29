@@ -12,16 +12,23 @@ import (
 	entsql "entgo.io/ent/dialect/sql"
 
 	"github.com/wojtek534/linkwy/app/config"
+	"github.com/wojtek534/linkwy/app/data"
 	"github.com/wojtek534/linkwy/app/ent"
 	"github.com/wojtek534/linkwy/app/ent/migrate/migrations"
 	"github.com/wojtek534/linkwy/app/pkg/domain"
+	"github.com/wojtek534/linkwy/app/pkg/funcmap"
 	"github.com/wojtek534/linkwy/app/pkg/logx"
 	"github.com/wojtek534/linkwy/app/pkg/tasks"
+	"github.com/wojtek534/linkwy/app/static"
 	"github.com/wojtek534/linkwy/app/templates"
 )
 
-// logDir is the folder of the data folder the desktop's log is written into.
-const logDir = "logs"
+const (
+	// logDir is the folder of the data folder the desktop's log is written into.
+	logDir = "logs"
+	// developmentVersion is the version of a build that no release set: the one a developer runs.
+	developmentVersion = "dev"
+)
 
 // Container holds everything the program builds once at its start and shares from then on.
 type Container struct {
@@ -41,6 +48,15 @@ type Container struct {
 	LocalUser *ent.User
 	// Tasks is the task queue and the schedules.
 	Tasks *tasks.Service
+	// Development says this is no release: a build that carries no version of its own. Only then does the
+	// program answer on its development pages.
+	Development bool
+	// Icons is the icon pack the pages print from.
+	Icons *Icons
+	// Static is the files a page loads, and the tag their addresses carry.
+	Static *Static
+	// Routes gives a template a route's address; the router fills it in.
+	Routes *funcmap.Routes
 	// Renderer prints the pages.
 	Renderer *Renderer
 
@@ -52,7 +68,7 @@ type Container struct {
 // task queue's tables are installed; on a first start the encryption key is made, and on the desktop the local
 // user. A container that could not be built is closed again before the error is returned.
 func NewContainer(ctx context.Context, version string) (c *Container, err error) {
-	c = &Container{Version: version}
+	c = &Container{Version: version, Development: version == developmentVersion, Routes: new(funcmap.Routes)}
 	defer func() {
 		if err != nil {
 			err = errors.Join(err, c.Shutdown(ctx))
@@ -83,7 +99,13 @@ func NewContainer(ctx context.Context, version string) (c *Container, err error)
 			return c, err
 		}
 	}
-	if c.Renderer, err = NewRenderer(templates.Files); err != nil {
+	if c.Icons, err = NewIcons(data.Files, BuiltInIconPack); err != nil {
+		return c, err
+	}
+	if c.Static, err = NewStatic(static.Files); err != nil {
+		return c, err
+	}
+	if c.Renderer, err = NewRenderer(templates.Files, funcmap.New(c.Icons, c.Static, c.Routes)); err != nil {
 		return c, err
 	}
 	logx.Info("linkwy is ready", "version", version, "edition", string(c.Config.Edition), "schema", c.Database.SchemaVersion)

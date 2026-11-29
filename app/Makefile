@@ -51,12 +51,12 @@ TAILWIND := .tools/$(TAILWIND_ASSET)-$(TAILWIND_VERSION)
 
 # Run the program at http://127.0.0.1:$(DEV_PORT), on the development data.
 .PHONY: run
-run:
+run: css
 	LW_DATA_DIR="$${LW_DATA_DIR:-$(DEV_DATA_DIR)}" LW_HTTP_PORT="$${LW_HTTP_PORT:-$(DEV_PORT)}" go run ./cmd/linkwy
 
 # Run the program under Air, rebuilt on every change, at the same address and on the same data.
 .PHONY: watch
-watch: clear-port
+watch: clear-port css
 	LW_DATA_DIR="$${LW_DATA_DIR:-$(DEV_DATA_DIR)}" LW_HTTP_PORT="$${LW_HTTP_PORT:-$(DEV_PORT)}" air
 
 # Stop a development build an earlier watch left running, which would still hold the port. Only Air's own
@@ -81,7 +81,8 @@ migrate:
 migrate-hash:
 	go run ./cmd/migrate hash
 
-# Compile the CSS: styles/app.css into static/css/app.css.
+# Compile the CSS: styles/app.css into static/css/app.css. The program holds the compiled file, so every
+# command that builds the program compiles the CSS first.
 .PHONY: css
 css: $(TAILWIND)
 	$(TAILWIND) --input styles/app.css --output static/css/app.css --minify
@@ -95,15 +96,24 @@ $(TAILWIND):
 	test "$$sum" = "$(TAILWIND_SHA256)" || { rm -f $@.part; echo "make css: $(TAILWIND_ASSET) is not the pinned release ($$sum)" >&2; exit 1; }
 	@chmod +x $@.part && mv $@.part $@
 
+# Write the reference of the theme API, styles/reference.md, from styles/ and the icon pack. Run it after a
+# change to a variable, a hook or an icon; `make check` fails while the file is stale.
+.PHONY: theme-ref
+theme-ref:
+	go run ./cmd/styles reference
+
 # Run the tests; a failing test fails the command.
 .PHONY: test
-test:
+test: css
 	go test -count=1 ./...
 
-# Run the studio's checks, where this machine has them — the briefing, the Go code, the scripts and
+# Check that the theme API's reference is what styles/ gives and that no template writes a colour outside the
+# tokens; run the studio's checks, where this machine has them — the briefing, the Go code, the scripts and
 # the layout of the whole repository, from its root — then the tests.
 .PHONY: check
-check:
+check: css
+	@go run ./cmd/styles reference --check
+	@go run ./cmd/styles scan
 ifdef STUDIO_TOOLS
 	@python3 $(STUDIO_TOOLS)/claude_md_check.py CLAUDE.md
 	@python3 $(STUDIO_TOOLS)/go_check.py --root . --since "$(GO_BASELINE)"
@@ -116,7 +126,7 @@ endif
 
 # Build the program into build/, which git ignores.
 .PHONY: build
-build:
+build: css
 	go build -trimpath -ldflags "-X main.version=$(VERSION)" -o build/linkwy ./cmd/linkwy
 
 # The desktop app is built for one system and processor: this computer's, or the ones GOOS and GOARCH name.
@@ -131,13 +141,13 @@ DESKTOP_CGO = $(if $(filter darwin,$(DESKTOP_GOOS)),1,0)
 
 # Build the desktop app into build/: Linkwy's server, its window and its tray icon in one program.
 .PHONY: desktop
-desktop:
+desktop: css
 	@test -n "$(filter darwin windows,$(DESKTOP_GOOS))" || { echo "make desktop: the desktop app is built for macOS and Windows, not for $(DESKTOP_GOOS)" >&2; exit 1; }
 	GOOS=$(DESKTOP_GOOS) GOARCH=$(DESKTOP_GOARCH) CGO_ENABLED=$(DESKTOP_CGO) go build -trimpath -tags production -ldflags "$(DESKTOP_LDFLAGS)" -o $(DESKTOP_OUT) ./cmd/desktop
 
 # Run the desktop app as a development build, with the web view's inspector, on the development data.
 .PHONY: desktop-run
-desktop-run:
+desktop-run: css
 	LW_DATA_DIR="$${LW_DATA_DIR:-$(DEV_DATA_DIR)}" LW_HTTP_PORT="$${LW_HTTP_PORT:-$(DEV_PORT)}" go run ./cmd/desktop
 
 # Ask this computer's web view which cookies it keeps on a plain loopback address, and print its answer.

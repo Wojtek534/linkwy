@@ -1,0 +1,62 @@
+/*
+ * styles/base/elements.css — what a bare element looks like before any component styles it.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ * Edit: signed — flagship (Peak Warden — Repository Standard RP22).
+ */
+
+html {
+  background-color: var(--color-surface);
+  color: var(--color-content-secondary);
+  font-family: var(--font-text);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-text);
+  scrollbar-color: var(--color-scroll-thumb) var(--color-scroll-track);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--color-content);
+  font-family: var(--font-interface);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+}
+
+h1 {
+  font-size: var(--font-size-h1);
+  font-weight: var(--font-weight-bold);
+}
+
+h2 {
+  font-size: var(--font-size-h2);
+}
+
+h3 {
+  font-size: var(--font-size-h3);
+}
+
+h4 {
+  font-size: var(--font-size-h4);
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--font-monospace);
+}
+
+/* The keyboard's focus is one ring on every element that takes it; a component may move it, never drop it. */
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* What Alpine has not reached yet stays hidden until it has. A placing utility sets `display` too and stands
+   in a later layer, so this one rule is marked important: among layers an important rule of an earlier one wins. */
+[x-cloak] {
+  display: none !important;
+}

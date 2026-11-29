@@ -1,0 +1,76 @@
+/*
+ * styles/tokens/primitives.css — the first tier: the raw colours, each one fixed hue in both modes.
+ * Written by: hand, from the Color Standard's sections 10 to 13.
+ * Read by: styles/tokens/semantic.css and styles/tokens/objects.css; cmd/styles.
+ * Edit: signed — flagship (Peak Warden — Repository Standard RP22).
+ */
+
+/* A component never names a primitive: it uses a semantic token, which names one. */
+:root {
+  /* Neutral — surfaces and lines, from white to a near-black navy; it has no middle steps. */
+  --color-neutral-0: #ffffff;
+  --color-neutral-50: #fefefe;
+  --color-neutral-75: #fdfdfe;
+  --color-neutral-100: #fcfcfe;
+  --color-neutral-150: #fafafd;
+  --color-neutral-175: #f4f5fa;
+  --color-neutral-200: #edeef7;
+  --color-neutral-250: #e7e8f4;
+  --color-neutral-300: #e0e1f1;
+  --color-neutral-350: #cccde0;
+  --color-neutral-700: #212847;
+  --color-neutral-750: #1b2533;
+  --color-neutral-800: #131b29;
+  --color-neutral-850: #111927;
+  --color-neutral-870: #0b111f;
+  --color-neutral-900: #060c17;
+  --color-neutral-925: #040813;
+  --color-neutral-950: #030712;
+
+  /* Slate — text. */
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-800: #1f2937;
+  --color-slate-900: #111827;
+
+  /* Brand — the one accent, and the two steps its hover moves to. */
+  --color-brand-400: #1a8da8;
+  --color-brand-500: #147187;
+  --color-brand-600: #0e5a6a;
+
+  /* The categorical palette — the hues an object's colour and a status are taken from. */
+  --color-gray-100: #e5e5e5;
+  --color-gray-300: #c5c5c5;
+  --color-gray-600: #959595;
+  --color-gray-900: #4b4b4b;
+  --color-red-300: #ff6b6b;
+  --color-red-500: #c41e3a;
+  --color-red-700: #8b0000;
+  --color-green-300: #90ee90;
+  --color-green-500: #50c878;
+  --color-green-700: #006400;
+  --color-blue-300: #4d73b6;
+  --color-blue-500: #1c50b7;
+  --color-blue-700: #14387f;
+  --color-yellow-300: #fabc0c;
+  --color-yellow-500: #e49b0f;
+  --color-yellow-700: #b8860b;
+  --color-purple-300: #e6e6fa;
+  --color-purple-500: #702963;
+  --color-purple-700: #4b0082;
+  --color-orange-300: #ffb347;
+  --color-orange-500: #ffa500;
+  --color-orange-700: #cc7722;
+  --color-teal-300: #4da6a6;
+  --color-teal-500: #006666;
+  --color-teal-700: #003d3d;
+  --color-brown-300: #c4a484;
+  --color-brown-500: #964b00;
+  --color-brown-700: #654321;
+  --color-pink-300: #f9a8d4;
+  --color-pink-500: #ec4899;
+  --color-pink-700: #be185d;
+}

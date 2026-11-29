@@ -1,0 +1,74 @@
+/*
+ * styles/tokens/semantic.css — the second tier: the colours by their role, in Linkwy Light and Linkwy Dark.
+ * Written by: hand, from the Color Standard's sections 4 to 9.
+ * Read by: every component's stylesheet; a theme, which sets these variables; cmd/styles.
+ * Edit: signed — flagship (Peak Warden — Repository Standard RP22).
+ */
+
+/* Linkwy Light: the page as it stands, and any part marked `theme-light`. */
+:root,
+.theme-light {
+  color-scheme: light;
+
+  --color-surface: var(--color-neutral-50);
+  --color-surface-subtle: var(--color-neutral-100);
+  --color-surface-raised: var(--color-neutral-150);
+  --color-surface-inset: var(--color-neutral-75);
+  --color-surface-hover: var(--color-neutral-200);
+  --color-surface-active: var(--color-neutral-250);
+
+  --color-content: var(--color-slate-900);
+  --color-content-secondary: var(--color-slate-800);
+  --color-content-muted: var(--color-slate-600);
+  --color-content-disabled: var(--color-slate-500);
+  --color-on-accent: var(--color-neutral-0);
+
+  --color-line: var(--color-neutral-250);
+  --color-line-strong: var(--color-neutral-300);
+
+  --color-accent: var(--color-brand-500);
+  --color-accent-hover: var(--color-brand-600);
+
+  --color-success: var(--color-green-700);
+  --color-warning: var(--color-yellow-700);
+  --color-danger: var(--color-red-500);
+  --color-info: var(--color-blue-700);
+
+  --color-focus: var(--color-gray-900);
+  --color-scroll-track: var(--color-neutral-175);
+  --color-scroll-thumb: var(--color-neutral-350);
+}
+
+/* Linkwy Dark: the page under `theme-dark` on <html>, and any part marked so. The accent is the same hue in
+   both; its hover darkens on light and lightens on dark, so that it pulls away from the accent on each. */
+.theme-dark {
+  color-scheme: dark;
+
+  --color-surface: var(--color-neutral-950);
+  --color-surface-subtle: var(--color-neutral-925);
+  --color-surface-raised: var(--color-neutral-900);
+  --color-surface-inset: var(--color-neutral-850);
+  --color-surface-hover: var(--color-neutral-870);
+  --color-surface-active: var(--color-neutral-850);
+
+  --color-content: var(--color-neutral-75);
+  --color-content-secondary: var(--color-slate-200);
+  --color-content-muted: var(--color-slate-300);
+  --color-content-disabled: var(--color-slate-400);
+  --color-on-accent: var(--color-neutral-75);
+
+  --color-line: var(--color-neutral-800);
+  --color-line-strong: var(--color-neutral-750);
+
+  --color-accent: var(--color-brand-500);
+  --color-accent-hover: var(--color-brand-400);
+
+  --color-success: var(--color-green-500);
+  --color-warning: var(--color-yellow-500);
+  --color-danger: var(--color-red-300);
+  --color-info: var(--color-blue-300);
+
+  --color-focus: var(--color-gray-300);
+  --color-scroll-track: var(--color-neutral-900);
+  --color-scroll-thumb: var(--color-neutral-700);
+}

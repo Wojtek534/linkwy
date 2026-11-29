@@ -1,0 +1,28 @@
+{{- /* layouts/dev — the frame of a development page: the stylesheet and every script a page of the app loads, in the order they must run. */ -}}
+<!doctype html>
+<html lang="en" class="theme-light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  {{- /* htmx evaluates nothing, runs no script of an answer, writes no style of its own and asks this program alone. */}}
+  <meta name="htmx-config" content='{"allowEval":false,"allowScriptTags":false,"includeIndicatorStyles":false,"selfRequestsOnly":true,"historyCacheSize":0}'>
+  <title>{{ .Title }} | Linkwy</title>
+  <link rel="stylesheet" href="{{ static "css/app.css" }}">
+  {{- /* A plugin and a module of the app each wait for Alpine's start, so each stands before Alpine itself. */}}
+  <script defer nonce="{{ .Nonce }}" src="{{ static "vendor/alpine-persist.min.js" }}"></script>
+  <script defer nonce="{{ .Nonce }}" src="{{ static "vendor/alpine-sort.min.js" }}"></script>
+  <script defer nonce="{{ .Nonce }}" src="{{ static "vendor/alpine-focus.min.js" }}"></script>
+  <script defer nonce="{{ .Nonce }}" src="{{ static "vendor/alpine-collapse.min.js" }}"></script>
+  <script defer nonce="{{ .Nonce }}" src="{{ static "vendor/alpine-anchor.min.js" }}"></script>
+  <script defer nonce="{{ .Nonce }}" src="{{ static "vendor/alpine-intersect.min.js" }}"></script>
+  {{ block "scripts" . }}{{ end }}
+  <script defer nonce="{{ .Nonce }}" src="{{ static "vendor/alpine-csp.min.js" }}"></script>
+  <script defer nonce="{{ .Nonce }}" src="{{ static "vendor/htmx.min.js" }}"></script>
+</head>
+<body>
+  <main class="flex flex-col gap-6 p-6">
+    {{ template "content" . }}
+  </main>
+</body>
+</html>
