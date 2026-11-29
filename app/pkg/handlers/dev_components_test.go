@@ -39,27 +39,27 @@ func TestDev_ComponentsPrintsEveryComponentInEveryState(t *testing.T) {
 		selector string
 		count    int
 	}{
-		{"a button of each kind and state", "button.lw-button", 9},
-		{"the neutral buttons", `.lw-button[data-variant="neutral"]`, 6},
-		{"the accent buttons", `.lw-button[data-variant="accent"]`, 2},
-		{"the danger button", `.lw-button[data-variant="danger"]`, 1},
+		{"a button of each kind and state, a dialog's with them", "button.lw-button", 15},
+		{"the neutral buttons", `button.lw-button[data-variant="neutral"]`, 9},
+		{"the accent buttons, a dialog's action with them", `button.lw-button[data-variant="accent"]`, 3},
+		{"the danger buttons", `button.lw-button[data-variant="danger"]`, 3},
 		{"the busy buttons", `.lw-button[aria-busy="true"]`, 2},
 		{"the disabled button", ".lw-button[disabled]", 1},
 		{"the icon alone, with its name and its tooltip", `.lw-button[data-size="square"][aria-label="Search"][title="Search"]`, 1},
-		{"a button's type", `.lw-button[type="button"]`, 9},
-		{"the links", "a.lw-link[href]", 5},
+		{"the buttons that act on their own", `button.lw-button[type="button"]`, 12},
+		{"the links, a message's with them", "a.lw-link[href]", 7},
 		{"the current link", `.lw-link[aria-current="page"]`, 1},
-		{"the link in a sentence", `.lw-link[data-variant="inline"]`, 1},
+		{"the links in a sentence", `.lw-link[data-variant="inline"]`, 3},
 		{"the link that leaves", `.lw-link[target="_blank"][rel="noopener noreferrer"]`, 1},
-		{"every component that stands in the field's frame", ".lw-field", 14},
-		{"the inputs", `.lw-field input[data-part="control"]`, 8},
+		{"every component that stands in the field's frame", ".lw-field", 15},
+		{"the inputs", `.lw-field input[data-part="control"]`, 9},
 		{"the text areas", `.lw-textarea textarea[data-part="control"]`, 2},
 		{"the selects", `.lw-select select[data-part="control"]`, 2},
 		{"the choice a select was given", `.lw-select option[selected]`, 2},
 		{"the fields in error, each naming its error", `.lw-field [data-part="control"][aria-invalid="true"][aria-describedby$="-error"]`, 4},
 		{"an error with its icon and its words", `.lw-field [data-part="error"] svg.lw-icon + span`, 4},
 		{"the optional fields, marked", `.lw-field [data-part="optional"]`, 4},
-		{"the required fields, said to a screen reader", `.lw-field [data-part="control"][aria-required="true"]`, 10},
+		{"the required fields, said to a screen reader", `.lw-field [data-part="control"][aria-required="true"]`, 11},
 		{"the disabled controls of a field", `.lw-field [data-part="control"][disabled]`, 2},
 		{"a field's help, named by its control", `.lw-field [data-part="control"][aria-describedby$="-help"]`, 3},
 		{"the short and the medium fields", ".lw-field[data-size]", 7},
@@ -73,6 +73,25 @@ func TestDev_ComponentsPrintsEveryComponentInEveryState(t *testing.T) {
 		{"the checkboxes", `.lw-checkbox input[type="checkbox"]`, 4},
 		{"the ticked boxes", ".lw-checkbox input[checked]", 2},
 		{"the box in error", `.lw-checkbox input[aria-invalid="true"][aria-errormessage]`, 1},
+		{"the dropdowns, each open with no script", "details.lw-dropdown[data-dropdown] > summary.lw-button[aria-haspopup=\"menu\"]", 3},
+		{"the menu in each dropdown's panel", `.lw-dropdown > [data-part="panel"] > ul.lw-menu[data-menu][role="menu"]`, 3},
+		{"a menu's entries", `.lw-menu[role="menu"] [role="menuitem"]`, 11},
+		{"the entries that lead somewhere", `.lw-menu a[data-part="item"][href]`, 9},
+		{"the entries that act, each sent with the token", `.lw-menu form[method="post"] input[name="_csrf"] + button[role="menuitem"]`, 2},
+		{"the entry that deletes", `.lw-menu [data-part="item"][data-variant="danger"]`, 1},
+		{"the choice in force, with its check", `.lw-menu [aria-current="true"] [data-part="check"]`, 1},
+		{"the rule between two groups", `.lw-menu [role="separator"]`, 1},
+		{"the dropdown hung from its end, opened by an icon with a name", `.lw-dropdown[data-align="end"] > summary[data-size="square"][aria-label]`, 1},
+		{"the dialogs, each named by its title", "dialog.lw-dialog[data-dialog][aria-labelledby][aria-describedby]", 2},
+		{"the confirm", `dialog.lw-confirm[role="alertdialog"]`, 1},
+		{"the buttons that open a dialog", `button[data-dialog-open][aria-haspopup="dialog"]`, 2},
+		{"the confirmed action, sent with the token by the danger button", `.lw-confirm form[method="post"] input[name="_csrf"] + button[data-variant="danger"]`, 1},
+		{"the task of a dialog, with its one action", `dialog.lw-dialog:not(.lw-confirm) form.lw-form[method="post"] button[type="submit"][data-variant="accent"]`, 1},
+		{"the way out of a dialog, which sends nothing", `.lw-dialog .lw-form button[type="button"][data-dialog-close]`, 1},
+		{"the way out of a confirm, where the focus opens", `.lw-confirm form[method="dialog"] button[type="submit"][autofocus]`, 1},
+		{"the messages, each with its icon", `.lw-message > [data-part="icon"] svg.lw-icon`, 4},
+		{"the messages that wait their turn", `.lw-message[role="status"]`, 3},
+		{"the message that interrupts", `.lw-message[data-variant="danger"][role="alert"]`, 1},
 		{"the switches", `.lw-switch input[type="checkbox"][role="switch"]`, 3},
 		{"the switch that is on", ".lw-switch input[checked]", 1},
 		{"the disabled switch", ".lw-switch input[disabled]", 1},
@@ -85,8 +104,15 @@ func TestDev_ComponentsPrintsEveryComponentInEveryState(t *testing.T) {
 		for _, tt := range want {
 			assert.Equal(t, tt.count, sheet.Find(tt.selector).Length(), "%s: %s", mode, tt.name)
 		}
+		sheet.Find("dialog").Each(func(_ int, dialog *goquery.Selection) {
+			for _, name := range []string{"aria-labelledby", "aria-describedby"} {
+				assert.True(t, ids[dialog.AttrOr(name, "")], "%s: a dialog names %s, which is not on the page", mode, dialog.AttrOr(name, ""))
+			}
+			opener := sheet.Find(`[data-dialog-open="` + dialog.AttrOr("id", "") + `"]`)
+			assert.Equal(t, 1, opener.Length(), "%s: no button opens the dialog %s", mode, dialog.AttrOr("id", ""))
+		})
 		// Every control has a label tied to it, and every note a control names is on the page.
-		sheet.Find(`input:not([data-part="search"]), textarea, select`).Each(func(_ int, control *goquery.Selection) {
+		sheet.Find(`input:not([data-part="search"]):not([type="hidden"]), textarea, select`).Each(func(_ int, control *goquery.Selection) {
 			id := control.AttrOr("id", "")
 			assert.Equal(t, 1, sheet.Find(`label[for="`+id+`"]`).Length(), "%s: the control %s has no label", mode, id)
 			for note := range strings.FieldsSeq(control.AttrOr("aria-describedby", "") + " " + control.AttrOr("aria-errormessage", "")) {
@@ -107,7 +133,7 @@ func TestDev_SampleFormSaysWhatIsWrongBesideEachField(t *testing.T) {
 	}
 
 	// At rest: one part for each control, the token every form sends back, and an action that is never disabled.
-	form := tests.NewRequest(t, router, "/dev/components").Host(tests.DesktopHost).Do().Document().Find("form.lw-form")
+	form := tests.NewRequest(t, router, "/dev/components").Host(tests.DesktopHost).Do().Document().Find("[data-form-sample] form.lw-form")
 	require.Equal(t, 1, form.Length())
 	assert.Equal(t, "post", form.AttrOr("method", ""))
 	assert.Equal(t, "multipart/form-data", form.AttrOr("enctype", ""), "a form with a file is not sent in parts")
@@ -120,7 +146,7 @@ func TestDev_SampleFormSaysWhatIsWrongBesideEachField(t *testing.T) {
 	// and in the list at the top, and the first field in error takes the focus.
 	response := post(url.Values{"address": {"linkwy"}, "title": {"Linkwy"}})
 	require.Equal(t, http.StatusUnprocessableEntity, response.Code)
-	form = response.Document().Find("form.lw-form")
+	form = response.Document().Find("[data-form-sample] form.lw-form")
 	assert.Equal(t, "linkwy", form.Find("#field-address").AttrOr("value", ""))
 	assert.Equal(t, "Linkwy", form.Find("#field-title").AttrOr("value", ""))
 	assert.Equal(t, "Enter a web address, as https://example.com.", form.Find("#field-address-error span").Text())
@@ -139,7 +165,7 @@ func TestDev_SampleFormSaysWhatIsWrongBesideEachField(t *testing.T) {
 	response = post(url.Values{"address": {"https://linkwy.com"}, "display": {"cards"}, "catalog": {"reading"}, "pinned": {"true"}})
 	require.Equal(t, http.StatusOK, response.Code)
 	document := response.Document()
-	assert.Equal(t, 1, document.Find(`[role="status"]`).Length())
+	assert.Equal(t, 1, document.Find(`[data-form-sample] > [role="status"]`).Length())
 	assert.Equal(t, 0, document.Find("form.lw-form [aria-invalid]").Length())
 	assert.Equal(t, 1, document.Find("form.lw-form #field-pinned[checked]").Length(), "a ticked box came back empty")
 	assert.Equal(t, "cards", document.Find("form.lw-form #field-display option[selected]").AttrOr("value", ""))
@@ -148,4 +174,46 @@ func TestDev_SampleFormSaysWhatIsWrongBesideEachField(t *testing.T) {
 	suggestions := tests.NewRequest(t, router, "/dev/components/suggest?tag=re").Host(tests.DesktopHost).Do()
 	require.Equal(t, http.StatusOK, suggestions.Code)
 	assert.Equal(t, `<li role="option" data-value="recipe">recipe</li><li role="option" data-value="reference">reference</li>`, suggestions.Body.String())
+}
+
+// TestDev_ToastIsSentAsAnEvent opens a database in a temporary folder.
+func TestDev_ToastIsSentAsAnEvent(t *testing.T) {
+	c, _ := tests.NewContainer(t, domain.EditionDesktop)
+	c.Development = true
+	router, err := NewRouter(c)
+	require.NoError(t, err)
+
+	// The page has the one region toasts are shown in, whose pattern sends its action with the token, and two
+	// buttons that ask for a toast.
+	document := tests.NewRequest(t, router, "/dev/components").Host(tests.DesktopHost).Do().Document()
+	assert.Equal(t, 1, document.Find(`.lw-toasts[data-toasts][aria-live="polite"] template[data-toast-template]`).Length())
+	assert.Equal(t, 0, document.Find("[data-toasts] > [data-toast]").Length(), "a page that reports nothing shows a toast")
+	assert.Equal(t, 2, document.Find(`[data-toast-sample] button[hx-post][hx-swap="none"]`).Length())
+	pattern, err := document.Find("template[data-toast-template]").Html()
+	require.NoError(t, err)
+	assert.Regexp(t, `<form data-part="action" method="post" action="" hidden="?"?>\s*<input type="hidden" name="_csrf" value="[^"]+"`, pattern)
+	assert.NotContains(t, pattern, `data-for="danger"`, "a toast has a kind for a failure")
+
+	cases := []struct {
+		name string
+		path string
+		want string
+	}{
+		{name: "a result", path: "/dev/components/toast", want: `{"toast":{"variant":"success","text":"The link was saved."}}`},
+		{name: "an action that ran, with the way to undo it", path: "/dev/components/toast?kind=undo", want: `{"toast":{"variant":"info","text":"3 links moved to the trash.","actionLabel":"Undo","actionUrl":"/dev/components/toast"}}`},
+	}
+	for _, tt := range cases {
+		t.Run(tt.name, func(t *testing.T) {
+			response := tests.NewRequest(t, router, tt.path).Host(tests.DesktopHost).Header("Sec-Fetch-Site", "same-origin").Header("HX-Request", "true").Post(url.Values{}).Do()
+			require.Equal(t, http.StatusNoContent, response.Code)
+			assert.JSONEq(t, tt.want, response.Header().Get("HX-Trigger"))
+			assert.Zero(t, response.Body.Len())
+		})
+	}
+
+	// A form sent with no script reads no event: it is led back to the sheet.
+	plain := tests.NewRequest(t, router, "/dev/components/toast").Host(tests.DesktopHost).Header("Sec-Fetch-Site", "same-origin").Post(url.Values{}).Do()
+	assert.Equal(t, http.StatusSeeOther, plain.Code)
+	assert.Equal(t, "/dev/components", plain.Header().Get("Location"))
+	assert.Empty(t, plain.Header().Get("HX-Trigger"))
 }

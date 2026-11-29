@@ -1,0 +1,49 @@
+/*
+ * styles/components/dropdown.css — the dropdown: a button, and the panel that hangs from it with its menu.
+ * Written by: hand, on the Color Standard's section 17.
+ * Read by: styles/app.css; cmd/styles. Its trigger is the button's, in styles/components/button.css.
+ */
+
+.lw-dropdown {
+  --dropdown-surface: var(--color-surface-raised);
+  --dropdown-line: var(--color-line);
+  --dropdown-radius: var(--radius-sm);
+  --dropdown-shadow: var(--shadow-lg);
+  --dropdown-width: 16rem;
+
+  position: relative;
+  display: inline-block;
+}
+
+/* The trigger is the button; the system's own arrow of a details element is dropped. */
+.lw-dropdown > summary {
+  list-style: none;
+  user-select: none;
+}
+
+.lw-dropdown > summary::-webkit-details-marker {
+  display: none;
+}
+
+.lw-dropdown[open] > summary {
+  background-color: var(--btn-surface-hover);
+}
+
+/* The panel hangs under the trigger's start, or under its end where the dropdown stands at the end of a row. */
+.lw-dropdown > [data-part="panel"] {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  min-width: var(--dropdown-width);
+  padding: var(--space-1);
+  border: 1px solid var(--dropdown-line);
+  border-radius: var(--dropdown-radius);
+  background-color: var(--dropdown-surface);
+  box-shadow: var(--dropdown-shadow);
+}
+
+.lw-dropdown[data-align="end"] > [data-part="panel"] {
+  right: 0;
+  left: auto;
+}

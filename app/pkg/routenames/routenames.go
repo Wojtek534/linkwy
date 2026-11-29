@@ -20,6 +20,8 @@ const (
 	DevComponentsSubmit = "dev.components.submit"
 	// DevComponentsSuggest answers the sample autocomplete of that page.
 	DevComponentsSuggest = "dev.components.suggest"
+	// DevComponentsToast answers with a sample toast, as an action of that page.
+	DevComponentsToast = "dev.components.toast"
 	// DevScripts is the page on which every vendored script is set to work.
 	DevScripts = "dev.scripts"
 	// DevScriptsFragment is the part of that page htmx fetches.

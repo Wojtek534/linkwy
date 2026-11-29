@@ -8,6 +8,7 @@ import (
 
 	"github.com/wojtek534/linkwy/app/pkg/domain"
 	"github.com/wojtek534/linkwy/app/pkg/form"
+	"github.com/wojtek534/linkwy/app/pkg/htmx"
 	"github.com/wojtek534/linkwy/app/pkg/page"
 	"github.com/wojtek534/linkwy/app/pkg/routenames"
 	"github.com/wojtek534/linkwy/app/pkg/services"
@@ -52,6 +53,7 @@ func (h *Dev) Routes() []Route {
 	return []Route{
 		{Method: http.MethodGet, Path: "/dev/components", Name: routenames.DevComponents, Guard: GuardUser, Handler: h.Components},
 		{Method: http.MethodPost, Path: "/dev/components", Name: routenames.DevComponentsSubmit, Guard: GuardUser, Handler: h.ComponentsSubmit},
+		{Method: http.MethodPost, Path: devToastPath, Name: routenames.DevComponentsToast, Guard: GuardUser, Handler: h.Toast},
 		{Method: http.MethodGet, Path: "/dev/components/suggest", Name: routenames.DevComponentsSuggest, Guard: GuardUser, Handler: h.Suggest},
 		{Method: http.MethodGet, Path: "/dev/scripts", Name: routenames.DevScripts, Guard: GuardUser, Handler: h.Scripts},
 		{Method: http.MethodGet, Path: "/dev/scripts/fragment", Name: routenames.DevScriptsFragment, Guard: GuardUser, Handler: h.Fragment},
@@ -118,10 +120,25 @@ type devSheet struct {
 	FileUploads   []devSample
 	Checkboxes    []devSample
 	Switches      []devSample
+	Dropdowns     []devSample
+	Dialogs       []devOpened
+	Messages      []devSample
 }
 
-// devSuggestPath is the address the sample autocompletes are fed from.
-const devSuggestPath = "/dev/components/suggest"
+// devOpened is a dialog with the button that opens it.
+type devOpened struct {
+	Caption string
+	Opener  *webcomponents.Button
+	Confirm bool // the dialog is a confirm, printed by the confirm's template
+	Dialog  any
+}
+
+const (
+	// devSuggestPath is the address the sample autocompletes are fed from.
+	devSuggestPath = "/dev/components/suggest"
+	// devToastPath is the address the sample actions are sent to: it answers with a toast.
+	devToastPath = "/dev/components/toast"
+)
 
 // devForm is the sample form: one field of each control, as a handler declares a form.
 type devForm struct {
@@ -174,8 +191,8 @@ func (h *Dev) components(ctx echo.Context, values devForm, errors map[string]str
 	}
 	p.Data = map[string]any{
 		"Sheets": []devSheet{
-			newDevSheet("Linkwy Light", "theme-light", "light"),
-			newDevSheet("Linkwy Dark", "theme-dark", "dark"),
+			newDevSheet("Linkwy Light", "theme-light", "light", p.CSRF),
+			newDevSheet("Linkwy Dark", "theme-dark", "dark", p.CSRF),
 		},
 		"Form":   sample,
 		"Passed": passed,
@@ -184,6 +201,23 @@ func (h *Dev) components(ctx echo.Context, values devForm, errors map[string]str
 		return domain.NewInternalError(err)
 	}
 	return nil
+}
+
+// Toast answers a sample action. To htmx it sends nothing but the event that shows a toast: a result, or an
+// action that ran with the way to undo it, as the request's kind asks. A form sent with no script is led back
+// to the sheet.
+func (h *Dev) Toast(ctx echo.Context) error {
+	if !htmx.IsRequest(ctx) {
+		return ctx.Redirect(http.StatusSeeOther, ctx.Echo().Reverse(routenames.DevComponents))
+	}
+	toast := webcomponents.NewToast("The link was saved.")
+	if ctx.QueryParam("kind") == "undo" {
+		toast = webcomponents.NewToast("3 links moved to the trash.").WithVariant(webcomponents.ToastInfo).WithAction("Undo", devToastPath)
+	}
+	if err := htmx.Trigger(ctx, webcomponents.ToastEvent, toast); err != nil {
+		return domain.NewInternalError(err)
+	}
+	return ctx.NoContent(http.StatusNoContent)
 }
 
 // Suggest answers a sample autocomplete: the tags that hold what was typed, as the options alone.
@@ -230,11 +264,46 @@ func devCatalogs() []webcomponents.Option {
 
 // newDevSheet builds one mode's sheet. The mode ends every field's name, so that no two controls of the page
 // share an id.
-func newDevSheet(title, scope, mode string) devSheet {
+func newDevSheet(title, scope, mode, csrf string) devSheet {
 	name := func(field string) string { return field + "-" + mode }
 	return devSheet{
 		Title: title,
 		Scope: scope,
+		Dropdowns: []devSample{
+			{"The main action's menu", webcomponents.NewDropdown(
+				webcomponents.NewButton("Add").WithVariant(webcomponents.ButtonAccent).WithIcon("plus"),
+				webcomponents.NewMenu(csrf).AddLink("Link", "#", "link").AddLink("Note", "#", "note").AddLink("Catalog", "#", "catalog").AddLink("Workpod", "#", "workpod"))},
+			{"A choice in force", webcomponents.NewDropdown(
+				webcomponents.NewButton("Sort by").WithIconAfter("dropdown-arrow"),
+				webcomponents.NewMenu(csrf).AddCurrent("Newest first", "#", "calendar-arrow-down").AddLink("Oldest first", "#", "calendar-arrow-up").AddLink("Title, A to Z", "#", "arrow-down-a-z"))},
+			{"A row's actions, hung from the end", webcomponents.NewDropdown(
+				webcomponents.NewButton("More actions").AsSquare("ellipsis-horizontal"),
+				webcomponents.NewMenu(csrf).AddLink("Open", "#", "external").AddLink("Edit", "#", "edit").AddAction("Pin to the sidebar", devToastPath, "pin").
+					AddSeparator().AddDanger("Move to the trash", devToastPath+"?kind=undo", "trash")).WithAlignEnd()},
+		},
+		Dialogs: []devOpened{
+			{
+				Caption: "A dialog: one short task, with its action and the way out",
+				Opener:  webcomponents.NewButton("Rename").WithIcon("edit").OpensDialog(name("rename")),
+				Dialog: webcomponents.NewDialog(name("rename"), "Rename the catalog Reading",
+					webcomponents.NewForm(devToastPath, csrf, "Rename catalog").
+						Add(webcomponents.KindField, webcomponents.NewField(name("catalog-name"), "Name").WithValue("Reading"))).
+					WithText("Its links and its rules keep their place."),
+			},
+			{
+				Caption: "A confirm: it names the object and the count",
+				Opener:  webcomponents.NewButton("Delete catalog").WithVariant(webcomponents.ButtonDanger).WithIcon("trash").OpensDialog(name("delete")),
+				Confirm: true,
+				Dialog: webcomponents.NewConfirm(name("delete"), "Delete the catalog Reading?", "Its 12 links stay in the library. Its 3 rules are deleted with it, and cannot be brought back.",
+					devToastPath, csrf, "Delete catalog"),
+			},
+		},
+		Messages: []devSample{
+			{"A note", webcomponents.NewMessage("A new release is ready", "Linkwy 1.2.0 can be downloaded.").WithLink("See what is new", "#")},
+			{"A result", webcomponents.NewMessage("The backup was written", "Today at 09:14, 2.1 MB.").WithVariant(webcomponents.MessageSuccess)},
+			{"A caution", webcomponents.NewMessage("No backup folder is set", "Linkwy writes a daily backup once you choose a folder.").WithVariant(webcomponents.MessageWarning).WithLink("Choose a folder", "#")},
+			{"A failure", webcomponents.NewMessage("The last backup failed", "The folder could not be written to. Check that it still exists.").WithVariant(webcomponents.MessageDanger)},
+		},
 		Buttons: []devSample{
 			{"Neutral", webcomponents.NewButton("Add to catalog")},
 			{"Neutral, with an icon", webcomponents.NewButton("Import links").WithIcon("import")},

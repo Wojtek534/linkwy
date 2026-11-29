@@ -272,6 +272,62 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 | `--form-gap` | `var(--space-4)` — `1rem` |
 | `--form-width` | `32rem` |
 
+## Variables of `styles/components/dropdown.css`
+
+| Variable | Value |
+|---|---|
+| `--dropdown-surface` | `var(--color-surface-raised)` — `#fafafd` |
+| `--dropdown-line` | `var(--color-line)` — `#e7e8f4` |
+| `--dropdown-radius` | `var(--radius-sm)` — `0.25rem` |
+| `--dropdown-shadow` | `var(--shadow-lg)` — `0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)` |
+| `--dropdown-width` | `16rem` |
+
+## Variables of `styles/components/menu.css`
+
+| Variable | Value |
+|---|---|
+| `--menu-content` | `var(--color-content)` — `#111827` |
+| `--menu-icon` | `var(--color-content-muted)` — `#475569` |
+| `--menu-surface-hover` | `var(--color-surface-hover)` — `#edeef7` |
+| `--menu-line` | `var(--color-line)` — `#e7e8f4` |
+| `--menu-radius` | `var(--radius-sm)` — `0.25rem` |
+
+## Variables of `styles/components/dialog.css`
+
+| Variable | Value |
+|---|---|
+| `--dialog-surface` | `var(--color-surface-raised)` — `#fafafd` |
+| `--dialog-line` | `var(--color-line)` — `#e7e8f4` |
+| `--dialog-content` | `var(--color-content-secondary)` — `#1f2937` |
+| `--dialog-radius` | `var(--radius-lg)` — `0.6rem` |
+| `--dialog-shadow` | `var(--shadow-lg)` — `0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)` |
+| `--dialog-width` | `28rem` |
+| `--dialog-backdrop` | `rgb(3 7 18 / 0.5)` |
+
+## Variables of `styles/components/message.css`
+
+| Variable | Value |
+|---|---|
+| `--message-accent` | `var(--color-info)` — `#14387f` |
+| `--message-surface` | `var(--color-surface-raised)` — `#fafafd` |
+| `--message-line` | `var(--color-line)` — `#e7e8f4` |
+| `--message-radius` | `var(--radius-md)` — `0.4rem` |
+| `--message-accent` | `var(--color-success)` — `#006400` |
+| `--message-accent` | `var(--color-warning)` — `#b8860b` |
+| `--message-accent` | `var(--color-danger)` — `#c41e3a` |
+
+## Variables of `styles/components/toast.css`
+
+| Variable | Value |
+|---|---|
+| `--toast-accent` | `var(--color-info)` — `#14387f` |
+| `--toast-surface` | `var(--color-surface-raised)` — `#fafafd` |
+| `--toast-line` | `var(--color-line-strong)` — `#e0e1f1` |
+| `--toast-radius` | `var(--radius-md)` — `0.4rem` |
+| `--toast-shadow` | `var(--shadow-lg)` — `0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)` |
+| `--toast-width` | `26rem` |
+| `--toast-accent` | `var(--color-success)` — `#006400` |
+
 ## Hooks
 
 A hook is a class a component always carries; its variants, sizes and parts are attributes.
@@ -293,6 +349,15 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-combobox` | `data-part`: `choice`, `control`, `search`, `icon`, `list`, `empty` | `styles/components/combobox.css` |
 | `.lw-autocomplete` | `data-part`: `control` | `styles/components/autocomplete.css` |
 | `.lw-form` | `data-part`: `summary`, `summary-title`, `actions` | `styles/components/form.css` |
+| `.lw-dropdown` | `data-align`: `end`; `data-part`: `panel` | `styles/components/dropdown.css` |
+| `.lw-icon` | `data-part`: `item`; `data-variant`: `danger` | `styles/components/menu.css` |
+| `.lw-menu` | `data-part`: `item`, `check`, `separator`; `data-variant`: `danger` | `styles/components/menu.css` |
+| `.lw-dialog` | `data-part`: `title`, `actions` | `styles/components/dialog.css` |
+| `.lw-form` | — | `styles/components/dialog.css` |
+| `.lw-confirm` | `data-part`: `actions` | `styles/components/confirm.css` |
+| `.lw-message` | `data-part`: `icon`, `text`, `title`; `data-variant`: `success`, `warning`, `danger` | `styles/components/message.css` |
+| `.lw-toast` | `data-for`: `info`, `success`; `data-part`: `icon`, `text`, `action`; `data-variant`: `success`, `info` | `styles/components/toast.css` |
+| `.lw-toasts` | — | `styles/components/toast.css` |
 
 ## Object colours
 

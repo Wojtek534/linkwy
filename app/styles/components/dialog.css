@@ -1,0 +1,64 @@
+/*
+ * styles/components/dialog.css — the dialog: a window over the page, with its title, its words and its actions.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles; the confirm, which stands in the same frame.
+ */
+
+.lw-dialog {
+  --dialog-surface: var(--color-surface-raised);
+  --dialog-line: var(--color-line);
+  --dialog-content: var(--color-content-secondary);
+  --dialog-radius: var(--radius-lg);
+  --dialog-shadow: var(--shadow-lg);
+  --dialog-width: 28rem;
+  --dialog-backdrop: rgb(3 7 18 / 0.5);
+
+  width: calc(100% - var(--space-8));
+  max-width: var(--dialog-width);
+  margin: auto;
+  padding: var(--space-6);
+  border: 1px solid var(--dialog-line);
+  border-radius: var(--dialog-radius);
+  background-color: var(--dialog-surface);
+  box-shadow: var(--dialog-shadow);
+  color: var(--dialog-content);
+}
+
+.lw-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* The page behind is dimmed, in both modes by the darkest neutral. */
+.lw-dialog::backdrop {
+  background-color: var(--dialog-backdrop);
+}
+
+.lw-dialog [data-part="title"] {
+  font-size: var(--font-size-lg);
+}
+
+/* The action comes first in reading order, the way out after it. */
+.lw-dialog [data-part="actions"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+}
+
+/* A dialog's form takes the dialog's width, and its fields with it. */
+.lw-dialog .lw-form {
+  max-width: none;
+}
+
+/* At phone width a dialog takes the full width, and stands at the screen's foot, under the thumb. */
+@media (width < 40rem) {
+  .lw-dialog {
+    width: 100%;
+    max-width: 100%;
+    margin-bottom: 0;
+    border-width: 1px 0 0;
+    border-radius: var(--dialog-radius) var(--dialog-radius) 0 0;
+  }
+}

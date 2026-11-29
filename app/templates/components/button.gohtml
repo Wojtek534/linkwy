@@ -3,6 +3,9 @@
 <button class="lw-button" type="{{ .Type }}" data-variant="{{ .Variant }}"
   {{- if .Square }} data-size="square" aria-label="{{ .Label }}" title="{{ .Label }}"{{ end }}
   {{- if .Name }} name="{{ .Name }}" value="{{ .Value }}"{{ end }}
+  {{- if .Opens }} data-dialog-open="{{ .Opens }}" aria-haspopup="dialog"{{ end }}
+  {{- if .Closes }} data-dialog-close{{ end }}
+  {{- if .Autofocus }} autofocus{{ end }}
   {{- if .Busy }} aria-busy="true"{{ end }}
   {{- if .Disabled }} disabled{{ end }}>
   <span data-part="spinner">{{ icon "rotate" "sm" }}</span>

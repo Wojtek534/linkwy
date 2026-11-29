@@ -9,6 +9,7 @@ import (
 
 	"github.com/wojtek534/linkwy/app/ent"
 	"github.com/wojtek534/linkwy/app/pkg/contextx"
+	"github.com/wojtek534/linkwy/app/pkg/webcomponents"
 )
 
 // The layouts a page can stand in, by their template's name.
@@ -40,6 +41,8 @@ type Page struct {
 	RequestID string
 	// Nonce is what a script element must carry to run under the page's content security policy.
 	Nonce string
+	// Toasts are the short words on what just happened that the page is printed with.
+	Toasts []*webcomponents.Toast
 	// CSRF is the request's forgery token, which every form of the page sends back.
 	CSRF string
 	// IsHTMX says the request came from htmx, which wants the content alone, without its layout.

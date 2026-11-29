@@ -1,0 +1,10 @@
+{{- /* components/dialog — a window over the page for one short task: its title, its form with the one action, and the way out. Printed from webcomponents.Dialog; a button that names its id opens it, through static/js/dialog.js. */ -}}
+{{ define "dialog" -}}
+<dialog class="lw-dialog" id="{{ .ID }}" data-dialog aria-labelledby="{{ .TitleID }}"{{ if .Text }} aria-describedby="{{ .TextID }}"{{ end }}>
+  <h2 data-part="title" id="{{ .TitleID }}">{{ .Title }}</h2>
+  {{- if .Text }}
+  <p data-part="text" id="{{ .TextID }}">{{ .Text }}</p>
+  {{- end }}
+  {{ template "form" .Form }}
+</dialog>
+{{- end }}

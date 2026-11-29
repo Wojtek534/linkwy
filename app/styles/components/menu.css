@@ -1,0 +1,66 @@
+/*
+ * styles/components/menu.css — the menu: a short list of places and actions, each on a row of its own.
+ * Written by: hand, on the Color Standard's section 17.
+ * Read by: styles/app.css; cmd/styles. The dropdown, in styles/components/dropdown.css, is the panel it hangs in.
+ */
+
+.lw-menu {
+  --menu-content: var(--color-content);
+  --menu-icon: var(--color-content-muted);
+  --menu-surface-hover: var(--color-surface-hover);
+  --menu-line: var(--color-line);
+  --menu-radius: var(--radius-sm);
+
+  display: flex;
+  flex-direction: column;
+}
+
+.lw-menu [data-part="item"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: var(--control-height);
+  padding: 0 var(--space-3);
+  border-radius: var(--menu-radius);
+  color: var(--menu-content);
+  font-size: var(--font-size-base);
+  text-align: left;
+  cursor: pointer;
+}
+
+.lw-menu [data-part="item"] .lw-icon {
+  color: var(--menu-icon);
+}
+
+.lw-menu [data-part="item"]:hover,
+.lw-menu [data-part="item"]:focus-visible {
+  background-color: var(--menu-surface-hover);
+}
+
+.lw-menu [data-part="item"]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+/* An action that deletes is set apart by its colour, its icon with it. */
+.lw-menu [data-part="item"][data-variant="danger"],
+.lw-menu [data-part="item"][data-variant="danger"] .lw-icon {
+  color: var(--color-danger);
+}
+
+/* The choice in force carries a check at its end, so that the weight is not its only sign. */
+.lw-menu [data-part="item"][aria-current="true"] {
+  font-weight: var(--font-weight-semibold);
+}
+
+.lw-menu [data-part="check"] {
+  display: inline-flex;
+  margin-left: auto;
+}
+
+.lw-menu [data-part="separator"] {
+  height: 1px;
+  margin: var(--space-1) 0;
+  background-color: var(--menu-line);
+}

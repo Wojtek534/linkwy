@@ -1,0 +1,12 @@
+{{- /* components/dropdown — a button and the menu that hangs from it. Printed from webcomponents.Dropdown as a details element, which opens with no script; static/js/dropdown.js closes it on a press elsewhere and on Escape. */ -}}
+{{ define "dropdown" -}}
+<details class="lw-dropdown" data-dropdown{{ if .AlignEnd }} data-align="end"{{ end }}>
+  <summary class="lw-button" data-variant="{{ .Trigger.Variant }}" aria-haspopup="menu"
+    {{- if .Trigger.Square }} data-size="square" aria-label="{{ .Trigger.Label }}" title="{{ .Trigger.Label }}"{{ end }}>
+    {{- if and .Trigger.Icon (not .Trigger.IconAfter) }}<span data-part="icon">{{ icon .Trigger.Icon "sm" }}</span>{{ end }}
+    {{- if not .Trigger.Square }}<span data-part="label">{{ .Trigger.Label }}</span>{{ end }}
+    {{- if and .Trigger.Icon .Trigger.IconAfter }}<span data-part="icon">{{ icon .Trigger.Icon "sm" }}</span>{{ end -}}
+  </summary>
+  <div data-part="panel">{{ template "menu" .Menu }}</div>
+</details>
+{{- end }}

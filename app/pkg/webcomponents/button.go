@@ -38,6 +38,12 @@ type Button struct {
 	Busy bool
 	// Disabled says the action cannot apply; the page says why beside the button.
 	Disabled bool
+	// Opens is the id of the dialog the button opens, where it opens one.
+	Opens string
+	// Closes makes the button close the dialog it stands in, sending nothing.
+	Closes bool
+	// Autofocus puts the focus on the button when its dialog opens: on the way out of a confirm.
+	Autofocus bool
 }
 
 // NewButton returns a neutral button that acts on its own.
@@ -88,5 +94,23 @@ func (c *Button) WithBusy() *Button {
 // WithDisabled marks the action as one that cannot apply.
 func (c *Button) WithDisabled() *Button {
 	c.Disabled = true
+	return c
+}
+
+// OpensDialog makes the button open the dialog of that id.
+func (c *Button) OpensDialog(id string) *Button {
+	c.Opens = id
+	return c
+}
+
+// ClosesDialog makes the button close the dialog it stands in.
+func (c *Button) ClosesDialog() *Button {
+	c.Closes = true
+	return c
+}
+
+// WithAutofocus puts the focus on the button when its dialog opens.
+func (c *Button) WithAutofocus() *Button {
+	c.Autofocus = true
 	return c
 }

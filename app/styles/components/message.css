@@ -1,0 +1,51 @@
+/*
+ * styles/components/message.css — the message: a notice in the page, with an icon and a rule in the colour of what it is about.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-message {
+  --message-accent: var(--color-info);
+  --message-surface: var(--color-surface-raised);
+  --message-line: var(--color-line);
+  --message-radius: var(--radius-md);
+
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--message-line);
+  border-left: 3px solid var(--message-accent);
+  border-radius: var(--message-radius);
+  background-color: var(--message-surface);
+}
+
+.lw-message[data-variant="success"] {
+  --message-accent: var(--color-success);
+}
+
+.lw-message[data-variant="warning"] {
+  --message-accent: var(--color-warning);
+}
+
+.lw-message[data-variant="danger"] {
+  --message-accent: var(--color-danger);
+}
+
+/* The icon says what the message is about, so that the colour is not its only sign. */
+.lw-message > [data-part="icon"] {
+  display: inline-flex;
+  margin-top: 0.125rem;
+  color: var(--message-accent);
+}
+
+.lw-message [data-part="text"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.lw-message [data-part="title"] {
+  color: var(--color-content);
+  font-weight: var(--font-weight-semibold);
+}

@@ -1,0 +1,74 @@
+/*
+ * styles/components/toast.css — the toast, and the region at the page's lower end where toasts stack.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+/* The region lets a press through wherever no toast stands. */
+.lw-toasts {
+  position: fixed;
+  z-index: 60;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  left: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.lw-toast {
+  --toast-accent: var(--color-info);
+  --toast-surface: var(--color-surface-raised);
+  --toast-line: var(--color-line-strong);
+  --toast-radius: var(--radius-md);
+  --toast-shadow: var(--shadow-lg);
+  --toast-width: 26rem;
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: var(--toast-width);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border: 1px solid var(--toast-line);
+  border-radius: var(--toast-radius);
+  background-color: var(--toast-surface);
+  box-shadow: var(--toast-shadow);
+  color: var(--color-content);
+  pointer-events: auto;
+  animation: lw-toast-enter var(--duration-enter) ease-out;
+}
+
+.lw-toast[data-variant="success"] {
+  --toast-accent: var(--color-success);
+}
+
+/* Of the two icons a toast carries, the one of its kind is shown. A toast has no kind for a failure. */
+.lw-toast > [data-part="icon"] {
+  display: none;
+  color: var(--toast-accent);
+}
+
+.lw-toast[data-variant="info"] > [data-for="info"],
+.lw-toast[data-variant="success"] > [data-for="success"] {
+  display: inline-flex;
+}
+
+.lw-toast [data-part="text"] {
+  flex: 1;
+  font-size: var(--font-size-sm);
+}
+
+.lw-toast [data-part="action"][hidden] {
+  display: none;
+}
+
+/* A toast comes in by fading up; with reduced motion the time is nothing, and it is simply there. */
+@keyframes lw-toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-2));
+  }
+}

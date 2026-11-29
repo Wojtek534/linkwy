@@ -1,0 +1,24 @@
+{{- /* components/toast — a short word on what just happened, shown over the page for a few seconds. The page's one region holds the toasts it was printed with and the pattern static/js/toast.js fills for each toast event. Printed from a page: its Toasts and its CSRF. */ -}}
+{{ define "toasts" -}}
+{{- $csrf := .CSRF -}}
+<div class="lw-toasts" data-toasts role="region" aria-label="Notifications" aria-live="polite">
+  {{- range .Toasts }}{{ template "toast" (dict "Toast" . "CSRF" $csrf) }}{{ end }}
+  <template data-toast-template>{{ template "toast" (dict "Toast" (dict "Variant" "info" "Text" "" "ActionLabel" "" "ActionURL" "") "CSRF" $csrf) }}</template>
+</div>
+{{- end }}
+
+{{- /* One toast, from a webcomponents.Toast and the page's token: an icon for each kind, of which its kind's is shown; its words; its one action; the button that dismisses it. */ -}}
+{{ define "toast" -}}
+<div class="lw-toast" data-toast data-variant="{{ .Toast.Variant }}">
+  <span data-part="icon" data-for="info">{{ icon "info" }}</span>
+  <span data-part="icon" data-for="success">{{ icon "success" }}</span>
+  <p data-part="text">{{ .Toast.Text }}</p>
+  <form data-part="action" method="post" action="{{ .Toast.ActionURL }}"{{ if not .Toast.ActionLabel }} hidden{{ end }}>
+    <input type="hidden" name="_csrf" value="{{ .CSRF }}">
+    <button class="lw-button" data-variant="neutral" type="submit"><span data-part="label">{{ .Toast.ActionLabel }}</span></button>
+  </form>
+  <button class="lw-button" data-variant="neutral" data-size="square" data-part="close" type="button" aria-label="Dismiss" title="Dismiss">
+    <span data-part="icon">{{ icon "close" "sm" }}</span>
+  </button>
+</div>
+{{- end }}

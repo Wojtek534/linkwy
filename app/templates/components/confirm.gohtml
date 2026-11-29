@@ -1,0 +1,16 @@
+{{- /* components/confirm — the one question before an action that cannot be taken back. Printed from webcomponents.Confirm, in the dialog's frame: the action first, the way out after it. */ -}}
+{{ define "confirm" -}}
+<dialog class="lw-dialog lw-confirm" id="{{ .ID }}" data-dialog role="alertdialog" aria-labelledby="{{ .TitleID }}"{{ if .Text }} aria-describedby="{{ .TextID }}"{{ end }}>
+  <h2 data-part="title" id="{{ .TitleID }}">{{ .Title }}</h2>
+  {{- if .Text }}
+  <p data-part="text" id="{{ .TextID }}">{{ .Text }}</p>
+  {{- end }}
+  <div data-part="actions">
+    <form method="post" action="{{ .Action }}">
+      <input type="hidden" name="_csrf" value="{{ .CSRF }}">
+      {{ template "button" .Submit }}
+    </form>
+    <form method="dialog">{{ template "button" .Cancel }}</form>
+  </div>
+</dialog>
+{{- end }}

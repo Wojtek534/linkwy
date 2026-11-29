@@ -34,6 +34,12 @@
 @import "./components/combobox.css" layer(components);
 @import "./components/autocomplete.css" layer(components);
 @import "./components/form.css" layer(components);
+@import "./components/dropdown.css" layer(components);
+@import "./components/menu.css" layer(components);
+@import "./components/dialog.css" layer(components);
+@import "./components/confirm.css" layer(components);
+@import "./components/message.css" layer(components);
+@import "./components/toast.css" layer(components);
 
 /* Tailwind looks for class names in the templates, and nowhere else. */
 @source "../templates";

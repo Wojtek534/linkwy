@@ -26,6 +26,7 @@
   <div data-part="actions">
     {{ template "button" .Submit }}
     {{- if .Cancel }}{{ template "link" .Cancel }}{{ end }}
+    {{- if .Close }}{{ template "button" .Close }}{{ end }}
   </div>
 </form>
 {{- end }}

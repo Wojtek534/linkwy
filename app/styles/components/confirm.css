@@ -1,0 +1,10 @@
+/*
+ * styles/components/confirm.css — the confirm: the dialog that asks once before an action that cannot be taken back.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles. Its frame is the dialog's, in styles/components/dialog.css.
+ */
+
+/* The action that deletes is never beside the way out: the two stand at the row's two ends. */
+.lw-confirm [data-part="actions"] {
+  justify-content: space-between;
+}

@@ -456,3 +456,10 @@ sha256 = "bc6a6b19c5b541eb6a9d0ceba7c5c7b25bc9d23312177b8349257cf57e136b15"
 date = "2026-11-29"
 by = "Claude Fable 5.2"
 why = "Foundation step 7: the rest of the controls and forms — four components more in the layer; the forgery token's key named where a page can read it"
+
+[[signed]]
+path = "styles/app.css"
+sha256 = "d378077056e800a66fb7b1ad0f088f762db278768fb93cb26fbd5377a41292f7"
+date = "2026-11-29"
+by = "Claude Fable 5.2"
+why = "Foundation step 7, second group: imports the dropdown, menu, dialog, confirm, message and toast stylesheets"

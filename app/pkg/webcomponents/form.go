@@ -60,6 +60,8 @@ type Form struct {
 	Submit *Button
 	// Cancel leads away without sending, where the form has such a way.
 	Cancel *Link
+	// Close closes the dialog the form stands in, in the place of Cancel; NewDialog sets it.
+	Close *Button
 }
 
 // NewForm returns a form sent to the action, whose button reads the submit's words.

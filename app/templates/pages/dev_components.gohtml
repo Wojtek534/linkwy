@@ -16,9 +16,28 @@
     {{ template "dev-samples" (dict "Title" "File upload" "Component" "fileupload" "Samples" .FileUploads) }}
     {{ template "dev-samples" (dict "Title" "Checkbox" "Component" "checkbox" "Samples" .Checkboxes) }}
     {{ template "dev-samples" (dict "Title" "Switch" "Component" "switch" "Samples" .Switches) }}
+    {{ template "dev-samples" (dict "Title" "Dropdown and menu" "Component" "dropdown" "Samples" .Dropdowns) }}
+    <div class="flex flex-col gap-4" data-samples="dialog">
+      <h3>Dialog and confirm</h3>
+      {{- range .Dialogs }}
+      <figure class="flex flex-col gap-2" data-sample="{{ .Caption }}">
+        <div>{{ template "button" .Opener }}{{ if .Confirm }}{{ template "confirm" .Dialog }}{{ else }}{{ template "dialog" .Dialog }}{{ end }}</div>
+        <figcaption class="text-content-muted">{{ .Caption }}</figcaption>
+      </figure>
+      {{- end }}
+    </div>
+    {{ template "dev-samples" (dict "Title" "Message" "Component" "message" "Samples" .Messages) }}
   </section>
   {{- end }}
 </div>
+<section class="flex flex-col gap-4" data-toast-sample>
+  <h2>Toast</h2>
+  <p>A toast is sent with an answer, as an event. Each button asks for one: it stays a few seconds, longer where it offers an action, and waits while the pointer is on it. A toast never carries a failure: that is said in its place, by a message.</p>
+  <div class="flex flex-wrap gap-3">
+    <button class="lw-button" data-variant="neutral" type="button" hx-post="{{ route "dev.components.toast" }}" hx-swap="none"><span data-part="label">Save a link</span></button>
+    <button class="lw-button" data-variant="neutral" type="button" hx-post="{{ route "dev.components.toast" }}?kind=undo" hx-swap="none"><span data-part="label">Move 3 links to the trash</span></button>
+  </div>
+</section>
 <section class="flex flex-col gap-4" data-form-sample>
   <h2>Form</h2>
   <p>One field of each control, built from a struct. Send it empty: what is missing is said beside each field and listed at the top, and the first of them takes the focus. Nothing is stored.</p>
@@ -36,7 +55,7 @@
   {{- $component := .Component }}
   {{- range .Samples }}
   <figure class="flex flex-col gap-2" data-sample="{{ .Caption }}">
-    <div>
+    <div{{ if and (eq $component "dropdown") .Component.AlignEnd }} class="flex justify-end"{{ end }}>
       {{- if eq $component "button" }}{{ template "button" .Component }}
       {{- else if eq $component "link" }}{{ template "link" .Component }}
       {{- else if eq $component "field" }}{{ template "field" .Component }}
@@ -47,6 +66,8 @@
       {{- else if eq $component "fileupload" }}{{ template "fileupload" .Component }}
       {{- else if eq $component "checkbox" }}{{ template "checkbox" .Component }}
       {{- else if eq $component "switch" }}{{ template "switch" .Component }}
+      {{- else if eq $component "dropdown" }}{{ template "dropdown" .Component }}
+      {{- else if eq $component "message" }}{{ template "message" .Component }}
       {{- end -}}
     </div>
     <figcaption class="text-content-muted">{{ .Caption }}</figcaption>

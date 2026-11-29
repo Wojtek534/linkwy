@@ -1,0 +1,15 @@
+{{- /* components/message — a notice that stands in the page where it applies: a note, a result, a caution or a failure. Printed from webcomponents.Message. */ -}}
+{{ define "message" -}}
+<div class="lw-message" data-variant="{{ .Variant }}" role="{{ if .Urgent }}alert{{ else }}status{{ end }}">
+  <span data-part="icon">{{ icon (print .Variant) }}</span>
+  <div data-part="text">
+    <p data-part="title">{{ .Title }}</p>
+    {{- if .Text }}
+    <p>{{ .Text }}</p>
+    {{- end }}
+    {{- if .Link }}
+    <p>{{ template "link" .Link }}</p>
+    {{- end }}
+  </div>
+</div>
+{{- end }}
