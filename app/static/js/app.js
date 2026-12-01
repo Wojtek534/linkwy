@@ -19,4 +19,5 @@ import "./palette.js";
 import "./picker.js";
 import "./sidebar.js";
 import "./sortable.js";
+import "./tabs.js";
 import "./toast.js";

@@ -333,6 +333,7 @@
     justify-content: center;
   }
 
+  .lw-sidebar[data-folded] [data-part="add"] [data-part="label"] ~ [data-part="icon"],
   .lw-sidebar[data-folded] [data-part="twist"],
   .lw-sidebar[data-folded] [data-part="children"],
   .lw-sidebar[data-folded] [data-part="more"],

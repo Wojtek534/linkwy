@@ -21,10 +21,11 @@ const (
 type Button struct {
 	// Label is the button's words; a square button keeps them as its accessible name and its tooltip.
 	Label string
-	// Icon is the name of the icon beside the label, or the only thing a square button shows.
+	// Icon is the name of the icon before the label, or the only thing a square button shows.
 	Icon string
-	// IconAfter puts the icon after the label.
-	IconAfter bool
+	// IconAfter is the name of the icon after the label: the arrow of a button that opens a menu, the next of
+	// one that moves on. A button may have both, as the sidebar's Add has its plus and its arrow.
+	IconAfter string
 	// Variant is the button's kind.
 	Variant ButtonVariant
 	// Type is the element's type: button, or submit.
@@ -63,10 +64,9 @@ func (c *Button) WithIcon(name string) *Button {
 	return c
 }
 
-// WithIconAfter puts an icon after the label.
+// WithIconAfter puts an icon after the label, beside any icon before it.
 func (c *Button) WithIconAfter(name string) *Button {
-	c.Icon = name
-	c.IconAfter = true
+	c.IconAfter = name
 	return c
 }
 

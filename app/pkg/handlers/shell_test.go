@@ -240,6 +240,9 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 		document := tests.NewRequest(t, router, catalog).Do().Document()
 		add := document.Find(`.lw-sidebar [data-part="add"] .lw-dropdown`)
 		assert.Equal(t, "accent", add.Find("summary").AttrOr("data-variant", ""))
+		assert.Equal(t, []string{"plus", "dropdown-arrow"}, add.Find(`summary > [data-part="icon"] svg`).Map(func(_ int, icon *goquery.Selection) string {
+			return icon.AttrOr("data-icon", "")
+		}), "Add keeps its plus beside its arrow, so the folded sidebar shows the plus")
 		assert.Equal(t, things, entries(add))
 
 		// The top bar opens the sidebar as a drawer, which its own button closes; the bar at the foot leads to

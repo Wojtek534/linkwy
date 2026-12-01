@@ -3,9 +3,9 @@
 <details class="lw-dropdown" data-dropdown{{ if .AlignEnd }} data-align="end"{{ end }}>
   <summary class="lw-button" data-variant="{{ .Trigger.Variant }}" aria-haspopup="menu"
     {{- if .Trigger.Square }} data-size="square" aria-label="{{ .Trigger.Label }}" title="{{ .Trigger.Label }}"{{ end }}>
-    {{- if and .Trigger.Icon (not .Trigger.IconAfter) }}<span data-part="icon">{{ icon .Trigger.Icon "sm" }}</span>{{ end }}
+    {{- if .Trigger.Icon }}<span data-part="icon">{{ icon .Trigger.Icon "sm" }}</span>{{ end }}
     {{- if not .Trigger.Square }}<span data-part="label">{{ .Trigger.Label }}</span>{{ end }}
-    {{- if and .Trigger.Icon .Trigger.IconAfter }}<span data-part="icon">{{ icon .Trigger.Icon "sm" }}</span>{{ end -}}
+    {{- if and .Trigger.IconAfter (not .Trigger.Square) }}<span data-part="icon">{{ icon .Trigger.IconAfter "sm" }}</span>{{ end -}}
   </summary>
   <div data-part="panel">{{ if .Picker }}{{ template "picker" .Picker }}{{ else }}{{ template "menu" .Menu }}{{ end }}</div>
 </details>

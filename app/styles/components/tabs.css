@@ -12,8 +12,11 @@
   --tabs-marker: var(--color-accent);
   --tabs-surface-hover: var(--color-surface-hover);
 
-  border-bottom: 1px solid var(--tabs-line);
+  /* The row's line is drawn inside it, under the tabs, so the open tab's rule covers it and the row scrolls
+     only sideways. */
+  box-shadow: inset 0 -1px 0 var(--tabs-line);
   overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .lw-tabs > ul {
@@ -22,12 +25,11 @@
   white-space: nowrap;
 }
 
-/* A tab's rule sits on the row's own, so the open tab's replaces it under its words. */
+/* A tab's rule lies over the row's own line, so the open tab's replaces it under its words. */
 .lw-tabs [data-part="tab"] {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin-bottom: -1px;
   padding: var(--space-2) var(--space-3);
   border-bottom: 2px solid transparent;
   border-radius: var(--radius-md) var(--radius-md) 0 0;

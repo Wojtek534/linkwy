@@ -754,7 +754,7 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-icon` | `data-folded`: —; `data-part`: `twist`; `data-sidebar-fold`: — | `styles/components/sidebar.css` |
 | `.lw-link` | `data-folded`: —; `data-part`: `foot-row`, `foot` | `styles/components/sidebar.css` |
 | `.lw-mode` | `data-folded`: —; `data-part`: `head`, `foot-row` | `styles/components/sidebar.css` |
-| `.lw-sidebar` | `data-folded`: —; `data-part`: `head`, `brand`, `link`, `twist`, `new`, `search`, `more`, `shortcut`, `places`, `items`, `children`, `item`, `icon`, `label`, `count`, `title`, `section`, `opened`, `closed`, `foot`, `foot-row`, `space`, `close`, `admin`; `data-sidebar-fold`: — | `styles/components/sidebar.css` |
+| `.lw-sidebar` | `data-folded`: —; `data-part`: `head`, `brand`, `link`, `twist`, `new`, `search`, `more`, `shortcut`, `places`, `items`, `children`, `item`, `icon`, `label`, `count`, `title`, `section`, `opened`, `closed`, `foot`, `foot-row`, `space`, `close`, `admin`, `add`; `data-sidebar-fold`: — | `styles/components/sidebar.css` |
 | `.lw-bottombar` | `data-part`: `bar`, `backdrop`, `column` | `styles/components/shell.css` |
 | `.lw-shell` | `data-drawer`: `open`; `data-pane-region`: —; `data-part`: `skip`, `bar`, `backdrop`, `column`, `main`, `footer`, `links`, `pane`, `pane-none`, `close`, `brand` | `styles/components/shell.css` |
 | `.lw-sidebar` | `data-drawer`: `open`; `data-part`: `close` | `styles/components/shell.css` |

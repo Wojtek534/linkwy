@@ -9,8 +9,8 @@
   {{- if .Busy }} aria-busy="true"{{ end }}
   {{- if .Disabled }} disabled{{ end }}>
   <span data-part="spinner">{{ icon "rotate" "sm" }}</span>
-  {{- if and .Icon (not .IconAfter) }}<span data-part="icon">{{ icon .Icon "sm" }}</span>{{ end }}
+  {{- if .Icon }}<span data-part="icon">{{ icon .Icon "sm" }}</span>{{ end }}
   {{- if not .Square }}<span data-part="label">{{ .Label }}</span>{{ end }}
-  {{- if and .Icon .IconAfter }}<span data-part="icon">{{ icon .Icon "sm" }}</span>{{ end -}}
+  {{- if and .IconAfter (not .Square) }}<span data-part="icon">{{ icon .IconAfter "sm" }}</span>{{ end -}}
 </button>
 {{- end }}

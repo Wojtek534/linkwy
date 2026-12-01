@@ -208,7 +208,11 @@
     font-size: var(--font-size-xl);
   }
 
+  /* The drawer is an overlay: it takes the raised surface of a modal, which lifts it out of Linkwy Dark's
+     near-black page where no dimming shows. */
   .lw-shell > .lw-sidebar {
+    --sidebar-surface: var(--color-surface-raised);
+
     display: none;
     position: fixed;
     top: 0;
