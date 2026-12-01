@@ -1,0 +1,240 @@
+/*
+ * styles/components/shell.css — the shell: the frame of a page of the app — the sidebar beside the page, the line of links under it, the detail pane's column, and at phone width the top bar, the drawer and the bar at the foot.
+ * Written by: hand.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-shell {
+  --shell-surface: var(--color-surface);
+  --shell-line: var(--color-line);
+  --shell-gutter: var(--space-6);
+  --shell-gutter-phone: var(--space-4);
+  --shell-gap: var(--space-6);
+  --shell-pane-width: 21rem;
+  --shell-bar-height: 3.5rem;
+  --shell-drawer-width: 18.75rem;
+  --shell-backdrop: rgb(3 7 18 / 0.5);
+  --shell-footer-content: var(--color-content-muted);
+  --shell-footer-content-hover: var(--color-content);
+
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--shell-surface);
+}
+
+/* The sidebar stays in view while the page scrolls under it; its own places scroll inside it. */
+.lw-shell > .lw-sidebar {
+  position: sticky;
+  top: 0;
+  flex: none;
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* The first stop of the keyboard: out of sight until it has the focus, then over the page's corner. */
+.lw-shell [data-part="skip"] {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 40;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-raised);
+  color: var(--color-content);
+  font-weight: var(--font-weight-semibold);
+  transform: translateY(-200%);
+}
+
+.lw-shell [data-part="skip"]:focus-visible {
+  transform: none;
+}
+
+/* The top bar, the drawer's backdrop and the bar at the foot are the phone's. */
+.lw-shell > [data-part="bar"],
+.lw-shell > [data-part="backdrop"],
+.lw-shell > .lw-bottombar {
+  display: none;
+}
+
+.lw-shell [data-part="column"] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The page: its head, then its blocks, one gap apart. */
+.lw-shell [data-part="main"] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--shell-gap);
+  min-width: 0;
+  padding: var(--shell-gutter) var(--shell-gutter) var(--space-8);
+}
+
+/* The line under every page: the site's pages at its start, the copyright at its end. */
+.lw-shell [data-part="footer"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  margin: 0 var(--shell-gutter);
+  padding: var(--space-3) 0 var(--space-4);
+  border-top: 1px solid var(--shell-line);
+  color: var(--shell-footer-content);
+  font-size: var(--font-size-xs);
+}
+
+.lw-shell [data-part="links"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+}
+
+/* A link of the line is a finger's target tall, whatever its text's size. */
+.lw-shell [data-part="links"] a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  border-radius: var(--radius-sm);
+  transition: color var(--duration-state) ease-out;
+}
+
+.lw-shell [data-part="links"] a:hover {
+  color: var(--shell-footer-content-hover);
+  text-decoration: underline;
+}
+
+/* The detail pane's column: beside the page while Details is on, and in view while the page scrolls. With no
+   item open it says how one is opened. */
+.lw-shell > [data-part="pane"] {
+  position: sticky;
+  top: 0;
+  flex: none;
+  width: var(--shell-pane-width);
+  height: 100vh;
+  height: 100dvh;
+  padding: var(--space-6) var(--space-4);
+  border-left: 1px solid var(--shell-line);
+  overflow-y: auto;
+}
+
+.lw-shell [data-part="pane-none"] {
+  color: var(--color-content-muted);
+  font-size: var(--font-size-sm);
+}
+
+.lw-shell [data-pane-region]:not(:empty) + [data-part="pane-none"] {
+  display: none;
+}
+
+@media (width < 48rem) {
+  .lw-shell {
+    flex-direction: column;
+  }
+
+  /* An item opens its own page at phone width, so the pane's column never stands. */
+  .lw-shell > [data-part="pane"] {
+    display: none;
+  }
+
+  .lw-shell [data-part="main"] {
+    padding: var(--shell-gutter-phone) var(--shell-gutter-phone) var(--space-6);
+  }
+
+  .lw-shell [data-part="footer"] {
+    margin: 0 var(--shell-gutter-phone);
+  }
+
+  /* The bar at the foot is held to the screen, and the page keeps its height clear under its last line. */
+  .lw-shell > .lw-bottombar {
+    display: flex;
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 30;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .lw-shell:has(> .lw-bottombar) [data-part="column"] {
+    padding-bottom: calc(var(--bottombar-height, 5rem) + env(safe-area-inset-bottom));
+  }
+}
+
+/* Where no script runs, the sidebar stands over the page at phone width, as wide as the screen, and scrolls
+   with it; the bar's links to its groups then lead down to them. */
+@media (width < 48rem) and (scripting: none) {
+  .lw-shell > .lw-sidebar {
+    position: static;
+    width: auto;
+    height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--sidebar-line);
+  }
+
+  .lw-shell > .lw-sidebar [data-part="close"] {
+    display: none;
+  }
+}
+
+/* Where a script runs, the sidebar is a drawer at phone width: shut until the top bar's button opens it, then
+   over the page from the screen's left, with the page dimmed behind it. */
+@media (width < 48rem) and (scripting: enabled) {
+  .lw-shell > [data-part="bar"] {
+    display: flex;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    align-items: center;
+    gap: var(--space-3);
+    height: var(--shell-bar-height);
+    padding: 0 var(--space-3);
+    border-bottom: 1px solid var(--shell-line);
+    background-color: var(--shell-surface);
+  }
+
+  .lw-shell > [data-part="bar"] [data-part="brand"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--control-height);
+    min-height: var(--control-height);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xl);
+  }
+
+  .lw-shell > .lw-sidebar {
+    display: none;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 45;
+    width: var(--shell-drawer-width);
+    max-width: calc(100vw - var(--space-12));
+    height: auto;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .lw-shell[data-drawer="open"] > .lw-sidebar {
+    display: flex;
+  }
+
+  .lw-shell[data-drawer="open"] > [data-part="backdrop"] {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 44;
+    background-color: var(--shell-backdrop);
+  }
+
+  /* While the drawer is open the page under it does not scroll. */
+  html:has(.lw-shell[data-drawer="open"]) {
+    overflow: hidden;
+  }
+}

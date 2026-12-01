@@ -32,6 +32,11 @@
   display: inline-flex;
 }
 
+/* Cards have no columns, so no head of them. */
+.lw-library[data-mode="cards"] > [data-part="head"] {
+  display: none;
+}
+
 /* List keeps the site's column empty, as its rows carry the site under their words. */
 .lw-library[data-mode="list"] > [data-part="head"] [data-part="site"] {
   visibility: hidden;

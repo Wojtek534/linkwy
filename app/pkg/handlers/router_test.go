@@ -68,10 +68,11 @@ func TestRouter_SetsEveryHeaderOnEveryAnswer(t *testing.T) {
 		wantStatus int
 		wantHSTS   bool
 	}{
-		{name: "a page", response: tests.NewRequest(t, desktop, "/").Do(), wantStatus: http.StatusOK},
+		{name: "a page", response: tests.NewRequest(t, desktop, "/dashboard").Do(), wantStatus: http.StatusOK},
 		{name: "an answer in plain text", response: tests.NewRequest(t, desktop, "/up").Do(), wantStatus: http.StatusOK},
 		{name: "an error", response: tests.NewRequest(t, desktop, "/no-such-page").Do(), wantStatus: http.StatusNotFound},
 		{name: "a redirect", response: tests.NewRequest(t, desktop, "/up/").Do(), wantStatus: http.StatusPermanentRedirect},
+		{name: "the way to the library", response: tests.NewRequest(t, desktop, "/").Do(), wantStatus: http.StatusFound},
 		{name: "a refusal of another host", response: tests.NewRequest(t, desktop, "/").Host("evil.example").Do(), wantStatus: http.StatusForbidden},
 		{name: "a wrong method", response: tests.NewRequest(t, desktop, "/up").Post(url.Values{}).Do(), wantStatus: http.StatusNotFound},
 		{name: "a server's refusal over HTTPS", response: tests.NewRequest(t, tls, "/").Host(serverHost).Header("X-Forwarded-Proto", "https").Do(), wantStatus: http.StatusUnauthorized, wantHSTS: true},
@@ -107,28 +108,28 @@ func TestRouter_SetsEveryHeaderOnEveryAnswer(t *testing.T) {
 	assert.NotEqual(t, first, second, "every answer has a nonce of its own")
 }
 
-// It needs the database: the program's first page, whole and as htmx asks for it.
+// It needs the database: a page of the app, whole and as htmx asks for it.
 func TestRouter_ServesThePage(t *testing.T) {
 	router, _, _ := newRouter(t, domain.EditionDesktop)
 
-	whole := tests.NewRequest(t, router, "/").Do()
+	whole := tests.NewRequest(t, router, "/dashboard").Do()
 	require.Equal(t, http.StatusOK, whole.Code)
 	document := whole.Document()
 	assert.Equal(t, 1, document.Find("h1").Length(), "one H1 a page")
-	assert.Equal(t, "Linkwy is running", document.Find("h1").Text())
-	assert.Equal(t, "Linkwy is running | Linkwy", document.Find("title").Text())
+	assert.Equal(t, "Dashboard", document.Find("h1").Text())
+	assert.Equal(t, "Dashboard | Linkwy", document.Find("title").Text())
 	assert.Equal(t, "en", document.Find("html").AttrOr("lang", ""))
-	assert.Contains(t, document.Find("main p").Text(), "desktop edition, version test")
-	assert.Zero(t, document.Find("script, style, [style]").Length(), "nothing inline")
+	assert.Zero(t, document.Find("script:not([src]), script:not([nonce]), style, [style]").Length(), "nothing inline, and no script without the nonce")
 
-	part := tests.NewRequest(t, router, "/").Header("HX-Request", "true").Do()
+	part := tests.NewRequest(t, router, "/dashboard").Header("HX-Request", "true").Do()
 	require.Equal(t, http.StatusOK, part.Code)
 	assert.NotContains(t, part.Body.String(), "<html")
-	assert.Contains(t, part.Body.String(), "<h1>Linkwy is running</h1>")
+	assert.NotContains(t, part.Body.String(), "lw-sidebar", "htmx gets the page without its frame")
+	assert.Equal(t, "Dashboard", part.Document().Find("h1").Text())
 
-	localhost := tests.NewRequest(t, router, "/").Host("localhost:8455").Do()
+	localhost := tests.NewRequest(t, router, "/dashboard").Host("localhost:8455").Do()
 	assert.Equal(t, http.StatusOK, localhost.Code, "the desktop answers to both of its own names")
-	otherPort := tests.NewRequest(t, router, "/").Host("127.0.0.1:9999").Do()
+	otherPort := tests.NewRequest(t, router, "/dashboard").Host("127.0.0.1:9999").Do()
 	assert.Equal(t, http.StatusForbidden, otherPort.Code)
 }
 
@@ -163,7 +164,7 @@ func TestRouter_RefusesAForgedPost(t *testing.T) {
 	ran := 0
 	router, _, log := newRouter(t, domain.EditionDesktop, probe(http.MethodPost, "/probe", GuardUser, &ran))
 
-	page := tests.NewRequest(t, router, "/").Do()
+	page := tests.NewRequest(t, router, "/dashboard").Do()
 	token := page.Cookie("linkwy-csrf")
 	require.NotNil(t, token)
 	assert.True(t, token.HttpOnly)
@@ -223,15 +224,15 @@ func TestRouter_GuardsOnAServer(t *testing.T) {
 		return request.Do()
 	}
 	assert.Equal(t, http.StatusOK, get("/up", nil).Code, "a public route is open")
-	assert.Equal(t, http.StatusUnauthorized, get("/", nil).Code)
+	assert.Equal(t, http.StatusUnauthorized, get("/dashboard", nil).Code)
 	assert.Equal(t, http.StatusUnauthorized, get("/admin/probe", nil).Code)
-	assert.Equal(t, http.StatusOK, get("/", memberCookie).Code)
+	assert.Equal(t, http.StatusOK, get("/dashboard", memberCookie).Code)
 	assert.Equal(t, "member@example.com", get("/whoami", memberCookie).Body.String())
 	assert.Equal(t, http.StatusForbidden, get("/admin/probe", memberCookie).Code)
 	assert.Zero(t, ran)
 	assert.Equal(t, http.StatusOK, get("/admin/probe", adminCookie).Code)
 	assert.Equal(t, 1, ran)
-	assert.Equal(t, http.StatusUnauthorized, get("/", &http.Cookie{Name: memberCookie.Name, Value: "forged"}).Code)
+	assert.Equal(t, http.StatusUnauthorized, get("/dashboard", &http.Cookie{Name: memberCookie.Name, Value: "forged"}).Code)
 
 	require.NoError(t, c.ORM.User.UpdateOne(member).SetIsActive(false).Exec(t.Context()))
 	assert.Equal(t, http.StatusUnauthorized, get("/whoami", memberCookie).Code, "a deactivated user is signed out")

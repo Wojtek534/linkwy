@@ -1,0 +1,285 @@
+package handlers
+
+import (
+	"net/http"
+	"net/url"
+	"slices"
+
+	"github.com/labstack/echo/v4"
+
+	"github.com/wojtek534/linkwy/app/ent"
+	"github.com/wojtek534/linkwy/app/pkg/contextx"
+	"github.com/wojtek534/linkwy/app/pkg/domain"
+	"github.com/wojtek534/linkwy/app/pkg/routenames"
+	"github.com/wojtek534/linkwy/app/pkg/services"
+	"github.com/wojtek534/linkwy/app/pkg/webcomponents"
+)
+
+const (
+	// The names an address's query is read by.
+	queryType        = "type"
+	queryWithoutTags = "without_tags"
+	queryTab         = "tab"
+	// tabRules is the view of a catalog or a tag that holds its rules; its items are the view with no name.
+	tabRules = "rules"
+
+	messageNoSuchList = "This list has no such filter."
+	messageNoSuchView = "This page has no such view."
+	untitledNote      = "Untitled note"
+)
+
+// libraryFilter is one way All items is narrowed, with the words of its page.
+type libraryFilter struct {
+	id         string // names the filter among the sidebar's places
+	query      string // what the address carries after All items' own, as type=link
+	title      string
+	icon       string
+	emptyTitle string
+	emptyText  string
+}
+
+// The filters over All items; the first is All items itself.
+var (
+	filterAll = libraryFilter{
+		id: "all", title: "All items",
+		emptyTitle: "No links or notes yet", emptyText: "Every link and note you save shows here, newest first.",
+	}
+	filterLinks = libraryFilter{
+		id: "links", query: queryType + "=" + string(domain.DocumentTypeLink), title: "Links", icon: iconLink,
+		emptyTitle: "No links yet", emptyText: "Every link you save shows here.",
+	}
+	filterNotes = libraryFilter{
+		id: "notes", query: queryType + "=" + string(domain.DocumentTypeNote), title: "Notes", icon: iconNote,
+		emptyTitle: "No notes yet", emptyText: "Every note you write shows here.",
+	}
+	filterWithoutTags = libraryFilter{
+		id: "without-tags", query: queryWithoutTags + "=1", title: "Without tags", icon: iconTag,
+		emptyTitle: "Nothing without a tag", emptyText: "Links and notes that carry no tag show here.",
+	}
+)
+
+// libraryFilters lists every filter, in the sidebar's order.
+var libraryFilters = []libraryFilter{filterAll, filterLinks, filterNotes, filterWithoutTags}
+
+// address returns the filter's address under All items' own.
+func (f libraryFilter) address(library string) string {
+	if f.query == "" {
+		return library
+	}
+	return library + "?" + f.query
+}
+
+// filterOf returns the filter an address's query names, and false where it names a type no list has. What has
+// no tag is asked for before a type is, so an address that names both shows what has no tag.
+func filterOf(query url.Values) (libraryFilter, bool) {
+	if query.Get(queryWithoutTags) == "1" {
+		return filterWithoutTags, true
+	}
+	switch domain.DocumentType(query.Get(queryType)) {
+	case "":
+		return filterAll, true
+	case domain.DocumentTypeLink:
+		return filterLinks, true
+	case domain.DocumentTypeNote:
+		return filterNotes, true
+	default:
+		return libraryFilter{}, false
+	}
+}
+
+// Library serves the library's places: All items and its filters, Unsorted, the Trash, a catalog, a tag, and
+// a link's and a note's own page. Each answers as its frame alone until its package fills it.
+type Library struct {
+	shell *shell
+}
+
+func init() {
+	Register(new(Library))
+}
+
+// Init takes what the handler needs from the container.
+func (h *Library) Init(c *services.Container) error {
+	h.shell = newShell(c)
+	return nil
+}
+
+// Routes returns the handler's rows of the route table.
+func (h *Library) Routes() []Route {
+	return []Route{
+		{Method: http.MethodGet, Path: "/library", Name: routenames.Library, Guard: GuardUser, Handler: h.Items},
+		{Method: http.MethodGet, Path: "/library/unsorted", Name: routenames.LibraryUnsorted, Guard: GuardUser, Handler: h.Unsorted},
+		{Method: http.MethodGet, Path: "/library/trash", Name: routenames.LibraryTrash, Guard: GuardUser, Handler: h.Trash},
+		{Method: http.MethodGet, Path: "/library/catalog/:" + paramUUID, Name: routenames.LibraryCatalog, Guard: GuardUser, Handler: h.Catalog},
+		{Method: http.MethodGet, Path: "/library/tag/:" + paramUUID, Name: routenames.LibraryTag, Guard: GuardUser, Handler: h.Tag},
+		{Method: http.MethodGet, Path: "/link/:" + paramUUID, Name: routenames.Link, Guard: GuardUser, Handler: h.Link},
+		{Method: http.MethodGet, Path: "/note/:" + paramUUID, Name: routenames.Note, Guard: GuardUser, Handler: h.Note},
+	}
+}
+
+// Items renders All items, or the filter over it that the address's query names: 400 for a type no list has.
+func (h *Library) Items(ctx echo.Context) error {
+	filter, ok := filterOf(ctx.QueryParams())
+	if !ok {
+		return domain.NewValidationError(messageNoSuchList)
+	}
+	lib, err := h.shell.load(ctx)
+	if err != nil {
+		return err
+	}
+	return h.shell.render(ctx, lib, newLibraryPlace(webcomponents.NewHeading(filter.title), filter.id, filter.emptyTitle, filter.emptyText))
+}
+
+// Unsorted renders what stands in no catalog.
+func (h *Library) Unsorted(ctx echo.Context) error {
+	lib, err := h.shell.load(ctx)
+	if err != nil {
+		return err
+	}
+	return h.shell.render(ctx, lib, newLibraryPlace(webcomponents.NewHeading("Unsorted"), "unsorted",
+		"Nothing unsorted", "Links and notes that stand in no catalog show here."))
+}
+
+// Trash renders what was deleted and still waits.
+func (h *Library) Trash(ctx echo.Context) error {
+	lib, err := h.shell.load(ctx)
+	if err != nil {
+		return err
+	}
+	return h.shell.render(ctx, lib, newEmptyPlace(webcomponents.NewHeading("Trash"),
+		"The Trash is empty", "What you delete waits here for 30 days, then goes for good."))
+}
+
+// Catalog renders one catalog under the trail of the catalogs above it: its items, or with tab=rules its
+// rules. 404 where the user has no such catalog, 400 for a view the page does not have.
+func (h *Library) Catalog(ctx echo.Context) error {
+	id, err := objectUUID(ctx, "catalog")
+	if err != nil {
+		return err
+	}
+	lib, err := h.shell.load(ctx)
+	if err != nil {
+		return err
+	}
+	byID := make(map[int]*ent.Catalog, len(lib.catalogs))
+	var catalog *ent.Catalog
+	for _, listed := range lib.catalogs {
+		byID[listed.ID] = listed
+		if listed.UUID == id {
+			catalog = listed
+		}
+	}
+	if catalog == nil {
+		return domain.NewNotFoundError("catalog")
+	}
+	// The catalogs above it, the nearest first; a tree has five levels, so the walk ends there at the latest.
+	var above []*ent.Catalog
+	for parent := catalog.ParentCatalogID; parent != nil && byID[*parent] != nil && len(above) < domain.CatalogMaxLevel; parent = byID[*parent].ParentCatalogID {
+		above = append(above, byID[*parent])
+	}
+	trail := webcomponents.NewTrail().Add(filterAll.title, address(ctx, routenames.Library))
+	for _, a := range slices.Backward(above) {
+		trail.Add(a.Name, address(ctx, routenames.LibraryCatalog, a.UUID))
+	}
+	self := address(ctx, routenames.LibraryCatalog, catalog.UUID)
+	heading := webcomponents.NewHeading(catalog.Name).WithIcon(iconCatalog, string(catalog.Color)).WithTrail(trail.Add(catalog.Name, self))
+	view, err := newSourcePlace(ctx, heading, self, "catalog-"+catalog.UUID.String(),
+		[2]string{"No items in this catalog yet", "Links and notes filed in this catalog show here."},
+		[2]string{"No rules yet", "A rule files every link it matches in this catalog."})
+	if err != nil {
+		return err
+	}
+	return h.shell.render(ctx, lib, view)
+}
+
+// Tag renders one tag under its trail: its items, or with tab=rules its rules. 404 where the user has no such
+// tag, 400 for a view the page does not have.
+func (h *Library) Tag(ctx echo.Context) error {
+	id, err := objectUUID(ctx, "tag")
+	if err != nil {
+		return err
+	}
+	lib, err := h.shell.load(ctx)
+	if err != nil {
+		return err
+	}
+	var tag *ent.Tag
+	for _, listed := range lib.tags {
+		if listed.UUID == id {
+			tag = listed
+		}
+	}
+	if tag == nil {
+		return domain.NewNotFoundError("tag")
+	}
+	self := address(ctx, routenames.LibraryTag, tag.UUID)
+	trail := webcomponents.NewTrail().Add(filterAll.title, address(ctx, routenames.Library)).Add(tag.Name, self)
+	heading := webcomponents.NewHeading(tag.Name).WithIcon(iconTag, string(tag.Color)).WithTrail(trail)
+	view, err := newSourcePlace(ctx, heading, self, "tag-"+tag.UUID.String(),
+		[2]string{"Nothing carries this tag yet", "Links and notes that carry this tag show here."},
+		[2]string{"No rules yet", "A rule gives this tag to every link it matches."})
+	if err != nil {
+		return err
+	}
+	return h.shell.render(ctx, lib, view)
+}
+
+// newSourcePlace returns the page of a catalog or a tag at its address: the two views as tabs, Items and
+// Rules — its items as the list of the source of that name, its rules as what belongs there — with the words
+// of each given as its title and its text. It fails on a view the page lacks.
+func newSourcePlace(ctx echo.Context, heading *webcomponents.Heading, self, source string, items, rules [2]string) (placeView, error) {
+	rulesAddress := self + "?" + queryTab + "=" + tabRules
+	var (
+		open string
+		view placeView
+	)
+	switch ctx.QueryParam(queryTab) {
+	case "":
+		open, view = self, newLibraryPlace(heading, source, items[0], items[1])
+	case tabRules:
+		open, view = rulesAddress, newEmptyPlace(heading, rules[0], rules[1])
+	default:
+		return placeView{}, domain.NewValidationError(messageNoSuchView)
+	}
+	view.Tabs = webcomponents.NewTabs(heading.Title+" views").Add("Items", self).Add("Rules", rulesAddress).WithCurrent(open)
+	return view, nil
+}
+
+// Link renders one link's own page: its title under the trail, and its address. 404 where the user has no
+// such link.
+func (h *Library) Link(ctx echo.Context) error {
+	return h.document(ctx, domain.DocumentTypeLink, routenames.Link)
+}
+
+// Note renders one note's own page: its title under the trail. 404 where the user has no such note.
+func (h *Library) Note(ctx echo.Context) error {
+	return h.document(ctx, domain.DocumentTypeNote, routenames.Note)
+}
+
+// document renders the page of a link or a note, which its route names.
+func (h *Library) document(ctx echo.Context, documentType domain.DocumentType, route string) error {
+	id, err := objectUUID(ctx, string(documentType))
+	if err != nil {
+		return err
+	}
+	lib, err := h.shell.load(ctx)
+	if err != nil {
+		return err
+	}
+	record, err := h.shell.places.GetDocumentByUUID(ctx.Request().Context(), contextx.User(ctx).ID, id, documentType)
+	if ent.IsNotFound(err) {
+		return domain.NewNotFoundError(string(documentType))
+	}
+	if err != nil {
+		return domain.NewDatabaseError(err)
+	}
+	title, icon := named(record.Title, record.URL), iconLink
+	if documentType == domain.DocumentTypeNote {
+		title, icon = named(record.Title, untitledNote), iconNote
+	}
+	trail := webcomponents.NewTrail().Add(filterAll.title, address(ctx, routenames.Library)).Add(title, address(ctx, route, record.UUID))
+	view := placeView{Heading: webcomponents.NewHeading(title).WithIcon(icon, "").WithTrail(trail)}
+	if documentType == domain.DocumentTypeLink && record.URL != "" {
+		view.Body = append(view.Body, webcomponents.Part{Kind: webcomponents.KindLink, Component: webcomponents.NewLink(record.URL, record.URL).AsExternal()})
+	}
+	return h.shell.render(ctx, lib, view)
+}

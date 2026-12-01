@@ -49,7 +49,7 @@ func (h *Dev) Pane(ctx echo.Context) error {
 	return nil
 }
 
-// newDevLists builds one mode's samples of the lists: the library in its three modes and empty, the detail
+// newDevLists builds one mode's samples of the lists: the library's bar, the library in its three modes and empty, the detail
 // pane, the picker, a drag order, the tags' table and a catalog's rules.
 func newDevLists(mode, csrf string) []devGroup {
 	name := func(id string) string { return id + "-" + mode }
@@ -94,6 +94,9 @@ func newDevLists(mode, csrf string) []devGroup {
 		rules.AddRule(rule)
 	}
 	return []devGroup{
+		{"Library bar", webcomponents.KindLibraryBar, []devSample{
+			{"The display mode of the list under it, and Details, which shows or hides the pane beside that list", webcomponents.NewLibraryBar(name("library-bar"), headlines.ID).WithPane(region)},
+		}},
 		{"Item list and item row", webcomponents.KindLibrary, []devSample{
 			{"Headlines, the mode a new user sees: the first item open in the pane, the second pinned; a press on a row opens it there", headlines},
 			{"List: the name, two lines of description, the site and the day", list},

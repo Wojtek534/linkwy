@@ -24,6 +24,7 @@
 .lw-trail .lw-link {
   --link-content: var(--trail-content);
 
+  min-height: 1.5rem;
   font-weight: var(--font-weight-regular);
 }
 

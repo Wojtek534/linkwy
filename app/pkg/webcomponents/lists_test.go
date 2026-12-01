@@ -24,10 +24,10 @@ func TestRow_DrawsItsKindWhenItHasNoIcon(t *testing.T) {
 func TestLibrary_KeepsAModeItHas(t *testing.T) {
 	library := NewLibrary("all", "All items")
 	assert.Equal(t, ModeHeadlines, library.Mode, "a new list starts in another mode than Headlines")
-	assert.True(t, library.Columns())
+	assert.Empty(t, library.Source, "a list keeps a mode in the browser only where it names its source")
+	assert.Equal(t, "catalog-7", library.WithSource("catalog-7").Source)
 
 	assert.Equal(t, ModeCards, library.WithMode(ModeCards).Mode)
-	assert.False(t, library.Columns(), "Cards shows the head of columns")
 	assert.Equal(t, ModeCards, library.WithMode("table").Mode, "a mode the list does not have replaced the one it had")
 	assert.Equal(t, ModeList, library.WithMode(ModeList).Mode)
 
@@ -35,6 +35,22 @@ func TestLibrary_KeepsAModeItHas(t *testing.T) {
 	library.Add(row).WithPane("#pane").WithPagination(NewPagination(1, 50, 120))
 	assert.Equal(t, []*Row{row}, library.Rows)
 	assert.Equal(t, "#pane", library.PaneTarget)
+}
+
+func TestLibraryBar_OffersTheThreeModesAndChecksTheLists(t *testing.T) {
+	bar := NewLibraryBar("bar", "list")
+	assert.Equal(t, []LibraryMode{
+		{ID: "bar-headlines", Value: ModeHeadlines, Label: "Headlines", Checked: true},
+		{ID: "bar-list", Value: ModeList, Label: "List"},
+		{ID: "bar-cards", Value: ModeCards, Label: "Cards"},
+	}, bar.Modes())
+	assert.Empty(t, bar.Pane, "a bar has Details only where it is given a pane")
+
+	bar.WithMode(ModeCards).WithMode("table").WithPane("pane")
+	assert.Equal(t, "pane", bar.Pane)
+	modes := bar.Modes()
+	assert.False(t, modes[0].Checked)
+	assert.True(t, modes[2].Checked, "a mode the list does not have replaced the one it had")
 }
 
 func TestPane_PinsOrUnpinsAndSetsTheDeleteApart(t *testing.T) {

@@ -156,6 +156,8 @@
 .lw-sidebar [data-part="twist"] {
   display: inline-flex;
   flex: none;
+  align-items: center;
+  align-self: stretch;
   justify-content: center;
   width: 1.125rem;
   border-radius: var(--radius-sm);
@@ -203,7 +205,10 @@
 }
 
 .lw-sidebar [data-part="more"] > summary {
+  display: flex;
+  align-items: center;
   width: fit-content;
+  min-height: 1.5rem;
   margin: var(--space-1) var(--space-2) 0 var(--space-8);
   border-radius: var(--radius-sm);
   color: var(--sidebar-muted);
@@ -246,65 +251,108 @@
   gap: var(--space-2);
 }
 
-.lw-sidebar [data-part="foot"] > .lw-link {
+/* The settings' link reads as a place: the text's weight at rest, and the open page's surface and weight. */
+.lw-sidebar [data-part="foot-row"] > .lw-link {
+  height: var(--sidebar-item-height);
+  padding: 0 var(--space-2);
+  color: var(--sidebar-content);
   font-weight: var(--font-weight-regular);
+}
+
+.lw-sidebar [data-part="foot-row"] > .lw-link[aria-current="page"] {
+  background-color: var(--sidebar-surface-current);
+  color: var(--sidebar-content-current);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
 }
 
 .lw-sidebar [data-part="space"] {
   flex: 1;
 }
 
-/* Folded: the icons alone, each place named by its tooltip and to a screen reader. */
-.lw-sidebar[data-folded] {
-  width: var(--sidebar-width-folded);
-  padding-right: var(--space-2);
-  padding-left: var(--space-2);
-}
-
-.lw-sidebar[data-folded] [data-part="label"],
-.lw-sidebar[data-folded] [data-part="count"],
-.lw-sidebar[data-folded] [data-part="shortcut"],
-.lw-sidebar[data-folded] [data-part="title"] > span,
-.lw-sidebar[data-folded] [data-part="admin"] {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.lw-sidebar[data-folded] [data-part="head"],
-.lw-sidebar[data-folded] [data-part="foot-row"],
-.lw-sidebar[data-folded] .lw-mode {
-  flex-direction: column;
-  padding-right: 0;
-  padding-left: 0;
-}
-
-.lw-sidebar[data-folded] [data-part="foot"] > [data-part="foot-row"] > .lw-link {
-  justify-content: center;
-}
-
-.lw-sidebar[data-folded] [data-part="twist"],
-.lw-sidebar[data-folded] [data-part="children"],
-.lw-sidebar[data-folded] [data-part="more"],
-.lw-sidebar[data-folded] [data-part="new"],
-.lw-sidebar[data-folded] [data-part="space"] {
+/* The button that closes the drawer shows only where the sidebar is one: at phone width. */
+.lw-sidebar [data-part="close"] {
   display: none;
 }
 
-.lw-sidebar[data-folded] [data-part="link"],
-.lw-sidebar[data-folded] [data-part="search"] {
-  justify-content: center;
-  padding: 0;
+/* At phone width the sidebar is a drawer: it is never folded, so the control that folds it goes, and every
+   word is set at the size of a phone's text. */
+@media (width < 48rem) {
+  .lw-sidebar {
+    font-size: var(--font-size-base);
+  }
+
+  .lw-sidebar [data-part="close"] {
+    display: inline-flex;
+  }
+
+  .lw-sidebar [data-sidebar-fold] {
+    display: none;
+  }
+
+  .lw-sidebar [data-part="link"] {
+    height: 2.25rem;
+  }
+
+  .lw-sidebar [data-part="twist"] {
+    width: 1.5rem;
+  }
 }
 
-.lw-sidebar[data-folded] [data-part="title"] {
-  min-height: 0;
-  border-top: 1px solid var(--sidebar-line);
-}
+/* The fold is the desktop's. */
+@media (width >= 48rem) {
+  /* Folded: the icons alone, each place named by its tooltip and to a screen reader. */
+  .lw-sidebar[data-folded] {
+    width: var(--sidebar-width-folded);
+    padding-right: var(--space-2);
+    padding-left: var(--space-2);
+  }
 
-.lw-sidebar[data-folded] [data-sidebar-fold] .lw-icon {
-  transform: scaleX(-1);
+  .lw-sidebar[data-folded] [data-part="label"],
+  .lw-sidebar[data-folded] [data-part="count"],
+  .lw-sidebar[data-folded] [data-part="shortcut"],
+  .lw-sidebar[data-folded] [data-part="title"] > span,
+  .lw-sidebar[data-folded] [data-part="admin"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .lw-sidebar[data-folded] [data-part="head"],
+  .lw-sidebar[data-folded] [data-part="foot-row"],
+  .lw-sidebar[data-folded] .lw-mode {
+    flex-direction: column;
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .lw-sidebar[data-folded] [data-part="foot"] > [data-part="foot-row"] > .lw-link {
+    justify-content: center;
+  }
+
+  .lw-sidebar[data-folded] [data-part="twist"],
+  .lw-sidebar[data-folded] [data-part="children"],
+  .lw-sidebar[data-folded] [data-part="more"],
+  .lw-sidebar[data-folded] [data-part="new"],
+  .lw-sidebar[data-folded] [data-part="space"] {
+    display: none;
+  }
+
+  .lw-sidebar[data-folded] [data-part="link"],
+  .lw-sidebar[data-folded] [data-part="search"] {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .lw-sidebar[data-folded] [data-part="title"] {
+    min-height: 0;
+    border-top: 1px solid var(--sidebar-line);
+  }
+
+  .lw-sidebar[data-folded] [data-sidebar-fold] .lw-icon {
+    transform: scaleX(-1);
+  }
 }

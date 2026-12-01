@@ -15,6 +15,9 @@ type Library struct {
 	ID string
 	// Label names the source to a screen reader: "All items".
 	Label string
+	// Source names the source to the browser, which keeps the display mode its user chose for each: "all",
+	// "catalog-" and the catalog's UUID. A list with none keeps no mode.
+	Source string
 	// Mode is the display mode.
 	Mode string
 	// Rows are the items, in the source's order.
@@ -42,6 +45,12 @@ func (c *Library) WithMode(mode string) *Library {
 	return c
 }
 
+// WithSource names the source the browser keeps the list's display mode for.
+func (c *Library) WithSource(source string) *Library {
+	c.Source = source
+	return c
+}
+
 // Add puts a row at the list's end.
 func (c *Library) Add(row *Row) *Library {
 	c.Rows = append(c.Rows, row)
@@ -64,9 +73,4 @@ func (c *Library) WithEmpty(empty *EmptyState) *Library {
 func (c *Library) WithPagination(pagination *Pagination) *Library {
 	c.Pagination = pagination
 	return c
-}
-
-// Columns says whether the list shows the head of its columns: Headlines and List do, Cards does not.
-func (c *Library) Columns() bool {
-	return c.Mode != ModeCards
 }

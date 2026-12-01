@@ -5,7 +5,8 @@
  */
 
 .lw-tagrow {
-  --tagrow-name: var(--color-accent);
+  --tagrow-name: var(--color-content-secondary);
+  --tagrow-name-hover: var(--color-accent);
   --tagrow-muted: var(--color-content-muted);
 
   display: flex;
@@ -38,7 +39,9 @@
   white-space: nowrap;
 }
 
+/* The tag's name is a link: the text's colour at rest, the accent under the pointer (decision 5). */
 .lw-tagrow [data-part="name"]:hover {
+  color: var(--tagrow-name-hover);
   text-decoration: underline;
 }
 

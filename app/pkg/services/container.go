@@ -15,9 +15,11 @@ import (
 	"github.com/wojtek534/linkwy/app/data"
 	"github.com/wojtek534/linkwy/app/ent"
 	"github.com/wojtek534/linkwy/app/ent/migrate/migrations"
+	"github.com/wojtek534/linkwy/app/pkg/adapter"
 	"github.com/wojtek534/linkwy/app/pkg/domain"
 	"github.com/wojtek534/linkwy/app/pkg/funcmap"
 	"github.com/wojtek534/linkwy/app/pkg/logx"
+	"github.com/wojtek534/linkwy/app/pkg/repository"
 	"github.com/wojtek534/linkwy/app/pkg/tasks"
 	"github.com/wojtek534/linkwy/app/static"
 	"github.com/wojtek534/linkwy/app/templates"
@@ -29,6 +31,12 @@ const (
 	// developmentVersion is the version of a build that no release set: the one a developer runs.
 	developmentVersion = "dev"
 )
+
+// Repository holds the stores, each behind the interface handlers and services see it by.
+type Repository struct {
+	// PlaceRepository reads the places a sidebar lists and the object a page is about.
+	PlaceRepository adapter.PlaceRepository
+}
 
 // Container holds everything the program builds once at its start and shares from then on.
 type Container struct {
@@ -42,6 +50,8 @@ type Container struct {
 	Database *Database
 	// ORM is Ent's client on the same pool.
 	ORM *ent.Client
+	// Repository is the stores on that client.
+	Repository Repository
 	// EncryptionKey encrypts what Linkwy stores for later use; it never leaves the program.
 	EncryptionKey []byte
 	// LocalUser is the desktop's one user; a server has none.
@@ -88,6 +98,7 @@ func NewContainer(ctx context.Context, version string) (c *Container, err error)
 		return c, err
 	}
 	c.ORM = ent.NewClient(ent.Driver(entsql.OpenDB(dialect.SQLite, c.Database.DB)))
+	c.Repository.PlaceRepository = repository.NewPlaceRepository(c.ORM)
 	if c.Tasks, err = tasks.New(c.Database.DB, logx.With("part", "tasks")); err != nil {
 		return c, err
 	}

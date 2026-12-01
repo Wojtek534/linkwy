@@ -1,0 +1,19 @@
+{{- /* components/librarybar — the controls over a library's list: the display mode, as three radio buttons, and Details, which shows or hides the detail pane. Printed from webcomponents.LibraryBar; static/js/library.js sets the list's mode and the pane, and keeps both in the browser. */ -}}
+{{ define "librarybar" -}}
+<div class="lw-librarybar" id="{{ .ID }}" data-library-bar="{{ .List }}">
+  <fieldset data-part="modes">
+    <legend data-part="legend">Display</legend>
+    {{- range .Modes }}
+    <label data-part="mode" for="{{ .ID }}">
+      <input id="{{ .ID }}" type="radio" name="{{ $.ID }}" value="{{ .Value }}"{{ if .Checked }} checked{{ end }}>
+      <span data-part="label">{{ .Label }}</span>
+    </label>
+    {{- end }}
+  </fieldset>
+  {{- if .Pane }}
+  <button class="lw-button" data-variant="neutral" data-part="details" type="button" data-pane-toggle="{{ .Pane }}" aria-controls="{{ .Pane }}" aria-pressed="false">
+    <span data-part="label">Details</span>
+  </button>
+  {{- end }}
+</div>
+{{- end }}

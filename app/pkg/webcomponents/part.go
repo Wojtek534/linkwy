@@ -25,6 +25,7 @@ const (
 	KindForm           = "form"
 	KindKeyValue       = "keyvalue"
 	KindLibrary        = "library"
+	KindLibraryBar     = "librarybar"
 	KindLink           = "link"
 	KindLoading        = "loading"
 	KindMessage        = "message"

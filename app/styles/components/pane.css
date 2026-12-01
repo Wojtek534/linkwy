@@ -59,10 +59,8 @@
   outline-offset: 2px;
 }
 
-/* The site is the link that leaves Linkwy: it takes the accent, under the title. */
+/* The site is the link that leaves Linkwy, under the title: a link like any other, its arrow saying where it goes. */
 .lw-pane [data-part="site"] {
-  --link-content: var(--color-accent);
-
   margin-top: var(--space-1);
   font-weight: var(--font-weight-regular);
 }

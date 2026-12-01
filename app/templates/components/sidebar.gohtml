@@ -1,4 +1,4 @@
-{{- /* components/sidebar — the app's column of places, or the admin area's: the mark and Add, the search, the places, the titled groups, the foot. Printed from webcomponents.Sidebar; static/js/sidebar.js opens a tree's levels and folds the column, and keeps both in the browser. */ -}}
+{{- /* components/sidebar — the app's column of places, or the admin area's: the mark and Add, the search, the places, the titled groups, the foot. Printed from webcomponents.Sidebar; static/js/sidebar.js opens a tree's levels and folds the column, and keeps both in the browser; at phone width the layout shows it as a drawer, which static/js/drawer.js opens and its close button closes. */ -}}
 {{ define "sidebar" -}}
 <aside class="lw-sidebar" id="{{ .ID }}" data-sidebar{{ if .Admin }} data-variant="admin"{{ end }} aria-label="{{ if .Admin }}Admin{{ else }}Places{{ end }}">
   <div data-part="head">
@@ -6,6 +6,9 @@
     {{- else }}<span data-part="brand">{{ template "mark" }}<span data-part="label">Linkwy</span></span>{{ end }}
     {{- if .Admin }}<span data-part="admin">{{ template "badge" (dict "Label" "Admin" "Icon" "" "Variant" "neutral") }}</span>{{ end }}
     {{- if .Add }}<span data-part="add">{{ template "dropdown" .Add }}</span>{{ end }}
+    <button class="lw-button" data-variant="neutral" data-size="square" data-part="close" type="button" data-drawer-close aria-label="Close the menu" title="Close the menu">
+      <span data-part="icon">{{ icon "close" "sm" }}</span>
+    </button>
   </div>
   {{- if .Search }}
   <button data-part="search" type="button" data-palette-open="{{ .Search }}" aria-haspopup="dialog">
@@ -19,7 +22,7 @@
     {{- end }}
     {{- range .Sections }}
     {{- $tree := .Tree }}
-    <section data-part="section" aria-label="{{ .Title }}">
+    <section data-part="section"{{ if .ID }} id="{{ .ID }}"{{ end }} aria-label="{{ .Title }}">
       <h2 data-part="title"><span>{{ .Title }}</span>
         {{- if .Add }}<a data-part="new" href="{{ .Add.Href }}" aria-label="{{ .Add.Label }}" title="{{ .Add.Label }}">{{ icon "plus" "sm" }}</a>{{ end -}}
       </h2>

@@ -498,3 +498,31 @@ sha256 = "f5c1c3a72d3cabe59e2e476b6c53ef24540fbb0226d215e7617e372d666b6040"
 date = "2026-11-29"
 by = "Claude Opus 5.5"
 why = "Imports the mark, the icon picker, the Markdown view, the editor's frame, the note and the creator: the four drawings chosen on 29 November (Foundation plan, decision 3)"
+
+[[signed]]
+path = "styles/tokens/objects.css"
+sha256 = "a872a7ef5df67cfe569bee9c9782032483ebdaf049acd73869b1f55a6720847e"
+date = "2026-11-29"
+by = "Claude Opus 5.5"
+why = "Foundation plan decision 4: purple keeps its deep step on dark, as the current app has it, its light step being all but the light grey"
+
+[[signed]]
+path = "styles/app.css"
+sha256 = "4023bb4967ff30831e34554175f4fe52eac954499c20929d21f660c784b12ffc"
+date = "2026-12-01"
+by = "Claude Fable 5.2"
+why = "the shell's stylesheet joins the components' layer, after the sidebar's"
+
+[[signed]]
+path = "pkg/handlers/router_test.go"
+sha256 = "25cb6fc03358fee3d52588cdefb36dc28a6e0864f45aeef68b19194d59d4eb7a"
+date = "2026-12-01"
+by = "Claude Fable 5.2"
+why = "the router's tests ask for a page of the app at /dashboard, since / now leads to the library"
+
+[[signed]]
+path = "styles/app.css"
+sha256 = "fe76b15797b45be66c2a2f09b7cbeff7151898d1e002f40d21171c2976421767"
+date = "2026-12-01"
+by = "Claude Fable 5.2"
+why = "the library bar's stylesheet joins the components' layer, after the library's"

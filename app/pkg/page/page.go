@@ -18,10 +18,28 @@ const (
 	LayoutBare = "layouts/bare"
 	// LayoutDev is the frame of a development page, with every script a page of the app loads.
 	LayoutDev = "layouts/dev"
+	// LayoutApp is the frame of a page of the app: the sidebar beside it and the line of links under it.
+	LayoutApp = "layouts/app"
 )
 
 // headerHTMX is the header htmx sends with a request of its own.
 const headerHTMX = "HX-Request"
+
+// Frame is what a page of the app stands in.
+type Frame struct {
+	// Sidebar is the column of places beside the page: the app's, or the admin area's. At phone width it is
+	// a drawer.
+	Sidebar *webcomponents.Sidebar
+	// Pane is the id of the detail pane's column beside a page that lists links and notes; a page that
+	// lists none has no pane.
+	Pane string
+	// Bar is the bar at the foot of a phone's screen; the admin area has none.
+	Bar *webcomponents.BottomBar
+	// Footer are the links of the line under the page.
+	Footer []*webcomponents.Link
+	// Year is the year that line's copyright names.
+	Year int
+}
 
 // Page is one answer in HTML.
 type Page struct {
@@ -35,6 +53,8 @@ type Page struct {
 	StatusCode int
 	// Data is what the page's own template prints.
 	Data any
+	// Frame is what the app's layout prints around the page; a page in another layout has none.
+	Frame *Frame
 	// User is who the page is for, or nil where nobody is signed in.
 	User *ent.User
 	// RequestID is the request's identifier, which an error page shows.

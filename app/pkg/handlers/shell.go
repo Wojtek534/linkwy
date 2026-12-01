@@ -1,0 +1,179 @@
+package handlers
+
+import (
+	"strings"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/labstack/echo/v4"
+
+	"github.com/wojtek534/linkwy/app/ent"
+	"github.com/wojtek534/linkwy/app/pkg/adapter"
+	"github.com/wojtek534/linkwy/app/pkg/contextx"
+	"github.com/wojtek534/linkwy/app/pkg/domain"
+	"github.com/wojtek534/linkwy/app/pkg/page"
+	"github.com/wojtek534/linkwy/app/pkg/routenames"
+	"github.com/wojtek534/linkwy/app/pkg/services"
+	"github.com/wojtek534/linkwy/app/pkg/webcomponents"
+)
+
+const (
+	pagePlace = "pages/place"
+	// siteAddress is Linkwy's own site, which the mark and the line under every page lead to.
+	siteAddress = "https://linkwy.com"
+	// paramUUID is the part of an address that names one object.
+	paramUUID = "uuid"
+	// libraryID is the id of a page's list of links and notes, and paneID of the detail pane's column beside
+	// it; the region an item is opened in takes the column's id and paneRegion.
+	libraryID  = "library"
+	paneID     = "pane"
+	paneRegion = "-region"
+)
+
+// footerPages are the site's pages the line under every page links, in the line's order.
+var footerPages = []struct{ label, path string }{
+	{label: "About", path: "/about"},
+	{label: "Contact", path: "/contact"},
+	{label: "Disclaimer", path: "/disclaimer"},
+	{label: "Terms of Service", path: "/terms"},
+	{label: "Privacy Policy", path: "/privacy"},
+}
+
+// shell builds what every page of the app stands in — the sidebar with its user's places, the line under the
+// page — and prints a place in it.
+type shell struct {
+	renderer *services.Renderer
+	places   adapter.PlaceRepository
+	edition  domain.Edition
+}
+
+// places is what one request reads of its user's library: what the sidebar lists.
+type places struct {
+	catalogs   []*ent.Catalog
+	workspaces []*ent.Workspace
+	tags       []*ent.Tag
+}
+
+// placeView is what the page of a place prints: the head that names it, the tabs of its views where it has
+// more than one, and its body. A place that lists links and notes has the detail pane's column beside it.
+type placeView struct {
+	Heading *webcomponents.Heading
+	Tabs    *webcomponents.Tabs
+	Body    []webcomponents.Part
+	Pane    bool
+}
+
+// newShell returns the shell on what the container holds.
+func newShell(c *services.Container) *shell {
+	return &shell{renderer: c.Renderer, places: c.Repository.PlaceRepository, edition: c.Config.Edition}
+}
+
+// newEmptyPlace returns a place under its head whose body says what belongs here.
+func newEmptyPlace(heading *webcomponents.Heading, title, text string) placeView {
+	return placeView{Heading: heading, Body: []webcomponents.Part{
+		{Kind: webcomponents.KindEmptyState, Component: webcomponents.NewEmptyState(title, text)},
+	}}
+}
+
+// newLibraryPlace returns a place under its head that lists the links and notes of a source: the bar that
+// sets the list's display mode and shows the detail pane, then the list, which with nothing in it says what
+// belongs here. The source's name is what the browser keeps the list's mode by.
+func newLibraryPlace(heading *webcomponents.Heading, source, title, text string) placeView {
+	list := webcomponents.NewLibrary(libraryID, heading.Title).
+		WithSource(source).
+		WithPane("#" + paneID + paneRegion).
+		WithEmpty(webcomponents.NewEmptyState(title, text))
+	bar := webcomponents.NewLibraryBar(libraryID+"-bar", libraryID).WithPane(paneID)
+	return placeView{Heading: heading, Pane: true, Body: []webcomponents.Part{
+		{Kind: webcomponents.KindLibraryBar, Component: bar},
+		{Kind: webcomponents.KindLibrary, Component: list},
+	}}
+}
+
+// address returns the address of the route of that name, with the parameters put in its path in their order.
+func address(ctx echo.Context, name string, params ...any) string {
+	return ctx.Echo().Reverse(name, params...)
+}
+
+// objectUUID returns the UUID the request's address names; an address that names none finds nothing.
+func objectUUID(ctx echo.Context, resource string) (uuid.UUID, error) {
+	id, err := uuid.Parse(ctx.Param(paramUUID))
+	if err != nil {
+		return uuid.Nil, domain.NewNotFoundError(resource)
+	}
+	return id, nil
+}
+
+// load reads what the sidebar lists of the request's user.
+func (s *shell) load(ctx echo.Context) (*places, error) {
+	owner := contextx.User(ctx)
+	if owner == nil {
+		return nil, domain.NewAuthenticationError("Please sign in to continue.")
+	}
+	var (
+		lib places
+		err error
+	)
+	if lib.catalogs, err = s.places.ListCatalogs(ctx.Request().Context(), owner.ID); err != nil {
+		return nil, domain.NewDatabaseError(err)
+	}
+	if lib.workspaces, err = s.places.ListWorkspaces(ctx.Request().Context(), owner.ID); err != nil {
+		return nil, domain.NewDatabaseError(err)
+	}
+	if lib.tags, err = s.places.ListTags(ctx.Request().Context(), owner.ID); err != nil {
+		return nil, domain.NewDatabaseError(err)
+	}
+	return &lib, nil
+}
+
+// render prints a place of the library beside the sidebar that lists the user's places, with the bar a phone
+// shows at its foot.
+func (s *shell) render(ctx echo.Context, lib *places, view placeView) error {
+	sidebar := s.sidebar(ctx, lib)
+	return s.print(ctx, view, sidebar, bottomBar(ctx, sidebar))
+}
+
+// renderAdmin prints a place of the admin area beside the admin area's own sidebar, which is its one way
+// around: it has no bar at a phone's foot.
+func (s *shell) renderAdmin(ctx echo.Context, view placeView) error {
+	return s.print(ctx, view, s.adminSidebar(ctx), nil)
+}
+
+// print sends the place in the app's layout, under the title its head carries.
+func (s *shell) print(ctx echo.Context, view placeView, sidebar *webcomponents.Sidebar, bar *webcomponents.BottomBar) error {
+	p := page.New(ctx)
+	p.Layout = page.LayoutApp
+	p.Name = pagePlace
+	p.Title = view.Heading.Title
+	p.Data = view
+	p.Frame = &page.Frame{Sidebar: sidebar, Bar: bar, Year: time.Now().Year()}
+	if view.Pane {
+		p.Frame.Pane = paneID
+	}
+	for _, link := range footerPages {
+		p.Frame.Footer = append(p.Frame.Footer, webcomponents.NewLink(link.label, siteAddress+link.path).AsExternal())
+	}
+	if err := s.renderer.RenderPage(ctx, p); err != nil {
+		return domain.NewInternalError(err)
+	}
+	return nil
+}
+
+// currentAddress returns the request's address as the sidebar writes a place's: its path, and under All items
+// the filter its query names.
+func currentAddress(ctx echo.Context) string {
+	path := ctx.Request().URL.Path
+	if path != address(ctx, routenames.Library) {
+		return path
+	}
+	filter, ok := filterOf(ctx.QueryParams())
+	if !ok {
+		return path
+	}
+	return filter.address(path)
+}
+
+// inSettings reports whether the request is for a page of Settings.
+func inSettings(ctx echo.Context) bool {
+	return strings.HasPrefix(ctx.Request().URL.Path, address(ctx, routenames.Settings)+"/")
+}

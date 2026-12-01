@@ -171,7 +171,7 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 | `--color-object-blue` | `var(--color-blue-500)` — `#1c50b7` | `var(--color-blue-300)` — `#4d73b6` |
 | `--color-object-yellow` | `var(--color-yellow-700)` — `#b8860b` | `var(--color-yellow-500)` — `#e49b0f` |
 | `--color-object-orange` | `var(--color-orange-700)` — `#cc7722` | `var(--color-orange-500)` — `#ffa500` |
-| `--color-object-purple` | `var(--color-purple-500)` — `#702963` | `var(--color-purple-300)` — `#e6e6fa` |
+| `--color-object-purple` | `var(--color-purple-500)` — `#702963` | `var(--color-purple-500)` — `#702963` |
 | `--color-object-pink` | `var(--color-pink-500)` — `#ec4899` | `var(--color-pink-300)` — `#f9a8d4` |
 | `--color-object-brown` | `var(--color-brown-500)` — `#964b00` | `var(--color-brown-300)` — `#c4a484` |
 | `--object-color` | `var(--color-object-gray)` — `#959595` | `var(--color-object-gray)` — `#959595` |
@@ -458,7 +458,8 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 | Variable | Value |
 |---|---|
 | `--row-line` | `var(--color-line)` — `#e7e8f4` |
-| `--row-name` | `var(--color-accent)` — `#147187` |
+| `--row-name` | `var(--color-content-secondary)` — `#1f2937` |
+| `--row-name-hover` | `var(--color-accent)` — `#147187` |
 | `--row-content` | `var(--color-content-secondary)` — `#1f2937` |
 | `--row-muted` | `var(--color-content-muted)` — `#475569` |
 | `--row-surface-hover` | `var(--color-surface-hover)` — `#edeef7` |
@@ -477,6 +478,16 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 | `--library-gap` | `var(--space-3)` — `0.75rem` |
 | `--library-card-width` | `15rem` |
 
+## Variables of `styles/components/librarybar.css`
+
+| Variable | Value |
+|---|---|
+| `--librarybar-line` | `var(--color-line-strong)` — `#e0e1f1` |
+| `--librarybar-content` | `var(--color-content-secondary)` — `#1f2937` |
+| `--librarybar-content-checked` | `var(--color-content)` — `#111827` |
+| `--librarybar-surface-checked` | `var(--color-surface-active)` — `#e7e8f4` |
+| `--librarybar-radius` | `var(--radius-md)` — `0.4rem` |
+
 ## Variables of `styles/components/pane.css`
 
 | Variable | Value |
@@ -487,7 +498,6 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 | `--pane-text` | `var(--color-content-secondary)` — `#1f2937` |
 | `--pane-muted` | `var(--color-content-muted)` — `#475569` |
 | `--pane-chip-line` | `var(--color-line-strong)` — `#e0e1f1` |
-| `--link-content` | `var(--color-accent)` — `#147187` |
 
 ## Variables of `styles/components/picker.css`
 
@@ -514,7 +524,8 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 
 | Variable | Value |
 |---|---|
-| `--tagrow-name` | `var(--color-accent)` — `#147187` |
+| `--tagrow-name` | `var(--color-content-secondary)` — `#1f2937` |
+| `--tagrow-name-hover` | `var(--color-accent)` — `#147187` |
 | `--tagrow-muted` | `var(--color-content-muted)` — `#475569` |
 
 ## Variables of `styles/components/ruleslist.css`
@@ -539,6 +550,22 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 | `--sidebar-surface-current` | `var(--color-surface-active)` — `#e7e8f4` |
 | `--sidebar-item-height` | `1.875rem` |
 | `--sidebar-radius` | `var(--radius-md)` — `0.4rem` |
+
+## Variables of `styles/components/shell.css`
+
+| Variable | Value |
+|---|---|
+| `--shell-surface` | `var(--color-surface)` — `#fefefe` |
+| `--shell-line` | `var(--color-line)` — `#e7e8f4` |
+| `--shell-gutter` | `var(--space-6)` — `1.5rem` |
+| `--shell-gutter-phone` | `var(--space-4)` — `1rem` |
+| `--shell-gap` | `var(--space-6)` — `1.5rem` |
+| `--shell-pane-width` | `21rem` |
+| `--shell-bar-height` | `3.5rem` |
+| `--shell-drawer-width` | `18.75rem` |
+| `--shell-backdrop` | `rgb(3 7 18 / 0.5)` |
+| `--shell-footer-content` | `var(--color-content-muted)` — `#475569` |
+| `--shell-footer-content-hover` | `var(--color-content)` — `#111827` |
 
 ## Variables of `styles/components/bottombar.css`
 
@@ -594,7 +621,8 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 | `--workpodcard-surface` | `var(--color-surface)` — `#fefefe` |
 | `--workpodcard-line` | `var(--color-line)` — `#e7e8f4` |
 | `--workpodcard-content` | `var(--color-content)` — `#111827` |
-| `--workpodcard-name` | `var(--color-accent)` — `#147187` |
+| `--workpodcard-name` | `var(--color-content-secondary)` — `#1f2937` |
+| `--workpodcard-name-hover` | `var(--color-accent)` — `#147187` |
 | `--workpodcard-muted` | `var(--color-content-muted)` — `#475569` |
 | `--workpodcard-surface-hover` | `var(--color-surface-hover)` — `#edeef7` |
 | `--workpodcard-rule` | `4px` |
@@ -714,8 +742,9 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-emptystate` | `data-part`: `icon`, `title`, `text`, `action`; `data-variant`: `failed` | `styles/components/emptystate.css` |
 | `.lw-loading` | `data-part`: `row`, `mark`, `line` | `styles/components/loading.css` |
 | `.lw-row` | `data-mode`: `list`, `cards`; `data-part`: `select`, `icon`, `text`, `name`, `description`, `meta`, `site`, `actions`, `pinned`, `hidden` | `styles/components/row.css` |
-| `.lw-library` | `data-mode`: `list`, `cards`; `data-part`: `head`, `select`, `site`, `rows` | `styles/components/library.css` |
+| `.lw-library` | `data-mode`: `cards`, `list`; `data-part`: `head`, `select`, `site`, `rows` | `styles/components/library.css` |
 | `.lw-pagination` | — | `styles/components/library.css` |
+| `.lw-librarybar` | `data-part`: `modes`, `legend`, `mode`, `details` | `styles/components/librarybar.css` |
 | `.lw-pane` | `data-part`: `head`, `item`, `icon`, `title`, `site`, `description`, `facts`, `fact`, `none`, `chip`, `mark`, `actions`, `delete` | `styles/components/pane.css` |
 | `.lw-picker` | `data-depth`: `1`, `2`, `3`, `4`; `data-part`: `title`, `filter`, `search`, `options`, `option`, `mark`, `nomatch`, `actions` | `styles/components/picker.css` |
 | `.lw-sortable` | `data-dragging`: —; `data-part`: `item`, `handle`, `icon`, `label`, `note`; `data-sortable-item`: — | `styles/components/sortable.css` |
@@ -723,9 +752,12 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-tagrow` | `data-part`: `mark`, `text`, `name`, `description` | `styles/components/tagrow.css` |
 | `.lw-ruleslist` | `data-part`: `lead` | `styles/components/ruleslist.css` |
 | `.lw-icon` | `data-folded`: —; `data-part`: `twist`; `data-sidebar-fold`: — | `styles/components/sidebar.css` |
-| `.lw-link` | `data-folded`: —; `data-part`: `foot`, `foot-row` | `styles/components/sidebar.css` |
+| `.lw-link` | `data-folded`: —; `data-part`: `foot-row`, `foot` | `styles/components/sidebar.css` |
 | `.lw-mode` | `data-folded`: —; `data-part`: `head`, `foot-row` | `styles/components/sidebar.css` |
-| `.lw-sidebar` | `data-folded`: —; `data-part`: `head`, `brand`, `link`, `twist`, `new`, `search`, `more`, `shortcut`, `places`, `items`, `children`, `item`, `icon`, `label`, `count`, `title`, `section`, `opened`, `closed`, `foot`, `foot-row`, `space`, `admin`; `data-sidebar-fold`: — | `styles/components/sidebar.css` |
+| `.lw-sidebar` | `data-folded`: —; `data-part`: `head`, `brand`, `link`, `twist`, `new`, `search`, `more`, `shortcut`, `places`, `items`, `children`, `item`, `icon`, `label`, `count`, `title`, `section`, `opened`, `closed`, `foot`, `foot-row`, `space`, `close`, `admin`; `data-sidebar-fold`: — | `styles/components/sidebar.css` |
+| `.lw-bottombar` | `data-part`: `bar`, `backdrop`, `column` | `styles/components/shell.css` |
+| `.lw-shell` | `data-drawer`: `open`; `data-pane-region`: —; `data-part`: `skip`, `bar`, `backdrop`, `column`, `main`, `footer`, `links`, `pane`, `pane-none`, `close`, `brand` | `styles/components/shell.css` |
+| `.lw-sidebar` | `data-drawer`: `open`; `data-part`: `close` | `styles/components/shell.css` |
 | `.lw-bottombar` | `data-part`: `item`, `add` | `styles/components/bottombar.css` |
 | `.lw-dropdown` | `data-part`: `add` | `styles/components/bottombar.css` |
 | `.lw-palette` | `data-part`: `label`, `field`, `shortcut`, `results`, `hint`, `group`, `group-title`, `result`, `icon`, `name`, `meta` | `styles/components/palette.css` |

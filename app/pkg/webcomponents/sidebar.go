@@ -34,6 +34,8 @@ func (c SidebarItem) Open() bool {
 
 // SidebarSection is one titled group of the sidebar: Pinned, Catalogs, Workspaces, Tags, Filters.
 type SidebarSection struct {
+	// ID is the group's id, by which a link elsewhere on the page leads to it; a group with none has no id.
+	ID string
 	// Title names the group.
 	Title string
 	// Add makes a new thing of the group's kind, from the + beside its title.

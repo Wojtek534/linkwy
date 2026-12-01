@@ -59,6 +59,12 @@ run: css
 watch: clear-port css
 	LW_DATA_DIR="$${LW_DATA_DIR:-$(DEV_DATA_DIR)}" LW_HTTP_PORT="$${LW_HTTP_PORT:-$(DEV_PORT)}" air
 
+# Put a small sample library into the development data, once: catalogs, tags, a workspace with its workpods, a
+# link and a note, so the places of the app can be opened before the features that fill them are built.
+.PHONY: sample
+sample:
+	LW_DATA_DIR="$${LW_DATA_DIR:-$(DEV_DATA_DIR)}" go run ./cmd/sample
+
 # Stop a development build an earlier watch left running, which would still hold the port. Only Air's own
 # build is stopped, by its path: never another program on the port, and never an installed Linkwy.
 .PHONY: clear-port

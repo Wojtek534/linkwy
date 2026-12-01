@@ -1,0 +1,429 @@
+package handlers
+
+import (
+	"net/http"
+	"net/url"
+	"strings"
+	"testing"
+
+	"github.com/PuerkitoBio/goquery"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/wojtek534/linkwy/app/ent"
+	"github.com/wojtek534/linkwy/app/pkg/domain"
+	"github.com/wojtek534/linkwy/app/pkg/services"
+	"github.com/wojtek534/linkwy/app/pkg/tests"
+)
+
+// seeded is a small library of one user: the objects the shell's addresses name.
+type seeded struct {
+	root, child, trashed *ent.Catalog
+	tag                  *ent.Tag
+	workspace            *ent.Workspace
+	onBoard, loose       *ent.Workpod
+	link, note           *ent.Document
+}
+
+// seed makes the library of the user: a catalog under a catalog and one in the Trash, a tag, a workspace with
+// a workpod on its board, a workpod on none, a link and a note.
+func seed(t *testing.T, c *services.Container, owner *ent.User) seeded {
+	t.Helper()
+	ctx := t.Context()
+	var s seeded
+	var err error
+	s.root, err = c.ORM.Catalog.Create().SetUser(owner).SetName("Movies").SetColor(domain.ColorRed).Save(ctx)
+	require.NoError(t, err)
+	s.child, err = c.ORM.Catalog.Create().SetUser(owner).SetName("Documentaries").SetParent(s.root).SetLevel(1).Save(ctx)
+	require.NoError(t, err)
+	s.trashed, err = c.ORM.Catalog.Create().SetUser(owner).SetName("Old").SetCatalogState(domain.CatalogStateDeleted).Save(ctx)
+	require.NoError(t, err)
+	s.tag, err = c.ORM.Tag.Create().SetUser(owner).SetName("Reading").SetColor(domain.ColorBlue).Save(ctx)
+	require.NoError(t, err)
+	s.workspace, err = c.ORM.Workspace.Create().SetUser(owner).SetName("Work").Save(ctx)
+	require.NoError(t, err)
+	s.onBoard, err = c.ORM.Workpod.Create().SetUser(owner).SetName("Release").Save(ctx)
+	require.NoError(t, err)
+	require.NoError(t, c.ORM.WorkpodToWorkspace.Create().SetWorkpod(s.onBoard).SetWorkspace(s.workspace).Exec(ctx))
+	s.loose, err = c.ORM.Workpod.Create().SetUser(owner).Save(ctx)
+	require.NoError(t, err)
+	s.link, err = c.ORM.Document.Create().SetUser(owner).SetDocumentType(domain.DocumentTypeLink).SetTitle("The Go Blog").SetURL("https://go.dev/blog/").Save(ctx)
+	require.NoError(t, err)
+	s.note, err = c.ORM.Document.Create().SetUser(owner).SetDocumentType(domain.DocumentTypeNote).SetTitle("Ideas").Save(ctx)
+	require.NoError(t, err)
+	return s
+}
+
+// texts returns the text of each element the selection holds, trimmed, or nil where it holds none.
+func texts(selection *goquery.Selection) []string {
+	if selection.Length() == 0 {
+		return nil
+	}
+	return selection.Map(func(_ int, element *goquery.Selection) string { return strings.TrimSpace(element.Text()) })
+}
+
+// assertFrame checks what every page of the app must carry, whatever it shows: one H1 that the title repeats,
+// the word to crawlers, the landmarks with their names, a label on every input, the line of the site's pages,
+// and nothing inline. It returns the page's own addresses that its links lead to.
+func assertFrame(t *testing.T, document *goquery.Document, wantTitle string) []string {
+	t.Helper()
+	assert.Equal(t, []string{wantTitle}, texts(document.Find("h1")), "one H1 a page, and it names the page")
+	assert.Equal(t, 1, document.Find("main h1").Length(), "the H1 stands in the main content")
+	assert.Equal(t, wantTitle+" | Linkwy", document.Find("title").Text())
+	assert.Equal(t, "en", document.Find("html").AttrOr("lang", ""))
+	assert.Equal(t, "noindex", document.Find(`meta[name="robots"]`).AttrOr("content", ""))
+
+	assert.Equal(t, 1, document.Find("main#main").Length())
+	assert.Equal(t, "#main", document.Find("body a").First().AttrOr("href", ""), "the first link skips to the content")
+	assert.Equal(t, 1, document.Find("aside[aria-label]").Length(), "the sidebar is named")
+	assert.Equal(t, 1, document.Find("footer").Length())
+	assert.NotZero(t, document.Find("nav").Length())
+	assert.Zero(t, document.Find("nav:not([aria-label])").Length(), "every navigation is named")
+	document.Find("input:not([type=hidden]), select, textarea").Each(func(_ int, control *goquery.Selection) {
+		id := control.AttrOr("id", "")
+		labelled := control.AttrOr("aria-label", "") != "" || control.Closest("label").Length() > 0 ||
+			(id != "" && document.Find(`label[for="`+id+`"]`).Length() > 0)
+		assert.True(t, labelled, "the input %q has no label", id)
+	})
+
+	site := document.Find("footer nav a")
+	assert.Equal(t, []string{"About", "Contact", "Disclaimer", "Terms of Service", "Privacy Policy"}, texts(site))
+	site.Each(func(_ int, link *goquery.Selection) {
+		assert.True(t, strings.HasPrefix(link.AttrOr("href", ""), "https://linkwy.com/"))
+	})
+	assert.Zero(t, document.Find("script:not([src]), script:not([nonce]), style, [style]").Length(), "nothing inline")
+
+	var own []string
+	document.Find(`a[href^="/"]`).Each(func(_ int, link *goquery.Selection) {
+		own = append(own, link.AttrOr("href", ""))
+	})
+	return own
+}
+
+// It needs the database: every address of the page map must answer as its frame — its heading, its place
+// marked in the sidebar, the words that say what belongs here — and every link of every page must lead to a
+// page, with no redirect on the way.
+func TestShell_EveryAddressAnswers(t *testing.T) {
+	router, c, _ := newRouter(t, domain.EditionDesktop)
+	s := seed(t, c, c.LocalUser)
+	catalog, tag := "/library/catalog/"+s.child.UUID.String(), "/library/tag/"+s.tag.UUID.String()
+
+	pages := []struct {
+		path        string
+		wantTitle   string
+		wantCurrent string   // the sidebar's marked place; empty where the page is no place of it
+		wantTrail   []string // the trail above the title; nil where the page has no parent
+		wantTab     string   // the open tab; empty where the page has one view
+		wantWords   string   // the title of what the body says
+		wantSource  string   // the source of the list of links and notes; empty where the page lists none
+	}{
+		{path: "/dashboard", wantTitle: "Dashboard", wantCurrent: "Dashboard", wantWords: "Nothing pinned or used yet"},
+		{path: "/library", wantTitle: "All items", wantCurrent: "All items", wantWords: "No links or notes yet", wantSource: "all"},
+		{path: "/library?type=link", wantTitle: "Links", wantCurrent: "Links", wantWords: "No links yet", wantSource: "links"},
+		{path: "/library?type=note", wantTitle: "Notes", wantCurrent: "Notes", wantWords: "No notes yet", wantSource: "notes"},
+		{path: "/library?without_tags=1", wantTitle: "Without tags", wantCurrent: "Without tags", wantWords: "Nothing without a tag", wantSource: "without-tags"},
+		{path: "/library?without_tags=1&type=note", wantTitle: "Without tags", wantCurrent: "Without tags", wantWords: "Nothing without a tag", wantSource: "without-tags"},
+		{path: "/library/unsorted", wantTitle: "Unsorted", wantCurrent: "Unsorted", wantWords: "Nothing unsorted", wantSource: "unsorted"},
+		{path: "/library/trash", wantTitle: "Trash", wantCurrent: "Trash", wantWords: "The Trash is empty"},
+		{path: "/library/catalog/" + s.root.UUID.String(), wantTitle: "Movies", wantCurrent: "Movies", wantTrail: []string{"All items", "Movies"}, wantTab: "Items", wantWords: "No items in this catalog yet", wantSource: "catalog-" + s.root.UUID.String()},
+		{path: catalog, wantTitle: "Documentaries", wantCurrent: "Documentaries", wantTrail: []string{"All items", "Movies", "Documentaries"}, wantTab: "Items", wantWords: "No items in this catalog yet", wantSource: "catalog-" + s.child.UUID.String()},
+		{path: catalog + "?tab=rules", wantTitle: "Documentaries", wantCurrent: "Documentaries", wantTrail: []string{"All items", "Movies", "Documentaries"}, wantTab: "Rules", wantWords: "No rules yet"},
+		{path: tag, wantTitle: "Reading", wantCurrent: "Reading", wantTrail: []string{"All items", "Reading"}, wantTab: "Items", wantWords: "Nothing carries this tag yet", wantSource: "tag-" + s.tag.UUID.String()},
+		{path: tag + "?tab=rules", wantTitle: "Reading", wantCurrent: "Reading", wantTrail: []string{"All items", "Reading"}, wantTab: "Rules", wantWords: "No rules yet"},
+		{path: "/link/" + s.link.UUID.String(), wantTitle: "The Go Blog", wantTrail: []string{"All items", "The Go Blog"}},
+		{path: "/note/" + s.note.UUID.String(), wantTitle: "Ideas", wantTrail: []string{"All items", "Ideas"}},
+		{path: "/link/new", wantTitle: "New link", wantWords: "Nothing to fill in yet"},
+		{path: "/note/new", wantTitle: "New note", wantWords: "Nothing to fill in yet"},
+		{path: "/catalog/new", wantTitle: "New catalog", wantWords: "Nothing to fill in yet"},
+		{path: "/workpod/new", wantTitle: "New workpod", wantWords: "Nothing to fill in yet"},
+		{path: "/workspace/new", wantTitle: "New workspace", wantWords: "Nothing to fill in yet"},
+		{path: "/workspace/" + s.workspace.UUID.String(), wantTitle: "Work", wantCurrent: "Work", wantWords: "No workpods on this board yet"},
+		{path: "/workpod", wantTitle: "All workpods", wantCurrent: "All workpods", wantWords: "No workpods yet"},
+		{path: "/workpod/" + s.onBoard.UUID.String(), wantTitle: "Release", wantCurrent: "Release", wantTrail: []string{"All workpods", "Release"}, wantWords: "No items in this workpod yet"},
+		{path: "/workpod/" + s.loose.UUID.String(), wantTitle: "Untitled workpod", wantTrail: []string{"All workpods", "Untitled workpod"}, wantWords: "No items in this workpod yet"},
+		{path: "/settings/account", wantTitle: "Account", wantCurrent: "Settings", wantTab: "Account", wantWords: "Nothing to set here yet"},
+		{path: "/settings/appearance", wantTitle: "Appearance", wantCurrent: "Settings", wantTab: "Appearance", wantWords: "Nothing to choose here yet"},
+		{path: "/settings/tags", wantTitle: "Tags", wantCurrent: "Settings", wantTab: "Tags", wantWords: "No tags yet"},
+		{path: "/settings/rules", wantTitle: "Rules", wantCurrent: "Settings", wantTab: "Rules", wantWords: "No rules yet"},
+		{path: "/settings/import-export", wantTitle: "Import & export", wantCurrent: "Settings", wantTab: "Import & export", wantWords: "Nothing to export yet"},
+		{path: "/settings/services", wantTitle: "Services", wantCurrent: "Settings", wantTab: "Services", wantWords: "No service to set yet"},
+		{path: "/settings/api-keys", wantTitle: "API keys", wantCurrent: "Settings", wantTab: "API keys", wantWords: "No API keys yet"},
+		{path: "/admin/trusted-domain", wantTitle: "Trusted domains", wantCurrent: "Trusted domains", wantWords: "No changes to the trusted sites"},
+		{path: "/admin/task", wantTitle: "Tasks", wantCurrent: "Tasks", wantWords: "No tasks to run yet"},
+	}
+	linked := map[string]bool{}
+	for _, tt := range pages {
+		t.Run(tt.path, func(t *testing.T) {
+			response := tests.NewRequest(t, router, tt.path).Do()
+			require.Equal(t, http.StatusOK, response.Code)
+			document := response.Document()
+			for _, address := range assertFrame(t, document, tt.wantTitle) {
+				linked[address] = true
+			}
+
+			var current []string
+			if tt.wantCurrent != "" {
+				current = []string{tt.wantCurrent}
+			}
+			marked := document.Find(`.lw-sidebar [aria-current="page"] [data-part="label"]`)
+			assert.Equal(t, current, texts(marked), "the sidebar marks the open page's place, and no other")
+			assert.Equal(t, tt.wantTrail, texts(document.Find(`main nav[aria-label="Breadcrumb"] li`)))
+			assert.Equal(t, tt.wantTrail == nil, document.Find(`main nav[aria-label="Breadcrumb"]`).Length() == 0)
+			if tt.wantTrail != nil {
+				assert.Equal(t, tt.wantTitle, strings.TrimSpace(document.Find(`main nav[aria-label="Breadcrumb"] [aria-current="page"]`).Text()), "the trail ends on the page, which is no link")
+			}
+			if tt.wantTab == "" {
+				assert.Zero(t, document.Find("main .lw-tabs").Length())
+			} else {
+				assert.Equal(t, []string{tt.wantTab}, texts(document.Find(`main .lw-tabs [aria-current="page"] [data-part="label"]`)))
+			}
+			if tt.wantWords == "" {
+				assert.Zero(t, document.Find("main .lw-emptystate").Length())
+			} else {
+				assert.Equal(t, []string{tt.wantWords}, texts(document.Find(`main .lw-emptystate [data-part="title"]`)))
+			}
+			// A page that lists links and notes has the list of its source, the bar that sets the list's display
+			// and shows the pane, and the pane's column, shut and empty; any other page has none of the three.
+			list := document.Find(`main section.lw-library[data-library][data-mode="headlines"]`)
+			if tt.wantSource == "" {
+				assert.Zero(t, list.Length()+document.Find(".lw-librarybar, [data-pane], [data-pane-region]").Length())
+				return
+			}
+			require.Equal(t, 1, list.Length())
+			assert.Equal(t, tt.wantSource, list.AttrOr("data-source", ""))
+			assert.Equal(t, tt.wantTitle, list.AttrOr("aria-label", ""))
+			assert.Equal(t, "#pane-region", list.AttrOr("data-pane-target", ""))
+			bar := document.Find(`main .lw-librarybar[data-library-bar="` + list.AttrOr("id", "") + `"]`)
+			assert.Equal(t, []string{"Headlines", "List", "Cards"}, texts(bar.Find(`[data-part="mode"]`)))
+			assert.Equal(t, "headlines", bar.Find("input[checked]").AttrOr("value", ""))
+			assert.Equal(t, "Details", strings.TrimSpace(bar.Find(`button[data-pane-toggle="pane"][aria-controls="pane"][aria-pressed="false"]`).Text()))
+			column := document.Find(`.lw-shell > #pane[data-pane][hidden]`)
+			require.Equal(t, 1, column.Length(), "the pane's column stands beside the page, shut")
+			assert.Equal(t, 1, column.Find(`#pane-region[data-pane-region]:empty`).Length())
+			assert.Equal(t, "Select an item to see its details.", strings.TrimSpace(column.Find("p").Text()))
+		})
+	}
+
+	t.Run("every link of every page leads to a page", func(t *testing.T) {
+		require.NotEmpty(t, linked)
+		for address := range linked {
+			if strings.HasPrefix(address, "/static/") {
+				continue
+			}
+			assert.Equal(t, http.StatusOK, tests.NewRequest(t, router, address).Do().Code, "the link to %s", address)
+		}
+		for _, want := range []string{"/dashboard", "/library", "/library/unsorted", "/library/trash", "/library?type=link", "/library?type=note", "/library?without_tags=1", "/workpod", "/settings/account", "/settings/import-export", "/admin/task", "/link/new", "/note/new", "/catalog/new", "/workpod/new", "/workspace/new", catalog, tag, catalog + "?tab=rules"} {
+			assert.True(t, linked[want], "no page links %s", want)
+		}
+	})
+
+	t.Run("the level of the open catalog stands open, and no other", func(t *testing.T) {
+		document := tests.NewRequest(t, router, catalog).Do().Document()
+		level := document.Find("#catalog-" + s.root.UUID.String() + "-children")
+		require.Equal(t, 1, level.Length())
+		_, hidden := level.Attr("hidden")
+		assert.False(t, hidden)
+		board := document.Find("#workspace-" + s.workspace.UUID.String() + "-children")
+		require.Equal(t, 1, board.Length())
+		_, hidden = board.Attr("hidden")
+		assert.True(t, hidden)
+		assert.Zero(t, document.Find(`.lw-sidebar a[href="/library/catalog/`+s.trashed.UUID.String()+`"]`).Length(), "what waits in the Trash is no place")
+	})
+
+	t.Run("the Add menu and the phone's frame", func(t *testing.T) {
+		things := []string{"New link /link/new", "New note /note/new", "New catalog /catalog/new", "New workpod /workpod/new", "New workspace /workspace/new", "Import /settings/import-export"}
+		entries := func(menu *goquery.Selection) []string {
+			return menu.Find("a").Map(func(_ int, link *goquery.Selection) string {
+				return strings.TrimSpace(link.Text()) + " " + link.AttrOr("href", "")
+			})
+		}
+		document := tests.NewRequest(t, router, catalog).Do().Document()
+		add := document.Find(`.lw-sidebar [data-part="add"] .lw-dropdown`)
+		assert.Equal(t, "accent", add.Find("summary").AttrOr("data-variant", ""))
+		assert.Equal(t, things, entries(add))
+
+		// The top bar opens the sidebar as a drawer, which its own button closes; the bar at the foot leads to
+		// Library and the Dashboard, makes things, and opens the drawer on the two groups that stand in it.
+		opener := document.Find(`.lw-shell > header button[data-drawer-open][aria-controls="sidebar"][aria-expanded="false"]`)
+		assert.Equal(t, "Open the menu", opener.AttrOr("aria-label", ""))
+		assert.Equal(t, 1, document.Find(`.lw-shell > header a[href="https://linkwy.com/"][aria-label="Linkwy"]`).Length())
+		assert.Equal(t, "Close the menu", document.Find(`.lw-shell > #sidebar button[data-drawer-close]`).AttrOr("aria-label", ""))
+		assert.Equal(t, 1, document.Find(`.lw-shell > [data-drawer-close]:not(button)`).Length(), "a press beside the drawer closes it")
+		bar := document.Find(`.lw-shell > nav.lw-bottombar[aria-label="Phone navigation"]`)
+		require.Equal(t, 1, bar.Length())
+		places := bar.ChildrenFiltered(`a[data-part="item"]`).Map(func(_ int, link *goquery.Selection) string {
+			return strings.TrimSpace(link.Text()) + " " + link.AttrOr("href", "")
+		})
+		assert.Equal(t, []string{"Library /library", "Dashboard /dashboard", "Catalogs #sidebar-catalogs", "Workspaces #sidebar-workspaces"}, places)
+		assert.Equal(t, []string{"Library"}, texts(bar.ChildrenFiltered(`a[aria-current="page"]`)), "a catalog is a place of the library")
+		assert.Equal(t, things, entries(bar.Find(`[data-part="add"] .lw-dropdown`)))
+		for _, group := range []string{"#sidebar-catalogs", "#sidebar-workspaces"} {
+			assert.Equal(t, 1, document.Find(".lw-sidebar section"+group).Length(), "the bar leads to %s, which the sidebar has", group)
+		}
+
+		// The admin area has its sidebar alone: the drawer, and no bar at the foot.
+		area := tests.NewRequest(t, router, "/admin/task").Do().Document()
+		assert.Equal(t, 1, area.Find(`.lw-shell > header button[data-drawer-open]`).Length())
+		assert.Zero(t, area.Find(".lw-bottombar").Length())
+		assert.Zero(t, area.Find(`.lw-sidebar [data-part="add"]`).Length())
+	})
+
+	t.Run("a link's page shows its address", func(t *testing.T) {
+		document := tests.NewRequest(t, router, "/link/"+s.link.UUID.String()).Do().Document()
+		assert.Equal(t, "noopener noreferrer", document.Find(`main a[href="https://go.dev/blog/"]`).AttrOr("rel", ""))
+	})
+
+	t.Run("what a user wrote is printed as text, and an address that runs a script as none", func(t *testing.T) {
+		const markup = `<img src=x onerror=alert(1)>`
+		hostile, err := c.ORM.Document.Create().SetUser(c.LocalUser).SetDocumentType(domain.DocumentTypeLink).SetTitle(markup).SetURL("javascript:alert(1)").Save(t.Context())
+		require.NoError(t, err)
+		require.NoError(t, c.ORM.Catalog.Create().SetUser(c.LocalUser).SetName(markup).Exec(t.Context()))
+		response := tests.NewRequest(t, router, "/link/"+hostile.UUID.String()).Do()
+		require.Equal(t, http.StatusOK, response.Code)
+		document := response.Document()
+		assert.Equal(t, markup, document.Find("h1").Text())
+		assert.Zero(t, document.Find("main img, aside img").Length())
+		assert.Zero(t, document.Find(`a[href^="javascript:"]`).Length())
+		assert.NotContains(t, response.Body.String(), "<img src=x")
+	})
+}
+
+// It needs the database: an address that leads on answers with where, one that names nothing of its user's
+// with 404, and one that asks for a list or a view the page lacks with 400.
+func TestShell_AddressesThatAreNoPage(t *testing.T) {
+	router, c, _ := newRouter(t, domain.EditionDesktop)
+	s := seed(t, c, c.LocalUser)
+	const nobody = "01a23273-7974-7250-a0ab-46e7adc23f98"
+
+	answers := []struct {
+		path         string
+		wantStatus   int
+		wantLocation string
+	}{
+		{path: "/", wantStatus: http.StatusFound, wantLocation: "/library"},
+		{path: "/settings", wantStatus: http.StatusFound, wantLocation: "/settings/account"},
+		{path: "/admin", wantStatus: http.StatusFound, wantLocation: "/admin/task"},
+		{path: "/library/catalog/" + nobody, wantStatus: http.StatusNotFound},
+		{path: "/library/catalog/not-a-uuid", wantStatus: http.StatusNotFound},
+		{path: "/library/catalog/" + s.trashed.UUID.String(), wantStatus: http.StatusNotFound},
+		{path: "/library/tag/" + nobody, wantStatus: http.StatusNotFound},
+		{path: "/library/tag/" + s.root.UUID.String(), wantStatus: http.StatusNotFound},
+		{path: "/link/" + nobody, wantStatus: http.StatusNotFound},
+		{path: "/link/" + s.note.UUID.String(), wantStatus: http.StatusNotFound},
+		{path: "/note/" + s.link.UUID.String(), wantStatus: http.StatusNotFound},
+		{path: "/note/not-a-uuid", wantStatus: http.StatusNotFound},
+		{path: "/workspace/" + nobody, wantStatus: http.StatusNotFound},
+		{path: "/workpod/" + nobody, wantStatus: http.StatusNotFound},
+		{path: "/workpod/" + s.workspace.UUID.String(), wantStatus: http.StatusNotFound},
+		{path: "/settings/plan", wantStatus: http.StatusNotFound},
+		{path: "/admin/user", wantStatus: http.StatusNotFound},
+		{path: "/robots.txt", wantStatus: http.StatusNotFound},
+		{path: "/library?type=header", wantStatus: http.StatusBadRequest},
+		{path: "/library/catalog/" + s.root.UUID.String() + "?tab=items", wantStatus: http.StatusBadRequest},
+		{path: "/library/tag/" + s.tag.UUID.String() + "?tab=settings", wantStatus: http.StatusBadRequest},
+	}
+	for _, tt := range answers {
+		t.Run(tt.path, func(t *testing.T) {
+			response := tests.NewRequest(t, router, tt.path).Do()
+			assert.Equal(t, tt.wantStatus, response.Code)
+			assert.Equal(t, tt.wantLocation, response.Header().Get("Location"))
+			if tt.wantStatus >= http.StatusBadRequest {
+				document := response.Document()
+				assert.Equal(t, 1, document.Find("h1").Length())
+				assert.Equal(t, "noindex", document.Find(`meta[name="robots"]`).AttrOr("content", ""))
+			}
+		})
+	}
+
+	missing := tests.NewRequest(t, router, "/no-such-page").Do().Document()
+	assert.Equal(t, []string{"All items", "Dashboard"}, texts(missing.Find(`nav[aria-label="Ways on"] a`)), "a page that was not found shows the ways on")
+	refused := tests.NewRequest(t, router, "/library?type=header").Do().Document()
+	assert.Zero(t, refused.Find(`nav[aria-label="Ways on"]`).Length())
+}
+
+// It needs the database: on a server a library is its user's own, the admin area an administrator's, and no
+// page anybody's to index.
+func TestShell_OnAServer(t *testing.T) {
+	router, c, _ := newRouter(t, domain.EditionServer)
+	member, err := c.ORM.User.Create().SetEmail("member@example.com").Save(t.Context())
+	require.NoError(t, err)
+	admin, err := c.ORM.User.Create().SetEmail("admin@example.com").SetUserRole(domain.UserRoleAdmin).Save(t.Context())
+	require.NoError(t, err)
+	memberCookie, adminCookie := signIn(t, c, member), signIn(t, c, admin)
+	s := seed(t, c, admin)
+	get := func(path string, cookie *http.Cookie) *tests.Response {
+		request := tests.NewRequest(t, router, path).Host(serverHost)
+		if cookie != nil {
+			request.Cookie(cookie)
+		}
+		return request.Do()
+	}
+
+	robots := get("/robots.txt", nil)
+	require.Equal(t, http.StatusOK, robots.Code, "a crawler is answered before anybody signs in")
+	assert.Equal(t, "User-agent: *\nDisallow: /\n", robots.Body.String())
+	assert.True(t, strings.HasPrefix(robots.Header().Get("Content-Type"), "text/plain"))
+
+	for _, path := range []string{"/library", "/dashboard", "/settings/account", "/admin/task", "/workpod"} {
+		assert.Equal(t, http.StatusUnauthorized, get(path, nil).Code, "%s without a session", path)
+	}
+
+	// The administrator: the whole area, the users' page among it, and the way in from the user's menu.
+	users := get("/admin/user", adminCookie)
+	require.Equal(t, http.StatusOK, users.Code)
+	document := users.Document()
+	assertFrame(t, document, "Users")
+	assert.Equal(t, []string{"Back to the app", "Users", "Trusted domains", "Tasks"}, texts(document.Find(`.lw-sidebar [data-part="link"] [data-part="label"]`)))
+	assert.Equal(t, []string{"Users"}, texts(document.Find(`.lw-sidebar [aria-current="page"] [data-part="label"]`)))
+	assert.Equal(t, "admin", document.Find(".lw-sidebar").AttrOr("data-variant", ""))
+	own := get("/library/catalog/"+s.child.UUID.String(), adminCookie)
+	require.Equal(t, http.StatusOK, own.Code)
+	assert.Equal(t, 1, own.Document().Find(`a[href="/admin/task"]`).Length())
+
+	// Another account: none of the area, no way in, and nothing of the administrator's library.
+	for _, path := range []string{"/admin", "/admin/user", "/admin/trusted-domain", "/admin/task"} {
+		assert.Equal(t, http.StatusForbidden, get(path, memberCookie).Code, "%s as a member", path)
+	}
+	library := get("/library", memberCookie)
+	require.Equal(t, http.StatusOK, library.Code)
+	document = library.Document()
+	assertFrame(t, document, "All items")
+	assert.Zero(t, document.Find(`a[href^="/admin"]`).Length())
+	assert.Zero(t, document.Find(`.lw-sidebar [data-part="link"][href^="/library/catalog/"], .lw-sidebar [data-part="link"][href^="/library/tag/"], .lw-sidebar [data-part="link"][href^="/workspace/"]`).Length())
+	for _, path := range []string{
+		"/library/catalog/" + s.child.UUID.String(), "/library/tag/" + s.tag.UUID.String(), "/link/" + s.link.UUID.String(),
+		"/note/" + s.note.UUID.String(), "/workspace/" + s.workspace.UUID.String(), "/workpod/" + s.onBoard.UUID.String(),
+	} {
+		assert.Equal(t, http.StatusNotFound, get(path, memberCookie).Code, "%s as another user", path)
+	}
+}
+
+func TestFilterOf_ReadsTheQuery(t *testing.T) {
+	cases := []struct {
+		name   string
+		query  string
+		want   libraryFilter
+		wantOK bool
+	}{
+		{name: "no query", query: "", want: filterAll, wantOK: true},
+		{name: "links", query: "type=link", want: filterLinks, wantOK: true},
+		{name: "notes", query: "type=note", want: filterNotes, wantOK: true},
+		{name: "without tags", query: "without_tags=1", want: filterWithoutTags, wantOK: true},
+		{name: "without tags before a type", query: "type=link&without_tags=1", want: filterWithoutTags, wantOK: true},
+		{name: "a switch that is off", query: "without_tags=0", want: filterAll, wantOK: true},
+		{name: "a header is no list", query: "type=header", wantOK: false},
+		{name: "a type nobody has", query: "type=video", wantOK: false},
+	}
+	for _, tt := range cases {
+		t.Run(tt.name, func(t *testing.T) {
+			query, err := url.ParseQuery(tt.query)
+			require.NoError(t, err)
+			got, ok := filterOf(query)
+			assert.Equal(t, tt.wantOK, ok)
+			assert.Equal(t, tt.want, got)
+			if ok {
+				assert.Equal(t, "/library"+map[bool]string{true: "?" + got.query, false: ""}[got.query != ""], got.address("/library"))
+			}
+		})
+	}
+}

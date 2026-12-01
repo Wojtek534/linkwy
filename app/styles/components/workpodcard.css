@@ -8,7 +8,8 @@
   --workpodcard-surface: var(--color-surface);
   --workpodcard-line: var(--color-line);
   --workpodcard-content: var(--color-content);
-  --workpodcard-name: var(--color-accent);
+  --workpodcard-name: var(--color-content-secondary);
+  --workpodcard-name-hover: var(--color-accent);
   --workpodcard-muted: var(--color-content-muted);
   --workpodcard-surface-hover: var(--color-surface-hover);
   --workpodcard-rule: 4px;
@@ -52,7 +53,9 @@
   white-space: nowrap;
 }
 
+/* A line's name and the card's own are links: the text's colour at rest, the accent under the pointer (decision 5). */
 .lw-workpodcard a:hover {
+  color: var(--workpodcard-name-hover);
   text-decoration: underline;
 }
 

@@ -20,6 +20,7 @@
 {{- else if eq .Kind "iconpicker" }}{{ template "iconpicker" .Component }}
 {{- else if eq .Kind "keyvalue" }}{{ template "keyvalue" .Component }}
 {{- else if eq .Kind "library" }}{{ template "library" .Component }}
+{{- else if eq .Kind "librarybar" }}{{ template "librarybar" .Component }}
 {{- else if eq .Kind "link" }}{{ template "link" .Component }}
 {{- else if eq .Kind "loading" }}{{ template "loading" .Component }}
 {{- else if eq .Kind "markdown" }}{{ template "markdown" .Component }}

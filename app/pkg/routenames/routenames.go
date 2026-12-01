@@ -2,14 +2,92 @@
 // name and never writes its path.
 package routenames
 
-// The routes of the bare program, before the library's screens are built.
+// The routes that are no page of the app.
 const (
-	// Home is the program's first page.
+	// Home is the program's own address, which leads to the library.
 	Home = "home"
 	// Up answers whether the program runs, to whatever watches it.
 	Up = "up"
+	// Robots tells a crawler that a server's pages are nobody's to index.
+	Robots = "robots"
 	// Static is a file built into the program: the stylesheet, a script, the font.
 	Static = "static"
+)
+
+// The places of the library.
+const (
+	// Dashboard is the page of what is pinned, and of what was used and added last.
+	Dashboard = "dashboard"
+	// Library is All items, and with a filter in its address the links, the notes or what has no tag.
+	Library = "library"
+	// LibraryUnsorted is what stands in no catalog.
+	LibraryUnsorted = "library.unsorted"
+	// LibraryTrash is what was deleted and still waits.
+	LibraryTrash = "library.trash"
+	// LibraryCatalog is one catalog: its items, or its rules.
+	LibraryCatalog = "library.catalog"
+	// LibraryTag is one tag: its items, or its rules.
+	LibraryTag = "library.tag"
+	// Link is one link's own page.
+	Link = "link"
+	// Note is one note's own page.
+	Note = "note"
+)
+
+// The pages the Add menu leads to, one for each thing it makes.
+const (
+	// LinkNew is where a link is saved.
+	LinkNew = "link.new"
+	// NoteNew is where a note is written.
+	NoteNew = "note.new"
+	// CatalogNew is where a catalog is made.
+	CatalogNew = "catalog.new"
+	// WorkpodNew is where a workpod is made.
+	WorkpodNew = "workpod.new"
+	// WorkspaceNew is where a workspace is made.
+	WorkspaceNew = "workspace.new"
+)
+
+// The places of the workspaces.
+const (
+	// Workspace is one workspace's board.
+	Workspace = "workspace"
+	// Workpods is All workpods.
+	Workpods = "workpods"
+	// Workpod is one workpod's page.
+	Workpod = "workpod"
+)
+
+// The pages of Settings.
+const (
+	// Settings leads to the first page of Settings.
+	Settings = "settings"
+	// SettingsAccount is the user's own account.
+	SettingsAccount = "settings.account"
+	// SettingsAppearance is the mode, the theme, the snippets and the icon pack.
+	SettingsAppearance = "settings.appearance"
+	// SettingsTags is every tag.
+	SettingsTags = "settings.tags"
+	// SettingsRules is every rule.
+	SettingsRules = "settings.rules"
+	// SettingsImportExport is the import, the export and the backups.
+	SettingsImportExport = "settings.import-export"
+	// SettingsServices is what Linkwy asks of other services and of the computer.
+	SettingsServices = "settings.services"
+	// SettingsAPIKeys is the keys of the user's scripts and extensions.
+	SettingsAPIKeys = "settings.api-keys"
+)
+
+// The pages of the admin area.
+const (
+	// Admin leads to the first page of the admin area.
+	Admin = "admin"
+	// AdminUsers is a server's accounts.
+	AdminUsers = "admin.users"
+	// AdminTrustedDomains is the changes to the built-in list of trusted sites.
+	AdminTrustedDomains = "admin.trusted-domains"
+	// AdminTasks is the background jobs.
+	AdminTasks = "admin.tasks"
 )
 
 // The development pages, which a release does not have.

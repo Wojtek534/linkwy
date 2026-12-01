@@ -19,25 +19,27 @@
   background-color: var(--bottombar-surface);
 }
 
-.lw-bottombar [data-part="item"] {
+/* A place is as wide as its word and no narrower than a thumb, with no padding at its sides: five places then
+   fit a screen 320 px wide. */
+.lw-bottombar > [data-part="item"] {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-1);
   min-width: 3.5rem;
-  padding: var(--space-1);
+  padding: var(--space-1) 0;
   border-radius: var(--radius-md);
   color: var(--bottombar-content);
   font-size: var(--font-size-xs);
 }
 
-.lw-bottombar [data-part="item"]:focus-visible {
+.lw-bottombar > [data-part="item"]:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
 /* The open place: its weight and its colour say so. */
-.lw-bottombar [data-part="item"][aria-current="page"] {
+.lw-bottombar > [data-part="item"][aria-current="page"] {
   color: var(--bottombar-content-current);
   font-weight: var(--font-weight-semibold);
 }

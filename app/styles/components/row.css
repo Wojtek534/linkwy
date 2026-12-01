@@ -6,7 +6,8 @@
 
 .lw-row {
   --row-line: var(--color-line);
-  --row-name: var(--color-accent);
+  --row-name: var(--color-content-secondary);
+  --row-name-hover: var(--color-accent);
   --row-content: var(--color-content-secondary);
   --row-muted: var(--color-content-muted);
   --row-surface-hover: var(--color-surface-hover);
@@ -68,7 +69,10 @@
   white-space: nowrap;
 }
 
+/* A name is a link on the Color Standard's section 14: the text's colour at rest, the accent and a line under
+   the pointer (Foundation plan, decision 5). */
 .lw-row [data-part="name"]:hover {
+  color: var(--row-name-hover);
   text-decoration: underline;
 }
 
