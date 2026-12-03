@@ -5,7 +5,7 @@
 
 const CLIPBOARD_SHOWN_MS = 2000; // how long the word that it copied stays
 
-document.addEventListener("click", (event) => {
+document.addEventListener("click", async (event) => {
   const button = event.target instanceof Element ? event.target.closest("[data-clipboard-value]") : null;
   const done = button?.closest("[data-clipboard]")?.querySelector('[data-part="done"]');
   if (!(button instanceof HTMLElement) || !(done instanceof HTMLElement)) {
@@ -17,12 +17,10 @@ document.addEventListener("click", (event) => {
       done.textContent = "";
     }, CLIPBOARD_SHOWN_MS);
   };
-  navigator.clipboard.writeText(button.dataset.clipboardValue ?? "").then(
-    () => {
-      say("Copied");
-    },
-    () => {
-      say("Could not copy: select it and copy it by hand");
-    },
-  );
+  try {
+    await navigator.clipboard.writeText(button.dataset.clipboardValue ?? "");
+    say("Copied");
+  } catch {
+    say("Could not copy: select it and copy it by hand");
+  }
 });

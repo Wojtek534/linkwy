@@ -1,7 +1,7 @@
 // @ts-check
 // static/js/storage.js — reads and writes the few choices the browser keeps, and goes on without them where the browser refuses.
 // Written by: hand.
-// Read by: static/js/library.js, static/js/mode.js and static/js/sidebar.js.
+// Read by: static/js/library.js, static/js/mode.js, static/js/sidebar.js and static/js/tabbar.js.
 
 /**
  * the value the browser keeps under a key, or null where it keeps none or refuses to say

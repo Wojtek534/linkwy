@@ -93,6 +93,7 @@ func TestRouter_SetsEveryHeaderOnEveryAnswer(t *testing.T) {
 			assert.Equal(t, "no-referrer", header.Get("Referrer-Policy"))
 			assert.Contains(t, header.Get("Permissions-Policy"), "camera=()")
 			assert.Len(t, header.Get("X-Request-Id"), 32)
+			assert.Equal(t, "no-store", header.Get("Cache-Control"), "no cache keeps an answer of the app")
 			assert.Empty(t, header.Get("Server"), "no header names the software")
 			assert.Empty(t, header.Get("X-Powered-By"))
 			if tt.wantHSTS {
@@ -366,4 +367,41 @@ func TestRouter_PrintsAUsersTextAsText(t *testing.T) {
 	document := response.Document()
 	assert.Zero(t, document.Find("script, img").Length())
 	assert.Equal(t, "Bad Request", document.Find("h1").Text())
+}
+
+func TestRouter_OpenRoutesSetNoCookie(t *testing.T) {
+	desktop, c, _ := newRouter(t, domain.EditionDesktop)
+	server, _, _ := newRouter(t, domain.EditionServer)
+
+	answers := []struct {
+		name      string
+		response  *tests.Response
+		wantCache string
+	}{
+		{name: "a file of the program", response: tests.NewRequest(t, desktop, "/static/"+c.Static.Tag()+"/css/app.css").Do(), wantCache: "public, max-age=31536000, immutable"},
+		{name: "whether the program runs", response: tests.NewRequest(t, desktop, "/up").Do(), wantCache: "no-store"},
+		{name: "a server's word to crawlers", response: tests.NewRequest(t, server, "/robots.txt").Host(serverHost).Do(), wantCache: "no-store"},
+	}
+	for _, tt := range answers {
+		t.Run(tt.name, func(t *testing.T) {
+			require.Equal(t, http.StatusOK, tt.response.Code)
+			assert.Empty(t, tt.response.Header().Values("Set-Cookie"), "an answer a cache may keep carries nobody's token")
+			assert.Equal(t, tt.wantCache, tt.response.Header().Get("Cache-Control"))
+		})
+	}
+
+	page := tests.NewRequest(t, desktop, "/dashboard").Do()
+	assert.NotNil(t, page.Cookie("linkwy-csrf"), "a page still gives its forms their token")
+}
+
+func TestRouter_LimitsABodysSize(t *testing.T) {
+	ran := 0
+	router, _, _ := newRouter(t, domain.EditionDesktop, probe(http.MethodPost, "/probe", GuardUser, &ran))
+
+	small := tests.NewRequest(t, router, "/probe").Post(url.Values{"title": {"a form's worth"}}).Header("Sec-Fetch-Site", "same-origin").Do()
+	assert.Equal(t, http.StatusOK, small.Code)
+
+	large := tests.NewRequest(t, router, "/probe").Post(url.Values{"title": {strings.Repeat("a", 2<<20)}}).Header("Sec-Fetch-Site", "same-origin").Do()
+	assert.Equal(t, http.StatusBadRequest, large.Code, "a body past the limit is not read")
+	assert.Equal(t, 1, ran, "and its handler never runs")
 }

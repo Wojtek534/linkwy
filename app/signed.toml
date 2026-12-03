@@ -617,3 +617,45 @@ sha256 = "b14810c9e6da14ebe6ae4dfd8f06ccc77a9dbb91d31613137ff8c0d4fa6bf3e7"
 date = "2026-12-03"
 by = "Claude Opus 5.5"
 why = "imports the tab bar's component (Linkwy — Foundation Plan, step 11)"
+
+[[signed]]
+path = "pkg/middleware/headers.go"
+sha256 = "5a0b90ca427392564e105726744d391e665782c28c5d3cfe3ede412107e19a47"
+date = "2026-12-03"
+by = "Claude Fable 5.2"
+why = "Foundation Verification, P4 to P6: no answer of the app stored, an open guard that takes no cookie, a limit on a request's body"
+
+[[signed]]
+path = "pkg/middleware/doc.go"
+sha256 = "72133cb3dbe0a3a5d8c9ab6126d926b5ecb5fda8e645452d7fc92458ec770b3d"
+date = "2026-12-03"
+by = "Claude Fable 5.2"
+why = "Foundation Verification, P4 to P6: no answer of the app stored, an open guard that takes no cookie, a limit on a request's body"
+
+[[signed]]
+path = "pkg/middleware/body_limit.go"
+sha256 = "ef226060d87a7dd46fffaba5fcc165c3de5e4335ba1abfb0950cfef5fd2383ce"
+date = "2026-12-03"
+by = "Claude Fable 5.2"
+why = "Foundation Verification, P4 to P6: no answer of the app stored, an open guard that takes no cookie, a limit on a request's body"
+
+[[signed]]
+path = "pkg/handlers/handler.go"
+sha256 = "fe8db9cc1511ff930f26d7f4e5e82041ea5b6b67e885248a4588350e7358e50a"
+date = "2026-12-03"
+by = "Claude Fable 5.2"
+why = "Foundation Verification, P4 to P6: no answer of the app stored, an open guard that takes no cookie, a limit on a request's body"
+
+[[signed]]
+path = "pkg/handlers/router.go"
+sha256 = "41692f735c0ee6ac0e2a1e8beb6c75601d0b3ca37dd759f9c79cb91108927450"
+date = "2026-12-03"
+by = "Claude Fable 5.2"
+why = "Foundation Verification, P4 to P6: no answer of the app stored, an open guard that takes no cookie, a limit on a request's body"
+
+[[signed]]
+path = "pkg/handlers/router_test.go"
+sha256 = "4c6659b9b431306e89b679cff7a6fcd8a792b3048d41556c3c56b65c6a120b19"
+date = "2026-12-03"
+by = "Claude Fable 5.2"
+why = "Foundation Verification, P4 to P6: no answer of the app stored, an open guard that takes no cookie, a limit on a request's body"

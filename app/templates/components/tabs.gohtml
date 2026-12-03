@@ -1,6 +1,6 @@
 {{- /* components/tabs — the views of one thing, each a link to its address; the open one is marked by its weight and a rule, and named to a screen reader; in the segmented variant, a short choice on the heading's row, the open one tinted. Printed from webcomponents.Tabs; static/js/tabs.js scrolls a row too wide for its screen to the open tab. */ -}}
 {{ define "tabs" -}}
-<nav class="lw-tabs" aria-label="{{ .Label }}"{{ if .Segmented }} data-variant="segmented"{{ end }}>
+<nav class="lw-tabs" data-tabs aria-label="{{ .Label }}"{{ if .Segmented }} data-variant="segmented"{{ end }}>
   <ul>
     {{- range .Items }}
     <li>

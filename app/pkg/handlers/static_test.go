@@ -43,7 +43,7 @@ func TestStatic_ServesTheFilesOfThisBuild(t *testing.T) {
 				assert.Equal(t, cacheForever, response.Header().Get("Cache-Control"))
 				assert.NotZero(t, response.Body.Len())
 			} else {
-				assert.Empty(t, response.Header().Get("Cache-Control"), "an error was marked to be kept")
+				assert.Equal(t, "no-store", response.Header().Get("Cache-Control"), "an error was marked to be kept")
 			}
 		})
 	}

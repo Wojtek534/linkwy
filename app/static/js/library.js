@@ -130,8 +130,9 @@ function closePane(region) {
 }
 
 // A press on a row, outside its own controls, opens the item in the pane and shows the pane's column; a press
-// with a key held, at phone width or with Details off, follows the name to the item's page.
-document.addEventListener("click", (event) => {
+// with a key held, at phone width or with Details off, follows the name to the item's page. A pane that does not
+// load is shut again, so its row is not left marked beside an empty column.
+document.addEventListener("click", async (event) => {
   const target = event.target;
   if (!(target instanceof Element) || event.defaultPrevented) {
     return;
@@ -172,12 +173,16 @@ document.addEventListener("click", (event) => {
   event.preventDefault();
   markCurrent(row.closest("[data-library]"), row);
   showPane(paneColumn(into), true);
-  htmx.ajax("GET", row.dataset.pane, { target: into, swap: "innerHTML" }).then(() => {
-    const title = into.querySelector('[data-part="title"]');
-    if (title instanceof HTMLElement) {
-      title.focus();
-    }
-  });
+  try {
+    await htmx.ajax("GET", row.dataset.pane, { target: into, swap: "innerHTML" });
+  } catch {
+    closePane(into);
+    return;
+  }
+  const title = into.querySelector('[data-part="title"]');
+  if (title instanceof HTMLElement) {
+    title.focus();
+  }
 });
 
 // Escape closes the pane the focus is in, unless a dropdown or a dialog inside it is open: Escape is theirs first.

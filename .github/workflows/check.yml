@@ -1,12 +1,15 @@
-# .github/workflows/check.yml — the pipeline's workflow for a push: every check it must pass, and every build.
+# .github/workflows/check.yml — the pipeline's workflow for a push and for each week: every check it must pass, and every build.
 # Written by: hand.
-# Read by: GitHub Actions, on every push; the updater, which proposes each action's next version.
+# Read by: GitHub Actions, on every push and every Monday; the updater, which proposes each action's next version.
 # Edit: signed — flagship (Peak Warden — Repository Standard RP22).
 
 name: Check
 
 on:
   push:
+  # Once a week on main as well, so a vulnerability published since the last push is found in a week with none.
+  schedule:
+    - cron: "23 4 * * 1"
 
 # The token reads the repository and nothing more; no job widens it.
 permissions:

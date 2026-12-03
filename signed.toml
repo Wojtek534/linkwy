@@ -43,3 +43,10 @@ sha256 = "b700de5389185ec71c964bbbefc8c6e65dc130262fc1dec35703c8942d3f3328"
 date = "2026-12-03"
 by = "Claude Opus 5.5"
 why = "the analysers' empty GOOS, GOARCH and CGO_ENABLED written as '', which shellcheck in actionlint asks (SC1007)"
+
+[[signed]]
+path = ".github/workflows/check.yml"
+sha256 = "51648cc11a843f61526e938bede3cd38eec49c3cd56461afe2ba819d5043a050"
+date = "2026-12-03"
+by = "Claude Fable 5.2"
+why = "Foundation Verification, P7: the workflow also runs once a week on main"

@@ -5,7 +5,7 @@
 
 // A row wider than its screen scrolls sideways and opens at its start, where the open tab may not be: the row
 // is scrolled so that tab stands in its middle, and the page itself does not move.
-for (const row of document.querySelectorAll(".lw-tabs")) {
+for (const row of document.querySelectorAll("[data-tabs]")) {
   const tab = row.querySelector('[aria-current="page"]');
   if (tab === null || row.scrollWidth <= row.clientWidth) {
     continue;

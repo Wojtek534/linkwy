@@ -38,10 +38,10 @@ func (h *Home) Init(c *services.Container) error {
 func (h *Home) Routes() []Route {
 	routes := []Route{
 		{Method: http.MethodGet, Path: "/", Name: routenames.Home, Guard: GuardUser, Handler: h.Library},
-		{Method: http.MethodGet, Path: PathUp, Name: routenames.Up, Guard: GuardPublic, Handler: h.Up},
+		{Method: http.MethodGet, Path: PathUp, Name: routenames.Up, Guard: GuardOpen, Handler: h.Up},
 	}
 	if h.edition == domain.EditionServer {
-		routes = append(routes, Route{Method: http.MethodGet, Path: "/robots.txt", Name: routenames.Robots, Guard: GuardPublic, Handler: h.Robots})
+		routes = append(routes, Route{Method: http.MethodGet, Path: "/robots.txt", Name: routenames.Robots, Guard: GuardOpen, Handler: h.Robots})
 	}
 	return routes
 }

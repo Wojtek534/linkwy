@@ -33,16 +33,17 @@ func NewRouter(c *services.Container, extra ...Route) (*echo.Echo, error) {
 		e.Pre(middleware.HostCheck(c.Config.Port()))
 	}
 	e.Pre(echomw.RemoveTrailingSlashWithConfig(echomw.TrailingSlashConfig{RedirectCode: http.StatusPermanentRedirect}))
-	e.Use(middleware.RateLimit())
+	e.Use(middleware.RateLimit(), middleware.BodyLimit())
 
 	// Each route is given the chain of its guard. A route that takes a cookie reads the session's user and is
-	// checked for forgery; the API's takes a key alone. An address in no row has no chain and no handler: the
-	// router answers it as not found.
+	// checked for forgery; the API's takes a key alone, and an open one nothing at all. An address in no row has
+	// no chain and no handler: the router answers it as not found.
 	store := middleware.NewSessionStore(c.ORM, c.Config.Edition)
 	user := middleware.LoadUser(c.Config.Edition, c.ORM, store, c.LocalUser)
 	csrf := middleware.CSRF(c.Config.Edition)
 	chains := map[Guard][]echo.MiddlewareFunc{
 		GuardPublic: {user, csrf},
+		GuardOpen:   {},
 		GuardUser:   {user, csrf, middleware.RequireUser()},
 		GuardAdmin:  {user, csrf, middleware.RequireAdmin()},
 		GuardAPIKey: {middleware.RequireAPIKey(c.ORM)},

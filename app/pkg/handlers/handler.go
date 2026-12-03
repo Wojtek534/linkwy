@@ -18,6 +18,9 @@ type Guard string
 const (
 	// GuardPublic lets anyone in. A public route is the listed exception.
 	GuardPublic Guard = "public"
+	// GuardOpen lets anyone in and takes no cookie and sets none: a file of the program itself and its two
+	// public texts, whose answers a cache may keep and hand to the next visitor.
+	GuardOpen Guard = "open"
 	// GuardUser lets in whoever is signed in; on the desktop that is the local user.
 	GuardUser Guard = "user"
 	// GuardAdmin lets in an administrator.
@@ -29,6 +32,7 @@ const (
 // Guards lists every Guard.
 var Guards = []Guard{
 	GuardPublic,
+	GuardOpen,
 	GuardUser,
 	GuardAdmin,
 	GuardAPIKey,

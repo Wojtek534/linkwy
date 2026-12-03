@@ -46,11 +46,11 @@ func (h *Static) Init(c *services.Container) error {
 	return nil
 }
 
-// Routes returns the handler's row of the route table. The files are public: the sign-in page and an error's
-// page load them too, and none of them holds anything of a user's.
+// Routes returns the handler's row of the route table. The files are open: the sign-in page and an error's
+// page load them too, none of them holds anything of a user's, and their answers may be kept by any cache.
 func (h *Static) Routes() []Route {
 	return []Route{
-		{Method: http.MethodGet, Path: "/static/:" + paramTag + "/*", Name: routenames.Static, Guard: GuardPublic, Handler: h.File},
+		{Method: http.MethodGet, Path: "/static/:" + paramTag + "/*", Name: routenames.Static, Guard: GuardOpen, Handler: h.File},
 	}
 }
 

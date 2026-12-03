@@ -23,7 +23,10 @@ const (
 	permissionsPolicy = "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), " +
 		"microphone=(), payment=(), usb=()"
 	strictTransport = "max-age=63072000; includeSubDomains"
-	schemeHTTPS     = "https"
+	// An answer may hold what is its user's alone, so nothing between the program and the browser keeps it. A
+	// file of the program itself says otherwise, in its own handler.
+	cacheNever  = "no-store"
+	schemeHTTPS = "https"
 )
 
 // SecurityHeaders sets the headers every response carries — a page, an API answer, an error, a redirect — and
@@ -41,6 +44,7 @@ func SecurityHeaders(edition domain.Edition) echo.MiddlewareFunc {
 			header.Set("Permissions-Policy", permissionsPolicy)
 			header.Set("Cross-Origin-Opener-Policy", "same-origin")
 			header.Set("Cross-Origin-Resource-Policy", "same-origin")
+			header.Set(echo.HeaderCacheControl, cacheNever)
 			if edition == domain.EditionServer && cameOverHTTPS(ctx) {
 				header.Set("Strict-Transport-Security", strictTransport)
 			}
