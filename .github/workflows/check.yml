@@ -129,19 +129,19 @@ jobs:
       - name: Run staticcheck on them
         if: matrix.analyse
         run: |
-          GOOS= GOARCH= CGO_ENABLED= GOBIN="${RUNNER_TEMP}" go install "honnef.co/go/tools/cmd/staticcheck@${STATICCHECK_VERSION}"
+          GOOS='' GOARCH='' CGO_ENABLED='' GOBIN="${RUNNER_TEMP}" go install "honnef.co/go/tools/cmd/staticcheck@${STATICCHECK_VERSION}"
           "${RUNNER_TEMP}/staticcheck" ./cmd/...
 
       - name: Run gosec on them
         if: matrix.analyse
         run: |
-          GOOS= GOARCH= CGO_ENABLED= GOBIN="${RUNNER_TEMP}" go install "github.com/securego/gosec/v2/cmd/gosec@${GOSEC_VERSION}"
+          GOOS='' GOARCH='' CGO_ENABLED='' GOBIN="${RUNNER_TEMP}" go install "github.com/securego/gosec/v2/cmd/gosec@${GOSEC_VERSION}"
           "${RUNNER_TEMP}/gosec" ./cmd/...
 
       - name: Run govulncheck on them
         if: matrix.analyse
         run: |
-          GOOS= GOARCH= CGO_ENABLED= GOBIN="${RUNNER_TEMP}" go install "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}"
+          GOOS='' GOARCH='' CGO_ENABLED='' GOBIN="${RUNNER_TEMP}" go install "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}"
           "${RUNNER_TEMP}/govulncheck" ./cmd/...
 
       - name: Keep the build for a week, to be opened on its own system

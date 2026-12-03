@@ -36,3 +36,10 @@ sha256 = "6fcbfd7d16024bbd3ef22bd9dee74270b2b408a6dafb10e0c4f56527260a1807"
 date = "2026-11-29"
 by = "Claude Fable 5.2"
 why = "Foundation step 5: the macOS job runs the tests through make, which sets the oldest macOS they are built for"
+
+[[signed]]
+path = ".github/workflows/check.yml"
+sha256 = "b700de5389185ec71c964bbbefc8c6e65dc130262fc1dec35703c8942d3f3328"
+date = "2026-12-03"
+by = "Claude Opus 5.5"
+why = "the analysers' empty GOOS, GOARCH and CGO_ENABLED written as '', which shellcheck in actionlint asks (SC1007)"
