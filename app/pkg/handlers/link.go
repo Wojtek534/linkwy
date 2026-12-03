@@ -22,6 +22,9 @@ const (
 	fieldConfirmed = "confirmed"
 	confirmedYes   = "1"
 
+	// waitSeconds is how long a waiting link's page lets its fetch run before it looks again.
+	waitSeconds = 3
+
 	titleNewLink  = "New link"
 	messageNoLink = "That link could not be read"
 )
@@ -43,6 +46,7 @@ type Link struct {
 	shell     *shell
 	documents adapter.DocumentRepository
 	links     *services.Links
+	catalogs  adapter.CatalogRepository
 }
 
 func init() {
@@ -54,6 +58,7 @@ func (h *Link) Init(c *services.Container) error {
 	h.shell = newShell(c)
 	h.documents = c.Repository.DocumentRepository
 	h.links = c.Links
+	h.catalogs = c.Repository.CatalogRepository
 	return nil
 }
 
@@ -167,6 +172,7 @@ func (h *Link) Page(ctx echo.Context) error {
 	}
 	csrf := contextx.CSRFToken(ctx)
 	heading := h.heading(ctx, record, named(record.Title, record.URL))
+	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink("Add to catalog", address(ctx, routenames.DocumentCatalogs, record.UUID)).AsButton())
 	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink(actionEdit, address(ctx, routenames.LinkEdit, record.UUID)).AsButton())
 	heading.AddAction(webcomponents.KindDropdown, webcomponents.NewDropdown(webcomponents.NewButton("More actions").AsSquare("ellipsis-horizontal"),
 		webcomponents.NewMenu(csrf).
@@ -174,7 +180,7 @@ func (h *Link) Page(ctx echo.Context) error {
 			AddSeparator().
 			AddDanger(actionDelete, address(ctx, routenames.LinkDelete, record.UUID), "trash")).WithAlignEnd())
 	opens := webcomponents.NewLink(record.URL, record.URL).AsExternal().WithUsed(address(ctx, routenames.LinkUsed, record.UUID), csrf)
-	facts := webcomponents.NewKeyValue().
+	facts := webcomponents.NewKeyValue().AtMeasure().
 		AddControl("Address", "", webcomponents.KindLink, opens).
 		Add("Site", siteWords(record)).
 		Add("Description", named(record.Description, "None")).
@@ -184,7 +190,7 @@ func (h *Link) Page(ctx echo.Context) error {
 	view := placeView{Heading: heading}
 	if record.DocumentState == domain.DocumentStateProcessing {
 		view.Body = append(view.Body, webcomponents.Part{Kind: webcomponents.KindMessage, Component: webcomponents.NewMessage(
-			"Fetching its page", "The title and the description show here once the page has answered. Reload to see them.")})
+			"Fetching its page", "The title and the description show here once the page has answered; this page looks again by itself.").WithReload(waitSeconds)})
 	}
 	view.Body = append(view.Body, webcomponents.Part{Kind: webcomponents.KindKeyValue, Component: facts})
 	return h.shell.render(ctx, lib, view)
@@ -216,6 +222,25 @@ func (h *Link) Pane(ctx echo.Context) error {
 		WithMore(webcomponents.NewDropdown(webcomponents.NewButton("More actions").AsSquare("ellipsis-horizontal"),
 			webcomponents.NewMenu(csrf).AddAction(actionRefetch, address(ctx, routenames.LinkRefetch, record.UUID), "refresh"))).
 		WithDelete("Delete link", address(ctx, routenames.LinkDelete, record.UUID))
+	catalogs, err := h.catalogs.ListCatalogsOfDocument(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID)
+	if err != nil {
+		return catalogError(err)
+	}
+	lib, err := h.shell.load(ctx)
+	if err != nil {
+		return err
+	}
+	checked := map[int]bool{}
+	var chips []webcomponents.PaneChip
+	for _, catalog := range catalogs {
+		checked[catalog.ID] = true
+		chips = append(chips, webcomponents.PaneChip{Label: catalog.Name, Href: address(ctx, routenames.LibraryCatalog, catalog.UUID), Color: string(catalog.Color)})
+	}
+	picker := webcomponents.NewPicker("pane-catalogs", "Add to catalog", address(ctx, routenames.DocumentCatalogsSave, record.UUID), "catalog", csrf)
+	for _, catalog := range lib.catalogs {
+		picker.Add(catalog.UUID.String(), catalog.Name, string(catalog.Color), catalog.Level, checked[catalog.ID])
+	}
+	pane.AddRelation("Catalogs", chips, webcomponents.NewPickerDropdown(webcomponents.NewButton("Add to…"), picker))
 	if err := h.shell.renderer.RenderPart(ctx, webcomponents.KindPane, pane); err != nil {
 		return domain.NewInternalError(err)
 	}

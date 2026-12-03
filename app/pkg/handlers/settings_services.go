@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/labstack/echo/v4"
@@ -16,6 +17,7 @@ import (
 )
 
 const (
+	fieldRemoveKey    = "remove_key"
 	titleServices     = "Services"
 	messageNoServices = "Those settings could not be read"
 )
@@ -112,15 +114,20 @@ func (h *Services) renderPage(ctx echo.Context, sent *servicesForm, failed map[s
 	if err != nil {
 		return domain.NewInternalError(err)
 	}
-	kept := "No key is kept: addresses are saved without that check."
-	if len(setting.SafeBrowsingKey) > 0 {
-		kept = "A key is kept, sealed. It is never shown again; type a new one to replace it."
+	kept := "A key is kept, sealed. It is never shown again; type a new one to replace it."
+	if len(setting.SafeBrowsingKey) == 0 {
+		kept = "No key is kept: addresses are saved without that check."
+		// With no key kept there is none to remove: the box that removes it is left out.
+		asked.Parts = slices.DeleteFunc(asked.Parts, func(part webcomponents.Part) bool {
+			box, ok := part.Component.(*webcomponents.Checkbox)
+			return ok && box.Name == fieldRemoveKey
+		})
 	}
 	view := placeView{
 		Heading: webcomponents.NewHeading(titleServices),
 		Tabs:    settingsTabs(ctx, routenames.SettingsServices),
 		Body: []webcomponents.Part{
-			{Kind: webcomponents.KindKeyValue, Component: webcomponents.NewKeyValue().Add("Safe Browsing", kept)},
+			{Kind: webcomponents.KindKeyValue, Component: webcomponents.NewKeyValue().AtMeasure().Add("Safe Browsing", kept)},
 			{Kind: webcomponents.KindForm, Component: asked},
 		},
 	}

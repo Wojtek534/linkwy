@@ -1,6 +1,6 @@
 {{- /* components/keyvalue — a list of facts or settings, each on a row: its name and a note at the start, its value or its control at the end. Printed from webcomponents.KeyValue. */ -}}
 {{ define "keyvalue" -}}
-<dl class="lw-keyvalue">
+<dl class="lw-keyvalue"{{ if .Measure }} data-width="measure"{{ end }}>
   {{- range .Rows }}
   <div data-part="row">
     <dt data-part="key">{{ .Key }}</dt>

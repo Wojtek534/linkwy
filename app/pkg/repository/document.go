@@ -9,6 +9,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/wojtek534/linkwy/app/ent"
+	"github.com/wojtek534/linkwy/app/ent/catalog"
 	"github.com/wojtek534/linkwy/app/ent/document"
 	"github.com/wojtek534/linkwy/app/ent/documenttocatalog"
 	"github.com/wojtek534/linkwy/app/ent/documenttotag"
@@ -246,7 +247,7 @@ func listed(userID int, filter domain.DocumentFilter) []predicate.Document {
 		document.DocumentStateNEQ(domain.DocumentStateDeleted),
 	}
 	if filter.Unsorted {
-		where = append(where, document.Not(document.HasCatalogLinks()))
+		where = append(where, document.Not(document.HasCatalogLinksWith(documenttocatalog.HasCatalogWith(catalog.UserID(userID), catalog.CatalogStateEQ(domain.CatalogStateActive)))))
 	}
 	if filter.WithoutTags {
 		where = append(where, document.Not(document.HasTagLinks()))

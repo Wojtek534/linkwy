@@ -59,6 +59,8 @@ func TestLink_IsSavedFromItsAddress(t *testing.T) {
 	page := tests.NewRequest(t, router, saved.Header().Get("Location")).Do().Document()
 	assert.Equal(t, "https://go.dev/blog/", page.Find("h1").Text(), "a link with no title yet is named by its address")
 	assert.Equal(t, []string{"Fetching its page"}, texts(page.Find(`main .lw-message [data-part="title"]`)))
+	assert.Equal(t, "3", page.Find("main .lw-message").AttrOr("data-reload", ""), "a waiting link's page looks again by itself")
+	assert.Equal(t, 1, page.Find(`main dl.lw-keyvalue[data-width="measure"]`).Length(), "a value stands near its name")
 
 	cases := []struct {
 		name    string
@@ -186,7 +188,7 @@ func TestLibrary_ListsSortsPagesAndActsOnRows(t *testing.T) {
 	bulk := page.Find(`main .lw-heading form[data-bulk][method="post"]`).Map(func(_ int, form *goquery.Selection) string {
 		return form.AttrOr("action", "")
 	})
-	assert.Equal(t, []string{"/library/bulk?action=refetch", "/library/bulk?action=delete"}, bulk)
+	assert.Equal(t, []string{"/library/bulk?action=add-catalog", "/library/bulk?action=remove-catalog", "/library/bulk?action=refetch", "/library/bulk?action=delete"}, bulk)
 
 	t.Run("a page at a time", func(t *testing.T) {
 		for i := range domain.DocumentPageSize {
@@ -263,6 +265,7 @@ func TestServices_KeepsTheKeySealed(t *testing.T) {
 	page := func() *tests.Response { return tests.NewRequest(t, router, "/settings/services").Do() }
 
 	assert.Contains(t, page().Body.String(), "No key is kept")
+	assert.Zero(t, page().Document().Find(`input[name="remove_key"]`).Length(), "with no key kept there is none to remove")
 	saved := post(t, router, "/settings/services", url.Values{"use_icon_service": {"true"}, "safe_browsing_key": {" " + key + " "}})
 	require.Equal(t, http.StatusSeeOther, saved.Code)
 	assert.Equal(t, "/settings/services", saved.Header().Get("Location"))
@@ -275,6 +278,7 @@ func TestServices_KeepsTheKeySealed(t *testing.T) {
 
 	after := page()
 	assert.Contains(t, after.Body.String(), "A key is kept")
+	assert.Equal(t, 1, after.Document().Find(`input[type="checkbox"][name="remove_key"]`).Length())
 	assert.NotContains(t, after.Body.String(), key, "the page never prints the key")
 	assert.Empty(t, after.Document().Find("#field-safe_browsing_key").AttrOr("value", ""))
 	_, on := after.Document().Find(`input[name="use_icon_service"]`).Attr("checked")

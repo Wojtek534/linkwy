@@ -45,9 +45,9 @@ func (s DocumentSort) Label() string {
 	case DocumentSortNameDesc:
 		return "Name (Z-A)"
 	case DocumentSortSiteAsc:
-		return "Domain (A-Z)"
+		return "Site (A-Z)"
 	case DocumentSortSiteDesc:
-		return "Domain (Z-A)"
+		return "Site (Z-A)"
 	case DocumentSortUsed:
 		return "Recently used"
 	case DocumentSortNewest:

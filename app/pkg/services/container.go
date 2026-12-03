@@ -34,6 +34,8 @@ const (
 
 // Repository holds the stores, each behind the interface handlers and services see it by.
 type Repository struct {
+	// CatalogRepository manages the catalog tree and document memberships.
+	CatalogRepository adapter.CatalogRepository
 	// PlaceRepository reads the places a sidebar lists and the object a page is about.
 	PlaceRepository adapter.PlaceRepository
 	// DocumentRepository reads and writes links and notes.
@@ -110,6 +112,7 @@ func NewContainer(ctx context.Context, version string) (c *Container, err error)
 		return c, err
 	}
 	c.ORM = ent.NewClient(ent.Driver(entsql.OpenDB(dialect.SQLite, c.Database.DB)))
+	c.Repository.CatalogRepository = repository.NewCatalogRepository(c.ORM)
 	c.Repository.PlaceRepository = repository.NewPlaceRepository(c.ORM)
 	c.Repository.DocumentRepository = repository.NewDocumentRepository(c.ORM)
 	c.Repository.UserSettingRepository = repository.NewUserSettingRepository(c.ORM)

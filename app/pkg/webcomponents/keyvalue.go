@@ -18,6 +18,8 @@ type KeyValueRow struct {
 type KeyValue struct {
 	// Rows are the facts, in their order.
 	Rows []KeyValueRow
+	// Measure keeps the list as wide as a text is read, so a value stands near its name on a wide page.
+	Measure bool
 }
 
 // NewKeyValue returns an empty list.
@@ -48,5 +50,12 @@ func (c *KeyValue) WithNote(note string) *KeyValue {
 	if last := len(c.Rows) - 1; last >= 0 {
 		c.Rows[last].Note = note
 	}
+	return c
+}
+
+// AtMeasure keeps the list as wide as a text is read: for facts that stand alone in a page, where the page's
+// whole width would set each value far from its name.
+func (c *KeyValue) AtMeasure() *KeyValue {
+	c.Measure = true
 	return c
 }

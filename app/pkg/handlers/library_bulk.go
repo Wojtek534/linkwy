@@ -69,6 +69,8 @@ func (h *Library) Bulk(ctx echo.Context) error {
 	}
 	owner := contextx.User(ctx).ID
 	switch ctx.QueryParam(queryAction) {
+	case bulkAddCatalog, bulkRemoveCatalog:
+		return h.bulkCatalog(ctx, ids, back)
 	case bulkRefetch:
 		if _, err := h.links.Refetch(ctx.Request().Context(), owner, ids); err != nil {
 			return domain.NewDatabaseError(err)
@@ -109,4 +111,47 @@ func (h *Library) confirmBulkDelete(ctx echo.Context, ids []uuid.UUID, back stri
 		{Kind: webcomponents.KindForm, Component: asked},
 	}}
 	return h.shell.render(ctx, lib, view)
+}
+
+// bulkCatalog asks for a catalog once, carrying the selected rows through the form.
+func (h *Library) bulkCatalog(ctx echo.Context, ids []uuid.UUID, back string) error {
+	owner := contextx.User(ctx).ID
+	for _, id := range ids {
+		if _, err := h.catalogs.ListCatalogsOfDocument(ctx.Request().Context(), owner, id); err != nil {
+			return catalogError(err)
+		}
+	}
+	if ctx.FormValue("catalog") != "" {
+		id, err := uuid.Parse(ctx.FormValue("catalog"))
+		if err != nil {
+			return domain.NewNotFoundError("catalog")
+		}
+		if ctx.QueryParam(queryAction) == bulkAddCatalog {
+			err = h.catalogs.AddDocuments(ctx.Request().Context(), owner, id, ids)
+		} else {
+			err = h.catalogs.RemoveDocuments(ctx.Request().Context(), owner, id, ids)
+		}
+		if err != nil {
+			return catalogError(err)
+		}
+		return ctx.Redirect(http.StatusSeeOther, back)
+	}
+	lib, err := h.shell.load(ctx)
+	if err != nil {
+		return err
+	}
+	title := "Add to catalog"
+	if ctx.QueryParam(queryAction) == bulkRemoveCatalog {
+		title = "Remove from catalog"
+	}
+	options := []webcomponents.Option{{Value: "", Label: "Choose a catalog"}}
+	for _, record := range lib.catalogs {
+		options = append(options, webcomponents.Option{Value: record.UUID.String(), Label: record.Name})
+	}
+	asked := webcomponents.NewForm(address(ctx, routenames.LibraryBulk)+"?action="+ctx.QueryParam(queryAction), contextx.CSRFToken(ctx), title).WithHidden(fieldBack, back).WithCancel("Cancel", back)
+	for _, id := range ids {
+		asked.WithHidden(fieldItem, id.String())
+	}
+	asked.Add(webcomponents.KindSelect, webcomponents.NewSelect(webcomponents.NewField("catalog", "Catalog"), options...))
+	return h.shell.render(ctx, lib, placeView{Heading: webcomponents.NewHeading(title), Body: []webcomponents.Part{{Kind: webcomponents.KindForm, Component: asked}}})
 }

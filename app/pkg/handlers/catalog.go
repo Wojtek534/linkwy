@@ -1,0 +1,269 @@
+package handlers
+
+import (
+	"errors"
+	"net/http"
+	"strings"
+
+	"github.com/google/uuid"
+	"github.com/labstack/echo/v4"
+
+	"github.com/wojtek534/linkwy/app/ent"
+	"github.com/wojtek534/linkwy/app/pkg/adapter"
+	"github.com/wojtek534/linkwy/app/pkg/contextx"
+	"github.com/wojtek534/linkwy/app/pkg/domain"
+	"github.com/wojtek534/linkwy/app/pkg/form"
+	"github.com/wojtek534/linkwy/app/pkg/routenames"
+	"github.com/wojtek534/linkwy/app/pkg/services"
+	"github.com/wojtek534/linkwy/app/pkg/webcomponents"
+)
+
+// Catalog serves catalog forms and the actions on the user's catalog tree.
+type Catalog struct {
+	shell    *shell
+	catalogs adapter.CatalogRepository
+}
+
+func init() { Register(new(Catalog)) }
+
+// Init takes the catalog store and page shell from the container.
+func (h *Catalog) Init(c *services.Container) error {
+	h.shell, h.catalogs = newShell(c), c.Repository.CatalogRepository
+	return nil
+}
+
+// Routes returns the catalog routes, all requiring a user.
+func (h *Catalog) Routes() []Route {
+	one := "/catalog/:" + paramUUID
+	return []Route{
+		{Method: http.MethodGet, Path: "/catalog/new", Name: routenames.CatalogNew, Guard: GuardUser, Handler: h.New},
+		{Method: http.MethodPost, Path: "/catalog", Name: routenames.CatalogCreate, Guard: GuardUser, Handler: h.Create},
+		{Method: http.MethodGet, Path: one + "/edit", Name: routenames.CatalogEdit, Guard: GuardUser, Handler: h.Edit},
+		{Method: http.MethodPost, Path: one, Name: routenames.CatalogUpdate, Guard: GuardUser, Handler: h.Update},
+		{Method: http.MethodPost, Path: one + "/move", Name: routenames.CatalogMove, Guard: GuardUser, Handler: h.Move},
+		{Method: http.MethodPost, Path: "/catalog/order", Name: routenames.CatalogOrder, Guard: GuardUser, Handler: h.Order},
+		{Method: http.MethodPost, Path: one + "/delete", Name: routenames.CatalogDelete, Guard: GuardUser, Handler: h.Delete},
+		{Method: http.MethodGet, Path: one + "/tags", Name: routenames.CatalogTags, Guard: GuardUser, Handler: h.Tags},
+		{Method: http.MethodPost, Path: one + "/tags", Name: routenames.CatalogTagsSave, Guard: GuardUser, Handler: h.SaveTags},
+		{Method: http.MethodGet, Path: "/document/:" + paramUUID + "/catalogs", Name: routenames.DocumentCatalogs, Guard: GuardUser, Handler: h.DocumentCatalogs},
+		{Method: http.MethodPost, Path: "/document/:" + paramUUID + "/catalogs", Name: routenames.DocumentCatalogsSave, Guard: GuardUser, Handler: h.SaveDocumentCatalogs},
+	}
+}
+
+type catalogForm struct {
+	Name  string `form:"name" label:"Name" validate:"required,max=100"`
+	Color string `form:"color" label:"Colour" kind:"select" validate:"required,oneof=gray lightgray darkgray black red green teal blue yellow orange purple pink brown"`
+}
+
+type catalogParentForm struct {
+	Parent string `form:"parent" label:"Parent catalog" kind:"select" validate:"omitempty,uuid"`
+}
+
+func catalogError(err error) error {
+	if ent.IsNotFound(err) {
+		return domain.NewNotFoundError("catalog or item")
+	}
+	if _, ok := errors.AsType[*domain.AppError](err); ok {
+		return err
+	}
+	return domain.NewDatabaseError(err)
+}
+
+func (h *Catalog) find(ctx echo.Context) (*ent.Catalog, error) {
+	id, err := objectUUID(ctx, "catalog")
+	if err != nil {
+		return nil, err
+	}
+	record, err := h.catalogs.GetCatalogByUUID(ctx.Request().Context(), contextx.User(ctx).ID, id)
+	if err != nil {
+		return nil, catalogError(err)
+	}
+	return record, nil
+}
+
+// New renders the catalog form, with a parent carried from the source catalog.
+func (h *Catalog) New(ctx echo.Context) error {
+	parent := ctx.QueryParam("parent")
+	if parent != "" {
+		id, err := uuid.Parse(parent)
+		if err != nil {
+			return domain.NewNotFoundError("catalog")
+		}
+		if _, err := h.catalogs.GetCatalogByUUID(ctx.Request().Context(), contextx.User(ctx).ID, id); err != nil {
+			return catalogError(err)
+		}
+	}
+	return h.renderForm(ctx, nil, catalogForm{Color: string(domain.ColorGray)}, catalogParentForm{Parent: parent}, nil)
+}
+
+// Create creates a catalog and opens its list, or returns field errors on its form.
+func (h *Catalog) Create(ctx echo.Context) error {
+	return h.save(ctx, nil)
+}
+
+// Edit renders the form for an existing catalog and its move control.
+func (h *Catalog) Edit(ctx echo.Context) error {
+	record, err := h.find(ctx)
+	if err != nil {
+		return err
+	}
+	return h.renderForm(ctx, record, catalogForm{Name: record.Name, Color: string(record.Color)}, catalogParentForm{}, nil)
+}
+
+// Update saves the catalog's name and colour.
+func (h *Catalog) Update(ctx echo.Context) error {
+	record, err := h.find(ctx)
+	if err != nil {
+		return err
+	}
+	return h.save(ctx, record)
+}
+
+func (h *Catalog) save(ctx echo.Context, record *ent.Catalog) error {
+	var values catalogForm
+	submitted, err := form.Submit(ctx, &values)
+	if err != nil {
+		return domain.NewValidationError("The catalog form could not be read.")
+	}
+	// Ent's existing MaxLen counts UTF-8 bytes; return that limit beside the name, before saving.
+	if len(values.Name) > 100 && submitted.Valid() {
+		submitted.SetError("name", "Name is too long. Use fewer characters.")
+	}
+	var parent catalogParentForm
+	if record == nil {
+		p, err := form.Submit(ctx, &parent)
+		if err != nil {
+			return domain.NewValidationError("The parent could not be read.")
+		}
+		for key, message := range p.Errors() {
+			submitted.SetError(key, message)
+		}
+	}
+	if !submitted.Valid() {
+		return h.renderForm(ctx, record, values, parent, submitted.Errors())
+	}
+	params := domain.CatalogParams{Name: values.Name, Color: domain.Color(values.Color)}
+	if parent.Parent != "" {
+		params.Parent, err = uuid.Parse(parent.Parent)
+		if err != nil {
+			return domain.NewValidationError("Choose a parent catalog.")
+		}
+	}
+	if record == nil {
+		record, err = h.catalogs.CreateCatalog(ctx.Request().Context(), contextx.User(ctx).ID, params)
+	} else {
+		record, err = h.catalogs.UpdateCatalog(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID, params)
+	}
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return catalogError(err)
+		}
+		var failure *domain.AppError
+		if errors.As(err, &failure) && failure.Code == domain.ErrorCodeValidation {
+			submitted.SetError("parent", "A catalog tree has at most five levels.")
+			return h.renderForm(ctx, nil, values, parent, submitted.Errors())
+		}
+		return catalogError(err)
+	}
+	return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.LibraryCatalog, record.UUID))
+}
+
+func parentOptions(lib *places, omit int) []webcomponents.Option {
+	options := []webcomponents.Option{{Value: "", Label: "No parent"}}
+	for _, record := range lib.catalogs {
+		if record.ID == omit {
+			continue
+		}
+		options = append(options, webcomponents.Option{Value: record.UUID.String(), Label: strings.Repeat("— ", record.Level) + record.Name})
+	}
+	return options
+}
+
+func (h *Catalog) renderForm(ctx echo.Context, record *ent.Catalog, values catalogForm, parent catalogParentForm, failed map[string]string) error {
+	lib, err := h.shell.load(ctx)
+	if err != nil {
+		return err
+	}
+	if record != nil && record.ParentCatalogID != nil {
+		for _, catalog := range lib.catalogs {
+			if catalog.ID == *record.ParentCatalogID {
+				parent.Parent = catalog.UUID.String()
+				break
+			}
+		}
+	}
+	title, action := "New catalog", address(ctx, routenames.CatalogCreate)
+	if record != nil {
+		title, action = "Edit catalog", address(ctx, routenames.CatalogUpdate, record.UUID)
+	}
+	colors := make([]webcomponents.Option, 0, len(domain.Colors))
+	for _, color := range domain.Colors {
+		colors = append(colors, webcomponents.Option{Value: string(color), Label: string(color)})
+	}
+	asked, err := webcomponents.NewForm(action, contextx.CSRFToken(ctx), "Save catalog").WithCancel("Cancel", address(ctx, routenames.Library)).From(values, failed, map[string][]webcomponents.Option{"color": colors})
+	if err != nil {
+		return domain.NewInternalError(err)
+	}
+	if record == nil {
+		if _, err := asked.From(parent, failed, map[string][]webcomponents.Option{"parent": parentOptions(lib, 0)}); err != nil {
+			return domain.NewInternalError(err)
+		}
+	}
+	view := placeView{Heading: webcomponents.NewHeading(title), Body: []webcomponents.Part{{Kind: webcomponents.KindForm, Component: asked}}}
+	if record != nil {
+		move, err := webcomponents.NewForm(address(ctx, routenames.CatalogMove, record.UUID), contextx.CSRFToken(ctx), "Move catalog").From(parent, nil, map[string][]webcomponents.Option{"parent": parentOptions(lib, record.ID)})
+		if err != nil {
+			return domain.NewInternalError(err)
+		}
+		move.Submit.WithVariant(webcomponents.ButtonNeutral)
+		view.Body = append(view.Body, webcomponents.Part{Kind: webcomponents.KindSection, Component: webcomponents.NewSection("catalog-move", "Move catalog").Add(webcomponents.KindForm, move)})
+		parentID := uuid.Nil
+		for _, catalog := range lib.catalogs {
+			if record.ParentCatalogID != nil && catalog.ID == *record.ParentCatalogID {
+				parentID = catalog.UUID
+				break
+			}
+		}
+		siblings, err := h.catalogs.ListChildren(ctx.Request().Context(), contextx.User(ctx).ID, parentID)
+		if err != nil {
+			return catalogError(err)
+		}
+		orderAction := address(ctx, routenames.CatalogOrder)
+		if parentID != uuid.Nil {
+			orderAction += "?parent=" + parentID.String()
+		}
+		order := webcomponents.NewSortable("sibling-order", "Catalog order", orderAction, contextx.CSRFToken(ctx))
+		for _, sibling := range siblings {
+			order.Add(webcomponents.SortableItem{ID: sibling.UUID.String(), Label: sibling.Name, Icon: iconCatalog, Color: string(sibling.Color)})
+		}
+		view.Body = append(view.Body, webcomponents.Part{Kind: webcomponents.KindFold, Component: webcomponents.NewFold("sibling-order-fold", "Change catalog order").Add(webcomponents.KindSortable, order)})
+	}
+	return h.shell.renderStatus(ctx, lib, view, statusOf(failed))
+}
+
+// Move changes the catalog's parent, preserving all descendants' relative levels.
+func (h *Catalog) Move(ctx echo.Context) error {
+	record, err := h.find(ctx)
+	if err != nil {
+		return err
+	}
+	parent, err := catalogParentOf(ctx.FormValue("parent"))
+	if err != nil {
+		return err
+	}
+	if err := h.catalogs.MoveCatalog(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID, parent); err != nil {
+		return catalogError(err)
+	}
+	return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.LibraryCatalog, record.UUID))
+}
+
+func catalogParentOf(value string) (uuid.UUID, error) {
+	if value == "" {
+		return uuid.Nil, nil
+	}
+	id, err := uuid.Parse(value)
+	if err != nil {
+		return uuid.Nil, domain.NewNotFoundError("catalog")
+	}
+	return id, nil
+}

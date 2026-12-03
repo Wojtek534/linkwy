@@ -5,6 +5,7 @@ import (
 	"net/url"
 	"slices"
 
+	"github.com/google/uuid"
 	"github.com/labstack/echo/v4"
 
 	"github.com/wojtek534/linkwy/app/ent"
@@ -98,6 +99,7 @@ type Library struct {
 	documents adapter.DocumentRepository
 	sites     adapter.SiteRepository
 	links     *services.Links
+	catalogs  adapter.CatalogRepository
 }
 
 func init() {
@@ -110,6 +112,7 @@ func (h *Library) Init(c *services.Container) error {
 	h.documents = c.Repository.DocumentRepository
 	h.sites = c.Repository.SiteRepository
 	h.links = c.Links
+	h.catalogs = c.Repository.CatalogRepository
 	return nil
 }
 
@@ -213,6 +216,18 @@ func (h *Library) Catalog(ctx echo.Context) error {
 	if err != nil {
 		return err
 	}
+	if ctx.QueryParam(queryTab) == "" {
+		children, err := h.catalogs.ListChildren(ctx.Request().Context(), contextx.User(ctx).ID, catalog.UUID)
+		if err != nil {
+			return catalogError(err)
+		}
+		view.Body = append(catalogChildren(ctx, children, catalog.UUID), view.Body...)
+	}
+	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink("Edit catalog", address(ctx, routenames.CatalogEdit, catalog.UUID)).AsButton())
+	heading.AddAction(webcomponents.KindDropdown, webcomponents.NewDropdown(webcomponents.NewButton("More actions").AsSquare("ellipsis-horizontal"), webcomponents.NewMenu(contextx.CSRFToken(ctx)).
+		AddLink("New catalog", address(ctx, routenames.CatalogNew)+"?parent="+catalog.UUID.String(), "plus").
+		AddLink("Tags", address(ctx, routenames.CatalogTags, catalog.UUID), iconTag).
+		AddDanger("Delete catalog", address(ctx, routenames.CatalogDelete, catalog.UUID), "trash")))
 	return h.shell.render(ctx, lib, view)
 }
 
@@ -297,4 +312,25 @@ func (h *Library) Note(ctx echo.Context) error {
 	title := named(record.Title, untitledNote)
 	trail := webcomponents.NewTrail().Add(filterAll.title, address(ctx, routenames.Library)).Add(title, address(ctx, routenames.Note, record.UUID))
 	return h.shell.render(ctx, lib, placeView{Heading: webcomponents.NewHeading(title).WithIcon(iconNote, "").WithTrail(trail)})
+}
+
+// catalogChildren assembles the existing cards and drag order above a source's items.
+func catalogChildren(ctx echo.Context, children []*ent.Catalog, parent uuid.UUID) []webcomponents.Part {
+	if len(children) == 0 {
+		return nil
+	}
+	section := webcomponents.NewSection("subcatalogs", "Catalogs")
+	action := address(ctx, routenames.CatalogOrder)
+	if parent != uuid.Nil {
+		action += "?parent=" + parent.String()
+	}
+	order := webcomponents.NewSortable("catalog-order", "Catalog order", action, contextx.CSRFToken(ctx))
+	for _, child := range children {
+		section.Add(webcomponents.KindCard, webcomponents.NewCard("catalog-"+child.UUID.String(), child.Name).
+			Add(webcomponents.KindLink, webcomponents.NewLink("Open "+child.Name, address(ctx, routenames.LibraryCatalog, child.UUID)).WithIcon(iconCatalog)).
+			Add(webcomponents.KindLink, webcomponents.NewLink("Edit catalog", address(ctx, routenames.CatalogEdit, child.UUID))))
+		order.Add(webcomponents.SortableItem{ID: child.UUID.String(), Label: child.Name, Icon: iconCatalog, Color: string(child.Color)})
+	}
+	section.Add(webcomponents.KindFold, webcomponents.NewFold("catalog-order-fold", "Change catalog order").Add(webcomponents.KindSortable, order))
+	return []webcomponents.Part{{Kind: webcomponents.KindSection, Component: section}}
 }

@@ -61,6 +61,11 @@
     display: none;
   }
 
+  /* A phone's rows have no box to tick, so the menu of what is done with the ticked rows is not shown there. */
+  .lw-heading .lw-dropdown:has(form[data-bulk]) {
+    display: none;
+  }
+
   .lw-library[data-mode="cards"] > [data-part="rows"] {
     display: block;
     padding-top: 0;

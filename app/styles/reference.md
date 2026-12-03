@@ -503,6 +503,7 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 | `--keyvalue-key` | `var(--color-content)` — `#242529` |
 | `--keyvalue-note` | `var(--color-content-muted)` — `#58585a` |
 | `--keyvalue-value` | `var(--color-content-secondary)` — `#242529` |
+| `--keyvalue-measure` | `44rem` |
 
 ## Variables of `styles/components/table.css`
 
@@ -851,7 +852,7 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-fold` | `data-part`: `marker`, `count`, `body` | `styles/components/fold.css` |
 | `.lw-badge` | `data-variant`: `info`, `success`, `warning`, `danger` | `styles/components/badge.css` |
 | `.lw-icon` | — | `styles/components/badge.css` |
-| `.lw-keyvalue` | `data-part`: `row`, `key`, `note`, `value`; `data-variant`: `mono` | `styles/components/keyvalue.css` |
+| `.lw-keyvalue` | `data-part`: `row`, `key`, `note`, `value`; `data-variant`: `mono`; `data-width`: `measure` | `styles/components/keyvalue.css` |
 | `.lw-emptystate` | `data-part`: `empty` | `styles/components/table.css` |
 | `.lw-icon` | `data-part`: `sort` | `styles/components/table.css` |
 | `.lw-table` | `data-align`: `end`; `data-part`: `hidden`, `empty`, `actions`, `sort`, `handle`; `data-variant`: `mono`, `muted` | `styles/components/table.css` |
@@ -861,6 +862,8 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-emptystate` | `data-part`: `icon`, `title`, `text`, `action`; `data-variant`: `failed` | `styles/components/emptystate.css` |
 | `.lw-loading` | `data-part`: `row`, `mark`, `line` | `styles/components/loading.css` |
 | `.lw-row` | `data-mode`: `list`, `cards`; `data-part`: `select`, `icon`, `text`, `name`, `description`, `meta`, `site`, `actions`, `pinned`, `hidden` | `styles/components/row.css` |
+| `.lw-dropdown` | `data-bulk`: — | `styles/components/library.css` |
+| `.lw-heading` | `data-bulk`: — | `styles/components/library.css` |
 | `.lw-library` | `data-mode`: `cards`, `list`; `data-part`: `head`, `select`, `site`, `rows` | `styles/components/library.css` |
 | `.lw-pagination` | — | `styles/components/library.css` |
 | `.lw-librarybar` | `data-part`: `modes`, `legend`, `mode`, `details` | `styles/components/librarybar.css` |

@@ -1,6 +1,10 @@
 package domain
 
-import "slices"
+import (
+	"slices"
+
+	"github.com/google/uuid"
+)
 
 // CatalogMaxLevel is the deepest level a catalog can stand at: a root is level 0, so a tree has five levels.
 const CatalogMaxLevel = 4
@@ -55,4 +59,19 @@ func (s CatalogSource) IsValid() bool {
 // Values returns every CatalogSource as a plain string, which is how a schema's column lists them.
 func (CatalogSource) Values() []string {
 	return Values(CatalogSources)
+}
+
+// CatalogLevelMax counts the five levels, including the root at level zero.
+const CatalogLevelMax = CatalogMaxLevel + 1
+
+// CatalogParams is the name, colour and optional parent of a catalog.
+type CatalogParams struct {
+	Name   string `validate:"required,max=100"`
+	Color  Color  `validate:"required"`
+	Parent uuid.UUID
+}
+
+// CatalogMoveFits reports whether a subtree of height fits at the proposed zero-based level.
+func CatalogMoveFits(level, height int) bool {
+	return level >= 0 && height >= 0 && level+height < CatalogLevelMax
 }

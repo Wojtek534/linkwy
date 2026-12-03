@@ -9,6 +9,12 @@
   --keyvalue-key: var(--color-content);
   --keyvalue-note: var(--color-content-muted);
   --keyvalue-value: var(--color-content-secondary);
+  --keyvalue-measure: 44rem;
+}
+
+/* Alone in a wide page the list keeps to the measure a text is read at, so a value stands near its name. */
+.lw-keyvalue[data-width="measure"] {
+  max-width: var(--keyvalue-measure);
 }
 
 /* Rows on hairlines inside a card, as a table's (Monastic, 4.9 and 4.10). The name and its note stand in the first column, the value beside both. */

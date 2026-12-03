@@ -136,7 +136,7 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 		{path: "/note/" + s.note.UUID.String(), wantTitle: "Ideas", wantTrail: []string{"All items", "Ideas"}},
 		{path: "/link/new", wantTitle: "New link"},
 		{path: "/note/new", wantTitle: "New note", wantWords: "Nothing to fill in yet"},
-		{path: "/catalog/new", wantTitle: "New catalog", wantWords: "Nothing to fill in yet"},
+		{path: "/catalog/new", wantTitle: "New catalog"},
 		{path: "/workpod/new", wantTitle: "New workpod", wantWords: "Nothing to fill in yet"},
 		{path: "/workspace/new", wantTitle: "New workspace", wantWords: "Nothing to fill in yet"},
 		{path: "/workspace/" + s.workspace.UUID.String(), wantTitle: "Work", wantCurrent: "Work", wantWords: "No workpods on this board yet"},

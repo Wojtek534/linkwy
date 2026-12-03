@@ -21,6 +21,9 @@ type Message struct {
 	Text string
 	// Link leads to where the matter is put right, where there is such a place.
 	Link *Link
+	// Reload is after how many seconds the page's script asks for the page again, while the message stands
+	// in it: what it says is waited for has then perhaps arrived. Zero asks for nothing.
+	Reload int
 }
 
 // NewMessage returns a note.
@@ -43,4 +46,11 @@ func (c *Message) WithLink(label, href string) *Message {
 // Urgent reports whether the message must interrupt a screen reader: a failure does, the rest wait their turn.
 func (c *Message) Urgent() bool {
 	return c.Variant == MessageDanger
+}
+
+// WithReload makes the page's script ask for the page again after that many seconds, for as long as the
+// message stands in it: for a message that says something is on its way.
+func (c *Message) WithReload(seconds int) *Message {
+	c.Reload = seconds
+	return c
 }

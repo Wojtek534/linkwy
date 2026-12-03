@@ -58,7 +58,7 @@
   <div data-part="item">
     {{- if $item.Children }}<button data-part="twist" type="button" aria-expanded="{{ if $item.Open }}true{{ else }}false{{ end }}" aria-controls="{{ $item.ID }}-children" aria-label="Places in {{ $item.Label }}" data-sidebar-twist="{{ $item.ID }}">{{ icon "dropdown-arrow" "sm" }}</button>
     {{- else if .Tree }}<span data-part="twist"></span>{{ end }}
-    <a data-part="link" href="{{ $item.Href }}" title="{{ $item.Label }}"{{ if $item.Current }} aria-current="page"{{ end }}>
+    <a data-part="link" href="{{ $item.Href }}" title="{{ $item.Label }}"{{ if .Tree }} data-drop-place{{ end }}{{ if $item.Current }} aria-current="page"{{ end }}>
       <span data-part="icon"{{ if $item.Color }} data-color="{{ $item.Color }}"{{ end }}>{{ if $item.Icon }}{{ icon $item.Icon "sm" }}{{ end }}</span>
       <span data-part="label">{{ $item.Label }}</span>
       {{- if $item.Count }}<span data-part="count">{{ $item.Count }}</span>{{ end -}}

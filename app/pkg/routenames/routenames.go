@@ -132,3 +132,27 @@ const (
 	// DevScriptsFragment is the part of that page htmx fetches.
 	DevScriptsFragment = "dev.scripts.fragment"
 )
+
+// Actions on catalogs and document filing.
+const (
+	// CatalogCreate saves a catalog.
+	CatalogCreate = "catalog.create"
+	// CatalogEdit opens the catalog form.
+	CatalogEdit = "catalog.edit"
+	// CatalogUpdate saves its name and colour.
+	CatalogUpdate = "catalog.update"
+	// CatalogMove moves its whole subtree.
+	CatalogMove = "catalog.move"
+	// CatalogOrder saves sibling order.
+	CatalogOrder = "catalog.order"
+	// CatalogDelete confirms and deletes a subtree.
+	CatalogDelete = "catalog.delete"
+	// CatalogTags opens its tag picker.
+	CatalogTags = "catalog.tags"
+	// CatalogTagsSave saves its tag picker.
+	CatalogTagsSave = "catalog.tags.save"
+	// DocumentCatalogs opens an item's catalog picker.
+	DocumentCatalogs = "document.catalogs"
+	// DocumentCatalogsSave saves an item's catalog picker.
+	DocumentCatalogsSave = "document.catalogs.save"
+)

@@ -32,8 +32,10 @@ const (
 
 // The bulk actions' names, as their forms send them.
 const (
-	bulkRefetch = "refetch"
-	bulkDelete  = "delete"
+	bulkRefetch       = "refetch"
+	bulkDelete        = "delete"
+	bulkAddCatalog    = "add-catalog"
+	bulkRemoveCatalog = "remove-catalog"
 )
 
 // listOf reads what a list's address asks beside its place — its order and its page — into the filter of that
@@ -177,6 +179,8 @@ func sortMenu(ctx echo.Context, current domain.DocumentSort, csrf string) *webco
 func bulkMenu(ctx echo.Context, csrf string) *webcomponents.Dropdown {
 	bulk := address(ctx, routenames.LibraryBulk)
 	menu := webcomponents.NewMenu(csrf).
+		AddBulk("Add to catalog", bulk+"?action="+bulkAddCatalog, iconCatalog, false).
+		AddBulk("Remove from catalog", bulk+"?action="+bulkRemoveCatalog, iconCatalog, false).
 		AddBulk(actionRefetch, bulk+"?action="+bulkRefetch, "refresh", false).
 		AddSeparator().
 		AddBulk(actionDelete, bulk+"?action="+bulkDelete, "trash", true)
