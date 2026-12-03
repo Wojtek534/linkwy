@@ -404,6 +404,22 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 | `--tabs-surface-current` | `var(--color-surface)` — `#fafafa` |
 | `--tabs-surface-hover` | `var(--color-surface-hover)` — `#dfdfe0` |
 | `--tabs-height` | `2rem` |
+| `--tabs-segment-height` | `var(--control-height-sm)` — `1.5rem` |
+| `--tabs-segment-surface-current` | `var(--color-accent-subtle)` — `#cdd5f3` |
+
+## Variables of `styles/components/tabbar.css`
+
+| Variable | Value |
+|---|---|
+| `--tabbar-line` | `var(--color-line)` — `#c9c9ca` |
+| `--tabbar-bar` | `var(--color-surface-subtle)` — `#ebebec` |
+| `--tabbar-content` | `var(--color-content-muted)` — `#58585a` |
+| `--tabbar-content-current` | `var(--color-content)` — `#242529` |
+| `--tabbar-surface-current` | `var(--color-surface)` — `#fafafa` |
+| `--tabbar-surface-hover` | `var(--color-surface-hover)` — `#dfdfe0` |
+| `--tabbar-surface-pressed` | `var(--color-surface-active)` — `#cacaca` |
+| `--tabbar-height` | `2rem` |
+| `--tabbar-tab-width` | `15rem` |
 
 ## Variables of `styles/components/trail.css`
 
@@ -821,10 +837,12 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-button` | — | `styles/components/toast.css` |
 | `.lw-toast` | `data-for`: `info`, `success`; `data-part`: `icon`, `text`, `action`; `data-variant`: `success`, `info` | `styles/components/toast.css` |
 | `.lw-toasts` | — | `styles/components/toast.css` |
-| `.lw-tabs` | `data-part`: `tab`, `count` | `styles/components/tabs.css` |
+| `.lw-tabs` | `data-part`: `tab`, `count`; `data-variant`: `segmented` | `styles/components/tabs.css` |
+| `.lw-tabbar` | `data-part`: `tabs`, `tab`, `link`, `close`, `new`, `label`, `icon`; `data-variant`: `list` | `styles/components/tabbar.css` |
 | `.lw-link` | — | `styles/components/trail.css` |
 | `.lw-trail` | `data-part`: `separator`, `current` | `styles/components/trail.css` |
-| `.lw-heading` | `data-part`: `row`, `title`, `icon`, `count`, `actions` | `styles/components/heading.css` |
+| `.lw-heading` | `data-part`: `row`, `title`, `icon`, `count`, `actions`; `data-variant`: `segmented` | `styles/components/heading.css` |
+| `.lw-tabs` | `data-part`: `actions`; `data-variant`: `segmented` | `styles/components/heading.css` |
 | `.lw-section` | `data-part`: `title`, `text`, `body` | `styles/components/section.css` |
 | `.lw-panel` | `data-part`: `head`, `title`, `icon`, `count`, `more`, `body` | `styles/components/panel.css` |
 | `.lw-card` | `data-part`: `head`, `title`, `text`, `body` | `styles/components/card.css` |
@@ -853,7 +871,7 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-tagrow` | `data-part`: `mark`, `text`, `name`, `description` | `styles/components/tagrow.css` |
 | `.lw-ruleslist` | `data-part`: `lead` | `styles/components/ruleslist.css` |
 | `.lw-icon` | `data-part`: `brand` | `styles/components/titlebar.css` |
-| `.lw-titlebar` | `data-part`: `brand`, `search`, `shortcut`, `space`, `menu`, `label` | `styles/components/titlebar.css` |
+| `.lw-titlebar` | `data-part`: `brand`, `search`, `shortcut`, `space`, `menu`, `tabs`, `label` | `styles/components/titlebar.css` |
 | `.lw-icon` | `data-folded`: —; `data-part`: `link`, `icon`, `twist`, `foot-row`; `data-sidebar-fold`: — | `styles/components/sidebar.css` |
 | `.lw-link` | `data-folded`: —; `data-part`: `foot-row`, `link`, `foot` | `styles/components/sidebar.css` |
 | `.lw-mode` | `data-folded`: —; `data-part`: `foot-row` | `styles/components/sidebar.css` |

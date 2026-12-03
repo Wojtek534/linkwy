@@ -25,7 +25,9 @@ const (
 
 	messageNoSuchList = "This list has no such filter."
 	messageNoSuchView = "This page has no such view."
-	untitledNote      = "Untitled note"
+	// actionAddRule is the action an empty catalog or tag offers: its Rules view, where a rule fills it.
+	actionAddRule = "Add a rule"
+	untitledNote  = "Untitled note"
 )
 
 // libraryFilter is one way All items is narrowed, with the words of its page.
@@ -183,7 +185,7 @@ func (h *Library) Catalog(ctx echo.Context) error {
 	self := address(ctx, routenames.LibraryCatalog, catalog.UUID)
 	heading := webcomponents.NewHeading(catalog.Name).WithIcon(iconCatalog, string(catalog.Color)).WithTrail(trail.Add(catalog.Name, self))
 	view, err := newSourcePlace(ctx, heading, self, "catalog-"+catalog.UUID.String(),
-		[2]string{"No items in this catalog yet", "Links and notes filed in this catalog show here."},
+		[2]string{"No items in this catalog yet", "Links and notes filed in this catalog show here. A rule files every link it matches in this catalog."},
 		[2]string{"No rules yet", "A rule files every link it matches in this catalog."})
 	if err != nil {
 		return err
@@ -215,7 +217,7 @@ func (h *Library) Tag(ctx echo.Context) error {
 	trail := webcomponents.NewTrail().Add(filterAll.title, address(ctx, routenames.Library)).Add(tag.Name, self)
 	heading := webcomponents.NewHeading(tag.Name).WithIcon(iconTag, string(tag.Color)).WithTrail(trail)
 	view, err := newSourcePlace(ctx, heading, self, "tag-"+tag.UUID.String(),
-		[2]string{"Nothing carries this tag yet", "Links and notes that carry this tag show here."},
+		[2]string{"Nothing carries this tag yet", "Links and notes that carry this tag show here. A rule gives this tag to every link it matches."},
 		[2]string{"No rules yet", "A rule gives this tag to every link it matches."})
 	if err != nil {
 		return err
@@ -223,9 +225,10 @@ func (h *Library) Tag(ctx echo.Context) error {
 	return h.shell.render(ctx, lib, view)
 }
 
-// newSourcePlace returns the page of a catalog or a tag at its address: the two views as tabs, Items and
-// Rules — its items as the list of the source of that name, its rules as what belongs there — with the words
-// of each given as its title and its text. It fails on a view the page lacks.
+// newSourcePlace returns the page of a catalog or a tag at its address: the two views, Items and Rules, as the
+// segmented toggle on the heading's row — its items as the list of the source of that name, its rules as what
+// belongs there — with the words of each given as its title and its text. An empty list of items offers the
+// rule that fills it. It fails on a view the page lacks.
 func newSourcePlace(ctx echo.Context, heading *webcomponents.Heading, self, source string, items, rules [2]string) (placeView, error) {
 	rulesAddress := self + "?" + queryTab + "=" + tabRules
 	var (
@@ -234,13 +237,16 @@ func newSourcePlace(ctx echo.Context, heading *webcomponents.Heading, self, sour
 	)
 	switch ctx.QueryParam(queryTab) {
 	case "":
-		open, view = self, newLibraryPlace(heading, source, items[0], items[1])
+		empty := webcomponents.NewEmptyState(items[0], items[1]).
+			WithAction(webcomponents.KindLink, webcomponents.NewLink(actionAddRule, rulesAddress).AsButton())
+		open, view = self, newLibraryPlaceOf(heading, source, empty)
 	case tabRules:
 		open, view = rulesAddress, newEmptyPlace(heading, rules[0], rules[1])
 	default:
 		return placeView{}, domain.NewValidationError(messageNoSuchView)
 	}
-	view.Tabs = webcomponents.NewTabs(heading.Title+" views").Add("Items", self).Add("Rules", rulesAddress).WithCurrent(open)
+	views := webcomponents.NewTabs(heading.Title+" views").Add("Items", self).Add("Rules", rulesAddress).WithCurrent(open)
+	heading.AddAction(webcomponents.KindTabs, views.AsSegmented())
 	return view, nil
 }
 

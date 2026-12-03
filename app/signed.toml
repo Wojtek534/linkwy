@@ -610,3 +610,10 @@ sha256 = "80881cfcda5a3e378455d4d35e673e0e3d086b8d5ebc235eaf556e5ecbbff5bf"
 date = "2026-12-02"
 by = "Claude Opus 5.5"
 why = "the icon pack's origins name Material Symbols and Material Icon Theme"
+
+[[signed]]
+path = "styles/app.css"
+sha256 = "b14810c9e6da14ebe6ae4dfd8f06ccc77a9dbb91d31613137ff8c0d4fa6bf3e7"
+date = "2026-12-03"
+by = "Claude Opus 5.5"
+why = "imports the tab bar's component (Linkwy — Foundation Plan, step 11)"

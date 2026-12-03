@@ -18,7 +18,8 @@ type LibraryBar struct {
 	List string
 	// Mode is the mode the list is printed in.
 	Mode string
-	// Pane is the id of what Details shows or hides; a bar with none has no Details.
+	// Pane is the id of the detail pane's column, or its region, that Details opens rows in; a bar with none has
+	// no Details.
 	Pane string
 }
 
@@ -36,7 +37,7 @@ func (c *LibraryBar) WithMode(mode string) *LibraryBar {
 	return c
 }
 
-// WithPane adds Details, which shows or hides the element of that id.
+// WithPane adds Details, which says whether a row opens its item in the pane of that id.
 func (c *LibraryBar) WithPane(pane string) *LibraryBar {
 	c.Pane = pane
 	return c

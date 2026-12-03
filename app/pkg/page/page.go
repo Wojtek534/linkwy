@@ -30,6 +30,8 @@ type Frame struct {
 	// Sidebar is the column of places beside the page: the app's, or the admin area's. At phone width it is
 	// a drawer.
 	Sidebar *webcomponents.Sidebar
+	// Tabs is the bar of the places and notes open in the window, over the main area; the admin area has none.
+	Tabs *webcomponents.TabBar
 	// Pane is the id of the detail pane's column beside a page that lists links and notes; a page that
 	// lists none has no pane.
 	Pane string

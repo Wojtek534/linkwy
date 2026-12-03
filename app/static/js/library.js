@@ -1,5 +1,5 @@
 // @ts-check
-// static/js/library.js — sets a list's display mode and shows or hides the detail pane, keeping both in the browser; opens an item in the pane from its row at desktop width, closes the pane, and ticks every row from the list's head.
+// static/js/library.js — sets a list's display mode, and with Details whether a row opens its item in the detail pane, keeping both in the browser; shows the pane's column only while an item stands in it; opens an item in the pane from its row at desktop width, closes the pane, and ticks every row from the list's head.
 // Written by: hand.
 // Read by: static/js/app.js; templates/components/library.gohtml, librarybar.gohtml, row.gohtml and pane.gohtml name its hooks, and templates/layouts/app.gohtml the pane's column.
 
@@ -9,7 +9,7 @@ const DESKTOP = "(width >= 48rem)"; // the widths at which a row opens the pane;
 const ROW = "[data-row]"; // a link's or a note's row
 const MODES = ["headlines", "list", "cards"]; // the display modes a list has
 const MODE_KEY = "lw-library-mode-"; // before a source's name: the display mode the user chose for that source
-const PANE_KEY = "lw-pane-shown"; // "true" where the user left the detail pane shown
+const PANE_KEY = "lw-pane-shown"; // "false" where the user turned Details off: a row then opens its item's page
 
 /**
  * sets a list's display mode, and checks it in the bar that stands over the list
@@ -37,34 +37,44 @@ function paneColumn(region) {
 }
 
 /**
- * shows the detail pane's column or hides it, says so on the button that does, and keeps the choice
+ * whether a row opens its item in the detail pane: Details is on until its user turns it off
+ * @returns {boolean}
+ */
+function opensInPane() {
+  return kept(PANE_KEY) !== "false";
+}
+
+/**
+ * turns Details on or off, says so on every button that does, and keeps the choice
+ * @param {boolean} on whether a row is to open its item in the pane
+ * @returns {void}
+ */
+function setDetails(on) {
+  for (const button of document.querySelectorAll("[data-pane-toggle]")) {
+    button.setAttribute("aria-pressed", String(on));
+  }
+  keep(PANE_KEY, String(on));
+}
+
+/**
+ * shows the detail pane's column or hides it: it stands only while an item stands in it
  * @param {HTMLElement} column the column
  * @param {boolean} shown whether it is to be shown
  * @returns {void}
  */
 function showPane(column, shown) {
   column.hidden = !shown;
-  for (const button of document.querySelectorAll(`[data-pane-toggle="${column.id}"]`)) {
-    button.setAttribute("aria-pressed", String(shown));
-  }
-  keep(PANE_KEY, String(shown));
 }
 
-// A list opens in the mode its user chose for its source, and the pane's column as its user left it.
+// A list opens in the mode its user chose for its source, and Details as its user left it; the pane's column
+// stays shut, since nothing is open in it yet.
 for (const list of document.querySelectorAll("[data-library][data-source]")) {
   const mode = list instanceof HTMLElement ? kept(MODE_KEY + list.dataset.source) : null;
   if (list instanceof HTMLElement && mode !== null && MODES.includes(mode)) {
     setMode(list, mode);
   }
 }
-for (const button of document.querySelectorAll("[data-pane-toggle]")) {
-  const column = button instanceof HTMLElement ? document.getElementById(button.dataset.paneToggle ?? "") : null;
-  if (column !== null && kept(PANE_KEY) === "true") {
-    showPane(column, true);
-  } else if (column !== null) {
-    button.setAttribute("aria-pressed", String(!column.hidden));
-  }
-}
+setDetails(opensInPane());
 
 /**
  * the region a list shows its pane in, where the list has one and the window is wide enough
@@ -119,8 +129,8 @@ function closePane(region) {
   }
 }
 
-// A press on a row, outside its own controls, opens the item in the pane; a press with a key held, or at phone
-// width, follows the name to the item's page.
+// A press on a row, outside its own controls, opens the item in the pane and shows the pane's column; a press
+// with a key held, at phone width or with Details off, follows the name to the item's page.
 document.addEventListener("click", (event) => {
   const target = event.target;
   if (!(target instanceof Element) || event.defaultPrevented) {
@@ -132,10 +142,16 @@ document.addEventListener("click", (event) => {
     closePane(region);
     return;
   }
+  // Details turned off shuts the pane, where an item stands in it.
   const toggle = target.closest("[data-pane-toggle]");
-  const column = toggle instanceof HTMLElement ? document.getElementById(toggle.dataset.paneToggle ?? "") : null;
-  if (column !== null) {
-    showPane(column, column.hidden !== false);
+  const pane = toggle instanceof HTMLElement ? document.getElementById(toggle.dataset.paneToggle ?? "") : null;
+  if (pane !== null) {
+    const on = !opensInPane();
+    setDetails(on);
+    const open = pane.matches("[data-pane-region]") ? pane : pane.querySelector("[data-pane-region]");
+    if (!on && open instanceof HTMLElement && open.childElementCount > 0) {
+      closePane(open);
+    }
     return;
   }
   const row = target.closest(ROW);
@@ -146,7 +162,7 @@ document.addEventListener("click", (event) => {
   ) {
     return;
   }
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !opensInPane()) {
     return;
   }
   const into = paneRegion(row);

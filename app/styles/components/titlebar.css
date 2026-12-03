@@ -82,8 +82,9 @@
   flex: 1;
 }
 
-/* The drawer's button is the phone's. */
-.lw-titlebar [data-part="menu"] {
+/* The drawer's button and the list of the open tabs are the phone's. */
+.lw-titlebar [data-part="menu"],
+.lw-titlebar > [data-part="tabs"] {
   display: none;
 }
 
@@ -96,6 +97,11 @@
   }
 
   .lw-titlebar [data-part="menu"] {
+    display: inline-flex;
+  }
+
+  /* The list of the open tabs shows once more than one is open; the script says so. */
+  .lw-titlebar > [data-part="tabs"]:not([hidden]) {
     display: inline-flex;
   }
 

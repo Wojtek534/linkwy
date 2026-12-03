@@ -32,6 +32,15 @@ func newDevStructure(mode, csrf string) []devGroup {
 			{"Six views, the most a set holds", webcomponents.NewTabs("Settings pages").
 				Add("Account", "#account").Add("Appearance", "#appearance").AddCounted("Tags", "#tags", 15).
 				AddCounted("Rules", "#all-rules", 27).Add("Import & export", "#import").Add("API keys", "#keys").WithCurrent("#account")},
+			{"Segmented, on a heading's row: a catalog's two views", webcomponents.NewTabs("Reading views").
+				Add("Items", "#seg-items").Add("Rules", "#seg-rules").WithCurrent("#seg-items").AsSegmented()},
+		}},
+		{"Tab bar", webcomponents.KindTabBar, []devSample{
+			{"Three places open, the second in front; Close on it, and under the pointer on the others", webcomponents.NewTabBar(name("tabbar"), webcomponents.OpenTab{}, nil).
+				WithNew(webcomponents.NewLink("New tab", "#new-tab")).
+				Add(webcomponents.OpenTab{Title: "All items", Href: "#all-items"}).
+				Add(webcomponents.OpenTab{Title: "Reading", Icon: "tag", Color: "blue", Href: "#reading", Current: true}).
+				Add(webcomponents.OpenTab{Title: "Questions for the accountant", Icon: "note", Href: "#note"})},
 		}},
 		{"Section", webcomponents.KindSection, []devSample{
 			{"A part of a page, set apart by space alone", webcomponents.NewSection(name("section-backup"), "Backup").

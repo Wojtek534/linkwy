@@ -1,0 +1,30 @@
+{{- /* components/tabbar — the places and notes open in the window, over the main area: each tab a link to its page, with Close, then New tab; the open one stands on the canvas, joined to it. Printed from webcomponents.TabBar; static/js/tabbar.js draws the app's bar from what the browser keeps and shows it, and a bar printed with tabs of its own is left as printed. */ -}}
+{{ define "tabbar" -}}
+<nav class="lw-tabbar" id="{{ .ID }}" aria-label="{{ .Label }}"
+  {{- if not .Items }} data-tabbar data-tab-title="{{ .Current.Title }}"{{ if .Current.Icon }} data-tab-icon="{{ .Current.Icon }}"{{ end }}{{ if .Current.Color }} data-tab-color="{{ .Current.Color }}"{{ end }} hidden{{ end }}>
+  <ul data-part="tabs">
+    {{- range .Items }}
+    {{ template "tabbar-tab" . }}
+    {{- end }}
+  </ul>
+  {{- if .New }}
+  <a data-part="new" href="{{ .New.Href }}" aria-label="{{ .New.Label }}" title="{{ .New.Label }}">{{ icon "plus" "sm" }}</a>
+  {{- end }}
+  {{- if not .Items }}
+  <template data-part="template">{{ template "tabbar-tab" (dict "Title" "" "Href" "" "Icon" "" "Color" "" "Current" false) }}</template>
+  <template data-part="icons">
+    {{- range .Icons }}<span data-part="icon" data-icon="{{ . }}">{{ icon . "sm" }}</span>{{ end -}}
+  </template>
+  {{- end }}
+</nav>
+{{- end }}
+
+{{- /* One tab: the link to its page — its icon in the object's colour, its title — and the button that closes it. */ -}}
+{{ define "tabbar-tab" -}}
+<li data-part="tab">
+  <a data-part="link" href="{{ .Href }}"{{ if .Current }} aria-current="page"{{ end }}>
+    {{- if .Icon }}<span data-part="icon"{{ if .Color }} data-color="{{ .Color }}"{{ end }}>{{ icon .Icon "sm" }}</span>{{ end -}}
+    <span data-part="label">{{ .Title }}</span></a>
+  <button data-part="close" type="button" aria-label="Close {{ .Title }}" title="Close">{{ icon "close" "sm" }}</button>
+</li>
+{{- end }}

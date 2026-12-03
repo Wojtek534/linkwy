@@ -14,6 +14,8 @@ type Link struct {
 	Current bool
 	// External says the link leaves Linkwy, so it opens in the browser's own new tab.
 	External bool
+	// Button says the link is the action of a block, as an empty state's, so it stands as a neutral button.
+	Button bool
 }
 
 // NewLink returns a link that stands on its own, as in a menu or a list.
@@ -36,6 +38,12 @@ func (c *Link) AsInline() *Link {
 // AsCurrent marks the link as the open page's.
 func (c *Link) AsCurrent() *Link {
 	c.Current = true
+	return c
+}
+
+// AsButton shows the link as a neutral button: the action of a block that leads to another page.
+func (c *Link) AsButton() *Link {
+	c.Button = true
 	return c
 }
 

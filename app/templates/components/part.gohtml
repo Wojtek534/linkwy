@@ -41,6 +41,7 @@
 {{- else if eq .Kind "switch" }}{{ template "switch" .Component }}
 {{- else if eq .Kind "table" }}{{ template "table" .Component }}
 {{- else if eq .Kind "tabs" }}{{ template "tabs" .Component }}
+{{- else if eq .Kind "tabbar" }}{{ template "tabbar" .Component }}
 {{- else if eq .Kind "tagrow" }}{{ template "tagrow" .Component }}
 {{- else if eq .Kind "textarea" }}{{ template "textarea" .Component }}
 {{- else if eq .Kind "workpodcard" }}{{ template "workpodcard" .Component }}

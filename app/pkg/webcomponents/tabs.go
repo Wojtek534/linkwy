@@ -22,6 +22,9 @@ type Tabs struct {
 	Label string
 	// Items are the tabs, in their order.
 	Items []Tab
+	// Segmented draws the set as the segmented toggle, for a short choice of views that stands on its page's
+	// heading row rather than in a row of its own.
+	Segmented bool
 }
 
 // NewTabs returns an empty set of tabs under its name.
@@ -38,6 +41,12 @@ func (c *Tabs) Add(label, href string) *Tabs {
 // AddCounted adds a view that is a list, with how many it holds.
 func (c *Tabs) AddCounted(label, href string, count int) *Tabs {
 	c.Items = append(c.Items, Tab{Label: label, Href: href, Count: strconv.Itoa(count)})
+	return c
+}
+
+// AsSegmented draws the set as the segmented toggle on its page's heading row.
+func (c *Tabs) AsSegmented() *Tabs {
+	c.Segmented = true
 	return c
 }
 

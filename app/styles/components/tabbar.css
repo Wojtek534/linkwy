@@ -1,0 +1,171 @@
+/*
+ * styles/components/tabbar.css — the tab bar: the places and notes open in the window, over the main area, each with Close, then New tab; at phone width their list in the title bar.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its parts 4.11 and 5.4.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-tabbar {
+  --tabbar-line: var(--color-line);
+  --tabbar-bar: var(--color-surface-subtle);
+  --tabbar-content: var(--color-content-muted);
+  --tabbar-content-current: var(--color-content);
+  --tabbar-surface-current: var(--color-surface);
+  --tabbar-surface-hover: var(--color-surface-hover);
+  --tabbar-surface-pressed: var(--color-surface-active);
+  --tabbar-height: 2rem;
+  --tabbar-tab-width: 15rem;
+
+  /* A held bar of the workbench (Monastic, 4.1): it stays over the page as the page scrolls under it. The
+     row's line is drawn inside it, so the open tab's ground covers it under its words. */
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  height: var(--tabbar-height);
+  box-shadow: inset 0 -1px 0 var(--tabbar-line);
+  background-color: var(--tabbar-bar);
+}
+
+.lw-tabbar[hidden] {
+  display: none;
+}
+
+.lw-tabbar > [data-part="tabs"] {
+  display: flex;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+/* A tab is a cell of 32 px on the panel's grey with a rule at its right (Monastic, 4.11). */
+.lw-tabbar [data-part="tab"] {
+  display: flex;
+  flex: none;
+  align-items: center;
+  max-width: var(--tabbar-tab-width);
+  border-right: 1px solid var(--tabbar-line);
+  border-bottom: 1px solid var(--tabbar-line);
+  color: var(--tabbar-content);
+  transition: background-color var(--duration-state) var(--ease-out);
+}
+
+.lw-tabbar [data-part="tab"]:hover {
+  background-color: var(--tabbar-surface-hover);
+  color: var(--tabbar-content-current);
+}
+
+/* The open tab stands on the canvas, joined to it: its rule below gives way, so it is not told by colour alone. */
+.lw-tabbar [data-part="tab"]:has([aria-current="page"]) {
+  border-bottom-color: var(--tabbar-surface-current);
+  background-color: var(--tabbar-surface-current);
+  color: var(--tabbar-content-current);
+}
+
+.lw-tabbar [data-part="link"] {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  height: 100%;
+  padding: 0 var(--space-1) 0 var(--space-3);
+  color: inherit;
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.lw-tabbar [data-part="link"]:focus-visible,
+.lw-tabbar [data-part="close"]:focus-visible,
+.lw-tabbar [data-part="new"]:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--color-focus);
+}
+
+.lw-tabbar [data-part="label"] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* An object's icon takes the object's colour, where the tab gives it one. */
+.lw-tabbar [data-part="icon"] {
+  display: inline-flex;
+  flex: none;
+  color: var(--object-color, var(--tabbar-content));
+}
+
+/* Close shows on the open tab, under the pointer and in a tab the keys stand in, so the keys reach it too. */
+.lw-tabbar [data-part="close"] {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-right: 0.375rem;
+  border-radius: var(--radius-xs);
+  color: var(--tabbar-content);
+  visibility: hidden;
+}
+
+.lw-tabbar [data-part="tab"]:hover [data-part="close"],
+.lw-tabbar [data-part="tab"]:focus-within [data-part="close"],
+.lw-tabbar [data-part="tab"]:has([aria-current="page"]) [data-part="close"] {
+  visibility: visible;
+}
+
+.lw-tabbar [data-part="close"]:hover {
+  background-color: var(--tabbar-surface-pressed);
+  color: var(--tabbar-content-current);
+}
+
+.lw-tabbar [data-part="new"] {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tabbar-height);
+  color: var(--tabbar-content);
+  transition: background-color var(--duration-state) var(--ease-out);
+}
+
+.lw-tabbar [data-part="new"]:hover {
+  background-color: var(--tabbar-surface-hover);
+  color: var(--tabbar-content-current);
+}
+
+/* The list variant: the same tabs as rows of 26 px in the title bar's panel, where the bar is not shown. */
+.lw-tabbar[data-variant="list"] {
+  position: static;
+  display: block;
+  width: 16rem;
+  max-width: calc(100vw - var(--space-4));
+  height: auto;
+  padding: var(--space-1);
+  box-shadow: none;
+  background-color: transparent;
+}
+
+.lw-tabbar[data-variant="list"] [data-part="tab"] {
+  max-width: none;
+  height: var(--row-height);
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+.lw-tabbar[data-variant="list"] [data-part="tab"]:has([aria-current="page"]) {
+  background-color: var(--color-accent-subtle);
+}
+
+.lw-tabbar[data-variant="list"] [data-part="link"] {
+  flex: 1;
+  padding-left: var(--space-2);
+}
+
+/* At phone width the bar gives way to the list in the title bar. */
+@media (width < 48rem) {
+  .lw-tabbar:not([data-variant="list"]) {
+    display: none;
+  }
+}

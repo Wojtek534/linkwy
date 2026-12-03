@@ -83,6 +83,9 @@ type Sidebar struct {
 	Add *Dropdown
 	// Search opens the search palette of that id; empty leaves the search out.
 	Search string
+	// Tabs is the id of the tab bar whose tabs the title bar lists at phone width, where the bar is not shown;
+	// empty leaves the list out.
+	Tabs string
 	// Places stand at the top, untitled: Dashboard, All items, Unsorted.
 	Places []SidebarItem
 	// Sections are the titled groups, in their order.
@@ -103,6 +106,12 @@ func NewSidebar(id, palette string) *Sidebar {
 // NewAdminSidebar returns the admin area's sidebar, whose first place leads back to the app.
 func NewAdminSidebar(id, app string) *Sidebar {
 	return &Sidebar{ID: id, Admin: true, Places: []SidebarItem{{ID: id + "-back", Label: "Back to the app", Href: app, Icon: "arrowleft"}}}
+}
+
+// WithTabs lists at phone width the tabs of the tab bar of that id.
+func (c *Sidebar) WithTabs(bar string) *Sidebar {
+	c.Tabs = bar
+	return c
 }
 
 // WithAdd sets the menu of the things to make.

@@ -1,7 +1,7 @@
-{{- /* components/link — a way to another place: on its own, in a sentence, the current item, or leaving Linkwy. Printed from webcomponents.Link. */ -}}
+{{- /* components/link — a way to another place: on its own, in a sentence, the current item, leaving Linkwy, or as a block's action, which stands as a neutral button. Printed from webcomponents.Link. */ -}}
 {{ define "link" -}}
-<a class="lw-link" href="{{ .Href }}"
-  {{- if .Inline }} data-variant="inline"{{ end }}
+<a class="{{ if .Button }}lw-button{{ else }}lw-link{{ end }}" href="{{ .Href }}"
+  {{- if .Button }} data-variant="neutral"{{ else if .Inline }} data-variant="inline"{{ end }}
   {{- if .Current }} aria-current="page"{{ end }}
   {{- if .External }} target="_blank" rel="noopener noreferrer"{{ end }}>
   {{- if .Icon }}<span data-part="icon">{{ icon .Icon "sm" }}</span>{{ end -}}

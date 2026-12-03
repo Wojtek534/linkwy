@@ -57,6 +57,13 @@
     margin-left: 0;
   }
 
+  /* A page's views alone keep their place beside the title, as on the desktop; where the title is long,
+     the row wraps them under it. */
+  .lw-heading [data-part="actions"]:has(> .lw-tabs[data-variant="segmented"]:only-child) {
+    width: auto;
+    margin-left: auto;
+  }
+
   .lw-heading [data-part="count"] {
     order: 3;
     width: 100%;

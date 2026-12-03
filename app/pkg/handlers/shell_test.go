@@ -176,6 +176,24 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 				assert.Zero(t, document.Find("main .lw-tabs").Length())
 			} else {
 				assert.Equal(t, []string{tt.wantTab}, texts(document.Find(`main .lw-tabs [aria-current="page"] [data-part="label"]`)))
+				// A catalog's and a tag's views are a segmented control on the heading's row; Settings keeps its
+				// tabs under the heading.
+				segmented := document.Find(`main .lw-heading [data-part="actions"] nav.lw-tabs[data-variant="segmented"]`)
+				assert.Equal(t, strings.HasPrefix(tt.path, "/library/"), segmented.Length() == 1, "the views stand on the heading's row")
+			}
+			// Every page of the app opens under the tab bar, which the script draws from what the browser keeps:
+			// the server gives it the open page's title, and the title bar the list of the tabs at phone width.
+			// The admin area has neither.
+			open := document.Find(`.lw-shell > [data-part="column"] > nav#tabbar.lw-tabbar[data-tabbar][aria-label="Open tabs"][hidden] + main`)
+			phone := document.Find(`.lw-titlebar details.lw-dropdown[data-part="tabs"][data-tabbar-menu="tabbar"][hidden]`)
+			if strings.HasPrefix(tt.path, "/admin/") {
+				assert.Zero(t, document.Find(".lw-tabbar, [data-tabbar-menu]").Length())
+			} else {
+				require.Equal(t, 1, open.Prev().Length())
+				assert.Equal(t, tt.wantTitle, open.Prev().AttrOr("data-tab-title", ""))
+				assert.Equal(t, "/library", open.Prev().Find(`a[data-part="new"][aria-label="New tab"]`).AttrOr("href", ""))
+				assert.Zero(t, open.Prev().Find(`ul[data-part="tabs"] > li`).Length(), "the server prints no tab")
+				assert.Equal(t, 1, phone.Length())
 			}
 			if tt.wantWords == "" {
 				assert.Zero(t, document.Find("main .lw-emptystate").Length())
@@ -196,7 +214,7 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 			bar := document.Find(`main .lw-librarybar[data-library-bar="` + list.AttrOr("id", "") + `"]`)
 			assert.Equal(t, []string{"Headlines", "List", "Cards"}, texts(bar.Find(`[data-part="mode"]`)))
 			assert.Equal(t, "headlines", bar.Find("input[checked]").AttrOr("value", ""))
-			assert.Equal(t, "Details", strings.TrimSpace(bar.Find(`button[data-pane-toggle="pane"][aria-controls="pane"][aria-pressed="false"]`).Text()))
+			assert.Equal(t, "Details", strings.TrimSpace(bar.Find(`button[data-pane-toggle="pane"][aria-controls="pane"][aria-pressed="true"]`).Text()))
 			column := document.Find(`.lw-shell > #pane[data-pane][hidden]`)
 			require.Equal(t, 1, column.Length(), "the pane's column stands beside the page, shut")
 			assert.Equal(t, 1, column.Find(`#pane-region[data-pane-region]:empty`).Length())
@@ -214,6 +232,29 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 		}
 		for _, want := range []string{"/dashboard", "/library", "/library/unsorted", "/library/trash", "/library?type=link", "/library?type=note", "/library?without_tags=1", "/workpod", "/settings/account", "/settings/import-export", "/admin/task", "/link/new", "/note/new", "/catalog/new", "/workpod/new", "/workspace/new", catalog, tag, catalog + "?tab=rules"} {
 			assert.True(t, linked[want], "no page links %s", want)
+		}
+	})
+
+	t.Run("the tab bar carries what the script draws a tab from", func(t *testing.T) {
+		bar := tests.NewRequest(t, router, tag).Do().Document().Find("nav#tabbar")
+		require.Equal(t, 1, bar.Length())
+		assert.Equal(t, "tag", bar.AttrOr("data-tab-icon", ""))
+		assert.Equal(t, "blue", bar.AttrOr("data-tab-color", ""))
+		assert.Equal(t, 1, bar.Find(`template[data-part="template"]`).Length(), "the tab the script copies")
+		icons := bar.Find(`template[data-part="icons"] > [data-part="icon"]`).Map(func(_ int, icon *goquery.Selection) string {
+			return icon.AttrOr("data-icon", "")
+		})
+		assert.Equal(t, []string{"catalog", "tag", "workspace", "workpod", "link", "note"}, icons)
+		_, ok := tests.NewRequest(t, router, "/settings/account").Do().Document().Find("nav#tabbar").Attr("data-tab-icon")
+		assert.False(t, ok, "a page with no icon gives none")
+	})
+
+	t.Run("an empty catalog or tag leads to its rules", func(t *testing.T) {
+		for _, place := range []string{catalog, tag} {
+			action := tests.NewRequest(t, router, place).Do().Document().Find(`main .lw-emptystate [data-part="action"] a.lw-button[data-variant="neutral"][href]`)
+			assert.Equal(t, []string{"Add a rule " + place + "?tab=rules"}, action.Map(func(_ int, link *goquery.Selection) string {
+				return strings.TrimSpace(link.Text()) + " " + link.AttrOr("href", "")
+			}))
 		}
 	})
 

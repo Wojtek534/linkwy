@@ -28,7 +28,12 @@ const (
 	libraryID  = "library"
 	paneID     = "pane"
 	paneRegion = "-region"
+	// tabBarID is the id of the bar of the open tabs over the page.
+	tabBarID = "tabbar"
 )
+
+// tabIcons are the icons a page's heading may carry, which its tab in the tab bar carries too.
+var tabIcons = []string{iconCatalog, iconTag, iconWorkspace, iconWorkpod, iconLink, iconNote}
 
 // footerPages are the site's pages the line under every page links, in the line's order.
 var footerPages = []struct{ label, path string }{
@@ -79,10 +84,16 @@ func newEmptyPlace(heading *webcomponents.Heading, title, text string) placeView
 // sets the list's display mode and shows the detail pane, then the list, which with nothing in it says what
 // belongs here. The source's name is what the browser keeps the list's mode by.
 func newLibraryPlace(heading *webcomponents.Heading, source, title, text string) placeView {
+	return newLibraryPlaceOf(heading, source, webcomponents.NewEmptyState(title, text))
+}
+
+// newLibraryPlaceOf returns a place that lists the links and notes of a source, as newLibraryPlace does, whose
+// list says what the empty state given says when nothing is in it.
+func newLibraryPlaceOf(heading *webcomponents.Heading, source string, empty *webcomponents.EmptyState) placeView {
 	list := webcomponents.NewLibrary(libraryID, heading.Title).
 		WithSource(source).
 		WithPane("#" + paneID + paneRegion).
-		WithEmpty(webcomponents.NewEmptyState(title, text))
+		WithEmpty(empty)
 	bar := webcomponents.NewLibraryBar(libraryID+"-bar", libraryID).WithPane(paneID)
 	return placeView{Heading: heading, Pane: true, Body: []webcomponents.Part{
 		{Kind: webcomponents.KindLibraryBar, Component: bar},
@@ -126,11 +137,18 @@ func (s *shell) load(ctx echo.Context) (*places, error) {
 	return &lib, nil
 }
 
-// render prints a place of the library beside the sidebar that lists the user's places, with the bar a phone
-// shows at its foot.
+// render prints a place of the library beside the sidebar that lists the user's places, under the bar of the
+// open tabs, with the bar a phone shows at its foot.
 func (s *shell) render(ctx echo.Context, lib *places, view placeView) error {
-	sidebar := s.sidebar(ctx, lib)
+	sidebar := s.sidebar(ctx, lib).WithTabs(tabBarID)
 	return s.print(ctx, view, sidebar, bottomBar(ctx, sidebar))
+}
+
+// tabBar returns the bar of the open tabs over a place, which names the place as its tab shows it; a new tab
+// opens on All items.
+func tabBar(ctx echo.Context, heading *webcomponents.Heading) *webcomponents.TabBar {
+	current := webcomponents.OpenTab{Title: heading.Title, Icon: heading.Icon, Color: heading.Color}
+	return webcomponents.NewTabBar(tabBarID, current, tabIcons).WithNew(webcomponents.NewLink("New tab", address(ctx, routenames.Library)))
 }
 
 // renderAdmin prints a place of the admin area beside the admin area's own sidebar, which is its one way
@@ -147,6 +165,9 @@ func (s *shell) print(ctx echo.Context, view placeView, sidebar *webcomponents.S
 	p.Title = view.Heading.Title
 	p.Data = view
 	p.Frame = &page.Frame{Sidebar: sidebar, Bar: bar, Year: time.Now().Year()}
+	if sidebar.Tabs != "" {
+		p.Frame.Tabs = tabBar(ctx, view.Heading)
+	}
 	if view.Pane {
 		p.Frame.Pane = paneID
 	}

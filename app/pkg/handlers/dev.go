@@ -333,6 +333,7 @@ func newDevSheet(title, scope, mode, csrf string, icons []string) devSheet {
 			{"The current item", webcomponents.NewLink("Dashboard", "#").WithIcon("dashboard").AsCurrent()},
 			{"In a sentence", webcomponents.NewLink("the trusted sites list", "#").AsInline()},
 			{"Leaving Linkwy", webcomponents.NewLink("linkwy.com", "https://linkwy.com").AsExternal()},
+			{"A block's action that leads to another page, as a neutral button", webcomponents.NewLink("Add a rule", "#rules").AsButton()},
 		},
 		Fields: []devSample{
 			{"At rest", webcomponents.NewField(name("title"), "Title")},

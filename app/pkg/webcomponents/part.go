@@ -43,6 +43,7 @@ const (
 	KindSwitch         = "switch"
 	KindTable          = "table"
 	KindTabs           = "tabs"
+	KindTabBar         = "tabbar"
 	KindTagRow         = "tagrow"
 	KindTextArea       = "textarea"
 	KindTitleBar       = "titlebar"

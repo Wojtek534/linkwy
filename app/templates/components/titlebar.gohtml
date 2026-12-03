@@ -1,4 +1,4 @@
-{{- /* components/titlebar — the workbench's title bar over the sidebar and the page: the drawer's button at phone width, the mark, the admin area's badge, the search that opens the palette, and Add. Printed from webcomponents.Sidebar, whose places stand under it; static/js/drawer.js opens the drawer. */ -}}
+{{- /* components/titlebar — the workbench's title bar over the sidebar and the page: the drawer's button at phone width, the mark, the admin area's badge, the search that opens the palette, the list of the open tabs at phone width, and Add. Printed from webcomponents.Sidebar, whose places stand under it; static/js/drawer.js opens the drawer. */ -}}
 {{ define "titlebar" -}}
 <header class="lw-titlebar" data-part="bar">
   <button class="lw-button" data-variant="ghost" data-size="square" data-part="menu" type="button" data-drawer-open aria-controls="{{ .ID }}" aria-expanded="false" aria-label="Open the menu" title="Open the menu">
@@ -15,6 +15,12 @@
     {{- icon "search" "sm" }}<span data-part="label">Search</span><kbd data-part="shortcut" data-shortcut>Ctrl K</kbd></button>
   {{- end }}
   <span data-part="space"></span>
+  {{- if .Tabs }}
+  <details class="lw-dropdown" data-dropdown data-align="end" data-part="tabs" data-tabbar-menu="{{ .Tabs }}" hidden>
+    <summary class="lw-button" data-variant="ghost" aria-haspopup="true" aria-label="Open tabs" title="Open tabs"><span data-part="icon">{{ icon "stacks" "sm" }}</span><span data-part="label" data-tabbar-count></span></summary>
+    <div data-part="panel"><ul class="lw-tabbar" data-variant="list" data-part="tabs" aria-label="Open tabs"></ul></div>
+  </details>
+  {{- end }}
   {{- if .Add }}<span data-part="add">{{ template "dropdown" .Add }}</span>{{ end }}
 </header>
 {{- end }}
