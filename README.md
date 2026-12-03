@@ -16,4 +16,4 @@ Each folder's `README.md` says how it builds. `.github/` holds the pipeline: the
 
 ## Licence
 
-Linkwy is licensed under the GNU Affero General Public License v3.0; the text is in `LICENSE`. The licences of the work it carries from others — Lucide's icons, the Inter typeface — are in `NOTICE`.
+Linkwy is licensed under the GNU Affero General Public License v3.0; the text is in `LICENSE`. The licences of the work it carries from others — the Material Symbols and Material Icon Theme icons, the IBM Plex Sans and Lilex typefaces — are in `NOTICE`.

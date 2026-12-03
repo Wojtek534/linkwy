@@ -1,65 +1,67 @@
 /*
  * styles/components/checkbox.css — the checkbox: a box to tick, with its label, its help and its error beside it.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.7.
  * Read by: styles/app.css; cmd/styles.
  */
 
 .lw-checkbox {
-  --checkbox-surface: var(--color-surface);
+  --checkbox-surface: var(--color-surface-inset);
+  --checkbox-surface-active: var(--color-surface-active);
   --checkbox-line: var(--color-line-strong);
-  --checkbox-on: var(--color-accent);
-  --checkbox-mark: var(--color-on-accent);
+  --checkbox-line-hover: var(--color-content-disabled);
+  --checkbox-mark: var(--color-accent);
   --checkbox-focus: var(--color-focus);
-  --checkbox-size: 1.125rem;
+  --checkbox-size: 1rem;
 
   display: flex;
   align-items: flex-start;
   gap: var(--space-2);
 }
 
+/* The box stays the field's grey; ticked, its mark is the accent (Monastic, 4.7). */
 .lw-checkbox [data-part="control"] {
   display: inline-grid;
   flex-shrink: 0;
   place-content: center;
   width: var(--checkbox-size);
   height: var(--checkbox-size);
-  margin-top: 0.1875rem;
+  margin-top: 0.25rem;
   border: 1px solid var(--checkbox-line);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
   background-color: var(--checkbox-surface);
   appearance: none;
   cursor: pointer;
-  transition: background-color var(--duration-state) ease-out;
+  transition: border-color var(--duration-state) var(--ease-out);
 }
 
 .lw-checkbox [data-part="control"]:hover {
-  background-color: var(--color-surface-hover);
+  border-color: var(--checkbox-line-hover);
+}
+
+.lw-checkbox [data-part="control"]:active {
+  background-color: var(--checkbox-surface-active);
 }
 
 /* The tick: two sides of a small box, turned. It is drawn here, so the page loads no image for it. */
 .lw-checkbox [data-part="control"]::after {
   content: "";
   width: 0.3125rem;
-  height: 0.625rem;
+  height: 0.5625rem;
   border: solid var(--checkbox-mark);
   border-width: 0 2px 2px 0;
   opacity: 0;
   transform: translateY(-12%) rotate(45deg);
 }
 
-/* Ticked: the box fills and the tick shows, so that the colour is not the only sign. */
-.lw-checkbox [data-part="control"]:checked {
-  border-color: var(--checkbox-on);
-  background-color: var(--checkbox-on);
-}
-
+/* Ticked: the mark shows, so that the colour is not the only sign. */
 .lw-checkbox [data-part="control"]:checked::after {
   opacity: 1;
 }
 
 .lw-checkbox [data-part="control"]:focus-visible {
-  outline: 2px solid var(--checkbox-focus);
-  outline-offset: 2px;
+  border-color: var(--checkbox-focus);
+  outline: none;
+  box-shadow: 0 0 0 1px var(--checkbox-focus);
 }
 
 .lw-checkbox [data-part="control"]:disabled {

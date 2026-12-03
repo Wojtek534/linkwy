@@ -1,6 +1,6 @@
 /*
  * styles/components/pane.css — the detail pane: one item opened beside the library, its facts and its actions.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 3.3, 4.8 and 4.9.
  * Read by: styles/app.css; cmd/styles.
  */
 
@@ -10,7 +10,7 @@
   --pane-content: var(--color-content);
   --pane-text: var(--color-content-secondary);
   --pane-muted: var(--color-content-muted);
-  --pane-chip-line: var(--color-line-strong);
+  --pane-chip-line: var(--color-line);
 
   display: flex;
   flex-direction: column;
@@ -26,8 +26,7 @@
   align-items: center;
   justify-content: space-between;
   color: var(--pane-muted);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-sm);
 }
 
 .lw-pane [data-part="item"] {
@@ -48,15 +47,17 @@
   border-radius: var(--radius-sm);
 }
 
+/* The item's title is a heading of 20 px at weight 600 (Monastic, Table 3.3). */
 .lw-pane [data-part="title"] {
   color: var(--pane-content);
   font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
   overflow-wrap: anywhere;
 }
 
 .lw-pane [data-part="title"]:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 1px var(--color-focus);
 }
 
 /* The site is the link that leaves Linkwy, under the title: a link like any other, its arrow saying where it goes. */
@@ -100,15 +101,16 @@
   color: var(--pane-muted);
 }
 
-/* A catalog, a tag or a workpod the item belongs to: a pill with its colour's mark, leading to it. */
+/* A catalog, a tag or a workpod the item belongs to: Monastic's tag with its colour's mark, leading to it (its
+   part 4.8). */
 .lw-pane [data-part="chip"] {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  height: 1.5rem;
-  padding: 0 var(--space-2);
+  height: 1.25rem;
+  padding: 0 0.375rem;
   border: 1px solid var(--pane-chip-line);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   color: var(--pane-text);
   font-size: var(--font-size-xs);
 }
@@ -119,8 +121,8 @@
 }
 
 .lw-pane [data-part="chip"]:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 1px var(--color-focus);
 }
 
 .lw-pane [data-part="chip"] [data-part="mark"] {
@@ -135,8 +137,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-3);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--pane-line);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-line-subtle);
 }
 
 /* The action that deletes is set apart: it stands at the row's end, away from the rest. */

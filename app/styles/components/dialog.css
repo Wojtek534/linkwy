@@ -1,22 +1,25 @@
 /*
  * styles/components/dialog.css — the dialog: a window over the page, with its title, its words and its actions.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.12.
  * Read by: styles/app.css; cmd/styles; the confirm, which stands in the same frame.
  */
 
 .lw-dialog {
-  --dialog-surface: var(--color-surface-raised);
+  --dialog-surface: var(--color-surface);
+  --dialog-footer: var(--color-surface-subtle);
   --dialog-line: var(--color-line);
+  --dialog-rule: var(--color-line-subtle);
   --dialog-content: var(--color-content-secondary);
-  --dialog-radius: var(--radius-lg);
+  --dialog-radius: var(--radius-xl);
   --dialog-shadow: var(--shadow-lg);
   --dialog-width: 28rem;
-  --dialog-backdrop: rgb(3 7 18 / 0.5);
+  --dialog-backdrop: var(--color-scrim);
 
   width: calc(100% - var(--space-8));
   max-width: var(--dialog-width);
   margin: auto;
-  padding: var(--space-6);
+  padding: 0;
+  overflow: hidden;
   border: 1px solid var(--dialog-line);
   border-radius: var(--dialog-radius);
   background-color: var(--dialog-surface);
@@ -24,27 +27,51 @@
   color: var(--dialog-content);
 }
 
+/* A canvas panel in three bands: a header of 40 px, the body, and the footer on the panel's grey (Monastic, 4.12). */
 .lw-dialog[open] {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
 }
 
-/* The page behind is dimmed, in both modes by the darkest neutral. */
 .lw-dialog::backdrop {
   background-color: var(--dialog-backdrop);
 }
 
 .lw-dialog [data-part="title"] {
-  font-size: var(--font-size-lg);
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--dialog-rule);
+  color: var(--color-content);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-text);
 }
 
-/* The action comes first in reading order, the way out after it. */
-.lw-dialog [data-part="actions"] {
+.lw-dialog [data-part="text"],
+.lw-dialog > .lw-form {
+  padding: 0.875rem var(--space-4);
+}
+
+.lw-dialog [data-part="text"] + .lw-form {
+  padding-top: 0;
+}
+
+/* The footer: the action first in reading order, the way out after it, both at the right. */
+.lw-dialog > [data-part="actions"],
+.lw-dialog > .lw-form > [data-part="actions"] {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
-  padding-top: var(--space-3);
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--dialog-rule);
+  background-color: var(--dialog-footer);
+}
+
+.lw-dialog > .lw-form > [data-part="actions"] {
+  margin: 0.125rem calc(-1 * var(--space-4)) -0.875rem;
 }
 
 /* A dialog's form takes the dialog's width, and its fields with it. */

@@ -1,6 +1,6 @@
 /*
  * styles/components/toast.css — the toast, and the region at the page's lower end where toasts stack.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.13.
  * Read by: styles/app.css; cmd/styles.
  */
 
@@ -18,27 +18,28 @@
   pointer-events: none;
 }
 
+/* A raised note: the panel's grey inside an edge, a 6 px corner and the middle shadow (Monastic, 4.13). */
 .lw-toast {
   --toast-accent: var(--color-info);
   --toast-surface: var(--color-surface-raised);
-  --toast-line: var(--color-line-strong);
-  --toast-radius: var(--radius-md);
-  --toast-shadow: var(--shadow-lg);
-  --toast-width: 26rem;
+  --toast-line: var(--color-line);
+  --toast-radius: var(--radius-lg);
+  --toast-shadow: var(--shadow-md);
+  --toast-width: 22.5rem;
 
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: 0.625rem;
   width: 100%;
   max-width: var(--toast-width);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  padding: 0.625rem 0.625rem 0.625rem var(--space-3);
   border: 1px solid var(--toast-line);
   border-radius: var(--toast-radius);
   background-color: var(--toast-surface);
   box-shadow: var(--toast-shadow);
   color: var(--color-content);
   pointer-events: auto;
-  animation: lw-toast-enter var(--duration-enter) ease-out;
+  animation: lw-toast-enter var(--duration-enter) var(--ease-out);
 }
 
 .lw-toast[data-variant="success"] {
@@ -58,17 +59,22 @@
 
 .lw-toast [data-part="text"] {
   flex: 1;
-  font-size: var(--font-size-sm);
 }
 
 .lw-toast [data-part="action"][hidden] {
   display: none;
 }
 
-/* A toast comes in by fading up; with reduced motion the time is nothing, and it is simply there. */
+/* Its buttons are the small ones: an action as words, and the way out as a cross. */
+.lw-toast .lw-button {
+  --btn-height: var(--control-height-sm);
+  --btn-padding: var(--space-2);
+  --btn-font-size: var(--font-size-sm);
+}
+
+/* A toast fades in; with reduced motion the time is nothing, and it is simply there. */
 @keyframes lw-toast-enter {
   from {
     opacity: 0;
-    transform: translateY(var(--space-2));
   }
 }

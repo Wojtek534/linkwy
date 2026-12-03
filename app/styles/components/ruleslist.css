@@ -1,11 +1,11 @@
 /*
  * styles/components/ruleslist.css — the rules list: what a catalog's or a tag's rules do, the form that adds one, and the table of them.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.10.
  * Read by: styles/app.css; cmd/styles.
  */
 
 .lw-ruleslist {
-  --ruleslist-gap: var(--space-4);
+  --ruleslist-gap: var(--space-3);
   --ruleslist-lead: var(--color-content-muted);
 
   display: flex;

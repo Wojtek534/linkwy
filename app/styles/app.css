@@ -61,6 +61,7 @@
 @import "./components/sortable.css" layer(components);
 @import "./components/tagrow.css" layer(components);
 @import "./components/ruleslist.css" layer(components);
+@import "./components/titlebar.css" layer(components);
 @import "./components/sidebar.css" layer(components);
 @import "./components/shell.css" layer(components);
 @import "./components/bottombar.css" layer(components);

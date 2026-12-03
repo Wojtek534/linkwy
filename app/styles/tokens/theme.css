@@ -22,6 +22,7 @@
   --color-surface-subtle: var(--color-surface-subtle);
   --color-surface-raised: var(--color-surface-raised);
   --color-surface-inset: var(--color-surface-inset);
+  --color-surface-strong: var(--color-surface-strong);
   --color-surface-hover: var(--color-surface-hover);
   --color-surface-active: var(--color-surface-active);
   --color-content: var(--color-content);
@@ -29,13 +30,28 @@
   --color-content-muted: var(--color-content-muted);
   --color-content-disabled: var(--color-content-disabled);
   --color-on-accent: var(--color-on-accent);
+  --color-line-subtle: var(--color-line-subtle);
   --color-line: var(--color-line);
   --color-line-strong: var(--color-line-strong);
   --color-accent: var(--color-accent);
   --color-accent-hover: var(--color-accent-hover);
+  --color-accent-subtle: var(--color-accent-subtle);
   --color-success: var(--color-success);
   --color-warning: var(--color-warning);
   --color-danger: var(--color-danger);
   --color-info: var(--color-info);
+  --color-success-subtle: var(--color-success-subtle);
+  --color-warning-subtle: var(--color-warning-subtle);
+  --color-danger-subtle: var(--color-danger-subtle);
+  --color-info-subtle: var(--color-info-subtle);
   --color-focus: var(--color-focus);
+  --color-scrim: var(--color-scrim);
+  --color-code-keyword: var(--color-code-keyword);
+  --color-code-string: var(--color-code-string);
+  --color-code-function: var(--color-code-function);
+  --color-code-number: var(--color-code-number);
+  --color-code-type: var(--color-code-type);
+  --color-code-property: var(--color-code-property);
+  --color-code-constant: var(--color-code-constant);
+  --color-code-comment: var(--color-code-comment);
 }

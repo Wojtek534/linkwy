@@ -45,6 +45,7 @@ const (
 	KindTabs           = "tabs"
 	KindTagRow         = "tagrow"
 	KindTextArea       = "textarea"
+	KindTitleBar       = "titlebar"
 	KindWorkpodCard    = "workpodcard"
 	KindWorkspaceBoard = "workspaceboard"
 )

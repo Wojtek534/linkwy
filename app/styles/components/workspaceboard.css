@@ -1,12 +1,12 @@
 /*
  * styles/components/workspaceboard.css — the workspace board: workpod cards in two columns, a full card across both, or the rows of All workpods.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.9.
  * Read by: styles/app.css; cmd/styles.
  */
 
 .lw-workspaceboard {
-  --workspaceboard-gap: var(--space-6);
-  --workspaceboard-line: var(--color-line-strong);
+  --workspaceboard-gap: var(--space-4);
+  --workspaceboard-line: var(--color-line);
 }
 
 .lw-workspaceboard[data-variant="board"] > [data-part="cards"] {

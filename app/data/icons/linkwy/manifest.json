@@ -1,6 +1,6 @@
 {
   "name": "Linkwy",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "author": "Wojciech Rzepka",
-  "licence": "ISC for the drawings from Lucide, each named in origins.json; the Linkwy mark is Linkwy's own"
+  "licence": "Apache 2.0 for the drawings from Material Symbols and MIT for those from Material Icon Theme, each named in origins.json; the components' marks and the Linkwy mark are Linkwy's own"
 }

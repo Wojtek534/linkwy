@@ -1,74 +1,126 @@
 /*
  * styles/tokens/semantic.css — the second tier: the colours by their role, in Linkwy Light and Linkwy Dark.
- * Written by: hand, from the Color Standard's sections 4 to 9.
+ * Written by: hand, from Peak Warden — Monastic Aesthetic, its sections 2.2 to 2.5, and held to it by aesthetic_tokens.py --check.
  * Read by: every component's stylesheet; a theme, which sets these variables; cmd/styles.
  * Edit: signed — flagship (Peak Warden — Repository Standard RP22).
  */
 
-/* Linkwy Light: the page as it stands, and any part marked `theme-light`. */
+/* Linkwy Light — Monastic's light theme: the page as it stands, and any part marked `theme-light`. */
 :root,
 .theme-light {
   color-scheme: light;
 
+  /* Surfaces: the canvas; panels and cards; menus and toasts; fields and code; the title and status bars; under the pointer; pressed. */
   --color-surface: var(--color-neutral-50);
   --color-surface-subtle: var(--color-neutral-100);
-  --color-surface-raised: var(--color-neutral-150);
-  --color-surface-inset: var(--color-neutral-75);
-  --color-surface-hover: var(--color-neutral-200);
+  --color-surface-raised: var(--color-neutral-100);
+  --color-surface-inset: var(--color-neutral-50);
+  --color-surface-strong: var(--color-neutral-200);
+  --color-surface-hover: var(--color-neutral-150);
   --color-surface-active: var(--color-neutral-250);
 
+  /* Text, and the text set on an accent fill. */
   --color-content: var(--color-slate-900);
-  --color-content-secondary: var(--color-slate-800);
+  --color-content-secondary: var(--color-slate-900);
   --color-content-muted: var(--color-slate-600);
   --color-content-disabled: var(--color-slate-500);
   --color-on-accent: var(--color-neutral-0);
 
-  --color-line: var(--color-neutral-250);
-  --color-line-strong: var(--color-neutral-300);
+  /* Lines: a rule inside a surface; the edge of a button, a menu and a panel; the edge of a field, a checkbox and a switch, at 3 to 1. */
+  --color-line-subtle: var(--color-neutral-150);
+  --color-line: var(--color-neutral-300);
+  --color-line-strong: var(--color-neutral-450);
 
-  --color-accent: var(--color-brand-500);
-  --color-accent-hover: var(--color-brand-600);
+  /* The one accent: links, focus and what is selected, never a large fill. */
+  --color-accent: var(--color-brand-600);
+  --color-accent-hover: var(--color-brand-700);
+  --color-accent-subtle: var(--color-brand-100);
 
+  /* Status, as text and as the surface of a message. */
   --color-success: var(--color-green-700);
   --color-warning: var(--color-yellow-700);
-  --color-danger: var(--color-red-500);
-  --color-info: var(--color-blue-700);
+  --color-danger: var(--color-red-700);
+  --color-info: var(--color-indigo-700);
+  --color-success-subtle: var(--color-green-100);
+  --color-warning-subtle: var(--color-yellow-100);
+  --color-danger-subtle: var(--color-red-100);
+  --color-info-subtle: var(--color-indigo-100);
 
-  --color-focus: var(--color-gray-900);
-  --color-scroll-track: var(--color-neutral-175);
+  /* Focus and the scrollbar. */
+  --color-focus: var(--color-brand-600);
+  --color-scroll-track: var(--color-neutral-50);
   --color-scroll-thumb: var(--color-neutral-350);
+
+  /* The roles of a code block. */
+  --color-code-keyword: var(--color-purple-700);
+  --color-code-string: var(--color-green-700);
+  --color-code-function: var(--color-brand-600);
+  --color-code-number: var(--color-orange-700);
+  --color-code-type: var(--color-teal-700);
+  --color-code-property: var(--color-red-700);
+  --color-code-constant: var(--color-yellow-700);
+  --color-code-comment: var(--color-slate-475);
+
+  /* Behind a dialog: black at 40% on light, 60% on dark (Monastic, Table 2.3). */
+  --color-scrim: rgb(0 0 0 / 0.4);
 }
 
-/* Linkwy Dark: the page under `theme-dark` on <html>, and any part marked so. The accent is the same hue in
-   both; its hover darkens on light and lightens on dark, so that it pulls away from the accent on each. */
+/* Linkwy Dark — Monastic's dark theme: the page under `theme-dark` on <html>, and any part marked so. Text on an
+   accent fill is the canvas grey there, where white reads 2.36 to 1 (Monastic, section 2.3). */
 .theme-dark {
   color-scheme: dark;
 
-  --color-surface: var(--color-neutral-950);
-  --color-surface-subtle: var(--color-neutral-925);
-  --color-surface-raised: var(--color-neutral-900);
-  --color-surface-inset: var(--color-neutral-850);
-  --color-surface-hover: var(--color-neutral-870);
-  --color-surface-active: var(--color-neutral-850);
+  /* Surfaces: the canvas; panels and cards; menus and toasts; fields and code; the title and status bars; under the pointer; pressed. */
+  --color-surface: var(--color-neutral-900);
+  --color-surface-subtle: var(--color-neutral-850);
+  --color-surface-raised: var(--color-neutral-850);
+  --color-surface-inset: var(--color-neutral-900);
+  --color-surface-strong: var(--color-neutral-750);
+  --color-surface-hover: var(--color-neutral-800);
+  --color-surface-active: var(--color-neutral-700);
 
-  --color-content: var(--color-neutral-75);
-  --color-content-secondary: var(--color-slate-200);
-  --color-content-muted: var(--color-slate-300);
+  /* Text, and the text set on an accent fill. */
+  --color-content: var(--color-slate-200);
+  --color-content-secondary: var(--color-slate-250);
+  --color-content-muted: var(--color-slate-350);
   --color-content-disabled: var(--color-slate-400);
-  --color-on-accent: var(--color-neutral-75);
+  --color-on-accent: var(--color-neutral-900);
 
-  --color-line: var(--color-neutral-800);
-  --color-line-strong: var(--color-neutral-750);
+  /* Lines: a rule inside a surface; the edge of a button, a menu and a panel; the edge of a field, a checkbox and a switch, at 3 to 1. */
+  --color-line-subtle: var(--color-neutral-800);
+  --color-line: var(--color-neutral-650);
+  --color-line-strong: var(--color-neutral-500);
 
-  --color-accent: var(--color-brand-500);
-  --color-accent-hover: var(--color-brand-400);
+  /* The one accent: links, focus and what is selected, never a large fill. */
+  --color-accent: var(--color-brand-400);
+  --color-accent-hover: var(--color-brand-300);
+  --color-accent-subtle: var(--color-brand-900);
 
-  --color-success: var(--color-green-500);
-  --color-warning: var(--color-yellow-500);
+  /* Status, as text and as the surface of a message. */
+  --color-success: var(--color-green-300);
+  --color-warning: var(--color-yellow-300);
   --color-danger: var(--color-red-300);
-  --color-info: var(--color-blue-300);
+  --color-info: var(--color-indigo-300);
+  --color-success-subtle: var(--color-green-900);
+  --color-warning-subtle: var(--color-yellow-900);
+  --color-danger-subtle: var(--color-red-900);
+  --color-info-subtle: var(--color-indigo-900);
 
-  --color-focus: var(--color-gray-300);
+  /* Focus and the scrollbar. */
+  --color-focus: var(--color-brand-400);
   --color-scroll-track: var(--color-neutral-900);
-  --color-scroll-thumb: var(--color-neutral-700);
+  --color-scroll-thumb: var(--color-neutral-600);
+
+  /* The roles of a code block. */
+  --color-code-keyword: var(--color-purple-300);
+  --color-code-string: var(--color-green-300);
+  --color-code-function: var(--color-brand-400);
+  --color-code-number: var(--color-orange-300);
+  --color-code-type: var(--color-teal-300);
+  --color-code-property: var(--color-red-300);
+  --color-code-constant: var(--color-yellow-300);
+  --color-code-comment: var(--color-slate-450);
+
+  /* Behind a dialog: black at 40% on light, 60% on dark (Monastic, Table 2.3). */
+  --color-scrim: rgb(0 0 0 / 0.6);
 }

@@ -1,23 +1,31 @@
 /*
  * styles/components/pagination.css — the pagination: which records of a long list are shown, and the links to the pages beside this one.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.10.
  * Read by: styles/app.css; cmd/styles.
  */
 
 .lw-pagination {
-  --pagination-content: var(--color-content-secondary);
+  --pagination-content: var(--color-content-muted);
 
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
+  gap: var(--space-2);
+  padding-top: var(--space-2);
   color: var(--pagination-content);
   font-size: var(--font-size-sm);
 }
 
+/* The pager under a table: its count muted, its steps the small buttons (Monastic, 4.10). */
 .lw-pagination [data-part="summary"] {
   font-variant-numeric: tabular-nums;
+}
+
+.lw-pagination .lw-button {
+  --btn-height: var(--control-height-sm);
+  --btn-padding: var(--space-2);
+  --btn-font-size: var(--font-size-sm);
 }
 
 .lw-pagination [data-part="steps"] {

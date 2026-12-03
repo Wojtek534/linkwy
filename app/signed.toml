@@ -526,3 +526,87 @@ sha256 = "fe76b15797b45be66c2a2f09b7cbeff7151898d1e002f40d21171c2976421767"
 date = "2026-12-01"
 by = "Claude Fable 5.2"
 why = "the library bar's stylesheet joins the components' layer, after the library's"
+
+[[signed]]
+path = "styles/tokens/primitives.css"
+sha256 = "d2bb0475b03a1e21d70b8d4d474c18e4d9e2115bd07ee5c95d6649d40b7255b8"
+date = "2026-12-02"
+by = "Claude Opus 5.5"
+why = "Monastic's primitives replace the neutrals, slates and brand steps; the object colours' steps renamed under category"
+
+[[signed]]
+path = "styles/tokens/semantic.css"
+sha256 = "41313ac0c2474100b116506b1987e01871ba863e717fb4b3a1b800abc7c81573"
+date = "2026-12-02"
+by = "Claude Opus 5.5"
+why = "the 22 tokens take Monastic's values in both scopes; 15 names added and the scrim made a token"
+
+[[signed]]
+path = "styles/tokens/scales.css"
+sha256 = "ec2fd95b6d0890e1084fa6acb3afb83c146a880a4854be21481d3635f88de83f"
+date = "2026-12-02"
+by = "Claude Opus 5.5"
+why = "Monastic's faces, weights, radii, control and row heights, icon sizes, shadows and durations"
+
+[[signed]]
+path = "styles/tokens/objects.css"
+sha256 = "86c0c00935f53cddd20efa4b2580193f839c4f264675c2812b8748e4faf59693"
+date = "2026-12-02"
+by = "Claude Opus 5.5"
+why = "the object colours read the renamed category steps; black is the text's colour; values unchanged until the board"
+
+[[signed]]
+path = "styles/tokens/theme.css"
+sha256 = "73eeb4354e13ed22aed0ad40130ec3853163f5f736c2092f597ec39061c30e36"
+date = "2026-12-02"
+by = "Claude Opus 5.5"
+why = "the utilities' names gain Monastic's new semantic tokens"
+
+[[signed]]
+path = "styles/base/fonts.css"
+sha256 = "7ce4d693d8d7f8e4e6cd3ac4d5738a7fe17a844576e61bd3ea66e4fff34c0d3f"
+date = "2026-12-02"
+by = "Claude Opus 5.5"
+why = "IBM Plex Sans and Lilex replace Inter"
+
+[[signed]]
+path = "styles/base/elements.css"
+sha256 = "f33bab7b5018a00b17451efd82dd14bf27e3e9bcc2369861b64863d504187d22"
+date = "2026-12-02"
+by = "Claude Opus 5.5"
+why = "the page title falls from weight 700 to 600, as Monastic sets every heading"
+
+[[signed]]
+path = "styles/tokens/objects.css"
+sha256 = "c97289e2b3b200fea9d8882a5aa14782c37b4935deeb74fe61bf9756cf279170"
+date = "2026-12-02"
+by = "Claude Opus 5.5"
+why = "the thirteen object colours take set A, Monastic's own steps, chosen on the boards (Monastic plan, decision 9)"
+
+[[signed]]
+path = "styles/tokens/primitives.css"
+sha256 = "bdaec6aeb4b86565101c886a4d01696ae9accf605eec49b3c5e39dd661d4d5ab"
+date = "2026-12-02"
+by = "Claude Opus 5.5"
+why = "the category steps leave: the object colours stand on Monastic's steps"
+
+[[signed]]
+path = "styles/app.css"
+sha256 = "df00f600d9d152f46f9144e061bbcaa1b14f1f8cf3344b99233354343c590b3f"
+date = "2026-12-02"
+by = "Claude Opus 5.5"
+why = "the title bar's stylesheet joins the components layer: the workbench frame (Monastic plan, decision 8)"
+
+[[signed]]
+path = "styles/tokens/scales.css"
+sha256 = "73eee338081ca27384056b77924585685d2b17a3146ea60977ef73ec59d315f2"
+date = "2026-12-02"
+by = "Claude Opus 5.5"
+why = "the icons' line width leaves with the Lucide pack (Monastic plan, step 6)"
+
+[[signed]]
+path = "layout.toml"
+sha256 = "80881cfcda5a3e378455d4d35e673e0e3d086b8d5ebc235eaf556e5ecbbff5bf"
+date = "2026-12-02"
+by = "Claude Opus 5.5"
+why = "the icon pack's origins name Material Symbols and Material Icon Theme"

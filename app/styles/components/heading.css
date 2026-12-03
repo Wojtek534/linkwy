@@ -1,6 +1,6 @@
 /*
  * styles/components/heading.css — the heading: a page's one title, with its trail, its count and its actions.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 3.3.
  * Read by: styles/app.css; cmd/styles.
  */
 
@@ -14,7 +14,7 @@
   gap: var(--space-2);
 }
 
-/* The title and the count stand at the row's start, the actions at its end; at phone width the row wraps. */
+/* The page title is 24 px at weight 600 (Monastic, Table 3.3), set by the h1 itself. The title and the count stand at the row's start, the actions at its end; at phone width the row wraps. */
 .lw-heading [data-part="row"] {
   display: flex;
   flex-wrap: wrap;
@@ -38,7 +38,9 @@
 
 .lw-heading [data-part="count"] {
   color: var(--heading-count);
+  font-family: var(--font-monospace);
   font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
 }
 
 .lw-heading [data-part="actions"] {

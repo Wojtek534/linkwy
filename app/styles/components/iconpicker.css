@@ -1,16 +1,17 @@
 /*
  * styles/components/iconpicker.css — the icon picker: an object's icon from the pack in use, in its colour, the chosen one ringed.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.4, 4.5 and 4.16.
  * Read by: styles/app.css; cmd/styles.
  */
 
 .lw-iconpicker {
-  --iconpicker-cell: 2.5rem;
+  --iconpicker-cell: 2rem;
   --iconpicker-height: 11.5rem;
   --iconpicker-line: var(--color-line);
   --iconpicker-content: var(--color-content);
   --iconpicker-muted: var(--color-content-muted);
-  --iconpicker-ring: var(--color-content);
+  --iconpicker-ring: var(--color-accent);
+  --iconpicker-field-line: var(--color-line-strong);
 
   display: flex;
   flex-direction: column;
@@ -21,8 +22,6 @@
 .lw-iconpicker [data-part="legend"] {
   margin-bottom: var(--space-1);
   color: var(--iconpicker-content);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
 }
 
 .lw-iconpicker [data-part="filter"] {
@@ -51,16 +50,20 @@
   align-items: center;
   gap: var(--space-2);
   height: var(--control-height);
-  padding: 0 var(--space-3);
-  border: 1px solid var(--iconpicker-line);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--iconpicker-field-line);
   border-radius: var(--radius-sm);
-  background-color: var(--color-surface);
+  background-color: var(--color-surface-inset);
   color: var(--iconpicker-muted);
 }
 
+.lw-iconpicker [data-part="search"]:hover {
+  border-color: var(--color-content-disabled);
+}
+
 .lw-iconpicker [data-part="search"]:focus-within {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 1px;
+  border-color: var(--color-focus);
+  box-shadow: 0 0 0 1px var(--color-focus);
 }
 
 .lw-iconpicker [data-part="search"] input {
@@ -69,6 +72,7 @@
   height: 100%;
   background: transparent;
   color: var(--iconpicker-content);
+  caret-color: var(--color-accent);
   outline: none;
 }
 
@@ -85,7 +89,8 @@
   padding: var(--space-1);
   overflow-y: auto;
   border: 1px solid var(--iconpicker-line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-inset);
 }
 
 .lw-iconpicker [data-part="option"] input,
@@ -103,7 +108,7 @@
   align-items: center;
   justify-content: center;
   height: var(--iconpicker-cell);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   color: var(--object-color, var(--color-content-secondary));
   cursor: pointer;
 }
@@ -112,10 +117,10 @@
   background-color: var(--color-surface-hover);
 }
 
-/* The chosen icon: a ring and a surface, so its colour is not its only sign. */
+/* The chosen icon: the selection's tint inside an accent edge, so its colour is not its only sign. */
 .lw-iconpicker [data-part="option"] input:checked + label {
-  background-color: var(--color-surface-active);
-  box-shadow: inset 0 0 0 2px var(--iconpicker-ring);
+  background-color: var(--color-accent-subtle);
+  box-shadow: inset 0 0 0 1px var(--iconpicker-ring);
 }
 
 .lw-iconpicker [data-part="option"] input:focus-visible + label {
@@ -139,7 +144,7 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background-color: var(--color-surface-subtle);
   color: var(--iconpicker-content);
   font-size: var(--font-size-sm);

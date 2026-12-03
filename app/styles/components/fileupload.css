@@ -1,14 +1,14 @@
 /*
  * styles/components/fileupload.css — the file upload: a field whose control opens the system's file picker.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.3 and 4.4.
  * Read by: styles/app.css; cmd/styles.
  */
 
-/* The system's own button is given the neutral button's look, and the file's name stands beside it. */
+/* The field's control (Monastic, 4.4), the system's own button inside it given the neutral button's look (4.3), and the file's name stands beside it. */
 .lw-fileupload [data-part="control"] {
   display: flex;
   align-items: center;
-  padding: 0 var(--space-3) 0 0;
+  padding: 0 var(--space-2) 0 0;
   color: var(--color-content-muted);
   font-size: var(--font-size-sm);
   cursor: pointer;
@@ -16,19 +16,23 @@
 
 .lw-fileupload [data-part="control"]::file-selector-button {
   height: 100%;
-  margin-right: var(--space-3);
-  padding: 0 var(--space-3);
+  margin-right: var(--space-2);
+  padding: 0 0.625rem;
   border: 0;
   border-right: 1px solid var(--field-line);
-  background-color: var(--color-surface-raised);
-  color: var(--color-content-secondary);
+  background-color: var(--color-surface-subtle);
+  color: var(--color-content);
   font-family: var(--font-interface);
   font-size: var(--font-size-base);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-regular);
   cursor: pointer;
-  transition: background-color var(--duration-state) ease-out;
+  transition: background-color var(--duration-state) var(--ease-out);
 }
 
 .lw-fileupload [data-part="control"]:hover::file-selector-button {
   background-color: var(--color-surface-hover);
+}
+
+.lw-fileupload [data-part="control"]:active::file-selector-button {
+  background-color: var(--color-surface-active);
 }

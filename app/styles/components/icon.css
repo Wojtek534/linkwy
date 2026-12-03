@@ -4,12 +4,12 @@
  * Read by: styles/app.css; cmd/styles.
  */
 
-/* It takes its colour from the text around it, and its size and line from two variables a theme can set. */
+/* An interface icon takes its colour from the text around it, a kind icon keeps its own (Peak Warden — Icon Standard
+   IC8); each takes its size from a variable a theme can set. */
 .lw-icon {
   flex-shrink: 0;
   width: var(--icon-size);
   height: var(--icon-size);
-  stroke-width: var(--icon-stroke);
 }
 
 .lw-icon[data-size="sm"] {
@@ -20,4 +20,11 @@
 .lw-icon[data-size="lg"] {
   width: var(--icon-size-lg);
   height: var(--icon-size-lg);
+}
+
+/* A catalog, a tag, a workspace or a workpod carries the colour its user gave it: its kind icon takes that colour
+   in place of its own, so the user's colour is what marks the object (the page profile's departure, Monastic plan
+   Table 7, row 1). A drawing's empty frame, filled with none, stays empty. */
+[data-color] .lw-icon [fill]:not([fill="none"]) {
+  fill: var(--object-color, currentColor);
 }

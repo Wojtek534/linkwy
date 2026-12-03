@@ -1,23 +1,23 @@
 /*
  * styles/components/keyvalue.css — the key and value: a list of facts or settings, each on a row, its name at the start and its value at the end.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.9 and 4.10.
  * Read by: styles/app.css; cmd/styles.
  */
 
 .lw-keyvalue {
-  --keyvalue-line: var(--color-line);
+  --keyvalue-line: var(--color-line-subtle);
   --keyvalue-key: var(--color-content);
   --keyvalue-note: var(--color-content-muted);
   --keyvalue-value: var(--color-content-secondary);
 }
 
-/* The name and its note stand in the first column, the value beside both. */
+/* Rows on hairlines inside a card, as a table's (Monastic, 4.9 and 4.10). The name and its note stand in the first column, the value beside both. */
 .lw-keyvalue [data-part="row"] {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 0 var(--space-4);
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-2) var(--space-4);
   border-bottom: 1px solid var(--keyvalue-line);
   font-size: var(--font-size-sm);
 }
@@ -29,7 +29,6 @@
 .lw-keyvalue [data-part="key"] {
   grid-column: 1;
   color: var(--keyvalue-key);
-  font-weight: var(--font-weight-semibold);
 }
 
 .lw-keyvalue [data-part="note"] {

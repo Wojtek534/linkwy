@@ -1,12 +1,12 @@
 /*
  * styles/components/clipboard.css — the clipboard: a value, shown where it should be, the button that copies it, and the word that it did.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.18.
  * Read by: styles/app.css; cmd/styles.
  */
 
 .lw-clipboard {
   --clipboard-value: var(--color-content);
-  --clipboard-surface: var(--color-surface-inset);
+  --clipboard-surface: var(--color-surface-subtle);
   --clipboard-done: var(--color-success);
 
   display: inline-flex;
@@ -16,13 +16,15 @@
 }
 
 .lw-clipboard [data-part="value"] {
+  /* Monastic's inline code: Lilex on a chip of the panel's grey (its part 4.18). */
   max-width: 100%;
-  padding: var(--space-1) var(--space-2);
+  padding: 0.0625rem 0.3125rem;
+  border: 1px solid var(--color-line-subtle);
   border-radius: var(--radius-sm);
   background-color: var(--clipboard-surface);
   color: var(--clipboard-value);
   font-family: var(--font-monospace);
-  font-size: var(--font-size-sm);
+  font-size: 0.875em;
   overflow-wrap: anywhere;
 }
 

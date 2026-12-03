@@ -1,6 +1,6 @@
 /*
  * styles/components/emptystate.css — the empty state: what a block says with nothing to show, empty or failed.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.14.
  * Read by: styles/app.css; cmd/styles.
  */
 
@@ -8,15 +8,20 @@
   --emptystate-content: var(--color-content);
   --emptystate-text: var(--color-content-muted);
   --emptystate-icon: var(--color-content-muted);
+  --emptystate-line: var(--color-line);
 
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-2);
-  padding: var(--space-8) var(--space-4);
-  text-align: center;
+  width: 100%;
+  padding: 1.25rem var(--space-4);
+  border: 1px dashed var(--emptystate-line);
+  border-radius: var(--radius-lg);
+  color: var(--emptystate-text);
 }
 
+/* What is missing, in the muted text inside a dashed edge, and the next step as a small button (Monastic, 4.14). */
 .lw-emptystate[data-variant="failed"] {
   --emptystate-icon: var(--color-danger);
 }
@@ -33,10 +38,11 @@
 
 .lw-emptystate [data-part="text"] {
   max-width: 48ch;
-  color: var(--emptystate-text);
   font-size: var(--font-size-sm);
 }
 
-.lw-emptystate [data-part="action"] {
-  padding-top: var(--space-2);
+.lw-emptystate [data-part="action"] .lw-button {
+  --btn-height: var(--control-height-sm);
+  --btn-padding: var(--space-2);
+  --btn-font-size: var(--font-size-sm);
 }

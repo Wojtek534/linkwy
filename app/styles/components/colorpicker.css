@@ -1,12 +1,12 @@
 /*
  * styles/components/colorpicker.css — the colour picker: the palette's thirteen colours as swatches, the chosen one ringed and ticked.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.7.
  * Read by: styles/app.css; cmd/styles.
  */
 
 .lw-colorpicker {
   --colorpicker-size: 1.75rem;
-  --colorpicker-ring: var(--color-content);
+  --colorpicker-ring: var(--color-accent);
 
   display: flex;
   flex-direction: column;
@@ -14,10 +14,8 @@
 }
 
 .lw-colorpicker [data-part="legend"] {
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--space-1);
   color: var(--color-content);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
 }
 
 .lw-colorpicker [data-part="swatches"] {
@@ -60,7 +58,8 @@
   visibility: hidden;
 }
 
-/* The chosen colour: a ring around it and a tick in it, so that its colour is not its only sign. */
+/* The chosen colour: a ring in the accent, the colour of what is selected, and a tick in it, so that its colour is not
+   its only sign (Monastic, section 1). */
 .lw-colorpicker input:checked + [data-part="mark"] {
   box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--colorpicker-ring);
 }

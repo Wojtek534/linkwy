@@ -1,6 +1,6 @@
 /*
  * styles/components/menu.css — the menu: a short list of places and actions, each on a row of its own.
- * Written by: hand, on the Color Standard's section 17.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.5.
  * Read by: styles/app.css; cmd/styles. The dropdown, in styles/components/dropdown.css, is the panel it hangs in.
  */
 
@@ -9,6 +9,8 @@
   --menu-icon: var(--color-content-muted);
   --menu-surface-hover: var(--color-surface-hover);
   --menu-line: var(--color-line);
+  --menu-surface-current: var(--color-surface-active);
+  --menu-check: var(--color-accent);
   --menu-radius: var(--radius-sm);
 
   display: flex;
@@ -20,8 +22,9 @@
   align-items: center;
   gap: var(--space-2);
   width: 100%;
-  height: var(--control-height);
-  padding: 0 var(--space-3);
+  height: var(--row-height);
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
   border-radius: var(--menu-radius);
   color: var(--menu-content);
   font-size: var(--font-size-base);
@@ -33,14 +36,14 @@
   color: var(--menu-icon);
 }
 
-.lw-menu [data-part="item"]:hover,
-.lw-menu [data-part="item"]:focus-visible {
+/* An item is 26 px: the hover grey under the pointer, the focus colour's edge under the keys (Monastic, 4.5). */
+.lw-menu [data-part="item"]:hover {
   background-color: var(--menu-surface-hover);
 }
 
 .lw-menu [data-part="item"]:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: -2px;
+  border-color: var(--color-focus);
+  outline: none;
 }
 
 /* An action that deletes is set apart by its colour, its icon with it. */
@@ -49,14 +52,16 @@
   color: var(--color-danger);
 }
 
-/* The choice in force carries a check at its end, so that the weight is not its only sign. */
+/* The choice in force stands on the pressed grey and carries a check in the accent at its end, so that the
+   colour is not its only sign. */
 .lw-menu [data-part="item"][aria-current="true"] {
-  font-weight: var(--font-weight-semibold);
+  background-color: var(--menu-surface-current);
 }
 
 .lw-menu [data-part="check"] {
   display: inline-flex;
   margin-left: auto;
+  color: var(--menu-check);
 }
 
 .lw-menu [data-part="separator"] {

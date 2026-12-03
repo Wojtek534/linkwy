@@ -1,4 +1,4 @@
-{{- /* layouts/app — the frame of a page of the app: the sidebar, or the admin area's, beside the page; under the page the line that links linkwy.com's pages; beside a page that lists links and notes, the detail pane's column. At phone width the sidebar is a drawer under a top bar, and the app's places stand in a bar at the screen's foot. It carries the stylesheet and every script a page of the app loads, in the order they must run. Printed with a page.Frame. */ -}}
+{{- /* layouts/app — the workbench frame of a page of the app (Monastic, section 5.4): the title bar over all; the side panel of places, the app's or the admin area's, beside the page; beside a page that lists links and notes, the detail pane's column; under all the status bar, which links linkwy.com's pages. At phone width the side panel is a drawer under the title bar, and the app's places stand in a bar at the screen's foot. It carries the stylesheet and every script a page of the app loads, in the order they must run. Printed with a page.Frame. */ -}}
 <!doctype html>
 <html lang="en" class="theme-light">
 <head>
@@ -25,30 +25,13 @@
 <body>
   <div class="lw-shell" data-shell{{ if .Frame.Sidebar.Admin }} data-variant="admin"{{ end }}>
     <a data-part="skip" href="#main">Skip to the content</a>
-    <header data-part="bar">
-      <button class="lw-button" data-variant="neutral" data-size="square" data-part="menu" type="button" data-drawer-open aria-controls="{{ .Frame.Sidebar.ID }}" aria-expanded="false" aria-label="Open the menu" title="Open the menu">
-        <span data-part="icon">{{ icon "menu" }}</span>
-      </button>
-      {{- with .Frame.Sidebar.Home }}
-      <a data-part="brand" href="{{ .Href }}" target="_blank" rel="noopener noreferrer" aria-label="Linkwy">{{ template "mark" }}</a>
-      {{- else }}
-      <span data-part="brand">{{ template "mark" }}</span>
-      {{- end }}
-    </header>
+    {{ template "titlebar" .Frame.Sidebar }}
     <div data-part="backdrop" data-drawer-close></div>
     {{ template "sidebar" .Frame.Sidebar }}
     <div data-part="column">
       <main data-part="main" id="main">
         {{ template "content" . }}
       </main>
-      <footer data-part="footer">
-        <nav data-part="links" aria-label="About Linkwy">
-          {{- range .Frame.Footer }}
-          <a href="{{ .Href }}" target="_blank" rel="noopener noreferrer">{{ .Label }}</a>
-          {{- end }}
-        </nav>
-        <p data-part="copyright">Copyright © {{ .Frame.Year }}, Linkwy</p>
-      </footer>
     </div>
     {{- if .Frame.Pane }}
     <div data-part="pane" data-pane id="{{ .Frame.Pane }}" hidden>
@@ -56,6 +39,14 @@
       <p data-part="pane-none">Select an item to see its details.</p>
     </div>
     {{- end }}
+    <footer data-part="footer">
+      <nav data-part="links" aria-label="About Linkwy">
+        {{- range .Frame.Footer }}
+        <a href="{{ .Href }}" target="_blank" rel="noopener noreferrer">{{ .Label }}</a>
+        {{- end }}
+      </nav>
+      <p data-part="copyright">Copyright © {{ .Frame.Year }}, Linkwy</p>
+    </footer>
     {{- if .Frame.Bar }}
     {{ template "bottombar" .Frame.Bar }}
     {{- end }}

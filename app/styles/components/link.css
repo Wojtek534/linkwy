@@ -1,30 +1,34 @@
 /*
  * styles/components/link.css — the link: on its own, in a sentence, the current item, or leaving Linkwy.
- * Written by: hand, on the Color Standard's section 14.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.2.
  * Read by: styles/app.css; cmd/styles.
  */
 
 .lw-link {
-  --link-content: var(--color-content-secondary);
-  --link-content-hover: var(--color-accent);
+  --link-content: var(--color-accent);
+  --link-content-hover: var(--color-accent-hover);
   --link-content-current: var(--color-content);
+  --link-rule-current: var(--color-accent);
   --link-focus: var(--color-focus);
-  --link-radius: var(--radius-md);
+  --link-radius: 2px;
 
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   border-radius: var(--link-radius);
   color: var(--link-content);
-  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
   overflow-wrap: anywhere;
   cursor: pointer;
-  transition: color var(--duration-state) ease-out;
+  transition: color var(--duration-state) var(--ease-out);
 }
 
+/* Accent text, underlined at rest, so that colour is not its only sign; the pointer thickens the line. */
 .lw-link:hover {
   color: var(--link-content-hover);
-  text-decoration: underline;
+  text-decoration-thickness: 2px;
 }
 
 .lw-link:focus-visible {
@@ -32,19 +36,18 @@
   outline-offset: 2px;
 }
 
-/* In a sentence the link is underlined at rest and keeps the sentence's weight: colour alone does not mark it. */
+/* In a sentence the link keeps the sentence's flow and weight. */
 .lw-link[data-variant="inline"] {
   display: inline;
   font-weight: inherit;
-  text-decoration: underline;
 }
 
-/* The current item of a navigation: a stronger colour and a rule beside it, so that colour is not its only sign. */
+/* The current item of a navigation drops the underline for a rule under it, in the text's colour and weight 500. */
 .lw-link[aria-current="page"] {
   color: var(--link-content-current);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.25em;
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  box-shadow: inset 0 -2px 0 var(--link-rule-current);
 }
 
 .lw-link [data-part="icon"] {

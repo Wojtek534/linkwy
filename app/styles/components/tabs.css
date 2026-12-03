@@ -1,27 +1,29 @@
 /*
  * styles/components/tabs.css — the tabs: the views of one thing in a row, the open one marked by its weight and a rule.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.11.
  * Read by: styles/app.css; cmd/styles.
  */
 
 .lw-tabs {
-  --tabs-line: var(--color-line-strong);
-  --tabs-content: var(--color-content-secondary);
+  --tabs-line: var(--color-line);
+  --tabs-bar: var(--color-surface-subtle);
+  --tabs-content: var(--color-content-muted);
   --tabs-content-current: var(--color-content);
   --tabs-count: var(--color-content-muted);
-  --tabs-marker: var(--color-accent);
+  --tabs-surface-current: var(--color-surface);
   --tabs-surface-hover: var(--color-surface-hover);
+  --tabs-height: 2rem;
 
   /* The row's line is drawn inside it, under the tabs, so the open tab's rule covers it and the row scrolls
      only sideways. */
   box-shadow: inset 0 -1px 0 var(--tabs-line);
+  background-color: var(--tabs-bar);
   overflow-x: auto;
   overflow-y: hidden;
 }
 
 .lw-tabs > ul {
   display: flex;
-  gap: var(--space-1);
   white-space: nowrap;
 }
 
@@ -29,33 +31,37 @@
 .lw-tabs [data-part="tab"] {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border-bottom: 2px solid transparent;
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  gap: 0.375rem;
+  height: var(--tabs-height);
+  padding: 0 0.875rem;
+  border-right: 1px solid var(--tabs-line);
+  border-bottom: 1px solid var(--tabs-line);
   color: var(--tabs-content);
-  font-size: var(--font-size-sm);
-  transition: background-color var(--duration-state) ease-out;
+  transition: background-color var(--duration-state) var(--ease-out);
 }
 
+/* Cells of 32 px on the panel's grey, each with a rule at its right (Monastic, 4.11). */
 .lw-tabs [data-part="tab"]:hover {
   background-color: var(--tabs-surface-hover);
+  color: var(--tabs-content-current);
 }
 
 .lw-tabs [data-part="tab"]:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: -2px;
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--color-focus);
 }
 
-/* The open view: its weight and its rule say so, beside its colour. */
+/* The open view stands on the canvas, joined to it: its rule below gives way, so it is not told by colour alone. */
 .lw-tabs [data-part="tab"][aria-current="page"] {
-  border-bottom-color: var(--tabs-marker);
+  border-bottom-color: var(--tabs-surface-current);
+  background-color: var(--tabs-surface-current);
   color: var(--tabs-content-current);
-  font-weight: var(--font-weight-semibold);
 }
 
 .lw-tabs [data-part="count"] {
   color: var(--tabs-count);
+  font-family: var(--font-monospace);
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-regular);
   font-variant-numeric: tabular-nums;
 }

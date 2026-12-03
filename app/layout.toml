@@ -212,7 +212,7 @@ note = "The Linkwy icon pack's manifest: its name, version, author and licence."
 match = "data/icons/linkwy/origins.json"
 role = "reference"
 writer = "hand"
-note = "Where each drawing of the Linkwy icon pack comes from: Lucide's icon of that name, or Linkwy itself."
+note = "Where each drawing of the Linkwy icon pack comes from: Material Symbols' or Material Icon Theme's icon of that name, or Linkwy itself."
 
 [[path]]
 match = "data"

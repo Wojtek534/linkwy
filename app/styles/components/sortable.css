@@ -1,23 +1,23 @@
 /*
  * styles/components/sortable.css — the sortable list: things in the order the user sets, each dragged by its handle or moved by its menu.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.10.
  * Read by: styles/app.css; cmd/styles.
  */
 
 .lw-sortable {
-  --sortable-line: var(--color-line);
+  --sortable-line: var(--color-line-subtle);
   --sortable-content: var(--color-content);
   --sortable-muted: var(--color-content-muted);
   --sortable-surface-drag: var(--color-surface-active);
-  --sortable-height: 3rem;
+  --sortable-height: var(--row-height-table);
 }
 
 .lw-sortable [data-part="item"] {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
   min-height: var(--sortable-height);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-2);
   border-bottom: 1px solid var(--sortable-line);
   color: var(--sortable-content);
 }
@@ -51,8 +51,10 @@
   white-space: nowrap;
 }
 
+/* Rows of 28 px on hairlines, as a table's (Monastic, 4.10); a figure in Lilex. */
 .lw-sortable [data-part="note"] {
   color: var(--sortable-muted);
+  font-family: var(--font-monospace);
   font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
 }

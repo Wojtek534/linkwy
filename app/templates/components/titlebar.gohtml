@@ -1,0 +1,20 @@
+{{- /* components/titlebar — the workbench's title bar over the sidebar and the page: the drawer's button at phone width, the mark, the admin area's badge, the search that opens the palette, and Add. Printed from webcomponents.Sidebar, whose places stand under it; static/js/drawer.js opens the drawer. */ -}}
+{{ define "titlebar" -}}
+<header class="lw-titlebar" data-part="bar">
+  <button class="lw-button" data-variant="ghost" data-size="square" data-part="menu" type="button" data-drawer-open aria-controls="{{ .ID }}" aria-expanded="false" aria-label="Open the menu" title="Open the menu">
+    <span data-part="icon">{{ icon "menu" "sm" }}</span>
+  </button>
+  {{- if .Home }}
+  <a data-part="brand" href="{{ .Home.Href }}"{{ if .Home.External }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ template "mark" }}<span data-part="label">Linkwy</span></a>
+  {{- else }}
+  <span data-part="brand">{{ template "mark" }}<span data-part="label">Linkwy</span></span>
+  {{- end }}
+  {{- if .Admin }}<span data-part="admin">{{ template "badge" (dict "Label" "Admin" "Icon" "" "Variant" "neutral") }}</span>{{ end }}
+  {{- if .Search }}
+  <button data-part="search" type="button" data-palette-open="{{ .Search }}" aria-haspopup="dialog" aria-label="Search" title="Search">
+    {{- icon "search" "sm" }}<span data-part="label">Search</span><kbd data-part="shortcut" data-shortcut>Ctrl K</kbd></button>
+  {{- end }}
+  <span data-part="space"></span>
+  {{- if .Add }}<span data-part="add">{{ template "dropdown" .Add }}</span>{{ end }}
+</header>
+{{- end }}

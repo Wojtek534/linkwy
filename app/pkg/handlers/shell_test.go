@@ -238,18 +238,18 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 			})
 		}
 		document := tests.NewRequest(t, router, catalog).Do().Document()
-		add := document.Find(`.lw-sidebar [data-part="add"] .lw-dropdown`)
+		add := document.Find(`.lw-titlebar [data-part="add"] .lw-dropdown`)
 		assert.Equal(t, "accent", add.Find("summary").AttrOr("data-variant", ""))
 		assert.Equal(t, []string{"plus", "dropdown-arrow"}, add.Find(`summary > [data-part="icon"] svg`).Map(func(_ int, icon *goquery.Selection) string {
 			return icon.AttrOr("data-icon", "")
 		}), "Add keeps its plus beside its arrow, so the folded sidebar shows the plus")
 		assert.Equal(t, things, entries(add))
 
-		// The top bar opens the sidebar as a drawer, which its own button closes; the bar at the foot leads to
+		// The title bar opens the sidebar as a drawer, which its own button closes; the bar at the foot leads to
 		// Library and the Dashboard, makes things, and opens the drawer on the two groups that stand in it.
 		opener := document.Find(`.lw-shell > header button[data-drawer-open][aria-controls="sidebar"][aria-expanded="false"]`)
 		assert.Equal(t, "Open the menu", opener.AttrOr("aria-label", ""))
-		assert.Equal(t, 1, document.Find(`.lw-shell > header a[href="https://linkwy.com/"][aria-label="Linkwy"]`).Length())
+		assert.Equal(t, 1, document.Find(`.lw-shell > header a[data-part="brand"][href="https://linkwy.com/"]`).Length())
 		assert.Equal(t, "Close the menu", document.Find(`.lw-shell > #sidebar button[data-drawer-close]`).AttrOr("aria-label", ""))
 		assert.Equal(t, 1, document.Find(`.lw-shell > [data-drawer-close]:not(button)`).Length(), "a press beside the drawer closes it")
 		bar := document.Find(`.lw-shell > nav.lw-bottombar[aria-label="Phone navigation"]`)
@@ -268,7 +268,7 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 		area := tests.NewRequest(t, router, "/admin/task").Do().Document()
 		assert.Equal(t, 1, area.Find(`.lw-shell > header button[data-drawer-open]`).Length())
 		assert.Zero(t, area.Find(".lw-bottombar").Length())
-		assert.Zero(t, area.Find(`.lw-sidebar [data-part="add"]`).Length())
+		assert.Zero(t, area.Find(`.lw-titlebar [data-part="add"]`).Length())
 	})
 
 	t.Run("a link's page shows its address", func(t *testing.T) {

@@ -1,6 +1,6 @@
 /*
  * styles/components/combobox.css — the combobox: a field whose choices drop under it and narrow as the user types.
- * Written by: hand, on the Color Standard's section 17.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.4 and 4.5.
  * Read by: styles/app.css; cmd/styles; the autocomplete, whose list is the same.
  */
 
@@ -10,8 +10,8 @@
   --list-line: var(--color-line);
   --list-content: var(--color-content);
   --list-surface-active: var(--color-surface-hover);
-  --list-radius: var(--radius-sm);
-  --list-shadow: var(--shadow-lg);
+  --list-radius: var(--radius-xl);
+  --list-shadow: var(--shadow-md);
   --list-height: 16rem;
 }
 
@@ -23,7 +23,7 @@
 /* Until the script has put the search over it, the combobox is a select, with the select's arrow. */
 .lw-combobox [data-part="control"],
 .lw-combobox [data-part="search"] {
-  padding-right: calc(var(--space-3) * 2 + var(--icon-size-sm));
+  padding-right: calc(var(--space-2) * 2 + var(--icon-size-sm));
   appearance: none;
 }
 
@@ -31,19 +31,24 @@
 .lw-combobox [data-part="search"] {
   width: 100%;
   height: var(--field-height);
-  padding-left: var(--space-3);
+  padding-left: var(--space-2);
   border: 1px solid var(--field-line);
   border-radius: var(--field-radius);
   background-color: var(--field-surface);
   color: var(--field-content);
+  caret-color: var(--field-caret);
   font-family: var(--font-interface);
   font-size: var(--font-size-base);
 }
 
+.lw-combobox [data-part="search"]:hover {
+  border-color: var(--field-line-hover);
+}
+
 .lw-combobox [data-part="search"]:focus-visible {
   border-color: var(--field-focus);
-  outline: 1px solid var(--field-focus);
-  outline-offset: 0;
+  outline: none;
+  box-shadow: 0 0 0 1px var(--field-focus);
 }
 
 .lw-combobox [data-part="search"][aria-invalid="true"] {
@@ -58,7 +63,7 @@
 .lw-combobox [data-part="icon"] {
   position: absolute;
   top: calc(var(--field-height) / 2);
-  right: var(--space-3);
+  right: var(--space-2);
   display: inline-flex;
   color: var(--color-content-muted);
   transform: translateY(-50%);
@@ -85,7 +90,7 @@
 }
 
 .lw-combobox [data-part="empty"] {
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-1) var(--space-2);
   color: var(--color-content-muted);
 }
 
@@ -93,18 +98,25 @@
 .lw-autocomplete [role="option"] {
   display: flex;
   align-items: center;
-  min-height: var(--control-height);
-  padding: 0 var(--space-3);
-  border-radius: var(--list-radius);
+  min-height: var(--row-height);
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
-/* The option under the pointer and the one the arrow keys stand on look alike: either is what Enter takes. */
+/* The option under the pointer takes the hover grey; the one the arrow keys stand on takes it with the focus
+   colour's edge, as a menu's item does (Monastic, 4.5). Either is what Enter takes. */
 .lw-combobox [role="option"]:hover,
 .lw-combobox [role="option"][aria-selected="true"],
 .lw-autocomplete [role="option"]:hover,
 .lw-autocomplete [role="option"][aria-selected="true"] {
   background-color: var(--list-surface-active);
+}
+
+.lw-combobox [role="option"][aria-selected="true"],
+.lw-autocomplete [role="option"][aria-selected="true"] {
+  border-color: var(--color-focus);
 }
 
 /* An element the script has hidden stays hidden, whatever a rule above gives its display. */

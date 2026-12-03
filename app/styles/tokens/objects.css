@@ -1,44 +1,43 @@
 /*
  * styles/tokens/objects.css — the thirteen colours a catalog, a tag, a workspace or a workpod can carry.
- * Written by: hand, from the Color Standard's categorical palette.
+ * Written by: hand, from Peak Warden — Monastic Aesthetic's steps, chosen as set A on the boards (Monastic plan, decision 9).
  * Read by: every component that shows an object's colour; a theme, which can set each; cmd/styles.
  * Edit: signed — flagship (Peak Warden — Repository Standard RP22).
  */
 
-/* An object's colour is `data-color` on the markup; whatever stands under it reads `--object-color`. Each
-   colour takes the step of its hue that stands clear of the mode's surface: the deeper on light, the lighter
-   on dark. Black is the colour of the text, so it stays visible in both. Purple keeps its deep step on dark,
-   as the current app has it: its light step is all but the light grey (Foundation plan, decision 4). */
+/* An object's colour is `data-color` on the markup; whatever stands under it reads `--object-color`. Each colour
+   takes a step of Monastic's that reads 3 to 1 or more on its canvas and its panel: the deeper on light, the lighter
+   on dark. Black is the colour of the text, so it stays visible in both. Teal is Monastic's cyan, pink its magenta. */
 :root,
 .theme-light {
-  --color-object-gray: var(--color-gray-600);
-  --color-object-lightgray: var(--color-gray-300);
-  --color-object-darkgray: var(--color-gray-900);
-  --color-object-black: var(--color-slate-900);
-  --color-object-red: var(--color-red-500);
+  --color-object-gray: var(--color-slate-475);
+  --color-object-lightgray: var(--color-neutral-450);
+  --color-object-darkgray: var(--color-slate-600);
+  --color-object-black: var(--color-content);
+  --color-object-red: var(--color-red-700);
   --color-object-green: var(--color-green-700);
-  --color-object-teal: var(--color-teal-500);
-  --color-object-blue: var(--color-blue-500);
+  --color-object-teal: var(--color-cyan-700);
+  --color-object-blue: var(--color-brand-600);
   --color-object-yellow: var(--color-yellow-700);
   --color-object-orange: var(--color-orange-700);
-  --color-object-purple: var(--color-purple-500);
-  --color-object-pink: var(--color-pink-500);
-  --color-object-brown: var(--color-brown-500);
+  --color-object-purple: var(--color-purple-800);
+  --color-object-pink: var(--color-magenta-700);
+  --color-object-brown: var(--color-brown-700);
 }
 
 .theme-dark {
-  --color-object-gray: var(--color-gray-600);
-  --color-object-lightgray: var(--color-gray-100);
-  --color-object-darkgray: var(--color-gray-300);
-  --color-object-black: var(--color-neutral-75);
+  --color-object-gray: var(--color-slate-450);
+  --color-object-lightgray: var(--color-slate-250);
+  --color-object-darkgray: var(--color-slate-350);
+  --color-object-black: var(--color-content);
   --color-object-red: var(--color-red-300);
-  --color-object-green: var(--color-green-500);
-  --color-object-teal: var(--color-teal-300);
-  --color-object-blue: var(--color-blue-300);
-  --color-object-yellow: var(--color-yellow-500);
-  --color-object-orange: var(--color-orange-500);
-  --color-object-purple: var(--color-purple-500);
-  --color-object-pink: var(--color-pink-300);
+  --color-object-green: var(--color-green-300);
+  --color-object-teal: var(--color-cyan-300);
+  --color-object-blue: var(--color-brand-400);
+  --color-object-yellow: var(--color-yellow-300);
+  --color-object-orange: var(--color-orange-300);
+  --color-object-purple: var(--color-purple-300);
+  --color-object-pink: var(--color-magenta-300);
   --color-object-brown: var(--color-brown-300);
 }
 

@@ -1,15 +1,15 @@
 /*
  * styles/components/bottombar.css — the bottom bar: a phone's places at the foot of its screen, around the round Add.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.15 and section 5.4.
  * Read by: styles/app.css; cmd/styles.
  */
 
 .lw-bottombar {
-  --bottombar-height: 5rem;
-  --bottombar-surface: var(--color-surface);
+  --bottombar-height: 3.5rem;
+  --bottombar-surface: var(--color-surface-strong);
   --bottombar-line: var(--color-line);
   --bottombar-content: var(--color-content-muted);
-  --bottombar-content-current: var(--color-content);
+  --bottombar-content-current: var(--color-accent);
 
   display: flex;
   align-items: center;
@@ -19,16 +19,16 @@
   background-color: var(--bottombar-surface);
 }
 
-/* A place is as wide as its word and no narrower than a thumb, with no padding at its sides: five places then
+/* The bar on the title bar's grey under a rule, in Monastic's manner (its section 5.4). A place is as wide as its word and no narrower than a thumb, with no padding at its sides: five places then
    fit a screen 320 px wide. */
 .lw-bottombar > [data-part="item"] {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-1);
+  gap: 0.125rem;
   min-width: 3.5rem;
   padding: var(--space-1) 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   color: var(--bottombar-content);
   font-size: var(--font-size-xs);
 }
@@ -38,15 +38,14 @@
   outline-offset: 2px;
 }
 
-/* The open place: its weight and its colour say so. */
+/* The open place: the accent, and aria-current, say so. */
 .lw-bottombar > [data-part="item"][aria-current="page"] {
   color: var(--bottombar-content-current);
-  font-weight: var(--font-weight-semibold);
 }
 
-/* Add is the bar's round accent button, the size of a thumb. */
+/* Add is the bar's accent button, square and the size of a thumb, in Monastic's small corner. */
 .lw-bottombar [data-part="add"] .lw-dropdown > summary {
-  width: 3.5rem;
-  height: 3.5rem;
-  border-radius: var(--radius-full);
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-lg);
 }

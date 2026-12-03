@@ -1,6 +1,6 @@
 /*
  * styles/components/picker.css — the picker: things to tick, a filter over them, and the action that saves them.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.4 and 4.5.
  * Read by: styles/app.css; cmd/styles.
  */
 
@@ -10,7 +10,8 @@
   --picker-content: var(--color-content);
   --picker-muted: var(--color-content-muted);
   --picker-line: var(--color-line);
-  --picker-surface: var(--color-surface);
+  --picker-field-line: var(--color-line-strong);
+  --picker-surface: var(--color-surface-inset);
 
   display: flex;
   flex-direction: column;
@@ -45,26 +46,28 @@
 
 .lw-picker [data-part="filter"] label {
   color: var(--picker-content);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
 }
 
-/* The filter is a field of the Color Standard's input, with the search icon at its start. */
+/* The filter is Monastic's input, with the search icon at its start (Monastic, 4.4). */
 .lw-picker [data-part="search"] {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   height: var(--control-height);
-  padding: 0 var(--space-3);
-  border: 1px solid var(--picker-line);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--picker-field-line);
   border-radius: var(--radius-sm);
   background-color: var(--picker-surface);
   color: var(--picker-muted);
 }
 
+.lw-picker [data-part="search"]:hover {
+  border-color: var(--color-content-disabled);
+}
+
 .lw-picker [data-part="search"]:focus-within {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 1px;
+  border-color: var(--color-focus);
+  box-shadow: 0 0 0 1px var(--color-focus);
 }
 
 .lw-picker [data-part="search"] input {
@@ -73,6 +76,7 @@
   height: 100%;
   background: transparent;
   color: var(--picker-content);
+  caret-color: var(--color-accent);
   outline: none;
 }
 

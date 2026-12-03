@@ -1,15 +1,17 @@
 /*
  * styles/components/field.css — a form's question: the label above, its help, the input, the error beside it.
- * Written by: hand, on the Color Standard's section 16.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.4 and 4.6.
  * Read by: styles/app.css; cmd/styles; the text area and the select, which stand in the same frame.
  */
 
 .lw-field {
-  --field-surface: var(--color-surface);
+  --field-surface: var(--color-surface-inset);
   --field-content: var(--color-content);
-  --field-line: var(--color-line);
+  --field-line: var(--color-line-strong);
+  --field-line-hover: var(--color-content-disabled);
   --field-line-invalid: var(--color-danger);
   --field-placeholder: var(--color-content-disabled);
+  --field-caret: var(--color-accent);
   --field-focus: var(--color-focus);
   --field-radius: var(--radius-sm);
   --field-height: var(--control-height);
@@ -29,10 +31,11 @@
   max-width: 20rem;
 }
 
+/* The label above the control, in the text's colour and weight (Monastic, Table 3.3). */
 .lw-field [data-part="label"] {
   color: var(--color-content);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-regular);
 }
 
 .lw-field [data-part="optional"] {
@@ -45,17 +48,19 @@
   font-size: var(--font-size-sm);
 }
 
+/* A field sits on the canvas grey inside a hairline that reads 3 to 1; its caret is the accent. */
 .lw-field [data-part="control"] {
   width: 100%;
   height: var(--field-height);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-2);
   border: 1px solid var(--field-line);
   border-radius: var(--field-radius);
   background-color: var(--field-surface);
   color: var(--field-content);
+  caret-color: var(--field-caret);
   font-family: var(--font-interface);
   font-size: var(--font-size-base);
-  transition: border-color var(--duration-state) ease-out;
+  transition: border-color var(--duration-state) var(--ease-out);
 }
 
 .lw-field [data-part="control"]::placeholder {
@@ -63,14 +68,14 @@
 }
 
 .lw-field [data-part="control"]:hover {
-  border-color: var(--color-line-strong);
+  border-color: var(--field-line-hover);
 }
 
-/* Focus: the border and a ring one pixel wide both take the focus colour. */
+/* Focus: the border and a ring one pixel outside it both take the focus colour. */
 .lw-field [data-part="control"]:focus-visible {
   border-color: var(--field-focus);
-  outline: 1px solid var(--field-focus);
-  outline-offset: 0;
+  outline: none;
+  box-shadow: 0 0 0 1px var(--field-focus);
 }
 
 .lw-field [data-part="control"]:disabled {
@@ -87,7 +92,7 @@
 .lw-checkbox [data-part="error"] {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: 0.375rem;
   color: var(--color-danger);
   font-size: var(--font-size-sm);
 }

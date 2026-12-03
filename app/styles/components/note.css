@@ -1,6 +1,6 @@
 /*
  * styles/components/note.css — the note: its head, its chips, and the reading view with On this page, or the editor.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 3.3, 4.8, 4.16 and 4.17.
  * Read by: styles/app.css; cmd/styles.
  */
 
@@ -32,7 +32,8 @@
   flex: 1;
   min-width: 0;
   color: var(--note-content);
-  font-size: var(--font-size-3xl);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-heading);
   overflow-wrap: anywhere;
 }
@@ -42,16 +43,22 @@
   gap: var(--space-2);
 }
 
+/* A key hint: the monospace face at 12 px inside a hairline (Monastic, 4.17). */
 .lw-note kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
   margin-left: var(--space-1);
-  padding: 0 var(--space-1);
-  border: 1px solid currentColor;
+  padding: 0 0.25rem;
+  border: 1px solid var(--note-line);
   border-radius: var(--radius-sm);
-  color: inherit;
-  font-family: inherit;
+  color: var(--note-muted);
+  font-family: var(--font-monospace);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-regular);
-  opacity: 0.75;
+  line-height: 1;
 }
 
 .lw-note [data-part="meta"] {
@@ -69,10 +76,10 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  height: 1.5rem;
-  padding: 0 var(--space-2);
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-full);
+  height: 1.25rem;
+  padding: 0 0.375rem;
+  border: 1px solid var(--note-line);
+  border-radius: var(--radius-sm);
   color: var(--color-content-secondary);
   font-size: var(--font-size-xs);
 }
@@ -83,8 +90,8 @@
 }
 
 .lw-note [data-part="chip"]:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 1px var(--color-focus);
 }
 
 .lw-note [data-part="chip"] [data-part="mark"] {
@@ -117,8 +124,7 @@
 .lw-note [data-part="toc"] summary {
   margin-bottom: var(--space-2);
   color: var(--note-muted);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-sm);
   list-style: none;
   cursor: pointer;
 }
@@ -135,9 +141,10 @@
   border-left: 1px solid var(--note-line);
 }
 
+/* On this page: Monastic's tree, its guide a hairline (its part 4.16). */
 .lw-note [data-part="toc"] a {
   border-radius: var(--radius-sm);
-  color: var(--color-content-secondary);
+  color: var(--color-content-muted);
 }
 
 .lw-note [data-part="toc"] a:hover {
@@ -146,8 +153,8 @@
 }
 
 .lw-note [data-part="toc"] a:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 1px var(--color-focus);
 }
 
 /* Editing: the title is a field, the save's state stands beside it, the editor takes the text's place. */
@@ -161,11 +168,12 @@
   width: 100%;
   padding: var(--space-1) 0;
   border-bottom: 1px dashed var(--color-line-strong);
+  caret-color: var(--color-accent);
   background: transparent;
   color: var(--note-content);
   font-family: var(--font-interface);
-  font-size: var(--font-size-3xl);
-  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
 }
 
 .lw-note [data-part="title-field"] input:focus-visible {
@@ -211,8 +219,9 @@
     position: static;
     margin-bottom: var(--space-6);
     padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--note-line);
-    border-radius: var(--radius-md);
+    border: 1px solid var(--color-line-subtle);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface-subtle);
   }
 
   .lw-note [data-part="toc"] summary {
@@ -227,7 +236,7 @@
 @media (width < 48rem) {
   .lw-note [data-part="title"],
   .lw-note [data-part="title-field"] input {
-    font-size: var(--font-size-2xl);
+    font-size: var(--font-size-xl);
   }
 
   .lw-note kbd {

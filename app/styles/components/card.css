@@ -1,12 +1,12 @@
 /*
  * styles/components/card.css — the card: a group of settings or facts on the raised surface, under its title and a sentence.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.9.
  * Read by: styles/app.css; cmd/styles.
  */
 
 .lw-card {
-  --card-surface: var(--color-surface);
-  --card-line: var(--color-line);
+  --card-surface: var(--color-surface-subtle);
+  --card-line: var(--color-line-subtle);
   --card-radius: var(--radius-lg);
   --card-content: var(--color-content);
   --card-muted: var(--color-content-muted);
@@ -22,9 +22,11 @@
   border-bottom: 1px solid var(--card-line);
 }
 
+/* The panel's grey inside a hairline, flat, with a 6 px corner (Monastic, 4.9). */
 .lw-card [data-part="title"] {
   color: var(--card-content);
   font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
 }
 
 .lw-card > [data-part="head"] > [data-part="text"] {

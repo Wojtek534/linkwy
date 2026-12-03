@@ -21,248 +21,303 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 | Variable | Value |
 |---|---|
 | `--color-neutral-0` | `#ffffff` |
-| `--color-neutral-50` | `#fefefe` |
-| `--color-neutral-75` | `#fdfdfe` |
-| `--color-neutral-100` | `#fcfcfe` |
-| `--color-neutral-150` | `#fafafd` |
-| `--color-neutral-175` | `#f4f5fa` |
-| `--color-neutral-200` | `#edeef7` |
-| `--color-neutral-250` | `#e7e8f4` |
-| `--color-neutral-300` | `#e0e1f1` |
-| `--color-neutral-350` | `#cccde0` |
-| `--color-neutral-700` | `#212847` |
-| `--color-neutral-750` | `#1b2533` |
-| `--color-neutral-800` | `#131b29` |
-| `--color-neutral-850` | `#111927` |
-| `--color-neutral-870` | `#0b111f` |
-| `--color-neutral-900` | `#060c17` |
-| `--color-neutral-925` | `#040813` |
-| `--color-neutral-950` | `#030712` |
-| `--color-slate-200` | `#e2e8f0` |
-| `--color-slate-300` | `#cbd5e1` |
-| `--color-slate-400` | `#94a3b8` |
-| `--color-slate-500` | `#64748b` |
-| `--color-slate-600` | `#475569` |
-| `--color-slate-800` | `#1f2937` |
-| `--color-slate-900` | `#111827` |
-| `--color-brand-400` | `#1a8da8` |
-| `--color-brand-500` | `#147187` |
-| `--color-brand-600` | `#0e5a6a` |
-| `--color-gray-100` | `#e5e5e5` |
-| `--color-gray-300` | `#c5c5c5` |
-| `--color-gray-600` | `#959595` |
-| `--color-gray-900` | `#4b4b4b` |
-| `--color-red-300` | `#ff6b6b` |
-| `--color-red-500` | `#c41e3a` |
-| `--color-red-700` | `#8b0000` |
-| `--color-green-300` | `#90ee90` |
-| `--color-green-500` | `#50c878` |
-| `--color-green-700` | `#006400` |
-| `--color-blue-300` | `#4d73b6` |
-| `--color-blue-500` | `#1c50b7` |
-| `--color-blue-700` | `#14387f` |
-| `--color-yellow-300` | `#fabc0c` |
-| `--color-yellow-500` | `#e49b0f` |
-| `--color-yellow-700` | `#b8860b` |
-| `--color-purple-300` | `#e6e6fa` |
-| `--color-purple-500` | `#702963` |
-| `--color-purple-700` | `#4b0082` |
-| `--color-orange-300` | `#ffb347` |
-| `--color-orange-500` | `#ffa500` |
-| `--color-orange-700` | `#cc7722` |
-| `--color-teal-300` | `#4da6a6` |
-| `--color-teal-500` | `#006666` |
-| `--color-teal-700` | `#003d3d` |
-| `--color-brown-300` | `#c4a484` |
-| `--color-brown-500` | `#964b00` |
-| `--color-brown-700` | `#654321` |
-| `--color-pink-300` | `#f9a8d4` |
-| `--color-pink-500` | `#ec4899` |
-| `--color-pink-700` | `#be185d` |
+| `--color-neutral-50` | `#fafafa` |
+| `--color-neutral-100` | `#ebebec` |
+| `--color-neutral-150` | `#dfdfe0` |
+| `--color-neutral-200` | `#dcdcdd` |
+| `--color-neutral-250` | `#cacaca` |
+| `--color-neutral-300` | `#c9c9ca` |
+| `--color-neutral-350` | `#c0c1c3` |
+| `--color-neutral-450` | `#878789` |
+| `--color-neutral-500` | `#757d90` |
+| `--color-neutral-600` | `#585c63` |
+| `--color-neutral-650` | `#464b57` |
+| `--color-neutral-700` | `#454a56` |
+| `--color-neutral-750` | `#3b414d` |
+| `--color-neutral-800` | `#363c46` |
+| `--color-neutral-850` | `#2f343e` |
+| `--color-neutral-900` | `#282c33` |
+| `--color-slate-200` | `#dce0e5` |
+| `--color-slate-250` | `#c8ccd4` |
+| `--color-slate-350` | `#a9afbc` |
+| `--color-slate-400` | `#989ba7` |
+| `--color-slate-450` | `#8d939f` |
+| `--color-slate-475` | `#727378` |
+| `--color-slate-500` | `#696a70` |
+| `--color-slate-600` | `#58585a` |
+| `--color-slate-900` | `#242529` |
+| `--color-brand-100` | `#cdd5f3` |
+| `--color-brand-300` | `#85c1ff` |
+| `--color-brand-400` | `#74ade8` |
+| `--color-brand-600` | `#3e5fdd` |
+| `--color-brand-700` | `#2447ce` |
+| `--color-brand-900` | `#3a4b5e` |
+| `--color-green-100` | `#dfeadb` |
+| `--color-green-300` | `#a1c181` |
+| `--color-green-400` | `#8ab262` |
+| `--color-green-700` | `#49713f` |
+| `--color-green-900` | `#343b3b` |
+| `--color-yellow-100` | `#faf2e6` |
+| `--color-yellow-300` | `#dec184` |
+| `--color-yellow-700` | `#7e6813` |
+| `--color-yellow-900` | `#3a3b3b` |
+| `--color-red-100` | `#fbdfd9` |
+| `--color-red-200` | `#db9498` |
+| `--color-red-300` | `#d7878b` |
+| `--color-red-600` | `#d46454` |
+| `--color-red-700` | `#b53e2e` |
+| `--color-red-900` | `#39333a` |
+| `--color-indigo-100` | `#e2e2fa` |
+| `--color-indigo-300` | `#8c9db3` |
+| `--color-indigo-400` | `#7287a2` |
+| `--color-indigo-600` | `#6f71a5` |
+| `--color-indigo-700` | `#5f6198` |
+| `--color-indigo-900` | `#2d333c` |
+| `--color-purple-300` | `#b67cd1` |
+| `--color-purple-400` | `#a861c7` |
+| `--color-purple-700` | `#a449ab` |
+| `--color-purple-800` | `#883d8f` |
+| `--color-orange-200` | `#c8a47f` |
+| `--color-orange-300` | `#bf956a` |
+| `--color-orange-600` | `#b07027` |
+| `--color-orange-700` | `#a06622` |
+| `--color-teal-300` | `#6eb4bf` |
+| `--color-teal-700` | `#3479ab` |
+| `--color-cyan-300` | `#5ab8c3` |
+| `--color-cyan-700` | `#0993af` |
+| `--color-brown-300` | `#c56259` |
+| `--color-brown-700` | `#7b221e` |
+| `--color-magenta-300` | `#e2bbf2` |
+| `--color-magenta-700` | `#c41cc4` |
 
 ## Variables of `styles/tokens/semantic.css`
 
 | Variable | Linkwy Light | Linkwy Dark |
 |---|---|---|
-| `--color-surface` | `var(--color-neutral-50)` — `#fefefe` | `var(--color-neutral-950)` — `#030712` |
-| `--color-surface-subtle` | `var(--color-neutral-100)` — `#fcfcfe` | `var(--color-neutral-925)` — `#040813` |
-| `--color-surface-raised` | `var(--color-neutral-150)` — `#fafafd` | `var(--color-neutral-900)` — `#060c17` |
-| `--color-surface-inset` | `var(--color-neutral-75)` — `#fdfdfe` | `var(--color-neutral-850)` — `#111927` |
-| `--color-surface-hover` | `var(--color-neutral-200)` — `#edeef7` | `var(--color-neutral-870)` — `#0b111f` |
-| `--color-surface-active` | `var(--color-neutral-250)` — `#e7e8f4` | `var(--color-neutral-850)` — `#111927` |
-| `--color-content` | `var(--color-slate-900)` — `#111827` | `var(--color-neutral-75)` — `#fdfdfe` |
-| `--color-content-secondary` | `var(--color-slate-800)` — `#1f2937` | `var(--color-slate-200)` — `#e2e8f0` |
-| `--color-content-muted` | `var(--color-slate-600)` — `#475569` | `var(--color-slate-300)` — `#cbd5e1` |
-| `--color-content-disabled` | `var(--color-slate-500)` — `#64748b` | `var(--color-slate-400)` — `#94a3b8` |
-| `--color-on-accent` | `var(--color-neutral-0)` — `#ffffff` | `var(--color-neutral-75)` — `#fdfdfe` |
-| `--color-line` | `var(--color-neutral-250)` — `#e7e8f4` | `var(--color-neutral-800)` — `#131b29` |
-| `--color-line-strong` | `var(--color-neutral-300)` — `#e0e1f1` | `var(--color-neutral-750)` — `#1b2533` |
-| `--color-accent` | `var(--color-brand-500)` — `#147187` | `var(--color-brand-500)` — `#147187` |
-| `--color-accent-hover` | `var(--color-brand-600)` — `#0e5a6a` | `var(--color-brand-400)` — `#1a8da8` |
-| `--color-success` | `var(--color-green-700)` — `#006400` | `var(--color-green-500)` — `#50c878` |
-| `--color-warning` | `var(--color-yellow-700)` — `#b8860b` | `var(--color-yellow-500)` — `#e49b0f` |
-| `--color-danger` | `var(--color-red-500)` — `#c41e3a` | `var(--color-red-300)` — `#ff6b6b` |
-| `--color-info` | `var(--color-blue-700)` — `#14387f` | `var(--color-blue-300)` — `#4d73b6` |
-| `--color-focus` | `var(--color-gray-900)` — `#4b4b4b` | `var(--color-gray-300)` — `#c5c5c5` |
-| `--color-scroll-track` | `var(--color-neutral-175)` — `#f4f5fa` | `var(--color-neutral-900)` — `#060c17` |
-| `--color-scroll-thumb` | `var(--color-neutral-350)` — `#cccde0` | `var(--color-neutral-700)` — `#212847` |
+| `--color-surface` | `var(--color-neutral-50)` — `#fafafa` | `var(--color-neutral-900)` — `#282c33` |
+| `--color-surface-subtle` | `var(--color-neutral-100)` — `#ebebec` | `var(--color-neutral-850)` — `#2f343e` |
+| `--color-surface-raised` | `var(--color-neutral-100)` — `#ebebec` | `var(--color-neutral-850)` — `#2f343e` |
+| `--color-surface-inset` | `var(--color-neutral-50)` — `#fafafa` | `var(--color-neutral-900)` — `#282c33` |
+| `--color-surface-strong` | `var(--color-neutral-200)` — `#dcdcdd` | `var(--color-neutral-750)` — `#3b414d` |
+| `--color-surface-hover` | `var(--color-neutral-150)` — `#dfdfe0` | `var(--color-neutral-800)` — `#363c46` |
+| `--color-surface-active` | `var(--color-neutral-250)` — `#cacaca` | `var(--color-neutral-700)` — `#454a56` |
+| `--color-content` | `var(--color-slate-900)` — `#242529` | `var(--color-slate-200)` — `#dce0e5` |
+| `--color-content-secondary` | `var(--color-slate-900)` — `#242529` | `var(--color-slate-250)` — `#c8ccd4` |
+| `--color-content-muted` | `var(--color-slate-600)` — `#58585a` | `var(--color-slate-350)` — `#a9afbc` |
+| `--color-content-disabled` | `var(--color-slate-500)` — `#696a70` | `var(--color-slate-400)` — `#989ba7` |
+| `--color-on-accent` | `var(--color-neutral-0)` — `#ffffff` | `var(--color-neutral-900)` — `#282c33` |
+| `--color-line-subtle` | `var(--color-neutral-150)` — `#dfdfe0` | `var(--color-neutral-800)` — `#363c46` |
+| `--color-line` | `var(--color-neutral-300)` — `#c9c9ca` | `var(--color-neutral-650)` — `#464b57` |
+| `--color-line-strong` | `var(--color-neutral-450)` — `#878789` | `var(--color-neutral-500)` — `#757d90` |
+| `--color-accent` | `var(--color-brand-600)` — `#3e5fdd` | `var(--color-brand-400)` — `#74ade8` |
+| `--color-accent-hover` | `var(--color-brand-700)` — `#2447ce` | `var(--color-brand-300)` — `#85c1ff` |
+| `--color-accent-subtle` | `var(--color-brand-100)` — `#cdd5f3` | `var(--color-brand-900)` — `#3a4b5e` |
+| `--color-success` | `var(--color-green-700)` — `#49713f` | `var(--color-green-300)` — `#a1c181` |
+| `--color-warning` | `var(--color-yellow-700)` — `#7e6813` | `var(--color-yellow-300)` — `#dec184` |
+| `--color-danger` | `var(--color-red-700)` — `#b53e2e` | `var(--color-red-300)` — `#d7878b` |
+| `--color-info` | `var(--color-indigo-700)` — `#5f6198` | `var(--color-indigo-300)` — `#8c9db3` |
+| `--color-success-subtle` | `var(--color-green-100)` — `#dfeadb` | `var(--color-green-900)` — `#343b3b` |
+| `--color-warning-subtle` | `var(--color-yellow-100)` — `#faf2e6` | `var(--color-yellow-900)` — `#3a3b3b` |
+| `--color-danger-subtle` | `var(--color-red-100)` — `#fbdfd9` | `var(--color-red-900)` — `#39333a` |
+| `--color-info-subtle` | `var(--color-indigo-100)` — `#e2e2fa` | `var(--color-indigo-900)` — `#2d333c` |
+| `--color-focus` | `var(--color-brand-600)` — `#3e5fdd` | `var(--color-brand-400)` — `#74ade8` |
+| `--color-scroll-track` | `var(--color-neutral-50)` — `#fafafa` | `var(--color-neutral-900)` — `#282c33` |
+| `--color-scroll-thumb` | `var(--color-neutral-350)` — `#c0c1c3` | `var(--color-neutral-600)` — `#585c63` |
+| `--color-code-keyword` | `var(--color-purple-700)` — `#a449ab` | `var(--color-purple-300)` — `#b67cd1` |
+| `--color-code-string` | `var(--color-green-700)` — `#49713f` | `var(--color-green-300)` — `#a1c181` |
+| `--color-code-function` | `var(--color-brand-600)` — `#3e5fdd` | `var(--color-brand-400)` — `#74ade8` |
+| `--color-code-number` | `var(--color-orange-700)` — `#a06622` | `var(--color-orange-300)` — `#bf956a` |
+| `--color-code-type` | `var(--color-teal-700)` — `#3479ab` | `var(--color-teal-300)` — `#6eb4bf` |
+| `--color-code-property` | `var(--color-red-700)` — `#b53e2e` | `var(--color-red-300)` — `#d7878b` |
+| `--color-code-constant` | `var(--color-yellow-700)` — `#7e6813` | `var(--color-yellow-300)` — `#dec184` |
+| `--color-code-comment` | `var(--color-slate-475)` — `#727378` | `var(--color-slate-450)` — `#8d939f` |
+| `--color-scrim` | `rgb(0 0 0 / 0.4)` | `rgb(0 0 0 / 0.6)` |
 
 ## Variables of `styles/tokens/scales.css`
 
-| Variable | Value |
-|---|---|
-| `--font-interface` | `"Inter", -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif` |
-| `--font-text` | `var(--font-interface)` — `"Inter", -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif` |
-| `--font-monospace` | `ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace` |
-| `--font-size-xs` | `0.75rem` |
-| `--font-size-sm` | `0.875rem` |
-| `--font-size-base` | `1rem` |
-| `--font-size-lg` | `1.125rem` |
-| `--font-size-xl` | `1.25rem` |
-| `--font-size-2xl` | `1.5rem` |
-| `--font-size-3xl` | `1.875rem` |
-| `--font-size-4xl` | `2.25rem` |
-| `--font-size-5xl` | `3rem` |
-| `--font-size-h1` | `var(--font-size-2xl)` — `1.5rem` |
-| `--font-size-h2` | `var(--font-size-xl)` — `1.25rem` |
-| `--font-size-h3` | `var(--font-size-lg)` — `1.125rem` |
-| `--font-size-h4` | `var(--font-size-base)` — `1rem` |
-| `--font-weight-regular` | `400` |
-| `--font-weight-medium` | `500` |
-| `--font-weight-semibold` | `600` |
-| `--font-weight-bold` | `700` |
-| `--line-height-text` | `1.5` |
-| `--line-height-heading` | `1.25` |
-| `--line-height-control` | `1` |
-| `--space-1` | `0.25rem` |
-| `--space-2` | `0.5rem` |
-| `--space-3` | `0.75rem` |
-| `--space-4` | `1rem` |
-| `--space-6` | `1.5rem` |
-| `--space-8` | `2rem` |
-| `--space-12` | `3rem` |
-| `--space-16` | `4rem` |
-| `--radius-sm` | `0.25rem` |
-| `--radius-md` | `0.4rem` |
-| `--radius-lg` | `0.6rem` |
-| `--radius-full` | `9999px` |
-| `--shadow-sm` | `0 1px 2px 0 rgb(0 0 0 / 0.05)` |
-| `--shadow-md` | `0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)` |
-| `--shadow-lg` | `0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)` |
-| `--control-height` | `2.25rem` |
-| `--icon-size-sm` | `1rem` |
-| `--icon-size` | `1.25rem` |
-| `--icon-size-lg` | `1.5rem` |
-| `--icon-stroke` | `2` |
-| `--duration-state` | `150ms` |
-| `--duration-enter` | `300ms` |
+| Variable | Linkwy Light | Linkwy Dark |
+|---|---|---|
+| `--font-interface` | `"IBM Plex Sans", -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", sans-serif` | `"IBM Plex Sans", -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", sans-serif` |
+| `--font-text` | `var(--font-interface)` — `"IBM Plex Sans", -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", sans-serif` | `var(--font-interface)` — `"IBM Plex Sans", -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", sans-serif` |
+| `--font-monospace` | `"Lilex", ui-monospace, SFMono-Regular, Menlo, monospace` | `"Lilex", ui-monospace, SFMono-Regular, Menlo, monospace` |
+| `--font-size-xs` | `0.75rem` | `0.75rem` |
+| `--font-size-sm` | `0.875rem` | `0.875rem` |
+| `--font-size-base` | `1rem` | `1rem` |
+| `--font-size-lg` | `1.125rem` | `1.125rem` |
+| `--font-size-xl` | `1.25rem` | `1.25rem` |
+| `--font-size-2xl` | `1.5rem` | `1.5rem` |
+| `--font-size-3xl` | `1.875rem` | `1.875rem` |
+| `--font-size-4xl` | `2.25rem` | `2.25rem` |
+| `--font-size-5xl` | `3rem` | `3rem` |
+| `--font-size-h1` | `var(--font-size-2xl)` — `1.5rem` | `var(--font-size-2xl)` — `1.5rem` |
+| `--font-size-h2` | `var(--font-size-xl)` — `1.25rem` | `var(--font-size-xl)` — `1.25rem` |
+| `--font-size-h3` | `var(--font-size-lg)` — `1.125rem` | `var(--font-size-lg)` — `1.125rem` |
+| `--font-size-h4` | `var(--font-size-base)` — `1rem` | `var(--font-size-base)` — `1rem` |
+| `--font-weight-regular` | `400` | `400` |
+| `--font-weight-medium` | `500` | `500` |
+| `--font-weight-semibold` | `600` | `600` |
+| `--line-height-text` | `1.5` | `1.5` |
+| `--line-height-heading` | `1.25` | `1.25` |
+| `--line-height-control` | `1` | `1` |
+| `--line-height-code` | `1.6` | `1.6` |
+| `--space-1` | `0.25rem` | `0.25rem` |
+| `--space-2` | `0.5rem` | `0.5rem` |
+| `--space-3` | `0.75rem` | `0.75rem` |
+| `--space-4` | `1rem` | `1rem` |
+| `--space-6` | `1.5rem` | `1.5rem` |
+| `--space-8` | `2rem` | `2rem` |
+| `--space-12` | `3rem` | `3rem` |
+| `--space-16` | `4rem` | `4rem` |
+| `--radius-xs` | `3px` | `3px` |
+| `--radius-sm` | `4px` | `4px` |
+| `--radius-md` | `var(--radius-sm)` — `4px` | `var(--radius-sm)` — `4px` |
+| `--radius-lg` | `6px` | `6px` |
+| `--radius-xl` | `8px` | `8px` |
+| `--radius-full` | `9999px` | `9999px` |
+| `--shadow-sm` | `0 1px 2px rgb(0 0 0 / 0.08)` | `0 1px 2px rgb(0 0 0 / 0.3)` |
+| `--shadow-md` | `0 4px 12px rgb(0 0 0 / 0.1), 0 1px 3px rgb(0 0 0 / 0.08)` | `0 4px 12px rgb(0 0 0 / 0.35), 0 1px 3px rgb(0 0 0 / 0.3)` |
+| `--shadow-lg` | `0 12px 32px rgb(0 0 0 / 0.14), 0 2px 6px rgb(0 0 0 / 0.08)` | `0 12px 32px rgb(0 0 0 / 0.45), 0 2px 6px rgb(0 0 0 / 0.3)` |
+| `--control-height` | `1.75rem` | `1.75rem` |
+| `--control-height-sm` | `1.5rem` | `1.5rem` |
+| `--control-height-lg` | `2.25rem` | `2.25rem` |
+| `--row-height` | `1.625rem` | `1.625rem` |
+| `--row-height-table` | `1.75rem` | `1.75rem` |
+| `--icon-size-xs` | `0.75rem` | `0.75rem` |
+| `--icon-size-sm` | `0.875rem` | `0.875rem` |
+| `--icon-size` | `1rem` | `1rem` |
+| `--icon-size-lg` | `var(--icon-size)` — `1rem` | `var(--icon-size)` — `1rem` |
+| `--duration-state` | `100ms` | `100ms` |
+| `--duration-enter` | `150ms` | `150ms` |
+| `--ease-out` | `cubic-bezier(0, 0, 0.2, 1)` | `cubic-bezier(0, 0, 0.2, 1)` |
+| `--ease-in` | `cubic-bezier(0.4, 0, 1, 1)` | `cubic-bezier(0.4, 0, 1, 1)` |
 
 ## Variables of `styles/tokens/objects.css`
 
 | Variable | Linkwy Light | Linkwy Dark |
 |---|---|---|
-| `--color-object-gray` | `var(--color-gray-600)` — `#959595` | `var(--color-gray-600)` — `#959595` |
-| `--color-object-lightgray` | `var(--color-gray-300)` — `#c5c5c5` | `var(--color-gray-100)` — `#e5e5e5` |
-| `--color-object-darkgray` | `var(--color-gray-900)` — `#4b4b4b` | `var(--color-gray-300)` — `#c5c5c5` |
-| `--color-object-black` | `var(--color-slate-900)` — `#111827` | `var(--color-neutral-75)` — `#fdfdfe` |
-| `--color-object-red` | `var(--color-red-500)` — `#c41e3a` | `var(--color-red-300)` — `#ff6b6b` |
-| `--color-object-green` | `var(--color-green-700)` — `#006400` | `var(--color-green-500)` — `#50c878` |
-| `--color-object-teal` | `var(--color-teal-500)` — `#006666` | `var(--color-teal-300)` — `#4da6a6` |
-| `--color-object-blue` | `var(--color-blue-500)` — `#1c50b7` | `var(--color-blue-300)` — `#4d73b6` |
-| `--color-object-yellow` | `var(--color-yellow-700)` — `#b8860b` | `var(--color-yellow-500)` — `#e49b0f` |
-| `--color-object-orange` | `var(--color-orange-700)` — `#cc7722` | `var(--color-orange-500)` — `#ffa500` |
-| `--color-object-purple` | `var(--color-purple-500)` — `#702963` | `var(--color-purple-500)` — `#702963` |
-| `--color-object-pink` | `var(--color-pink-500)` — `#ec4899` | `var(--color-pink-300)` — `#f9a8d4` |
-| `--color-object-brown` | `var(--color-brown-500)` — `#964b00` | `var(--color-brown-300)` — `#c4a484` |
-| `--object-color` | `var(--color-object-gray)` — `#959595` | `var(--color-object-gray)` — `#959595` |
-| `--object-color` | `var(--color-object-lightgray)` — `#c5c5c5` | `var(--color-object-lightgray)` — `#c5c5c5` |
-| `--object-color` | `var(--color-object-darkgray)` — `#4b4b4b` | `var(--color-object-darkgray)` — `#4b4b4b` |
-| `--object-color` | `var(--color-object-black)` — `#111827` | `var(--color-object-black)` — `#111827` |
-| `--object-color` | `var(--color-object-red)` — `#c41e3a` | `var(--color-object-red)` — `#c41e3a` |
-| `--object-color` | `var(--color-object-green)` — `#006400` | `var(--color-object-green)` — `#006400` |
-| `--object-color` | `var(--color-object-teal)` — `#006666` | `var(--color-object-teal)` — `#006666` |
-| `--object-color` | `var(--color-object-blue)` — `#1c50b7` | `var(--color-object-blue)` — `#1c50b7` |
-| `--object-color` | `var(--color-object-yellow)` — `#b8860b` | `var(--color-object-yellow)` — `#b8860b` |
-| `--object-color` | `var(--color-object-orange)` — `#cc7722` | `var(--color-object-orange)` — `#cc7722` |
-| `--object-color` | `var(--color-object-purple)` — `#702963` | `var(--color-object-purple)` — `#702963` |
-| `--object-color` | `var(--color-object-pink)` — `#ec4899` | `var(--color-object-pink)` — `#ec4899` |
-| `--object-color` | `var(--color-object-brown)` — `#964b00` | `var(--color-object-brown)` — `#964b00` |
+| `--color-object-gray` | `var(--color-slate-475)` — `#727378` | `var(--color-slate-450)` — `#8d939f` |
+| `--color-object-lightgray` | `var(--color-neutral-450)` — `#878789` | `var(--color-slate-250)` — `#c8ccd4` |
+| `--color-object-darkgray` | `var(--color-slate-600)` — `#58585a` | `var(--color-slate-350)` — `#a9afbc` |
+| `--color-object-black` | `var(--color-content)` — `#242529` | `var(--color-content)` — `#242529` |
+| `--color-object-red` | `var(--color-red-700)` — `#b53e2e` | `var(--color-red-300)` — `#d7878b` |
+| `--color-object-green` | `var(--color-green-700)` — `#49713f` | `var(--color-green-300)` — `#a1c181` |
+| `--color-object-teal` | `var(--color-cyan-700)` — `#0993af` | `var(--color-cyan-300)` — `#5ab8c3` |
+| `--color-object-blue` | `var(--color-brand-600)` — `#3e5fdd` | `var(--color-brand-400)` — `#74ade8` |
+| `--color-object-yellow` | `var(--color-yellow-700)` — `#7e6813` | `var(--color-yellow-300)` — `#dec184` |
+| `--color-object-orange` | `var(--color-orange-700)` — `#a06622` | `var(--color-orange-300)` — `#bf956a` |
+| `--color-object-purple` | `var(--color-purple-800)` — `#883d8f` | `var(--color-purple-300)` — `#b67cd1` |
+| `--color-object-pink` | `var(--color-magenta-700)` — `#c41cc4` | `var(--color-magenta-300)` — `#e2bbf2` |
+| `--color-object-brown` | `var(--color-brown-700)` — `#7b221e` | `var(--color-brown-300)` — `#c56259` |
+| `--object-color` | `var(--color-object-gray)` — `#727378` | `var(--color-object-gray)` — `#727378` |
+| `--object-color` | `var(--color-object-lightgray)` — `#878789` | `var(--color-object-lightgray)` — `#878789` |
+| `--object-color` | `var(--color-object-darkgray)` — `#58585a` | `var(--color-object-darkgray)` — `#58585a` |
+| `--object-color` | `var(--color-object-black)` — `#242529` | `var(--color-object-black)` — `#242529` |
+| `--object-color` | `var(--color-object-red)` — `#b53e2e` | `var(--color-object-red)` — `#b53e2e` |
+| `--object-color` | `var(--color-object-green)` — `#49713f` | `var(--color-object-green)` — `#49713f` |
+| `--object-color` | `var(--color-object-teal)` — `#0993af` | `var(--color-object-teal)` — `#0993af` |
+| `--object-color` | `var(--color-object-blue)` — `#3e5fdd` | `var(--color-object-blue)` — `#3e5fdd` |
+| `--object-color` | `var(--color-object-yellow)` — `#7e6813` | `var(--color-object-yellow)` — `#7e6813` |
+| `--object-color` | `var(--color-object-orange)` — `#a06622` | `var(--color-object-orange)` — `#a06622` |
+| `--object-color` | `var(--color-object-purple)` — `#883d8f` | `var(--color-object-purple)` — `#883d8f` |
+| `--object-color` | `var(--color-object-pink)` — `#c41cc4` | `var(--color-object-pink)` — `#c41cc4` |
+| `--object-color` | `var(--color-object-brown)` — `#7b221e` | `var(--color-object-brown)` — `#7b221e` |
 
 ## Variables of `styles/components/button.css`
 
 | Variable | Value |
 |---|---|
-| `--btn-surface` | `var(--color-surface)` — `#fefefe` |
-| `--btn-surface-hover` | `var(--color-surface-hover)` — `#edeef7` |
-| `--btn-content` | `var(--color-content-secondary)` — `#1f2937` |
-| `--btn-line` | `var(--color-line-strong)` — `#e0e1f1` |
-| `--btn-focus` | `var(--color-focus)` — `#4b4b4b` |
-| `--btn-radius` | `var(--radius-md)` — `0.4rem` |
-| `--btn-height` | `var(--control-height)` — `2.25rem` |
-| `--btn-surface` | `var(--color-accent)` — `#147187` |
-| `--btn-surface-hover` | `var(--color-accent-hover)` — `#0e5a6a` |
-| `--btn-content` | `var(--color-on-accent)` — `#ffffff` |
-| `--btn-line` | `var(--color-accent)` — `#147187` |
-| `--btn-focus` | `var(--color-accent-hover)` — `#0e5a6a` |
-| `--btn-content` | `var(--color-danger)` — `#c41e3a` |
-| `--btn-line` | `var(--color-danger)` — `#c41e3a` |
-| `--btn-focus` | `var(--color-danger)` — `#c41e3a` |
+| `--btn-surface` | `var(--color-surface-subtle)` — `#ebebec` |
+| `--btn-surface-hover` | `var(--color-surface-hover)` — `#dfdfe0` |
+| `--btn-surface-active` | `var(--color-surface-active)` — `#cacaca` |
+| `--btn-content` | `var(--color-content)` — `#242529` |
+| `--btn-line` | `var(--color-line)` — `#c9c9ca` |
+| `--btn-focus` | `var(--color-focus)` — `#3e5fdd` |
+| `--btn-radius` | `var(--radius-md)` — `4px` |
+| `--btn-height` | `var(--control-height)` — `1.75rem` |
+| `--btn-padding` | `0.625rem` |
+| `--btn-font-size` | `var(--font-size-base)` — `1rem` |
+| `--btn-surface` | `var(--color-accent-subtle)` — `#cdd5f3` |
+| `--btn-surface-hover` | `color-mix(in srgb, var(--color-accent) 34%, var(--color-surface))` |
+| `--btn-surface-active` | `color-mix(in srgb, var(--color-accent) 44%, var(--color-surface))` |
+| `--btn-line` | `var(--color-accent)` — `#3e5fdd` |
+| `--btn-surface` | `var(--color-danger-subtle)` — `#fbdfd9` |
+| `--btn-surface-hover` | `color-mix(in srgb, var(--color-danger) 30%, var(--color-surface))` |
+| `--btn-surface-active` | `color-mix(in srgb, var(--color-danger) 40%, var(--color-surface))` |
+| `--btn-line` | `var(--color-danger)` — `#b53e2e` |
+| `--btn-surface` | `transparent` |
+| `--btn-line` | `transparent` |
+| `--btn-content` | `var(--color-content-muted)` — `#58585a` |
+| `--btn-content` | `var(--color-content)` — `#242529` |
+| `--btn-surface` | `var(--color-accent-subtle)` — `#cdd5f3` |
+| `--btn-content` | `var(--color-content)` — `#242529` |
+| `--btn-height` | `var(--control-height-sm)` — `1.5rem` |
+| `--btn-padding` | `var(--space-2)` — `0.5rem` |
+| `--btn-font-size` | `var(--font-size-sm)` — `0.875rem` |
+| `--btn-height` | `var(--control-height-lg)` — `2.25rem` |
+| `--btn-padding` | `0.875rem` |
 
 ## Variables of `styles/components/link.css`
 
 | Variable | Value |
 |---|---|
-| `--link-content` | `var(--color-content-secondary)` — `#1f2937` |
-| `--link-content-hover` | `var(--color-accent)` — `#147187` |
-| `--link-content-current` | `var(--color-content)` — `#111827` |
-| `--link-focus` | `var(--color-focus)` — `#4b4b4b` |
-| `--link-radius` | `var(--radius-md)` — `0.4rem` |
+| `--link-content` | `var(--color-accent)` — `#3e5fdd` |
+| `--link-content-hover` | `var(--color-accent-hover)` — `#2447ce` |
+| `--link-content-current` | `var(--color-content)` — `#242529` |
+| `--link-rule-current` | `var(--color-accent)` — `#3e5fdd` |
+| `--link-focus` | `var(--color-focus)` — `#3e5fdd` |
+| `--link-radius` | `2px` |
 
 ## Variables of `styles/components/field.css`
 
 | Variable | Value |
 |---|---|
-| `--field-surface` | `var(--color-surface)` — `#fefefe` |
-| `--field-content` | `var(--color-content)` — `#111827` |
-| `--field-line` | `var(--color-line)` — `#e7e8f4` |
-| `--field-line-invalid` | `var(--color-danger)` — `#c41e3a` |
-| `--field-placeholder` | `var(--color-content-disabled)` — `#64748b` |
-| `--field-focus` | `var(--color-focus)` — `#4b4b4b` |
-| `--field-radius` | `var(--radius-sm)` — `0.25rem` |
-| `--field-height` | `var(--control-height)` — `2.25rem` |
+| `--field-surface` | `var(--color-surface-inset)` — `#fafafa` |
+| `--field-content` | `var(--color-content)` — `#242529` |
+| `--field-line` | `var(--color-line-strong)` — `#878789` |
+| `--field-line-hover` | `var(--color-content-disabled)` — `#696a70` |
+| `--field-line-invalid` | `var(--color-danger)` — `#b53e2e` |
+| `--field-placeholder` | `var(--color-content-disabled)` — `#696a70` |
+| `--field-caret` | `var(--color-accent)` — `#3e5fdd` |
+| `--field-focus` | `var(--color-focus)` — `#3e5fdd` |
+| `--field-radius` | `var(--radius-sm)` — `4px` |
+| `--field-height` | `var(--control-height)` — `1.75rem` |
 
 ## Variables of `styles/components/checkbox.css`
 
 | Variable | Value |
 |---|---|
-| `--checkbox-surface` | `var(--color-surface)` — `#fefefe` |
-| `--checkbox-line` | `var(--color-line-strong)` — `#e0e1f1` |
-| `--checkbox-on` | `var(--color-accent)` — `#147187` |
-| `--checkbox-mark` | `var(--color-on-accent)` — `#ffffff` |
-| `--checkbox-focus` | `var(--color-focus)` — `#4b4b4b` |
-| `--checkbox-size` | `1.125rem` |
+| `--checkbox-surface` | `var(--color-surface-inset)` — `#fafafa` |
+| `--checkbox-surface-active` | `var(--color-surface-active)` — `#cacaca` |
+| `--checkbox-line` | `var(--color-line-strong)` — `#878789` |
+| `--checkbox-line-hover` | `var(--color-content-disabled)` — `#696a70` |
+| `--checkbox-mark` | `var(--color-accent)` — `#3e5fdd` |
+| `--checkbox-focus` | `var(--color-focus)` — `#3e5fdd` |
+| `--checkbox-size` | `1rem` |
 
 ## Variables of `styles/components/switch.css`
 
 | Variable | Value |
 |---|---|
-| `--switch-track` | `var(--color-content-disabled)` — `#64748b` |
-| `--switch-track-on` | `var(--color-accent)` — `#147187` |
-| `--switch-thumb` | `var(--color-neutral-0)` — `#ffffff` |
-| `--switch-focus` | `var(--color-focus)` — `#4b4b4b` |
-| `--switch-width` | `2.5rem` |
-| `--switch-height` | `1.375rem` |
+| `--switch-track` | `var(--color-surface-active)` — `#cacaca` |
+| `--switch-track-on` | `var(--color-accent)` — `#3e5fdd` |
+| `--switch-line` | `var(--color-line-strong)` — `#878789` |
+| `--switch-line-hover` | `var(--color-content-disabled)` — `#696a70` |
+| `--switch-thumb` | `var(--color-content-muted)` — `#58585a` |
+| `--switch-thumb-on` | `var(--color-on-accent)` — `#ffffff` |
+| `--switch-focus` | `var(--color-focus)` — `#3e5fdd` |
+| `--switch-width` | `1.875rem` |
+| `--switch-height` | `1rem` |
 
 ## Variables of `styles/components/combobox.css`
 
 | Variable | Value |
 |---|---|
-| `--list-surface` | `var(--color-surface-raised)` — `#fafafd` |
-| `--list-line` | `var(--color-line)` — `#e7e8f4` |
-| `--list-content` | `var(--color-content)` — `#111827` |
-| `--list-surface-active` | `var(--color-surface-hover)` — `#edeef7` |
-| `--list-radius` | `var(--radius-sm)` — `0.25rem` |
-| `--list-shadow` | `var(--shadow-lg)` — `0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)` |
+| `--list-surface` | `var(--color-surface-raised)` — `#ebebec` |
+| `--list-line` | `var(--color-line)` — `#c9c9ca` |
+| `--list-content` | `var(--color-content)` — `#242529` |
+| `--list-surface-active` | `var(--color-surface-hover)` — `#dfdfe0` |
+| `--list-radius` | `var(--radius-xl)` — `8px` |
+| `--list-shadow` | `var(--shadow-md)` — `0 4px 12px rgb(0 0 0 / 0.1), 0 1px 3px rgb(0 0 0 / 0.08)` |
 | `--list-height` | `16rem` |
 
 ## Variables of `styles/components/form.css`
@@ -276,204 +331,228 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 
 | Variable | Value |
 |---|---|
-| `--dropdown-surface` | `var(--color-surface-raised)` — `#fafafd` |
-| `--dropdown-line` | `var(--color-line)` — `#e7e8f4` |
-| `--dropdown-radius` | `var(--radius-sm)` — `0.25rem` |
-| `--dropdown-shadow` | `var(--shadow-lg)` — `0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)` |
-| `--dropdown-width` | `16rem` |
+| `--dropdown-surface` | `var(--color-surface-raised)` — `#ebebec` |
+| `--dropdown-line` | `var(--color-line)` — `#c9c9ca` |
+| `--dropdown-radius` | `var(--radius-xl)` — `8px` |
+| `--dropdown-shadow` | `var(--shadow-md)` — `0 4px 12px rgb(0 0 0 / 0.1), 0 1px 3px rgb(0 0 0 / 0.08)` |
+| `--dropdown-width` | `14.5rem` |
 
 ## Variables of `styles/components/menu.css`
 
 | Variable | Value |
 |---|---|
-| `--menu-content` | `var(--color-content)` — `#111827` |
-| `--menu-icon` | `var(--color-content-muted)` — `#475569` |
-| `--menu-surface-hover` | `var(--color-surface-hover)` — `#edeef7` |
-| `--menu-line` | `var(--color-line)` — `#e7e8f4` |
-| `--menu-radius` | `var(--radius-sm)` — `0.25rem` |
+| `--menu-content` | `var(--color-content)` — `#242529` |
+| `--menu-icon` | `var(--color-content-muted)` — `#58585a` |
+| `--menu-surface-hover` | `var(--color-surface-hover)` — `#dfdfe0` |
+| `--menu-line` | `var(--color-line)` — `#c9c9ca` |
+| `--menu-surface-current` | `var(--color-surface-active)` — `#cacaca` |
+| `--menu-check` | `var(--color-accent)` — `#3e5fdd` |
+| `--menu-radius` | `var(--radius-sm)` — `4px` |
 
 ## Variables of `styles/components/dialog.css`
 
 | Variable | Value |
 |---|---|
-| `--dialog-surface` | `var(--color-surface-raised)` — `#fafafd` |
-| `--dialog-line` | `var(--color-line)` — `#e7e8f4` |
-| `--dialog-content` | `var(--color-content-secondary)` — `#1f2937` |
-| `--dialog-radius` | `var(--radius-lg)` — `0.6rem` |
-| `--dialog-shadow` | `var(--shadow-lg)` — `0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)` |
+| `--dialog-surface` | `var(--color-surface)` — `#fafafa` |
+| `--dialog-footer` | `var(--color-surface-subtle)` — `#ebebec` |
+| `--dialog-line` | `var(--color-line)` — `#c9c9ca` |
+| `--dialog-rule` | `var(--color-line-subtle)` — `#dfdfe0` |
+| `--dialog-content` | `var(--color-content-secondary)` — `#242529` |
+| `--dialog-radius` | `var(--radius-xl)` — `8px` |
+| `--dialog-shadow` | `var(--shadow-lg)` — `0 12px 32px rgb(0 0 0 / 0.14), 0 2px 6px rgb(0 0 0 / 0.08)` |
 | `--dialog-width` | `28rem` |
-| `--dialog-backdrop` | `rgb(3 7 18 / 0.5)` |
+| `--dialog-backdrop` | `var(--color-scrim)` — `rgb(0 0 0 / 0.4)` |
 
 ## Variables of `styles/components/message.css`
 
 | Variable | Value |
 |---|---|
-| `--message-accent` | `var(--color-info)` — `#14387f` |
-| `--message-surface` | `var(--color-surface-raised)` — `#fafafd` |
-| `--message-line` | `var(--color-line)` — `#e7e8f4` |
-| `--message-radius` | `var(--radius-md)` — `0.4rem` |
-| `--message-accent` | `var(--color-success)` — `#006400` |
-| `--message-accent` | `var(--color-warning)` — `#b8860b` |
-| `--message-accent` | `var(--color-danger)` — `#c41e3a` |
+| `--message-accent` | `var(--color-info)` — `#5f6198` |
+| `--message-surface` | `var(--color-info-subtle)` — `#e2e2fa` |
+| `--message-radius` | `var(--radius-lg)` — `6px` |
+| `--message-accent` | `var(--color-success)` — `#49713f` |
+| `--message-surface` | `var(--color-success-subtle)` — `#dfeadb` |
+| `--message-accent` | `var(--color-warning)` — `#7e6813` |
+| `--message-surface` | `var(--color-warning-subtle)` — `#faf2e6` |
+| `--message-accent` | `var(--color-danger)` — `#b53e2e` |
+| `--message-surface` | `var(--color-danger-subtle)` — `#fbdfd9` |
 
 ## Variables of `styles/components/toast.css`
 
 | Variable | Value |
 |---|---|
-| `--toast-accent` | `var(--color-info)` — `#14387f` |
-| `--toast-surface` | `var(--color-surface-raised)` — `#fafafd` |
-| `--toast-line` | `var(--color-line-strong)` — `#e0e1f1` |
-| `--toast-radius` | `var(--radius-md)` — `0.4rem` |
-| `--toast-shadow` | `var(--shadow-lg)` — `0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)` |
-| `--toast-width` | `26rem` |
-| `--toast-accent` | `var(--color-success)` — `#006400` |
+| `--toast-accent` | `var(--color-info)` — `#5f6198` |
+| `--toast-surface` | `var(--color-surface-raised)` — `#ebebec` |
+| `--toast-line` | `var(--color-line)` — `#c9c9ca` |
+| `--toast-radius` | `var(--radius-lg)` — `6px` |
+| `--toast-shadow` | `var(--shadow-md)` — `0 4px 12px rgb(0 0 0 / 0.1), 0 1px 3px rgb(0 0 0 / 0.08)` |
+| `--toast-width` | `22.5rem` |
+| `--toast-accent` | `var(--color-success)` — `#49713f` |
+| `--btn-height` | `var(--control-height-sm)` — `1.5rem` |
+| `--btn-padding` | `var(--space-2)` — `0.5rem` |
+| `--btn-font-size` | `var(--font-size-sm)` — `0.875rem` |
 
 ## Variables of `styles/components/tabs.css`
 
 | Variable | Value |
 |---|---|
-| `--tabs-line` | `var(--color-line-strong)` — `#e0e1f1` |
-| `--tabs-content` | `var(--color-content-secondary)` — `#1f2937` |
-| `--tabs-content-current` | `var(--color-content)` — `#111827` |
-| `--tabs-count` | `var(--color-content-muted)` — `#475569` |
-| `--tabs-marker` | `var(--color-accent)` — `#147187` |
-| `--tabs-surface-hover` | `var(--color-surface-hover)` — `#edeef7` |
+| `--tabs-line` | `var(--color-line)` — `#c9c9ca` |
+| `--tabs-bar` | `var(--color-surface-subtle)` — `#ebebec` |
+| `--tabs-content` | `var(--color-content-muted)` — `#58585a` |
+| `--tabs-content-current` | `var(--color-content)` — `#242529` |
+| `--tabs-count` | `var(--color-content-muted)` — `#58585a` |
+| `--tabs-surface-current` | `var(--color-surface)` — `#fafafa` |
+| `--tabs-surface-hover` | `var(--color-surface-hover)` — `#dfdfe0` |
+| `--tabs-height` | `2rem` |
 
 ## Variables of `styles/components/trail.css`
 
 | Variable | Value |
 |---|---|
-| `--trail-content` | `var(--color-content-muted)` — `#475569` |
-| `--trail-content-current` | `var(--color-content-secondary)` — `#1f2937` |
-| `--link-content` | `var(--trail-content)` — `#475569` |
+| `--trail-content` | `var(--color-content-muted)` — `#58585a` |
+| `--trail-content-current` | `var(--color-content)` — `#242529` |
+| `--link-content` | `var(--trail-content)` — `#58585a` |
 
 ## Variables of `styles/components/heading.css`
 
 | Variable | Value |
 |---|---|
-| `--heading-content` | `var(--color-content)` — `#111827` |
-| `--heading-count` | `var(--color-content-muted)` — `#475569` |
-| `--heading-icon` | `var(--color-content-muted)` — `#475569` |
+| `--heading-content` | `var(--color-content)` — `#242529` |
+| `--heading-count` | `var(--color-content-muted)` — `#58585a` |
+| `--heading-icon` | `var(--color-content-muted)` — `#58585a` |
 
 ## Variables of `styles/components/section.css`
 
 | Variable | Value |
 |---|---|
 | `--section-gap` | `var(--space-4)` — `1rem` |
-| `--section-content` | `var(--color-content)` — `#111827` |
-| `--section-text` | `var(--color-content-muted)` — `#475569` |
+| `--section-content` | `var(--color-content)` — `#242529` |
+| `--section-text` | `var(--color-content-muted)` — `#58585a` |
 
 ## Variables of `styles/components/panel.css`
 
 | Variable | Value |
 |---|---|
-| `--panel-surface` | `var(--color-surface)` — `#fefefe` |
-| `--panel-line` | `var(--color-line)` — `#e7e8f4` |
-| `--panel-radius` | `var(--radius-lg)` — `0.6rem` |
-| `--panel-content` | `var(--color-content)` — `#111827` |
-| `--panel-muted` | `var(--color-content-muted)` — `#475569` |
+| `--panel-surface` | `var(--color-surface-subtle)` — `#ebebec` |
+| `--panel-line` | `var(--color-line-subtle)` — `#dfdfe0` |
+| `--panel-radius` | `var(--radius-lg)` — `6px` |
+| `--panel-content` | `var(--color-content)` — `#242529` |
+| `--panel-muted` | `var(--color-content-muted)` — `#58585a` |
 
 ## Variables of `styles/components/card.css`
 
 | Variable | Value |
 |---|---|
-| `--card-surface` | `var(--color-surface)` — `#fefefe` |
-| `--card-line` | `var(--color-line)` — `#e7e8f4` |
-| `--card-radius` | `var(--radius-lg)` — `0.6rem` |
-| `--card-content` | `var(--color-content)` — `#111827` |
-| `--card-muted` | `var(--color-content-muted)` — `#475569` |
+| `--card-surface` | `var(--color-surface-subtle)` — `#ebebec` |
+| `--card-line` | `var(--color-line-subtle)` — `#dfdfe0` |
+| `--card-radius` | `var(--radius-lg)` — `6px` |
+| `--card-content` | `var(--color-content)` — `#242529` |
+| `--card-muted` | `var(--color-content-muted)` — `#58585a` |
 
 ## Variables of `styles/components/fold.css`
 
 | Variable | Value |
 |---|---|
-| `--fold-content` | `var(--color-content)` — `#111827` |
-| `--fold-muted` | `var(--color-content-muted)` — `#475569` |
-| `--fold-surface-hover` | `var(--color-surface-hover)` — `#edeef7` |
-| `--fold-radius` | `var(--radius-md)` — `0.4rem` |
+| `--fold-content` | `var(--color-content)` — `#242529` |
+| `--fold-muted` | `var(--color-content-muted)` — `#58585a` |
+| `--fold-surface-hover` | `var(--color-surface-hover)` — `#dfdfe0` |
+| `--fold-radius` | `var(--radius-sm)` — `4px` |
 
 ## Variables of `styles/components/badge.css`
 
 | Variable | Value |
 |---|---|
-| `--badge-content` | `var(--color-content-secondary)` — `#1f2937` |
-| `--badge-line` | `var(--color-line-strong)` — `#e0e1f1` |
-| `--badge-mark` | `var(--color-content-muted)` — `#475569` |
-| `--badge-height` | `1.5rem` |
-| `--badge-mark` | `var(--color-info)` — `#14387f` |
-| `--badge-line` | `var(--color-info)` — `#14387f` |
-| `--badge-mark` | `var(--color-success)` — `#006400` |
-| `--badge-line` | `var(--color-success)` — `#006400` |
-| `--badge-mark` | `var(--color-warning)` — `#b8860b` |
-| `--badge-line` | `var(--color-warning)` — `#b8860b` |
-| `--badge-mark` | `var(--color-danger)` — `#c41e3a` |
-| `--badge-line` | `var(--color-danger)` — `#c41e3a` |
+| `--badge-content` | `var(--color-content-muted)` — `#58585a` |
+| `--badge-surface` | `transparent` |
+| `--badge-line` | `var(--color-line)` — `#c9c9ca` |
+| `--badge-height` | `1.25rem` |
+| `--badge-content` | `var(--color-info)` — `#5f6198` |
+| `--badge-surface` | `var(--color-info-subtle)` — `#e2e2fa` |
+| `--badge-line` | `color-mix(in srgb, var(--color-info) 40%, var(--color-info-subtle))` |
+| `--badge-content` | `var(--color-success)` — `#49713f` |
+| `--badge-surface` | `var(--color-success-subtle)` — `#dfeadb` |
+| `--badge-line` | `color-mix(in srgb, var(--color-success) 40%, var(--color-success-subtle))` |
+| `--badge-content` | `var(--color-warning)` — `#7e6813` |
+| `--badge-surface` | `var(--color-warning-subtle)` — `#faf2e6` |
+| `--badge-line` | `color-mix(in srgb, var(--color-warning) 40%, var(--color-warning-subtle))` |
+| `--badge-content` | `var(--color-danger)` — `#b53e2e` |
+| `--badge-surface` | `var(--color-danger-subtle)` — `#fbdfd9` |
+| `--badge-line` | `color-mix(in srgb, var(--color-danger) 40%, var(--color-danger-subtle))` |
 
 ## Variables of `styles/components/keyvalue.css`
 
 | Variable | Value |
 |---|---|
-| `--keyvalue-line` | `var(--color-line)` — `#e7e8f4` |
-| `--keyvalue-key` | `var(--color-content)` — `#111827` |
-| `--keyvalue-note` | `var(--color-content-muted)` — `#475569` |
-| `--keyvalue-value` | `var(--color-content-secondary)` — `#1f2937` |
+| `--keyvalue-line` | `var(--color-line-subtle)` — `#dfdfe0` |
+| `--keyvalue-key` | `var(--color-content)` — `#242529` |
+| `--keyvalue-note` | `var(--color-content-muted)` — `#58585a` |
+| `--keyvalue-value` | `var(--color-content-secondary)` — `#242529` |
 
 ## Variables of `styles/components/table.css`
 
 | Variable | Value |
 |---|---|
-| `--table-line` | `var(--color-line)` — `#e7e8f4` |
-| `--table-line-head` | `var(--color-line-strong)` — `#e0e1f1` |
-| `--table-surface` | `var(--color-surface)` — `#fefefe` |
-| `--table-surface-hover` | `var(--color-surface-hover)` — `#edeef7` |
-| `--table-head` | `var(--color-content-secondary)` — `#1f2937` |
-| `--table-content` | `var(--color-content)` — `#111827` |
-| `--table-muted` | `var(--color-content-muted)` — `#475569` |
-| `--table-row-height` | `3rem` |
+| `--table-line` | `var(--color-line-subtle)` — `#dfdfe0` |
+| `--table-line-head` | `var(--color-line)` — `#c9c9ca` |
+| `--table-surface` | `var(--color-surface)` — `#fafafa` |
+| `--table-surface-hover` | `var(--color-surface-hover)` — `#dfdfe0` |
+| `--table-surface-selected` | `var(--color-accent-subtle)` — `#cdd5f3` |
+| `--table-head` | `var(--color-content-muted)` — `#58585a` |
+| `--table-content` | `var(--color-content)` — `#242529` |
+| `--table-muted` | `var(--color-content-muted)` — `#58585a` |
+| `--table-row-height` | `var(--row-height-table)` — `1.75rem` |
 
 ## Variables of `styles/components/pagination.css`
 
 | Variable | Value |
 |---|---|
-| `--pagination-content` | `var(--color-content-secondary)` — `#1f2937` |
+| `--pagination-content` | `var(--color-content-muted)` — `#58585a` |
+| `--btn-height` | `var(--control-height-sm)` — `1.5rem` |
+| `--btn-padding` | `var(--space-2)` — `0.5rem` |
+| `--btn-font-size` | `var(--font-size-sm)` — `0.875rem` |
 
 ## Variables of `styles/components/emptystate.css`
 
 | Variable | Value |
 |---|---|
-| `--emptystate-content` | `var(--color-content)` — `#111827` |
-| `--emptystate-text` | `var(--color-content-muted)` — `#475569` |
-| `--emptystate-icon` | `var(--color-content-muted)` — `#475569` |
-| `--emptystate-icon` | `var(--color-danger)` — `#c41e3a` |
+| `--emptystate-content` | `var(--color-content)` — `#242529` |
+| `--emptystate-text` | `var(--color-content-muted)` — `#58585a` |
+| `--emptystate-icon` | `var(--color-content-muted)` — `#58585a` |
+| `--emptystate-line` | `var(--color-line)` — `#c9c9ca` |
+| `--emptystate-icon` | `var(--color-danger)` — `#b53e2e` |
+| `--btn-height` | `var(--control-height-sm)` — `1.5rem` |
+| `--btn-padding` | `var(--space-2)` — `0.5rem` |
+| `--btn-font-size` | `var(--font-size-sm)` — `0.875rem` |
 
 ## Variables of `styles/components/loading.css`
 
 | Variable | Value |
 |---|---|
-| `--loading-surface` | `var(--color-surface-active)` — `#e7e8f4` |
-| `--loading-row-height` | `var(--control-height)` — `2.25rem` |
+| `--loading-surface` | `var(--color-surface-hover)` — `#dfdfe0` |
+| `--loading-row-height` | `var(--row-height)` — `1.625rem` |
 
 ## Variables of `styles/components/row.css`
 
 | Variable | Value |
 |---|---|
-| `--row-line` | `var(--color-line)` — `#e7e8f4` |
-| `--row-name` | `var(--color-content-secondary)` — `#1f2937` |
-| `--row-name-hover` | `var(--color-accent)` — `#147187` |
-| `--row-content` | `var(--color-content-secondary)` — `#1f2937` |
-| `--row-muted` | `var(--color-content-muted)` — `#475569` |
-| `--row-surface-hover` | `var(--color-surface-hover)` — `#edeef7` |
-| `--row-surface-current` | `var(--color-surface-active)` — `#e7e8f4` |
-| `--row-marker` | `var(--color-accent)` — `#147187` |
-| `--row-radius` | `var(--radius-md)` — `0.4rem` |
-| `--row-height` | `3rem` |
+| `--row-line` | `var(--color-line-subtle)` — `#dfdfe0` |
+| `--row-card-surface` | `var(--color-surface-subtle)` — `#ebebec` |
+| `--row-card-line` | `var(--color-line-subtle)` — `#dfdfe0` |
+| `--row-name` | `var(--color-content)` — `#242529` |
+| `--row-content` | `var(--color-content-secondary)` — `#242529` |
+| `--row-muted` | `var(--color-content-muted)` — `#58585a` |
+| `--row-surface-hover` | `var(--color-surface-hover)` — `#dfdfe0` |
+| `--row-surface-current` | `var(--color-accent-subtle)` — `#cdd5f3` |
+| `--row-line-current` | `var(--color-accent)` — `#3e5fdd` |
+| `--row-radius` | `var(--radius-sm)` — `4px` |
+| `--row-min-height` | `var(--row-height)` — `1.625rem` |
 
 ## Variables of `styles/components/library.css`
 
 | Variable | Value |
 |---|---|
-| `--library-line-head` | `var(--color-line-strong)` — `#e0e1f1` |
-| `--library-head` | `var(--color-content-secondary)` — `#1f2937` |
+| `--library-line-head` | `var(--color-line)` — `#c9c9ca` |
+| `--library-head` | `var(--color-content-muted)` — `#58585a` |
 | `--library-columns` | `1.75rem 1.5rem minmax(0, 1fr) 9.5rem 4.5rem` |
 | `--library-gap` | `var(--space-3)` — `0.75rem` |
 | `--library-card-width` | `15rem` |
@@ -482,22 +561,23 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 
 | Variable | Value |
 |---|---|
-| `--librarybar-line` | `var(--color-line-strong)` — `#e0e1f1` |
-| `--librarybar-content` | `var(--color-content-secondary)` — `#1f2937` |
-| `--librarybar-content-checked` | `var(--color-content)` — `#111827` |
-| `--librarybar-surface-checked` | `var(--color-surface-active)` — `#e7e8f4` |
-| `--librarybar-radius` | `var(--radius-md)` — `0.4rem` |
+| `--librarybar-line` | `var(--color-line)` — `#c9c9ca` |
+| `--librarybar-surface` | `var(--color-surface-subtle)` — `#ebebec` |
+| `--librarybar-content` | `var(--color-content-muted)` — `#58585a` |
+| `--librarybar-content-checked` | `var(--color-content)` — `#242529` |
+| `--librarybar-surface-checked` | `var(--color-accent-subtle)` — `#cdd5f3` |
+| `--librarybar-radius` | `5px` |
 
 ## Variables of `styles/components/pane.css`
 
 | Variable | Value |
 |---|---|
 | `--pane-width` | `21rem` |
-| `--pane-line` | `var(--color-line)` — `#e7e8f4` |
-| `--pane-content` | `var(--color-content)` — `#111827` |
-| `--pane-text` | `var(--color-content-secondary)` — `#1f2937` |
-| `--pane-muted` | `var(--color-content-muted)` — `#475569` |
-| `--pane-chip-line` | `var(--color-line-strong)` — `#e0e1f1` |
+| `--pane-line` | `var(--color-line)` — `#c9c9ca` |
+| `--pane-content` | `var(--color-content)` — `#242529` |
+| `--pane-text` | `var(--color-content-secondary)` — `#242529` |
+| `--pane-muted` | `var(--color-content-muted)` — `#58585a` |
+| `--pane-chip-line` | `var(--color-line)` — `#c9c9ca` |
 
 ## Variables of `styles/components/picker.css`
 
@@ -505,134 +585,149 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 |---|---|
 | `--picker-width` | `18rem` |
 | `--picker-list-height` | `15rem` |
-| `--picker-content` | `var(--color-content)` — `#111827` |
-| `--picker-muted` | `var(--color-content-muted)` — `#475569` |
-| `--picker-line` | `var(--color-line)` — `#e7e8f4` |
-| `--picker-surface` | `var(--color-surface)` — `#fefefe` |
+| `--picker-content` | `var(--color-content)` — `#242529` |
+| `--picker-muted` | `var(--color-content-muted)` — `#58585a` |
+| `--picker-line` | `var(--color-line)` — `#c9c9ca` |
+| `--picker-field-line` | `var(--color-line-strong)` — `#878789` |
+| `--picker-surface` | `var(--color-surface-inset)` — `#fafafa` |
 
 ## Variables of `styles/components/sortable.css`
 
 | Variable | Value |
 |---|---|
-| `--sortable-line` | `var(--color-line)` — `#e7e8f4` |
-| `--sortable-content` | `var(--color-content)` — `#111827` |
-| `--sortable-muted` | `var(--color-content-muted)` — `#475569` |
-| `--sortable-surface-drag` | `var(--color-surface-active)` — `#e7e8f4` |
-| `--sortable-height` | `3rem` |
+| `--sortable-line` | `var(--color-line-subtle)` — `#dfdfe0` |
+| `--sortable-content` | `var(--color-content)` — `#242529` |
+| `--sortable-muted` | `var(--color-content-muted)` — `#58585a` |
+| `--sortable-surface-drag` | `var(--color-surface-active)` — `#cacaca` |
+| `--sortable-height` | `var(--row-height-table)` — `1.75rem` |
 
 ## Variables of `styles/components/tagrow.css`
 
 | Variable | Value |
 |---|---|
-| `--tagrow-name` | `var(--color-content-secondary)` — `#1f2937` |
-| `--tagrow-name-hover` | `var(--color-accent)` — `#147187` |
-| `--tagrow-muted` | `var(--color-content-muted)` — `#475569` |
+| `--tagrow-name` | `var(--color-content)` — `#242529` |
+| `--tagrow-muted` | `var(--color-content-muted)` — `#58585a` |
 
 ## Variables of `styles/components/ruleslist.css`
 
 | Variable | Value |
 |---|---|
-| `--ruleslist-gap` | `var(--space-4)` — `1rem` |
-| `--ruleslist-lead` | `var(--color-content-muted)` — `#475569` |
+| `--ruleslist-gap` | `var(--space-3)` — `0.75rem` |
+| `--ruleslist-lead` | `var(--color-content-muted)` — `#58585a` |
+
+## Variables of `styles/components/titlebar.css`
+
+| Variable | Value |
+|---|---|
+| `--titlebar-height` | `2.25rem` |
+| `--titlebar-surface` | `var(--color-surface-strong)` — `#dcdcdd` |
+| `--titlebar-line` | `var(--color-line)` — `#c9c9ca` |
+| `--titlebar-content` | `var(--color-content)` — `#242529` |
+| `--titlebar-muted` | `var(--color-content-muted)` — `#58585a` |
 
 ## Variables of `styles/components/sidebar.css`
 
 | Variable | Value |
 |---|---|
-| `--sidebar-width` | `16rem` |
-| `--sidebar-width-folded` | `3.75rem` |
-| `--sidebar-surface` | `var(--color-surface-subtle)` — `#fcfcfe` |
-| `--sidebar-line` | `var(--color-line)` — `#e7e8f4` |
-| `--sidebar-content` | `var(--color-content-secondary)` — `#1f2937` |
-| `--sidebar-content-current` | `var(--color-content)` — `#111827` |
-| `--sidebar-muted` | `var(--color-content-muted)` — `#475569` |
-| `--sidebar-surface-hover` | `var(--color-surface-hover)` — `#edeef7` |
-| `--sidebar-surface-current` | `var(--color-surface-active)` — `#e7e8f4` |
-| `--sidebar-item-height` | `1.875rem` |
-| `--sidebar-radius` | `var(--radius-md)` — `0.4rem` |
+| `--sidebar-width` | `15.5rem` |
+| `--sidebar-width-folded` | `2.75rem` |
+| `--sidebar-surface` | `var(--color-surface-subtle)` — `#ebebec` |
+| `--sidebar-line` | `var(--color-line)` — `#c9c9ca` |
+| `--sidebar-guide` | `var(--color-line)` — `#c9c9ca` |
+| `--sidebar-content` | `var(--color-content)` — `#242529` |
+| `--sidebar-content-current` | `var(--color-content)` — `#242529` |
+| `--sidebar-muted` | `var(--color-content-muted)` — `#58585a` |
+| `--sidebar-surface-hover` | `var(--color-surface-hover)` — `#dfdfe0` |
+| `--sidebar-surface-current` | `var(--color-accent-subtle)` — `#cdd5f3` |
+| `--sidebar-item-height` | `var(--row-height)` — `1.625rem` |
+| `--sidebar-radius` | `var(--radius-sm)` — `4px` |
 
 ## Variables of `styles/components/shell.css`
 
 | Variable | Value |
 |---|---|
-| `--shell-surface` | `var(--color-surface)` — `#fefefe` |
-| `--shell-line` | `var(--color-line)` — `#e7e8f4` |
-| `--shell-gutter` | `var(--space-6)` — `1.5rem` |
-| `--shell-gutter-phone` | `var(--space-4)` — `1rem` |
+| `--shell-surface` | `var(--color-surface)` — `#fafafa` |
+| `--shell-line` | `var(--color-line)` — `#c9c9ca` |
+| `--shell-gutter` | `1.5rem` |
+| `--shell-gutter-top` | `1.25rem` |
+| `--shell-gutter-phone` | `0.75rem` |
+| `--shell-gutter-phone-top` | `0.875rem` |
 | `--shell-gap` | `var(--space-6)` — `1.5rem` |
 | `--shell-pane-width` | `21rem` |
-| `--shell-bar-height` | `3.5rem` |
+| `--shell-status-height` | `1.75rem` |
+| `--shell-status-surface` | `var(--color-surface-strong)` — `#dcdcdd` |
 | `--shell-drawer-width` | `18.75rem` |
-| `--shell-backdrop` | `rgb(3 7 18 / 0.5)` |
-| `--shell-footer-content` | `var(--color-content-muted)` — `#475569` |
-| `--shell-footer-content-hover` | `var(--color-content)` — `#111827` |
+| `--shell-backdrop` | `var(--color-scrim)` — `rgb(0 0 0 / 0.4)` |
+| `--shell-footer-content` | `var(--color-content-muted)` — `#58585a` |
+| `--shell-footer-content-hover` | `var(--color-content)` — `#242529` |
 
 ## Variables of `styles/components/bottombar.css`
 
 | Variable | Value |
 |---|---|
-| `--bottombar-height` | `5rem` |
-| `--bottombar-surface` | `var(--color-surface)` — `#fefefe` |
-| `--bottombar-line` | `var(--color-line)` — `#e7e8f4` |
-| `--bottombar-content` | `var(--color-content-muted)` — `#475569` |
-| `--bottombar-content-current` | `var(--color-content)` — `#111827` |
+| `--bottombar-height` | `3.5rem` |
+| `--bottombar-surface` | `var(--color-surface-strong)` — `#dcdcdd` |
+| `--bottombar-line` | `var(--color-line)` — `#c9c9ca` |
+| `--bottombar-content` | `var(--color-content-muted)` — `#58585a` |
+| `--bottombar-content-current` | `var(--color-accent)` — `#3e5fdd` |
 
 ## Variables of `styles/components/palette.css`
 
 | Variable | Value |
 |---|---|
 | `--palette-width` | `40rem` |
-| `--palette-surface` | `var(--color-surface-raised)` — `#fafafd` |
-| `--palette-line` | `var(--color-line)` — `#e7e8f4` |
-| `--palette-content` | `var(--color-content)` — `#111827` |
-| `--palette-muted` | `var(--color-content-muted)` — `#475569` |
-| `--palette-surface-selected` | `var(--color-surface-active)` — `#e7e8f4` |
-| `--palette-backdrop` | `rgb(3 7 18 / 0.5)` |
+| `--palette-surface` | `var(--color-surface-raised)` — `#ebebec` |
+| `--palette-line` | `var(--color-line)` — `#c9c9ca` |
+| `--palette-content` | `var(--color-content)` — `#242529` |
+| `--palette-muted` | `var(--color-content-muted)` — `#58585a` |
+| `--palette-surface-selected` | `var(--color-surface-hover)` — `#dfdfe0` |
+| `--palette-backdrop` | `var(--color-scrim)` — `rgb(0 0 0 / 0.4)` |
 
 ## Variables of `styles/components/mode.css`
 
 | Variable | Value |
 |---|---|
-| `--mode-line` | `var(--color-line-strong)` — `#e0e1f1` |
-| `--mode-content` | `var(--color-content-secondary)` — `#1f2937` |
-| `--mode-content-checked` | `var(--color-content)` — `#111827` |
-| `--mode-surface-checked` | `var(--color-surface-active)` — `#e7e8f4` |
-| `--mode-radius` | `var(--radius-md)` — `0.4rem` |
+| `--mode-line` | `var(--color-line)` — `#c9c9ca` |
+| `--mode-surface` | `var(--color-surface-subtle)` — `#ebebec` |
+| `--mode-content` | `var(--color-content-muted)` — `#58585a` |
+| `--mode-content-checked` | `var(--color-content)` — `#242529` |
+| `--mode-surface-checked` | `var(--color-accent-subtle)` — `#cdd5f3` |
+| `--mode-icon-checked` | `var(--color-accent)` — `#3e5fdd` |
+| `--mode-radius` | `5px` |
 
 ## Variables of `styles/components/clipboard.css`
 
 | Variable | Value |
 |---|---|
-| `--clipboard-value` | `var(--color-content)` — `#111827` |
-| `--clipboard-surface` | `var(--color-surface-inset)` — `#fdfdfe` |
-| `--clipboard-done` | `var(--color-success)` — `#006400` |
+| `--clipboard-value` | `var(--color-content)` — `#242529` |
+| `--clipboard-surface` | `var(--color-surface-subtle)` — `#ebebec` |
+| `--clipboard-done` | `var(--color-success)` — `#49713f` |
 
 ## Variables of `styles/components/colorpicker.css`
 
 | Variable | Value |
 |---|---|
 | `--colorpicker-size` | `1.75rem` |
-| `--colorpicker-ring` | `var(--color-content)` — `#111827` |
+| `--colorpicker-ring` | `var(--color-accent)` — `#3e5fdd` |
 
 ## Variables of `styles/components/workpodcard.css`
 
 | Variable | Value |
 |---|---|
-| `--workpodcard-surface` | `var(--color-surface)` — `#fefefe` |
-| `--workpodcard-line` | `var(--color-line)` — `#e7e8f4` |
-| `--workpodcard-content` | `var(--color-content)` — `#111827` |
-| `--workpodcard-name` | `var(--color-content-secondary)` — `#1f2937` |
-| `--workpodcard-name-hover` | `var(--color-accent)` — `#147187` |
-| `--workpodcard-muted` | `var(--color-content-muted)` — `#475569` |
-| `--workpodcard-surface-hover` | `var(--color-surface-hover)` — `#edeef7` |
+| `--workpodcard-surface` | `var(--color-surface-subtle)` — `#ebebec` |
+| `--workpodcard-line` | `var(--color-line-subtle)` — `#dfdfe0` |
+| `--workpodcard-content` | `var(--color-content)` — `#242529` |
+| `--workpodcard-name` | `var(--color-content)` — `#242529` |
+| `--workpodcard-muted` | `var(--color-content-muted)` — `#58585a` |
+| `--workpodcard-surface-hover` | `var(--color-surface-hover)` — `#dfdfe0` |
 | `--workpodcard-rule` | `4px` |
 
 ## Variables of `styles/components/workspaceboard.css`
 
 | Variable | Value |
 |---|---|
-| `--workspaceboard-gap` | `var(--space-6)` — `1.5rem` |
-| `--workspaceboard-line` | `var(--color-line-strong)` — `#e0e1f1` |
+| `--workspaceboard-gap` | `var(--space-4)` — `1rem` |
+| `--workspaceboard-line` | `var(--color-line)` — `#c9c9ca` |
 
 ## Variables of `styles/components/mark.css`
 
@@ -645,30 +740,33 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 
 | Variable | Value |
 |---|---|
-| `--iconpicker-cell` | `2.5rem` |
+| `--iconpicker-cell` | `2rem` |
 | `--iconpicker-height` | `11.5rem` |
-| `--iconpicker-line` | `var(--color-line)` — `#e7e8f4` |
-| `--iconpicker-content` | `var(--color-content)` — `#111827` |
-| `--iconpicker-muted` | `var(--color-content-muted)` — `#475569` |
-| `--iconpicker-ring` | `var(--color-content)` — `#111827` |
+| `--iconpicker-line` | `var(--color-line)` — `#c9c9ca` |
+| `--iconpicker-content` | `var(--color-content)` — `#242529` |
+| `--iconpicker-muted` | `var(--color-content-muted)` — `#58585a` |
+| `--iconpicker-ring` | `var(--color-accent)` — `#3e5fdd` |
+| `--iconpicker-field-line` | `var(--color-line-strong)` — `#878789` |
 
 ## Variables of `styles/components/markdown.css`
 
 | Variable | Value |
 |---|---|
-| `--markdown-content` | `var(--color-content-secondary)` — `#1f2937` |
-| `--markdown-strong` | `var(--color-content)` — `#111827` |
-| `--markdown-muted` | `var(--color-content-muted)` — `#475569` |
-| `--markdown-line` | `var(--color-line)` — `#e7e8f4` |
-| `--markdown-inset` | `var(--color-surface-inset)` — `#fdfdfe` |
+| `--markdown-content` | `var(--color-content-secondary)` — `#242529` |
+| `--markdown-strong` | `var(--color-content)` — `#242529` |
+| `--markdown-muted` | `var(--color-content-muted)` — `#58585a` |
+| `--markdown-line` | `var(--color-line)` — `#c9c9ca` |
+| `--markdown-rule` | `var(--color-line-subtle)` — `#dfdfe0` |
+| `--markdown-inset` | `var(--color-surface-inset)` — `#fafafa` |
+| `--markdown-chip` | `var(--color-surface-subtle)` — `#ebebec` |
 
 ## Variables of `styles/components/editor.css`
 
 | Variable | Value |
 |---|---|
-| `--editor-surface` | `var(--color-surface-subtle)` — `#fcfcfe` |
-| `--editor-line` | `var(--color-line)` — `#e7e8f4` |
-| `--editor-content` | `var(--color-content)` — `#111827` |
+| `--editor-surface` | `var(--color-surface-inset)` — `#fafafa` |
+| `--editor-line` | `var(--color-line)` — `#c9c9ca` |
+| `--editor-content` | `var(--color-content-secondary)` — `#242529` |
 
 ## Variables of `styles/components/note.css`
 
@@ -676,21 +774,21 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 |---|---|
 | `--note-measure` | `44rem` |
 | `--note-toc-width` | `13rem` |
-| `--note-content` | `var(--color-content)` — `#111827` |
-| `--note-muted` | `var(--color-content-muted)` — `#475569` |
-| `--note-line` | `var(--color-line)` — `#e7e8f4` |
+| `--note-content` | `var(--color-content)` — `#242529` |
+| `--note-muted` | `var(--color-content-muted)` — `#58585a` |
+| `--note-line` | `var(--color-line)` — `#c9c9ca` |
 
 ## Variables of `styles/components/creator.css`
 
 | Variable | Value |
 |---|---|
 | `--creator-width` | `52rem` |
-| `--creator-content` | `var(--color-content)` — `#111827` |
-| `--creator-muted` | `var(--color-content-muted)` — `#475569` |
-| `--creator-line` | `var(--color-line)` — `#e7e8f4` |
-| `--creator-surface` | `var(--color-surface)` — `#fefefe` |
-| `--creator-step` | `var(--color-line-strong)` — `#e0e1f1` |
-| `--creator-step-done` | `var(--color-accent)` — `#147187` |
+| `--creator-content` | `var(--color-content)` — `#242529` |
+| `--creator-muted` | `var(--color-content-muted)` — `#58585a` |
+| `--creator-line` | `var(--color-line-subtle)` — `#dfdfe0` |
+| `--creator-surface` | `var(--color-surface-subtle)` — `#ebebec` |
+| `--creator-step` | `var(--color-surface-active)` — `#cacaca` |
+| `--creator-step-done` | `var(--color-accent)` — `#3e5fdd` |
 
 ## Hooks
 
@@ -698,8 +796,8 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 
 | Class | Attributes | File |
 |---|---|---|
-| `.lw-icon` | `data-size`: `sm`, `lg` | `styles/components/icon.css` |
-| `.lw-button` | `data-part`: `icon`, `spinner`; `data-size`: `square`; `data-variant`: `accent`, `danger` | `styles/components/button.css` |
+| `.lw-icon` | `data-color`: —; `data-size`: `sm`, `lg` | `styles/components/icon.css` |
+| `.lw-button` | `data-part`: `icon`, `spinner`; `data-size`: `small`, `large`, `square`; `data-variant`: `accent`, `danger`, `ghost` | `styles/components/button.css` |
 | `.lw-link` | `data-part`: `icon`; `data-variant`: `inline` | `styles/components/link.css` |
 | `.lw-checkbox` | `data-part`: `error` | `styles/components/field.css` |
 | `.lw-field` | `data-part`: `control`, `choice`, `label`, `optional`, `help`, `error`; `data-size`: `short`, `medium` | `styles/components/field.css` |
@@ -716,10 +814,11 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-dropdown` | `data-align`: `end`; `data-part`: `panel`; `data-placed`: — | `styles/components/dropdown.css` |
 | `.lw-icon` | `data-part`: `item`; `data-variant`: `danger` | `styles/components/menu.css` |
 | `.lw-menu` | `data-part`: `item`, `check`, `separator`; `data-variant`: `danger` | `styles/components/menu.css` |
-| `.lw-dialog` | `data-part`: `title`, `actions` | `styles/components/dialog.css` |
-| `.lw-form` | — | `styles/components/dialog.css` |
+| `.lw-dialog` | `data-part`: `title`, `text`, `actions` | `styles/components/dialog.css` |
+| `.lw-form` | `data-part`: `text`, `actions` | `styles/components/dialog.css` |
 | `.lw-confirm` | `data-part`: `actions` | `styles/components/confirm.css` |
 | `.lw-message` | `data-part`: `icon`, `text`, `title`; `data-variant`: `success`, `warning`, `danger` | `styles/components/message.css` |
+| `.lw-button` | — | `styles/components/toast.css` |
 | `.lw-toast` | `data-for`: `info`, `success`; `data-part`: `icon`, `text`, `action`; `data-variant`: `success`, `info` | `styles/components/toast.css` |
 | `.lw-toasts` | — | `styles/components/toast.css` |
 | `.lw-tabs` | `data-part`: `tab`, `count` | `styles/components/tabs.css` |
@@ -738,7 +837,9 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-emptystate` | `data-part`: `empty` | `styles/components/table.css` |
 | `.lw-icon` | `data-part`: `sort` | `styles/components/table.css` |
 | `.lw-table` | `data-align`: `end`; `data-part`: `hidden`, `empty`, `actions`, `sort`, `handle`; `data-variant`: `mono`, `muted` | `styles/components/table.css` |
+| `.lw-button` | — | `styles/components/pagination.css` |
 | `.lw-pagination` | `data-part`: `summary`, `steps` | `styles/components/pagination.css` |
+| `.lw-button` | `data-part`: `action` | `styles/components/emptystate.css` |
 | `.lw-emptystate` | `data-part`: `icon`, `title`, `text`, `action`; `data-variant`: `failed` | `styles/components/emptystate.css` |
 | `.lw-loading` | `data-part`: `row`, `mark`, `line` | `styles/components/loading.css` |
 | `.lw-row` | `data-mode`: `list`, `cards`; `data-part`: `select`, `icon`, `text`, `name`, `description`, `meta`, `site`, `actions`, `pinned`, `hidden` | `styles/components/row.css` |
@@ -751,16 +852,20 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-table` | `data-dragging`: —; `data-part`: `handle`; `data-sortable-item`: — | `styles/components/sortable.css` |
 | `.lw-tagrow` | `data-part`: `mark`, `text`, `name`, `description` | `styles/components/tagrow.css` |
 | `.lw-ruleslist` | `data-part`: `lead` | `styles/components/ruleslist.css` |
-| `.lw-icon` | `data-folded`: —; `data-part`: `twist`; `data-sidebar-fold`: — | `styles/components/sidebar.css` |
-| `.lw-link` | `data-folded`: —; `data-part`: `foot-row`, `foot` | `styles/components/sidebar.css` |
-| `.lw-mode` | `data-folded`: —; `data-part`: `head`, `foot-row` | `styles/components/sidebar.css` |
-| `.lw-sidebar` | `data-folded`: —; `data-part`: `head`, `brand`, `link`, `twist`, `new`, `search`, `more`, `shortcut`, `places`, `items`, `children`, `item`, `icon`, `label`, `count`, `title`, `section`, `opened`, `closed`, `foot`, `foot-row`, `space`, `close`, `admin`, `add`; `data-sidebar-fold`: — | `styles/components/sidebar.css` |
-| `.lw-bottombar` | `data-part`: `bar`, `backdrop`, `column` | `styles/components/shell.css` |
-| `.lw-shell` | `data-drawer`: `open`; `data-pane-region`: —; `data-part`: `skip`, `bar`, `backdrop`, `column`, `main`, `footer`, `links`, `pane`, `pane-none`, `close`, `brand` | `styles/components/shell.css` |
-| `.lw-sidebar` | `data-drawer`: `open`; `data-part`: `close` | `styles/components/shell.css` |
+| `.lw-icon` | `data-part`: `brand` | `styles/components/titlebar.css` |
+| `.lw-titlebar` | `data-part`: `brand`, `search`, `shortcut`, `space`, `menu`, `label` | `styles/components/titlebar.css` |
+| `.lw-icon` | `data-folded`: —; `data-part`: `link`, `icon`, `twist`, `foot-row`; `data-sidebar-fold`: — | `styles/components/sidebar.css` |
+| `.lw-link` | `data-folded`: —; `data-part`: `foot-row`, `link`, `foot` | `styles/components/sidebar.css` |
+| `.lw-mode` | `data-folded`: —; `data-part`: `foot-row` | `styles/components/sidebar.css` |
+| `.lw-sidebar` | `data-folded`: —; `data-part`: `head`, `link`, `twist`, `new`, `more`, `places`, `items`, `children`, `item`, `icon`, `label`, `count`, `title`, `section`, `opened`, `closed`, `foot`, `foot-row`, `space`; `data-sidebar-fold`: — | `styles/components/sidebar.css` |
+| `.lw-bottombar` | `data-part`: `backdrop` | `styles/components/shell.css` |
+| `.lw-shell` | `data-drawer`: `open`; `data-pane-region`: —; `data-part`: `column`, `skip`, `backdrop`, `main`, `footer`, `links`, `pane`, `pane-none`, `close`, `menu` | `styles/components/shell.css` |
+| `.lw-sidebar` | `data-drawer`: `open`; `data-part`: `close`, `menu` | `styles/components/shell.css` |
+| `.lw-titlebar` | `data-part`: `close`, `menu` | `styles/components/shell.css` |
 | `.lw-bottombar` | `data-part`: `item`, `add` | `styles/components/bottombar.css` |
 | `.lw-dropdown` | `data-part`: `add` | `styles/components/bottombar.css` |
 | `.lw-palette` | `data-part`: `label`, `field`, `shortcut`, `results`, `hint`, `group`, `group-title`, `result`, `icon`, `name`, `meta` | `styles/components/palette.css` |
+| `.lw-icon` | `data-part`: `option` | `styles/components/mode.css` |
 | `.lw-mode` | `data-part`: `legend`, `label`, `option`; `data-size`: `compact` | `styles/components/mode.css` |
 | `.lw-clipboard` | `data-part`: `value`, `done` | `styles/components/clipboard.css` |
 | `.lw-colorpicker` | `data-part`: `legend`, `swatches`, `label`, `swatch`, `mark` | `styles/components/colorpicker.css` |
@@ -785,6 +890,6 @@ An object's colour is `data-color` on its markup; what stands under it reads `--
 
 ## Icons
 
-The 139 icons of the Linkwy pack. A file of this name in the pack in use replaces the drawing.
+The 90 icons of the Linkwy pack. A file of this name in the pack in use replaces the drawing.
 
-`activate`, `analytic`, `arrow-down-01`, `arrow-down-10`, `arrow-down-a-z`, `arrow-down-narrow-wide`, `arrow-down-wide-narrow`, `arrow-down-z-a`, `arrow-up-01`, `arrow-up-10`, `arrow-up-a-z`, `arrow-up-narrow-wide`, `arrow-up-wide-narrow`, `arrow-up-z-a`, `arrowdown`, `arrowdownleft`, `arrowleft`, `arrowup`, `arrowupdown`, `attachment`, `book`, `book-open`, `booked`, `bookmark`, `breadcrumbs-arrow`, `briefcase`, `calendar-arrow-down`, `calendar-arrow-up`, `catalog`, `check`, `checkcheck`, `checklist`, `clipboard`, `clock-arrow-down`, `clock-arrow-up`, `close`, `code`, `combobox-open`, `cookie`, `corner-down-left`, `corner-down-right`, `cron`, `crown`, `custom`, `danger`, `darktheme`, `dashboard`, `database`, `deactivate`, `development`, `document`, `dollar`, `download`, `dropdown-arrow`, `edit`, `ellipsis-horizontal`, `ellipsis-vertical`, `emptytable`, `emptytable-reverse`, `exploration`, `external`, `favourite`, `favourited`, `file-csv`, `file-html`, `file-json`, `file-minus`, `file-plus`, `filter`, `filter-plus`, `globe`, `grid`, `home`, `images`, `import`, `info`, `king`, `lighttheme`, `link`, `list`, `list-minus`, `list-plus`, `log`, `logo`, `logo-reverse`, `logout`, `mail`, `mail-warning`, `market-chart`, `menu`, `message`, `minus`, `mouse`, `next`, `nodata`, `note`, `notebook`, `operate`, `payment`, `pickaxe`, `pin`, `pin-slash`, `plus`, `previous`, `pricing`, `profile`, `project`, `project-update`, `promotion`, `refresh`, `request`, `research`, `roadmap`, `rotate`, `royalty`, `save`, `search`, `setting`, `share`, `sortable`, `sortable-disabled`, `star`, `statistic`, `stream`, `success`, `sync`, `tag`, `text`, `toggleleft`, `toggleright`, `trash`, `undo`, `upload`, `users`, `warning`, `workpod`, `workspace`, `zoom-in`, `zoom-out`
+`activate`, `arrow-down-a-z`, `arrowdown`, `arrowleft`, `arrowup`, `arrowupdown`, `audio`, `book`, `book-open`, `breadcrumbs-arrow`, `calendar-arrow-down`, `calendar-arrow-up`, `catalog`, `certificate`, `check`, `checkcheck`, `clipboard`, `close`, `console`, `cron`, `danger`, `darktheme`, `dashboard`, `database`, `development`, `document`, `download`, `dropdown-arrow`, `edit`, `ellipsis-horizontal`, `external`, `file`, `filter-plus`, `folder-open`, `font`, `globe`, `image`, `images`, `import`, `info`, `json`, `king`, `license`, `lighttheme`, `link`, `list-minus`, `lock`, `log`, `logo`, `logo-reverse`, `logout`, `makefile`, `menu`, `next`, `nodata`, `note`, `pdf`, `pin`, `pin-slash`, `plus`, `previous`, `profile`, `readme`, `refresh`, `rotate`, `save`, `search`, `setting`, `sortable`, `stacks`, `stream`, `success`, `svg`, `table`, `tag`, `text`, `toggleleft`, `toml`, `trash`, `tune`, `users`, `verified-user`, `video`, `view-list`, `warning`, `workpod`, `workspace`, `xml`, `yaml`, `zip`

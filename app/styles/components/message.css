@@ -1,41 +1,44 @@
 /*
  * styles/components/message.css — the message: a notice in the page, with an icon and a rule in the colour of what it is about.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.13.
  * Read by: styles/app.css; cmd/styles.
  */
 
 .lw-message {
   --message-accent: var(--color-info);
-  --message-surface: var(--color-surface-raised);
-  --message-line: var(--color-line);
-  --message-radius: var(--radius-md);
+  --message-surface: var(--color-info-subtle);
+  --message-radius: var(--radius-lg);
 
   display: flex;
   align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--message-line);
-  border-left: 3px solid var(--message-accent);
+  gap: 0.625rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--message-accent) 40%, var(--message-surface));
   border-radius: var(--message-radius);
   background-color: var(--message-surface);
+  color: var(--color-content);
 }
 
+/* A status on its own subtle surface, the edge a mix of the two (Monastic, 4.13). */
 .lw-message[data-variant="success"] {
   --message-accent: var(--color-success);
+  --message-surface: var(--color-success-subtle);
 }
 
 .lw-message[data-variant="warning"] {
   --message-accent: var(--color-warning);
+  --message-surface: var(--color-warning-subtle);
 }
 
 .lw-message[data-variant="danger"] {
   --message-accent: var(--color-danger);
+  --message-surface: var(--color-danger-subtle);
 }
 
 /* The icon says what the message is about, so that the colour is not its only sign. */
 .lw-message > [data-part="icon"] {
   display: inline-flex;
-  margin-top: 0.125rem;
+  margin-top: 0.25rem;
   color: var(--message-accent);
 }
 

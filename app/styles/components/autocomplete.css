@@ -1,10 +1,10 @@
 /*
  * styles/components/autocomplete.css — the autocomplete: a text field with the program's suggestions under it.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.5.
  * Read by: styles/app.css; cmd/styles. Its list is the combobox's, in styles/components/combobox.css.
  */
 
-/* While its suggestions are fetched, the field says so to a screen reader; its look does not change. */
+/* Its list is the combobox's (combobox.css). While its suggestions are fetched, the field says so to a screen reader; its look does not change. */
 .lw-autocomplete [data-part="control"][aria-busy="true"] {
   cursor: progress;
 }

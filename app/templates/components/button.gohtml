@@ -1,7 +1,8 @@
-{{- /* components/button — an action: neutral, accent or danger; with an icon, as an icon alone, busy or disabled. Printed from webcomponents.Button. */ -}}
+{{- /* components/button — an action: neutral, accent, danger or ghost; small or large; with an icon, as an icon alone, a toggle, busy or disabled. Printed from webcomponents.Button. */ -}}
 {{ define "button" -}}
 <button class="lw-button" type="{{ .Type }}" data-variant="{{ .Variant }}"
-  {{- if .Square }} data-size="square" aria-label="{{ .Label }}" title="{{ .Label }}"{{ end }}
+  {{- if .Square }} data-size="square" aria-label="{{ .Label }}" title="{{ .Label }}"{{ else if .Size }} data-size="{{ .Size }}"{{ end }}
+  {{- if .Toggle }} aria-pressed="{{ if .Pressed }}true{{ else }}false{{ end }}"{{ end }}
   {{- if .Name }} name="{{ .Name }}" value="{{ .Value }}"{{ end }}
   {{- if .Opens }} data-dialog-open="{{ .Opens }}" aria-haspopup="dialog"{{ end }}
   {{- if .Closes }} data-dialog-close{{ end }}

@@ -1,6 +1,6 @@
 /*
  * styles/components/creator.css — the creator: the first run, one step a page, over the templates the program ships.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.7, 4.9 and 4.14.
  * Read by: styles/app.css; cmd/styles.
  */
 
@@ -8,9 +8,9 @@
   --creator-width: 52rem;
   --creator-content: var(--color-content);
   --creator-muted: var(--color-content-muted);
-  --creator-line: var(--color-line);
-  --creator-surface: var(--color-surface);
-  --creator-step: var(--color-line-strong);
+  --creator-line: var(--color-line-subtle);
+  --creator-surface: var(--color-surface-subtle);
+  --creator-step: var(--color-surface-active);
   --creator-step-done: var(--color-accent);
 
   display: block;
@@ -26,7 +26,7 @@
   color: var(--creator-content);
   font-family: var(--font-interface);
   font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-semibold);
 }
 
 /* The steps: a bar each, the done and the current filled, the current one's words in weight. */
@@ -59,7 +59,6 @@
 
 .lw-creator [data-part="steps"] > li[aria-current] {
   color: var(--creator-content);
-  font-weight: var(--font-weight-semibold);
 }
 
 .lw-creator [data-part="title"] {
@@ -132,7 +131,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: var(--control-height);
+  min-height: var(--row-height);
 }
 
 .lw-creator [data-part="template"] > .lw-checkbox {

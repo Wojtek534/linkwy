@@ -1,15 +1,16 @@
 /*
  * styles/components/librarybar.css — the library bar: the controls over a library's list, its display mode and Details.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.11.
  * Read by: styles/app.css; cmd/styles.
  */
 
 .lw-librarybar {
-  --librarybar-line: var(--color-line-strong);
-  --librarybar-content: var(--color-content-secondary);
+  --librarybar-line: var(--color-line);
+  --librarybar-surface: var(--color-surface-subtle);
+  --librarybar-content: var(--color-content-muted);
   --librarybar-content-checked: var(--color-content);
-  --librarybar-surface-checked: var(--color-surface-active);
-  --librarybar-radius: var(--radius-md);
+  --librarybar-surface-checked: var(--color-accent-subtle);
+  --librarybar-radius: 5px;
 
   display: flex;
   flex-wrap: wrap;
@@ -17,12 +18,14 @@
   gap: var(--space-2);
 }
 
-/* The three modes are one control: a box with a line between its words. */
+/* The three modes are Monastic's segmented toggle: segments of 24 px inside an edge (its part 4.11). */
 .lw-librarybar [data-part="modes"] {
   display: inline-flex;
+  gap: 1px;
+  padding: 1px;
   border: 1px solid var(--librarybar-line);
   border-radius: var(--librarybar-radius);
-  overflow: hidden;
+  background-color: var(--librarybar-surface);
 }
 
 .lw-librarybar [data-part="legend"],
@@ -38,41 +41,32 @@
 .lw-librarybar [data-part="mode"] {
   display: inline-flex;
   align-items: center;
-  height: calc(var(--control-height) - 2px);
-  padding: 0 var(--space-3);
+  height: var(--control-height-sm);
+  padding: 0 0.625rem;
+  border-radius: var(--radius-xs);
   color: var(--librarybar-content);
-  font-size: var(--font-size-sm);
   cursor: pointer;
-}
-
-.lw-librarybar [data-part="mode"] + [data-part="mode"] {
-  border-left: 1px solid var(--color-line);
 }
 
 .lw-librarybar [data-part="mode"]:hover {
   background-color: var(--color-surface-hover);
+  color: var(--librarybar-content-checked);
 }
 
-/* The chosen mode: its surface and its weight say so. */
+/* The chosen mode stands on the selection's tint. */
 .lw-librarybar [data-part="mode"]:has(input:checked) {
   background-color: var(--librarybar-surface-checked);
   color: var(--librarybar-content-checked);
-  font-weight: var(--font-weight-semibold);
 }
 
 .lw-librarybar [data-part="mode"]:has(input:focus-visible) {
-  outline: 2px solid var(--color-focus);
-  outline-offset: -2px;
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--color-focus);
 }
 
-/* Details stands at the row's end; pressed, it carries the surface of what is on. */
+/* Details stands at the row's end: the button's toggle, on the selection's tint while the pane is shown. */
 .lw-librarybar [data-part="details"] {
   margin-left: auto;
-}
-
-.lw-librarybar [data-part="details"][aria-pressed="true"] {
-  background-color: var(--librarybar-surface-checked);
-  color: var(--librarybar-content-checked);
 }
 
 /* At phone width every mode is one compact list and an item opens its own page, so the bar has nothing to set. */

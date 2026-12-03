@@ -1,7 +1,7 @@
 package webcomponents
 
 // ButtonVariant is the kind of a button: the neutral one of every action, the accent of a screen's one main
-// action, or the danger of an action that deletes.
+// action, the danger of an action that deletes, or the ghost of a quiet action in a bar.
 type ButtonVariant string
 
 // The kinds of a button.
@@ -9,6 +9,17 @@ const (
 	ButtonNeutral ButtonVariant = "neutral"
 	ButtonAccent  ButtonVariant = "accent"
 	ButtonDanger  ButtonVariant = "danger"
+	ButtonGhost   ButtonVariant = "ghost"
+)
+
+// ButtonSize is a button's height other than the control's own: the small one of a pager or a toast, the large
+// one of a page's main action (Monastic, Table 4.1).
+type ButtonSize string
+
+// The sizes of a button beside the default.
+const (
+	ButtonSmall ButtonSize = "small"
+	ButtonLarge ButtonSize = "large"
 )
 
 // The types of a button element: one that acts on its own, and one that sends its form.
@@ -32,6 +43,11 @@ type Button struct {
 	Type string
 	// Square makes a button of an icon alone, for the few icons everyone knows: search, close, menu.
 	Square bool
+	// Size is the button's height, where it is not the control's: small or large.
+	Size ButtonSize
+	// Toggle makes the button one that stays on or off, and Pressed says it is on.
+	Toggle  bool
+	Pressed bool
 	// Name and Value are what the button sends with its form.
 	Name  string
 	Value string
@@ -82,6 +98,19 @@ func (c *Button) AsSubmit(name, value string) *Button {
 func (c *Button) AsSquare(icon string) *Button {
 	c.Icon = icon
 	c.Square = true
+	return c
+}
+
+// WithSize sets the button's height: small in a pager or a toast, large for a page's main action.
+func (c *Button) WithSize(size ButtonSize) *Button {
+	c.Size = size
+	return c
+}
+
+// AsToggle makes the button one that stays on or off, on where pressed is true.
+func (c *Button) AsToggle(pressed bool) *Button {
+	c.Toggle = true
+	c.Pressed = pressed
 	return c
 }
 

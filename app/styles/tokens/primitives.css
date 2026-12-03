@@ -1,76 +1,86 @@
 /*
  * styles/tokens/primitives.css — the first tier: the raw colours, each one fixed hue in both modes.
- * Written by: hand, from the Color Standard's sections 10 to 13.
+ * Written by: hand, from Peak Warden — Monastic Aesthetic, its section 2.1, and held to it by aesthetic_tokens.py --check.
  * Read by: styles/tokens/semantic.css and styles/tokens/objects.css; cmd/styles.
  * Edit: signed — flagship (Peak Warden — Repository Standard RP22).
  */
 
 /* A component never names a primitive: it uses a semantic token, which names one. */
 :root {
-  /* Neutral — surfaces and lines, from white to a near-black navy; it has no middle steps. */
+  /* Neutral — surfaces and lines: Zed's greys, neutral on the light side and blue-tinted on the dark. */
   --color-neutral-0: #ffffff;
-  --color-neutral-50: #fefefe;
-  --color-neutral-75: #fdfdfe;
-  --color-neutral-100: #fcfcfe;
-  --color-neutral-150: #fafafd;
-  --color-neutral-175: #f4f5fa;
-  --color-neutral-200: #edeef7;
-  --color-neutral-250: #e7e8f4;
-  --color-neutral-300: #e0e1f1;
-  --color-neutral-350: #cccde0;
-  --color-neutral-700: #212847;
-  --color-neutral-750: #1b2533;
-  --color-neutral-800: #131b29;
-  --color-neutral-850: #111927;
-  --color-neutral-870: #0b111f;
-  --color-neutral-900: #060c17;
-  --color-neutral-925: #040813;
-  --color-neutral-950: #030712;
+  --color-neutral-50: #fafafa;
+  --color-neutral-100: #ebebec;
+  --color-neutral-150: #dfdfe0;
+  --color-neutral-200: #dcdcdd;
+  --color-neutral-250: #cacaca;
+  --color-neutral-300: #c9c9ca;
+  --color-neutral-350: #c0c1c3;
+  --color-neutral-450: #878789;
+  --color-neutral-500: #757d90;
+  --color-neutral-600: #585c63;
+  --color-neutral-650: #464b57;
+  --color-neutral-700: #454a56;
+  --color-neutral-750: #3b414d;
+  --color-neutral-800: #363c46;
+  --color-neutral-850: #2f343e;
+  --color-neutral-900: #282c33;
 
   /* Slate — text. */
-  --color-slate-200: #e2e8f0;
-  --color-slate-300: #cbd5e1;
-  --color-slate-400: #94a3b8;
-  --color-slate-500: #64748b;
-  --color-slate-600: #475569;
-  --color-slate-800: #1f2937;
-  --color-slate-900: #111827;
+  --color-slate-200: #dce0e5;
+  --color-slate-250: #c8ccd4;
+  --color-slate-350: #a9afbc;
+  --color-slate-400: #989ba7;
+  --color-slate-450: #8d939f;
+  --color-slate-475: #727378;
+  --color-slate-500: #696a70;
+  --color-slate-600: #58585a;
+  --color-slate-900: #242529;
 
-  /* Brand — the one accent, and the two steps its hover moves to. */
-  --color-brand-400: #1a8da8;
-  --color-brand-500: #147187;
-  --color-brand-600: #0e5a6a;
+  /* Brand — the blue accent, its hover and its subtle surface; Linkwy's mark keeps its own teal. */
+  --color-brand-100: #cdd5f3;
+  --color-brand-300: #85c1ff;
+  --color-brand-400: #74ade8;
+  --color-brand-600: #3e5fdd;
+  --color-brand-700: #2447ce;
+  --color-brand-900: #3a4b5e;
 
-  /* The categorical palette — the hues an object's colour and a status are taken from. */
-  --color-gray-100: #e5e5e5;
-  --color-gray-300: #c5c5c5;
-  --color-gray-600: #959595;
-  --color-gray-900: #4b4b4b;
-  --color-red-300: #ff6b6b;
-  --color-red-500: #c41e3a;
-  --color-red-700: #8b0000;
-  --color-green-300: #90ee90;
-  --color-green-500: #50c878;
-  --color-green-700: #006400;
-  --color-blue-300: #4d73b6;
-  --color-blue-500: #1c50b7;
-  --color-blue-700: #14387f;
-  --color-yellow-300: #fabc0c;
-  --color-yellow-500: #e49b0f;
-  --color-yellow-700: #b8860b;
-  --color-purple-300: #e6e6fa;
-  --color-purple-500: #702963;
-  --color-purple-700: #4b0082;
-  --color-orange-300: #ffb347;
-  --color-orange-500: #ffa500;
-  --color-orange-700: #cc7722;
-  --color-teal-300: #4da6a6;
-  --color-teal-500: #006666;
-  --color-teal-700: #003d3d;
-  --color-brown-300: #c4a484;
-  --color-brown-500: #964b00;
-  --color-brown-700: #654321;
-  --color-pink-300: #f9a8d4;
-  --color-pink-500: #ec4899;
-  --color-pink-700: #be185d;
+  /* Hues — the status colours, the code roles and the chart series, each moved to read 4.5 to 1. */
+  --color-green-100: #dfeadb;
+  --color-green-300: #a1c181;
+  --color-green-400: #8ab262;
+  --color-green-700: #49713f;
+  --color-green-900: #343b3b;
+  --color-yellow-100: #faf2e6;
+  --color-yellow-300: #dec184;
+  --color-yellow-700: #7e6813;
+  --color-yellow-900: #3a3b3b;
+  --color-red-100: #fbdfd9;
+  --color-red-200: #db9498;
+  --color-red-300: #d7878b;
+  --color-red-600: #d46454;
+  --color-red-700: #b53e2e;
+  --color-red-900: #39333a;
+  --color-indigo-100: #e2e2fa;
+  --color-indigo-300: #8c9db3;
+  --color-indigo-400: #7287a2;
+  --color-indigo-600: #6f71a5;
+  --color-indigo-700: #5f6198;
+  --color-indigo-900: #2d333c;
+  --color-purple-300: #b67cd1;
+  --color-purple-400: #a861c7;
+  --color-purple-700: #a449ab;
+  --color-purple-800: #883d8f;
+  --color-orange-200: #c8a47f;
+  --color-orange-300: #bf956a;
+  --color-orange-600: #b07027;
+  --color-orange-700: #a06622;
+  --color-teal-300: #6eb4bf;
+  --color-teal-700: #3479ab;
+  --color-cyan-300: #5ab8c3;
+  --color-cyan-700: #0993af;
+  --color-brown-300: #c56259;
+  --color-brown-700: #7b221e;
+  --color-magenta-300: #e2bbf2;
+  --color-magenta-700: #c41cc4;
 }

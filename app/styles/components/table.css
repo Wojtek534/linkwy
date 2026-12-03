@@ -1,18 +1,19 @@
 /*
  * styles/components/table.css — the table: records compared down their columns, in a box that scrolls sideways by itself.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.10.
  * Read by: styles/app.css; cmd/styles.
  */
 
 .lw-table {
-  --table-line: var(--color-line);
-  --table-line-head: var(--color-line-strong);
+  --table-line: var(--color-line-subtle);
+  --table-line-head: var(--color-line);
   --table-surface: var(--color-surface);
   --table-surface-hover: var(--color-surface-hover);
-  --table-head: var(--color-content-secondary);
+  --table-surface-selected: var(--color-accent-subtle);
+  --table-head: var(--color-content-muted);
   --table-content: var(--color-content);
   --table-muted: var(--color-content-muted);
-  --table-row-height: 3rem;
+  --table-row-height: var(--row-height-table);
 
   max-width: 100%;
   overflow-x: auto;
@@ -26,7 +27,6 @@
 
 .lw-table > table {
   width: 100%;
-  border-top: 1px solid var(--table-line-head);
   border-collapse: separate;
   border-spacing: 0;
   font-size: var(--font-size-sm);
@@ -45,7 +45,7 @@
 
 .lw-table th,
 .lw-table td {
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-2);
   border-bottom: 1px solid var(--table-line);
   color: var(--table-content);
   font-weight: var(--font-weight-regular);
@@ -58,11 +58,11 @@
   position: sticky;
   z-index: 2;
   top: 0;
-  height: 2.5rem;
+  height: var(--row-height-table);
   border-bottom-color: var(--table-line-head);
   background-color: var(--table-surface);
   color: var(--table-head);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
   white-space: nowrap;
 }
 
@@ -71,15 +71,29 @@
   height: var(--table-row-height);
 }
 
-/* Rows are parted by a rule, never by a tint as well; the row under the pointer is marked. */
+/* Rows of 28 px on hairlines, a muted header of 14 px at weight 500 (Monastic, 4.10); the row under the pointer
+   takes the hover grey, a selected one the selection's tint. */
 .lw-table tbody tr:not([data-part="empty"]):hover > * {
   background-color: var(--table-surface-hover);
+}
+
+.lw-table tbody tr[aria-selected="true"] > * {
+  background-color: var(--table-surface-selected);
+}
+
+.lw-table tbody tr:last-child > * {
+  border-bottom: 0;
 }
 
 /* A number is set to the end, in figures of one width, and its header with it. */
 .lw-table [data-align="end"] {
   text-align: right;
+  font-family: var(--font-monospace);
   font-variant-numeric: tabular-nums;
+}
+
+.lw-table thead [data-align="end"] {
+  font-family: var(--font-interface);
 }
 
 .lw-table [data-variant="mono"] {

@@ -26,7 +26,7 @@ func TestStatic_ServesTheFilesOfThisBuild(t *testing.T) {
 	}{
 		{name: "the stylesheet, to someone not signed in", path: prefix + "css/app.css", wantStatus: http.StatusOK, wantType: "text/css; charset=utf-8"},
 		{name: "a script", path: prefix + "vendor/htmx.min.js", wantStatus: http.StatusOK, wantType: "text/javascript; charset=utf-8"},
-		{name: "the font", path: prefix + "font/Inter-Regular.woff2", wantStatus: http.StatusOK, wantType: "font/woff2"},
+		{name: "the font", path: prefix + "font/IBMPlexSans-Regular.woff2", wantStatus: http.StatusOK, wantType: "font/woff2"},
 		{name: "another build's address", path: "/static/000000000000/css/app.css", wantStatus: http.StatusNotFound},
 		{name: "a file that is not there", path: prefix + "css/none.css", wantStatus: http.StatusNotFound},
 		{name: "a folder", path: prefix + "css", wantStatus: http.StatusNotFound},

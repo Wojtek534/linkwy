@@ -1,20 +1,24 @@
 /*
  * styles/components/mode.css — the mode control: System, Light and Dark, side by side, the chosen one marked.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.11.
  * Read by: styles/app.css; cmd/styles.
  */
 
 .lw-mode {
-  --mode-line: var(--color-line-strong);
-  --mode-content: var(--color-content-secondary);
+  --mode-line: var(--color-line);
+  --mode-surface: var(--color-surface-subtle);
+  --mode-content: var(--color-content-muted);
   --mode-content-checked: var(--color-content);
-  --mode-surface-checked: var(--color-surface-active);
-  --mode-radius: var(--radius-md);
+  --mode-surface-checked: var(--color-accent-subtle);
+  --mode-icon-checked: var(--color-accent);
+  --mode-radius: 5px;
 
   display: inline-flex;
+  gap: 1px;
+  padding: 1px;
   border: 1px solid var(--mode-line);
   border-radius: var(--mode-radius);
-  overflow: hidden;
+  background-color: var(--mode-surface);
 }
 
 .lw-mode [data-part="legend"],
@@ -31,35 +35,34 @@
 .lw-mode [data-part="option"] {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  height: calc(var(--control-height) - 2px);
-  padding: 0 var(--space-3);
+  gap: 0.375rem;
+  height: var(--control-height-sm);
+  padding: 0 0.625rem;
+  border-radius: var(--radius-xs);
   color: var(--mode-content);
-  font-size: var(--font-size-sm);
   cursor: pointer;
 }
 
-.lw-mode [data-part="option"] + [data-part="option"] {
-  border-left: 1px solid var(--color-line);
-}
-
 .lw-mode[data-size="compact"] [data-part="option"] {
-  height: 1.75rem;
-  padding: 0 var(--space-2);
+  padding: 0 0.375rem;
 }
 
+/* Segments of 24 px inside an edge; the chosen one on the selection's tint, its icon the accent (Monastic, 4.11). */
 .lw-mode [data-part="option"]:hover {
   background-color: var(--color-surface-hover);
+  color: var(--mode-content-checked);
 }
 
-/* The chosen mode: its surface and its weight say so. */
 .lw-mode [data-part="option"]:has(input:checked) {
   background-color: var(--mode-surface-checked);
   color: var(--mode-content-checked);
-  font-weight: var(--font-weight-semibold);
+}
+
+.lw-mode [data-part="option"]:has(input:checked) .lw-icon {
+  color: var(--mode-icon-checked);
 }
 
 .lw-mode [data-part="option"]:has(input:focus-visible) {
-  outline: 2px solid var(--color-focus);
-  outline-offset: -2px;
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--color-focus);
 }

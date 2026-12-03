@@ -1,6 +1,6 @@
 /*
  * styles/components/fold.css — the fold: a part of a page that its title opens and closes.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.16.
  * Read by: styles/app.css; cmd/styles.
  */
 
@@ -8,15 +8,15 @@
   --fold-content: var(--color-content);
   --fold-muted: var(--color-content-muted);
   --fold-surface-hover: var(--color-surface-hover);
-  --fold-radius: var(--radius-md);
+  --fold-radius: var(--radius-sm);
 }
 
-/* The title is the control: the system's own arrow is dropped for the fold's, which turns when it opens. */
+/* A row of 26 px whose chevron turns with it (Monastic, 4.16 and Table 6.3). The title is the control: the system's own arrow is dropped for the fold's, which turns when it opens. */
 .lw-fold > summary {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: var(--control-height);
+  min-height: var(--row-height);
   padding: 0 var(--space-2);
   border-radius: var(--fold-radius);
   color: var(--fold-content);
@@ -24,7 +24,7 @@
   list-style: none;
   cursor: pointer;
   user-select: none;
-  transition: background-color var(--duration-state) ease-out;
+  transition: background-color var(--duration-state) var(--ease-out);
 }
 
 .lw-fold > summary::-webkit-details-marker {
@@ -36,15 +36,15 @@
 }
 
 .lw-fold > summary:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--color-focus);
 }
 
 .lw-fold [data-part="marker"] {
   display: inline-flex;
   color: var(--fold-muted);
   transform: rotate(-90deg);
-  transition: transform var(--duration-state) ease-out;
+  transition: transform var(--duration-state) var(--ease-out);
 }
 
 .lw-fold[open] > summary [data-part="marker"] {
@@ -54,6 +54,7 @@
 .lw-fold [data-part="count"] {
   color: var(--fold-muted);
   font-size: var(--font-size-sm);
+  font-family: var(--font-monospace);
   font-weight: var(--font-weight-regular);
   font-variant-numeric: tabular-nums;
 }

@@ -1,41 +1,46 @@
 /*
  * styles/components/row.css — the row: one link or note of the library, laid out by its list's display mode.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.9 and 4.16.
  * Read by: styles/app.css; cmd/styles.
  */
 
 .lw-row {
-  --row-line: var(--color-line);
-  --row-name: var(--color-content-secondary);
-  --row-name-hover: var(--color-accent);
+  --row-line: var(--color-line-subtle);
+  --row-card-surface: var(--color-surface-subtle);
+  --row-card-line: var(--color-line-subtle);
+  --row-name: var(--color-content);
   --row-content: var(--color-content-secondary);
   --row-muted: var(--color-content-muted);
   --row-surface-hover: var(--color-surface-hover);
-  --row-surface-current: var(--color-surface-active);
-  --row-marker: var(--color-accent);
-  --row-radius: var(--radius-md);
-  --row-height: 3rem;
+  --row-surface-current: var(--color-accent-subtle);
+  --row-line-current: var(--color-accent);
+  --row-radius: var(--radius-sm);
+  --row-min-height: var(--row-height);
 
   display: grid;
   grid-template-columns: var(--library-columns, 1.75rem 1.5rem minmax(0, 1fr) 9.5rem 4.5rem);
   align-items: center;
   gap: var(--library-gap, var(--space-3));
-  min-height: var(--row-height);
-  padding: 0 var(--space-3);
-  border-bottom: 1px solid var(--row-line);
+  min-height: var(--row-min-height);
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--row-radius);
   color: var(--row-content);
-  transition: background-color var(--duration-state) ease-out;
+  transition: background-color var(--duration-state) var(--ease-out);
 }
 
 .lw-row:hover {
   background-color: var(--row-surface-hover);
 }
 
-/* The item open in the pane: its surface and a rule at its start say so. */
+/* Headlines is Monastic's list: rows of 26 px, no rule between them (its part 4.16). The item open in the pane
+   takes the selection's tint, and says so to a screen reader by aria-current. */
 .lw-row[aria-current="true"] {
-  border-radius: var(--row-radius);
   background-color: var(--row-surface-current);
-  box-shadow: inset 3px 0 0 var(--row-marker);
+}
+
+.lw-row:focus-within {
+  border-color: var(--color-focus);
 }
 
 .lw-row [data-part="select"],
@@ -64,21 +69,19 @@
   overflow: hidden;
   border-radius: var(--radius-sm);
   color: var(--row-name);
-  font-weight: var(--font-weight-semibold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* A name is a link on the Color Standard's section 14: the text's colour at rest, the accent and a line under
-   the pointer (Foundation plan, decision 5). */
+/* A name is a link in the text's colour, a line under it at the pointer (Foundation plan, decision 5); the row's
+   edge shows the keyboard's focus. */
 .lw-row [data-part="name"]:hover {
-  color: var(--row-name-hover);
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .lw-row [data-part="name"]:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  outline: none;
 }
 
 .lw-row [data-part="description"] {
@@ -130,10 +133,13 @@
 }
 
 /* List: the name, two lines of description, then the site and the day; the site's column stays empty. */
+/* List: rows of several lines, parted by a hairline. */
 [data-mode="list"] .lw-row {
   align-items: start;
-  padding-top: var(--space-3);
-  padding-bottom: var(--space-3);
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom-color: var(--row-line);
+  border-radius: 0;
 }
 
 [data-mode="list"] .lw-row [data-part="text"] {
@@ -175,9 +181,21 @@
     "text text text";
   align-content: start;
   gap: var(--space-3);
-  padding: var(--space-4);
-  border: 1px solid var(--row-line);
+  padding: 0.875rem var(--space-4);
+  border: 1px solid var(--row-card-line);
   border-radius: var(--radius-lg);
+  background-color: var(--row-card-surface);
+}
+
+/* Cards: Monastic's card, flat on the panel's grey (its part 4.9); the open one tinted inside an accent edge. */
+[data-mode="cards"] .lw-row:hover {
+  border-color: var(--color-line);
+  background-color: var(--row-surface-hover);
+}
+
+[data-mode="cards"] .lw-row[aria-current="true"] {
+  border-color: var(--row-line-current);
+  background-color: var(--row-surface-current);
 }
 
 [data-mode="cards"] .lw-row [data-part="select"],
@@ -226,9 +244,11 @@
     grid-template-columns: 1.5rem minmax(0, 1fr) auto;
     grid-template-areas: "icon text actions";
     align-items: start;
-    padding: var(--space-3) 0;
+    padding: var(--space-2) 0;
     border-width: 0 0 1px;
+    border-color: transparent transparent var(--row-line);
     border-radius: 0;
+    background-color: transparent;
   }
 
   .lw-row [data-part="select"],

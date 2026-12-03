@@ -1,15 +1,15 @@
 /*
  * styles/components/dropdown.css — the dropdown: a button, and the panel that hangs from it with its menu.
- * Written by: hand, on the Color Standard's section 17.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.5.
  * Read by: styles/app.css; cmd/styles. Its trigger is the button's, in styles/components/button.css.
  */
 
 .lw-dropdown {
   --dropdown-surface: var(--color-surface-raised);
   --dropdown-line: var(--color-line);
-  --dropdown-radius: var(--radius-sm);
-  --dropdown-shadow: var(--shadow-lg);
-  --dropdown-width: 16rem;
+  --dropdown-radius: var(--radius-xl);
+  --dropdown-shadow: var(--shadow-md);
+  --dropdown-width: 14.5rem;
 
   position: relative;
   display: inline-block;
@@ -26,10 +26,10 @@
 }
 
 .lw-dropdown[open] > summary {
-  background-color: var(--btn-surface-hover);
+  background-color: var(--btn-surface-active);
 }
 
-/* The panel hangs under the trigger's start, or under its end where the dropdown stands at the end of a row. */
+/* The menu floats on the raised grey, with an edge, an 8 px corner and the middle shadow (Monastic, 4.5). The panel hangs under the trigger's start, or under its end where the dropdown stands at the end of a row. */
 .lw-dropdown > [data-part="panel"] {
   position: absolute;
   z-index: 50;

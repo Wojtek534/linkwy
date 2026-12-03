@@ -115,7 +115,7 @@ Two checks hold this, both in `make check`. `go run ./cmd/styles scan` fails on 
 
 ## Icons, font and scripts
 
-The built-in icons are files in `data/icons/linkwy/`, 24 by 24 with a line of 2, printed inline by a template's `icon "plus"`; `origins.json` names where each drawing comes from, and the program refuses to start with a file that is anything but a plain drawing. Inter stands in `static/font/` in four weights.
+The built-in icons are files in `data/icons/linkwy/`, printed inline by a template's `icon "plus"`: Material Symbols for actions, controls, states and places, drawn in the text's colour; Material Icon Theme for kinds — a catalog, a note, a link, a tag, a file — in their own colours; the components' own marks and the Linkwy mark, drawn by Linkwy; `origins.json` names where each drawing comes from, and the program refuses to start with a file that is anything but a plain drawing. IBM Plex Sans stands in `static/font/` in three weights and an italic, and Lilex, for code and figures, in two.
 
 A page's files are addressed as `/static/{tag}/…`, where the tag is taken from the files themselves: an address changes exactly when a file does, so a browser keeps what it has. A template asks for one with `static "css/app.css"`, and for a route's address with `route "home"`.
 

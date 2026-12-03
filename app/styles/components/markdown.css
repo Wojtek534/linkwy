@@ -1,6 +1,6 @@
 /*
  * styles/components/markdown.css — the Markdown view: a note's text as a post reads, at the measure.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.2, 4.10 and 4.18.
  * Read by: styles/app.css; cmd/styles.
  */
 
@@ -9,7 +9,9 @@
   --markdown-strong: var(--color-content);
   --markdown-muted: var(--color-content-muted);
   --markdown-line: var(--color-line);
+  --markdown-rule: var(--color-line-subtle);
   --markdown-inset: var(--color-surface-inset);
+  --markdown-chip: var(--color-surface-subtle);
 
   color: var(--markdown-content);
   font-size: var(--font-size-base);
@@ -31,10 +33,12 @@
 
 .lw-markdown h2 {
   font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-semibold);
 }
 
 .lw-markdown h3 {
   font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-semibold);
 }
 
 .lw-markdown strong {
@@ -42,17 +46,22 @@
   font-weight: var(--font-weight-semibold);
 }
 
-/* A link in the text is underlined, as a link in a sentence is. */
+/* A link in the text is Monastic's: accent text, underlined (its part 4.2). */
 .lw-markdown a {
-  border-radius: var(--radius-sm);
-  color: var(--markdown-strong);
+  border-radius: 2px;
+  color: var(--color-accent);
   text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-underline-offset: 3px;
+}
+
+.lw-markdown a:hover {
+  color: var(--color-accent-hover);
+  text-decoration-thickness: 2px;
 }
 
 .lw-markdown a:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 1px var(--color-focus);
 }
 
 .lw-markdown ol {
@@ -69,30 +78,38 @@
   margin-top: var(--space-1);
 }
 
+/* Code is Monastic's: a name in a sentence on a chip of the panel's grey, a block on the canvas grey inside a
+   hairline, in Lilex at 14 px (its part 4.18). */
 .lw-markdown code {
-  padding: 0.1em 0.3em;
+  padding: 0.0625rem 0.3125rem;
+  border: 1px solid var(--markdown-rule);
   border-radius: var(--radius-sm);
-  background-color: var(--markdown-inset);
+  background-color: var(--markdown-chip);
   font-family: var(--font-monospace);
   font-size: 0.875em;
 }
 
 .lw-markdown pre {
-  padding: var(--space-3) var(--space-4);
+  padding: 0.625rem 0.875rem;
   overflow-x: auto;
   border: 1px solid var(--markdown-line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background-color: var(--markdown-inset);
+  color: var(--color-content-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-code);
 }
 
 .lw-markdown pre code {
   padding: 0;
+  border: 0;
   background: none;
+  font-size: inherit;
 }
 
 .lw-markdown blockquote {
   padding-left: var(--space-4);
-  border-left: 3px solid var(--color-line-strong);
+  border-left: 2px solid var(--markdown-line);
   color: var(--markdown-muted);
 }
 
@@ -100,21 +117,27 @@
   display: block;
   width: 100%;
   overflow-x: auto;
-  border-top: 1px solid var(--color-line-strong);
   border-collapse: collapse;
   font-size: var(--font-size-sm);
 }
 
+/* A table is Monastic's: rows of 28 px on hairlines, a muted header, figures in Lilex (its part 4.10). */
 .lw-markdown th,
 .lw-markdown td {
-  padding: var(--space-2) var(--space-3);
-  border-bottom: 1px solid var(--markdown-line);
+  height: var(--row-height-table);
+  padding: 0 var(--space-2);
+  border-bottom: 1px solid var(--markdown-rule);
   text-align: left;
 }
 
 .lw-markdown th {
-  color: var(--markdown-strong);
-  font-weight: var(--font-weight-semibold);
+  border-bottom-color: var(--markdown-line);
+  color: var(--markdown-muted);
+  font-weight: var(--font-weight-medium);
+}
+
+.lw-markdown td[align="right"] {
+  font-family: var(--font-monospace);
 }
 
 .lw-markdown [align="right"] {
@@ -143,6 +166,6 @@
   align-items: center;
   gap: var(--space-1);
   padding: 0 var(--space-2);
-  border: 1px dashed var(--color-line-strong);
-  border-radius: var(--radius-md);
+  border: 1px dashed var(--markdown-line);
+  border-radius: var(--radius-sm);
 }

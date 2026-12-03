@@ -1,90 +1,106 @@
 /*
- * styles/components/shell.css — the shell: the frame of a page of the app — the sidebar beside the page, the line of links under it, the detail pane's column, and at phone width the top bar, the drawer and the bar at the foot.
- * Written by: hand.
+ * styles/components/shell.css — the shell: the workbench frame of a page of the app — the title bar, the side panel beside the page, the detail pane's column, the status bar, and at phone width the drawer and the bar at the foot.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its section 5.4.
  * Read by: styles/app.css; cmd/styles.
  */
 
 .lw-shell {
   --shell-surface: var(--color-surface);
   --shell-line: var(--color-line);
-  --shell-gutter: var(--space-6);
-  --shell-gutter-phone: var(--space-4);
+  --shell-gutter: 1.5rem;
+  --shell-gutter-top: 1.25rem;
+  --shell-gutter-phone: 0.75rem;
+  --shell-gutter-phone-top: 0.875rem;
   --shell-gap: var(--space-6);
   --shell-pane-width: 21rem;
-  --shell-bar-height: 3.5rem;
+  --shell-status-height: 1.75rem;
+  --shell-status-surface: var(--color-surface-strong);
   --shell-drawer-width: 18.75rem;
-  --shell-backdrop: rgb(3 7 18 / 0.5);
+  --shell-backdrop: var(--color-scrim);
   --shell-footer-content: var(--color-content-muted);
   --shell-footer-content-hover: var(--color-content);
 
-  display: flex;
-  min-height: 100vh;
-  min-height: 100dvh;
+  display: grid;
+  grid-template-areas:
+    "bar bar bar"
+    "side column pane"
+    "status status status";
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   background-color: var(--shell-surface);
 }
 
-/* The sidebar stays in view while the page scrolls under it; its own places scroll inside it. */
+/* The workbench (Monastic, section 5.4): the title bar over all, the side panel beside the page, the detail pane
+   at its other side, the status bar under all. The page and each panel scroll inside their own region. */
+.lw-shell > .lw-titlebar {
+  grid-area: bar;
+}
+
 .lw-shell > .lw-sidebar {
-  position: sticky;
-  top: 0;
-  flex: none;
-  height: 100vh;
-  height: 100dvh;
+  grid-area: side;
+  min-height: 0;
+}
+
+.lw-shell [data-part="column"] {
+  grid-area: column;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-y: auto;
 }
 
 /* The first stop of the keyboard: out of sight until it has the focus, then over the page's corner. */
 .lw-shell [data-part="skip"] {
   position: absolute;
-  top: var(--space-2);
+  top: var(--space-1);
   left: var(--space-2);
   z-index: 40;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-md);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
   background-color: var(--color-surface-raised);
+  box-shadow: var(--shadow-md);
   color: var(--color-content);
-  font-weight: var(--font-weight-semibold);
   transform: translateY(-200%);
 }
 
 .lw-shell [data-part="skip"]:focus-visible {
+  outline: none;
+  border-color: var(--color-focus);
   transform: none;
 }
 
-/* The top bar, the drawer's backdrop and the bar at the foot are the phone's. */
-.lw-shell > [data-part="bar"],
+/* The drawer's backdrop and the bar at the foot are the phone's. */
 .lw-shell > [data-part="backdrop"],
 .lw-shell > .lw-bottombar {
   display: none;
 }
 
-.lw-shell [data-part="column"] {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-
-/* The page: its head, then its blocks, one gap apart. */
+/* The page: its head, then its blocks, one gap apart; 20 px above it and 24 px at its sides. */
 .lw-shell [data-part="main"] {
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: var(--shell-gap);
   min-width: 0;
-  padding: var(--shell-gutter) var(--shell-gutter) var(--space-8);
+  padding: var(--shell-gutter-top) var(--shell-gutter) var(--space-8);
 }
 
-/* The line under every page: the site's pages at its start, the copyright at its end. */
-.lw-shell [data-part="footer"] {
+/* The status bar under all: the site's pages at its start, the copyright at its end, 28 px on the bar's grey. */
+.lw-shell > [data-part="footer"] {
+  grid-area: status;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-1) var(--space-4);
-  margin: 0 var(--shell-gutter);
-  padding: var(--space-3) 0 var(--space-4);
+  gap: 0 var(--space-4);
+  min-height: var(--shell-status-height);
+  padding: 0 var(--space-3);
   border-top: 1px solid var(--shell-line);
+  background-color: var(--shell-status-surface);
   color: var(--shell-footer-content);
   font-size: var(--font-size-xs);
 }
@@ -95,13 +111,12 @@
   gap: 0 var(--space-4);
 }
 
-/* A link of the line is a finger's target tall, whatever its text's size. */
 .lw-shell [data-part="links"] a {
   display: inline-flex;
   align-items: center;
   min-height: 1.5rem;
   border-radius: var(--radius-sm);
-  transition: color var(--duration-state) ease-out;
+  transition: color var(--duration-state) var(--ease-out);
 }
 
 .lw-shell [data-part="links"] a:hover {
@@ -109,16 +124,18 @@
   text-decoration: underline;
 }
 
-/* The detail pane's column: beside the page while Details is on, and in view while the page scrolls. With no
-   item open it says how one is opened. */
+.lw-shell [data-part="links"] a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* The detail pane's column: beside the page while Details is on, scrolling in its own region. With no item open
+   it says how one is opened. */
 .lw-shell > [data-part="pane"] {
-  position: sticky;
-  top: 0;
-  flex: none;
+  grid-area: pane;
   width: var(--shell-pane-width);
-  height: 100vh;
-  height: 100dvh;
-  padding: var(--space-6) var(--space-4);
+  min-height: 0;
+  padding: var(--shell-gutter-top) var(--space-4);
   border-left: 1px solid var(--shell-line);
   overflow-y: auto;
 }
@@ -132,9 +149,27 @@
   display: none;
 }
 
+/* At phone width the frame is a column the window scrolls: the title bar held at the top, the page, the status
+   line, and the bar at the foot held to the screen. */
 @media (width < 48rem) {
   .lw-shell {
+    display: flex;
     flex-direction: column;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .lw-shell > .lw-titlebar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  .lw-shell [data-part="column"] {
+    flex: 1;
+    overflow: visible;
   }
 
   /* An item opens its own page at phone width, so the pane's column never stands. */
@@ -143,14 +178,13 @@
   }
 
   .lw-shell [data-part="main"] {
-    padding: var(--shell-gutter-phone) var(--shell-gutter-phone) var(--space-6);
+    padding: var(--shell-gutter-phone-top) var(--shell-gutter-phone) var(--space-6);
   }
 
-  .lw-shell [data-part="footer"] {
-    margin: 0 var(--shell-gutter-phone);
+  .lw-shell > [data-part="footer"] {
+    padding: var(--space-1) var(--shell-gutter-phone);
   }
 
-  /* The bar at the foot is held to the screen, and the page keeps its height clear under its last line. */
   .lw-shell > .lw-bottombar {
     display: flex;
     position: fixed;
@@ -161,58 +195,30 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 
-  .lw-shell:has(> .lw-bottombar) [data-part="column"] {
-    padding-bottom: calc(var(--bottombar-height, 5rem) + env(safe-area-inset-bottom));
+  .lw-shell:has(> .lw-bottombar) {
+    padding-bottom: calc(var(--bottombar-height, 3.5rem) + env(safe-area-inset-bottom));
   }
 }
 
-/* Where no script runs, the sidebar stands over the page at phone width, as wide as the screen, and scrolls
+/* Where no script runs, the side panel stands over the page at phone width, as wide as the screen, and scrolls
    with it; the bar's links to its groups then lead down to them. */
 @media (width < 48rem) and (scripting: none) {
   .lw-shell > .lw-sidebar {
-    position: static;
     width: auto;
-    height: auto;
     border-right: 0;
     border-bottom: 1px solid var(--sidebar-line);
   }
 
-  .lw-shell > .lw-sidebar [data-part="close"] {
+  .lw-shell > .lw-sidebar [data-part="close"],
+  .lw-shell > .lw-titlebar [data-part="menu"] {
     display: none;
   }
 }
 
-/* Where a script runs, the sidebar is a drawer at phone width: shut until the top bar's button opens it, then
-   over the page from the screen's left, with the page dimmed behind it. */
+/* Where a script runs, the side panel is a drawer at phone width: shut until the title bar's button opens it,
+   then over the page from the screen's left, raised by the large shadow, with the page dimmed behind it. */
 @media (width < 48rem) and (scripting: enabled) {
-  .lw-shell > [data-part="bar"] {
-    display: flex;
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    align-items: center;
-    gap: var(--space-3);
-    height: var(--shell-bar-height);
-    padding: 0 var(--space-3);
-    border-bottom: 1px solid var(--shell-line);
-    background-color: var(--shell-surface);
-  }
-
-  .lw-shell > [data-part="bar"] [data-part="brand"] {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: var(--control-height);
-    min-height: var(--control-height);
-    border-radius: var(--radius-sm);
-    font-size: var(--font-size-xl);
-  }
-
-  /* The drawer is an overlay: it takes the raised surface of a modal, which lifts it out of Linkwy Dark's
-     near-black page where no dimming shows. */
   .lw-shell > .lw-sidebar {
-    --sidebar-surface: var(--color-surface-raised);
-
     display: none;
     position: fixed;
     top: 0;
@@ -221,7 +227,6 @@
     z-index: 45;
     width: var(--shell-drawer-width);
     max-width: calc(100vw - var(--space-12));
-    height: auto;
     box-shadow: var(--shadow-lg);
   }
 

@@ -1,6 +1,6 @@
 /*
  * styles/components/section.css — the section: a part of a page under its own title, set apart by space alone.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 3.3 and 4.9.
  * Read by: styles/app.css; cmd/styles.
  */
 
@@ -14,9 +14,11 @@
   gap: var(--space-1);
 }
 
+/* A heading of 20 px at weight 600 over its help (Monastic, Table 3.3). */
 .lw-section > [data-part="title"] {
   color: var(--section-content);
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
 }
 
 .lw-section > [data-part="text"] {

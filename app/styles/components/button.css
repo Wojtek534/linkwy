@@ -1,50 +1,55 @@
 /*
- * styles/components/button.css — the button: neutral, accent or danger; with an icon, as an icon alone, busy or disabled.
- * Written by: hand, on the Color Standard's section 15.
+ * styles/components/button.css — the button: neutral, accent, danger or ghost; small or large; a toggle; with an icon, as an icon alone, busy or disabled.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.3.
  * Read by: styles/app.css; cmd/styles.
  */
 
 .lw-button {
-  --btn-surface: var(--color-surface);
+  --btn-surface: var(--color-surface-subtle);
   --btn-surface-hover: var(--color-surface-hover);
-  --btn-content: var(--color-content-secondary);
-  --btn-line: var(--color-line-strong);
+  --btn-surface-active: var(--color-surface-active);
+  --btn-content: var(--color-content);
+  --btn-line: var(--color-line);
   --btn-focus: var(--color-focus);
   --btn-radius: var(--radius-md);
   --btn-height: var(--control-height);
+  --btn-padding: 0.625rem;
+  --btn-font-size: var(--font-size-base);
 
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 0.375rem;
   height: var(--btn-height);
-  padding: 0 var(--space-3);
+  padding: 0 var(--btn-padding);
   border: 1px solid var(--btn-line);
   border-radius: var(--btn-radius);
   background-color: var(--btn-surface);
   color: var(--btn-content);
   font-family: var(--font-interface);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-medium);
+  font-size: var(--btn-font-size);
+  font-weight: var(--font-weight-regular);
   line-height: var(--line-height-control);
   white-space: nowrap;
   cursor: pointer;
   transition:
-    background-color var(--duration-state) ease-out,
-    transform var(--duration-state) ease-out;
+    background-color var(--duration-state) var(--ease-out),
+    border-color var(--duration-state) var(--ease-out);
 }
 
 .lw-button:hover {
   background-color: var(--btn-surface-hover);
 }
 
-.lw-button:focus-visible {
-  outline: 2px solid var(--btn-focus);
-  outline-offset: 2px;
+/* The press changes the fill alone: nothing shrinks (Monastic, Table 6.3). */
+.lw-button:active {
+  background-color: var(--btn-surface-active);
 }
 
-/* The press: the button dips, and springs back. */
-.lw-button:active {
-  transform: scale(0.97);
+/* Focus: the edge and a ring one pixel outside it take the focus colour. */
+.lw-button:focus-visible {
+  border-color: var(--btn-focus);
+  outline: none;
+  box-shadow: 0 0 0 1px var(--btn-focus);
 }
 
 .lw-button:disabled {
@@ -52,24 +57,52 @@
   pointer-events: none;
 }
 
-/* The accent: the one main action of a screen. Its focus deepens the fill as its hover does. */
+/* The accent: the one main action of a screen, on the selection's tint inside an accent edge — never a large fill. */
 .lw-button[data-variant="accent"] {
-  --btn-surface: var(--color-accent);
-  --btn-surface-hover: var(--color-accent-hover);
-  --btn-content: var(--color-on-accent);
+  --btn-surface: var(--color-accent-subtle);
+  --btn-surface-hover: color-mix(in srgb, var(--color-accent) 34%, var(--color-surface));
+  --btn-surface-active: color-mix(in srgb, var(--color-accent) 44%, var(--color-surface));
   --btn-line: var(--color-accent);
-  --btn-focus: var(--color-accent-hover);
 }
 
-.lw-button[data-variant="accent"]:focus-visible {
-  background-color: var(--btn-surface-hover);
-}
-
-/* The danger: an action that deletes. It is set apart by its colour and never filled, so it is never the main one. */
+/* The danger: an action that deletes, on the danger's surface inside its edge; the words stay the text's colour. */
 .lw-button[data-variant="danger"] {
-  --btn-content: var(--color-danger);
+  --btn-surface: var(--color-danger-subtle);
+  --btn-surface-hover: color-mix(in srgb, var(--color-danger) 30%, var(--color-surface));
+  --btn-surface-active: color-mix(in srgb, var(--color-danger) 40%, var(--color-surface));
   --btn-line: var(--color-danger);
-  --btn-focus: var(--color-danger);
+}
+
+/* The ghost: no fill and no edge at rest, for a quiet action in a bar. A toggle that is on takes the selection's
+   tint, its icon the accent. */
+.lw-button[data-variant="ghost"] {
+  --btn-surface: transparent;
+  --btn-line: transparent;
+  --btn-content: var(--color-content-muted);
+}
+
+.lw-button[data-variant="ghost"]:hover {
+  --btn-content: var(--color-content);
+}
+
+.lw-button[aria-pressed="true"] {
+  --btn-surface: var(--color-accent-subtle);
+  --btn-content: var(--color-content);
+}
+
+.lw-button[aria-pressed="true"] [data-part="icon"] {
+  color: var(--color-accent);
+}
+
+.lw-button[data-size="small"] {
+  --btn-height: var(--control-height-sm);
+  --btn-padding: var(--space-2);
+  --btn-font-size: var(--font-size-sm);
+}
+
+.lw-button[data-size="large"] {
+  --btn-height: var(--control-height-lg);
+  --btn-padding: 0.875rem;
 }
 
 /* An icon alone: as wide as it is high. */
@@ -108,12 +141,8 @@
   }
 }
 
-/* Where the user asks for less motion, the button does not dip and the spinner stands still. */
+/* Where the user asks for less motion, the spinner stands still. */
 @media (prefers-reduced-motion: reduce) {
-  .lw-button:active {
-    transform: none;
-  }
-
   .lw-button[aria-busy="true"] [data-part="spinner"] {
     animation: none;
   }

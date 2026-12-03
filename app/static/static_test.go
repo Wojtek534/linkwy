@@ -39,7 +39,11 @@ func TestFiles_VendoredFilesAreTheReleasesNamed(t *testing.T) {
 }
 
 func TestFiles_HoldTheStylesheetAndTheFont(t *testing.T) {
-	for _, name := range []string{"css/app.css", "font/Inter-Regular.woff2", "font/Inter-Medium.woff2", "font/Inter-SemiBold.woff2", "font/Inter-Bold.woff2"} {
+	for _, name := range []string{
+		"css/app.css",
+		"font/IBMPlexSans-Regular.woff2", "font/IBMPlexSans-Medium.woff2", "font/IBMPlexSans-SemiBold.woff2", "font/IBMPlexSans-Italic.woff2",
+		"font/Lilex-Regular.woff2", "font/Lilex-Bold.woff2",
+	} {
 		info, err := fs.Stat(Files, name)
 		require.NoError(t, err, name)
 		assert.Positive(t, info.Size(), name)

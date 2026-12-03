@@ -1,49 +1,56 @@
 /*
  * styles/components/badge.css — the badge: a word or two on an object's state or kind, in a pill.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.8.
  * Read by: styles/app.css; cmd/styles.
  */
 
 .lw-badge {
-  --badge-content: var(--color-content-secondary);
-  --badge-line: var(--color-line-strong);
-  --badge-mark: var(--color-content-muted);
-  --badge-height: 1.5rem;
+  --badge-content: var(--color-content-muted);
+  --badge-surface: transparent;
+  --badge-line: var(--color-line);
+  --badge-height: 1.25rem;
 
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: 0.3125rem;
   height: var(--badge-height);
-  padding: 0 var(--space-2);
+  padding: 0 0.375rem;
   border: 1px solid var(--badge-line);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
+  background-color: var(--badge-surface);
   color: var(--badge-content);
+  font-family: var(--font-monospace);
   font-size: var(--font-size-xs);
   line-height: var(--line-height-control);
   white-space: nowrap;
 }
 
-/* A state colours the badge's icon and its edge; the words stay in the text's colour, and say the state. */
+/* A hairline tag in the monospace face; a state takes its words' colour on its own subtle surface, the edge a mix
+   of the two — never a solid fill (Monastic, 4.8). */
 .lw-badge .lw-icon {
-  color: var(--badge-mark);
+  color: inherit;
 }
 
 .lw-badge[data-variant="info"] {
-  --badge-mark: var(--color-info);
-  --badge-line: var(--color-info);
+  --badge-content: var(--color-info);
+  --badge-surface: var(--color-info-subtle);
+  --badge-line: color-mix(in srgb, var(--color-info) 40%, var(--color-info-subtle));
 }
 
 .lw-badge[data-variant="success"] {
-  --badge-mark: var(--color-success);
-  --badge-line: var(--color-success);
+  --badge-content: var(--color-success);
+  --badge-surface: var(--color-success-subtle);
+  --badge-line: color-mix(in srgb, var(--color-success) 40%, var(--color-success-subtle));
 }
 
 .lw-badge[data-variant="warning"] {
-  --badge-mark: var(--color-warning);
-  --badge-line: var(--color-warning);
+  --badge-content: var(--color-warning);
+  --badge-surface: var(--color-warning-subtle);
+  --badge-line: color-mix(in srgb, var(--color-warning) 40%, var(--color-warning-subtle));
 }
 
 .lw-badge[data-variant="danger"] {
-  --badge-mark: var(--color-danger);
-  --badge-line: var(--color-danger);
+  --badge-content: var(--color-danger);
+  --badge-surface: var(--color-danger-subtle);
+  --badge-line: color-mix(in srgb, var(--color-danger) 40%, var(--color-danger-subtle));
 }

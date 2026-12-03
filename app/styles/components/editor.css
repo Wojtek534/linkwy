@@ -1,13 +1,13 @@
 /*
  * styles/components/editor.css — the editor's frame: a note's Markdown in a text area, which the note's editor takes over.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.4 and 4.18.
  * Read by: styles/app.css; cmd/styles.
  */
 
 .lw-editor {
-  --editor-surface: var(--color-surface-subtle);
+  --editor-surface: var(--color-surface-inset);
   --editor-line: var(--color-line);
-  --editor-content: var(--color-content);
+  --editor-content: var(--color-content-secondary);
 
   display: flex;
   flex-direction: column;
@@ -32,11 +32,14 @@
   color: var(--editor-content);
   font-family: var(--font-monospace);
   font-size: var(--font-size-sm);
-  line-height: 1.7;
+  line-height: var(--line-height-code);
+  caret-color: var(--color-accent);
   resize: vertical;
 }
 
+/* A code block's surface, Lilex at 14 px with a line of 1.6 (Monastic, 4.18); focused, the field's edge and ring. */
 .lw-editor [data-part="source"]:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 1px;
+  border-color: var(--color-focus);
+  outline: none;
+  box-shadow: 0 0 0 1px var(--color-focus);
 }

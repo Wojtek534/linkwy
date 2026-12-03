@@ -1,15 +1,14 @@
 /*
  * styles/components/workpodcard.css — the workpod card: on a board, a workpod's lines under their headers; in All workpods, one row.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.9 and 4.16.
  * Read by: styles/app.css; cmd/styles.
  */
 
 .lw-workpodcard {
-  --workpodcard-surface: var(--color-surface);
-  --workpodcard-line: var(--color-line);
+  --workpodcard-surface: var(--color-surface-subtle);
+  --workpodcard-line: var(--color-line-subtle);
   --workpodcard-content: var(--color-content);
-  --workpodcard-name: var(--color-content-secondary);
-  --workpodcard-name-hover: var(--color-accent);
+  --workpodcard-name: var(--color-content);
   --workpodcard-muted: var(--color-content-muted);
   --workpodcard-surface-hover: var(--color-surface-hover);
   --workpodcard-rule: 4px;
@@ -54,14 +53,15 @@
 }
 
 /* A line's name and the card's own are links: the text's colour at rest, the accent under the pointer (decision 5). */
+/* A card is Monastic's, flat on the panel's grey (its part 4.9); its names are links in the text's colour, a
+   line under them at the pointer. */
 .lw-workpodcard a:hover {
-  color: var(--workpodcard-name-hover);
   text-decoration: underline;
 }
 
 .lw-workpodcard a:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 1px var(--color-focus);
 }
 
 .lw-workpodcard [data-part="count"] {
@@ -119,8 +119,7 @@
   gap: var(--space-2);
   margin: var(--space-3) var(--space-2) var(--space-1);
   color: var(--workpodcard-muted);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-sm);
 }
 
 .lw-workpodcard [data-part="line"] {
@@ -128,9 +127,9 @@
   grid-template-columns: 1.25rem minmax(0, 1fr) auto auto;
   align-items: center;
   gap: var(--space-2);
-  min-height: 2.5rem;
+  min-height: var(--row-height);
   padding: 0 var(--space-2);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
 }
 
 .lw-workpodcard [data-part="line"]:hover {
@@ -152,7 +151,6 @@
   overflow: hidden;
   border-radius: var(--radius-sm);
   color: var(--workpodcard-name);
-  font-weight: var(--font-weight-semibold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

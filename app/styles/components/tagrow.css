@@ -1,25 +1,24 @@
 /*
  * styles/components/tagrow.css — the tag's row: its colour, its name and its description, in the first cell of the tags' table.
- * Written by: hand.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.8 and 4.16.
  * Read by: styles/app.css; cmd/styles.
  */
 
 .lw-tagrow {
-  --tagrow-name: var(--color-content-secondary);
-  --tagrow-name-hover: var(--color-accent);
+  --tagrow-name: var(--color-content);
   --tagrow-muted: var(--color-content-muted);
 
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
   min-width: 0;
 }
 
 .lw-tagrow [data-part="mark"] {
   flex: none;
-  width: 0.75rem;
-  height: 0.75rem;
-  border-radius: var(--radius-sm);
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
   background-color: var(--object-color, var(--tagrow-muted));
 }
 
@@ -35,19 +34,19 @@
   border-radius: var(--radius-sm);
   color: var(--tagrow-name);
   font-family: var(--font-interface);
-  font-weight: var(--font-weight-semibold);
   white-space: nowrap;
 }
 
-/* The tag's name is a link: the text's colour at rest, the accent under the pointer (decision 5). */
+/* The tag's name is a link in the text's colour, a line under it at the pointer (decision 5); its mark is
+   Monastic's dot, in the tag's colour (its part 4.8). */
 .lw-tagrow [data-part="name"]:hover {
-  color: var(--tagrow-name-hover);
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .lw-tagrow [data-part="name"]:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 1px var(--color-focus);
 }
 
 .lw-tagrow [data-part="description"] {

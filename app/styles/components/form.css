@@ -15,15 +15,15 @@
   max-width: var(--form-width);
 }
 
-/* What is wrong, each line a link to its field. */
+/* What is wrong, each line a link to its field: a danger message (Monastic, 4.13). */
 .lw-form [data-part="summary"] {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-danger);
-  border-radius: var(--radius-md);
-  background-color: var(--color-surface-raised);
+  border: 1px solid color-mix(in srgb, var(--color-danger) 40%, var(--color-danger-subtle));
+  border-radius: var(--radius-lg);
+  background-color: var(--color-danger-subtle);
   font-size: var(--font-size-sm);
 }
 
