@@ -2,6 +2,9 @@
 {{ define "form" -}}
 <form class="lw-form" method="post" action="{{ .Action }}" novalidate{{ if .Multipart }} enctype="multipart/form-data"{{ end }}>
   <input type="hidden" name="_csrf" value="{{ .CSRF }}">
+  {{- range .Hidden }}
+  <input type="hidden" name="{{ .Name }}" value="{{ .Value }}">
+  {{- end }}
   {{- if .Errors }}
   <div data-part="summary" role="alert">
     <p data-part="summary-title">{{ icon "danger" "sm" }}<span>{{ len .Errors }} to put right before this is saved</span></p>

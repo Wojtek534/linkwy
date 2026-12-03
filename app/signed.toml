@@ -659,3 +659,45 @@ sha256 = "4c6659b9b431306e89b679cff7a6fcd8a792b3048d41556c3c56b65c6a120b19"
 date = "2026-12-03"
 by = "Claude Fable 5.2"
 why = "Foundation Verification, P4 to P6: no answer of the app stored, an open guard that takes no cookie, a limit on a request's body"
+
+[[signed]]
+path = "pkg/services/fetch.go"
+sha256 = "cba43c0ca62c5cffd1c7abe927c2d4eeee61d868f42303c122d0627917e67a7b"
+date = "2026-12-03"
+by = "Claude Fable 5.2"
+why = "Library plan step 2: the one way out to the network, which refuses every private address"
+
+[[signed]]
+path = "pkg/services/fetch_test.go"
+sha256 = "3be98a000f685371ef168211f9dff2f4ef223d574ea094062172c258c78dd0b2"
+date = "2026-12-03"
+by = "Claude Fable 5.2"
+why = "Library plan step 2: the one way out to the network, which refuses every private address"
+
+[[signed]]
+path = "pkg/services/secret_box.go"
+sha256 = "62d218fe2ae23876d8d7b8771b0696d55ba7d547222b95c48ec658236232fcdc"
+date = "2026-12-03"
+by = "Claude Fable 5.2"
+why = "Library plan step 2: what seals a user's Safe Browsing key under the encryption key"
+
+[[signed]]
+path = "pkg/services/secret_box_test.go"
+sha256 = "0d0a7f9d0da1dc1379f1ff1dde81bc14cf5f581733d158eaa158bdfb5443d6be"
+date = "2026-12-03"
+by = "Claude Fable 5.2"
+why = "Library plan step 2: what seals a user's Safe Browsing key under the encryption key"
+
+[[signed]]
+path = "layout.toml"
+sha256 = "4a22fb099ffb2bca5ea58cb3e0d06f63e7c0236634e9d1531fc4c06eb9687938"
+date = "2026-12-03"
+by = "Claude Fable 5.2"
+why = "Library plan step 2: the fetcher and the secret box are signed files"
+
+[[signed]]
+path = "pkg/services/fetch.go"
+sha256 = "e5388c188b545cd00da2960d71d08ce7898b3fede83b406cd2ef3779af852b2e"
+date = "2026-12-03"
+by = "Claude Fable 5.2"
+why = "Library plan step 2: the one way out to the network, which refuses every private address"

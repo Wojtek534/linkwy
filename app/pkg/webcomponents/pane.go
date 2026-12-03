@@ -40,6 +40,8 @@ type Pane struct {
 	// Site is a link's host, and SiteURL its address, which opens in the browser's own new tab.
 	Site    string
 	SiteURL string
+	// Used is the address the page's script tells that the link was opened from here.
+	Used string
 	// Description says what the item is, in full.
 	Description string
 	// Relations are the catalogs, tags and workpods the item belongs to.
@@ -140,4 +142,10 @@ func (c *Pane) Pin() *Button {
 // TitleID returns the id of the title, which names the pane to a screen reader.
 func (c *Pane) TitleID() string {
 	return c.ID + "-title"
+}
+
+// WithUsed makes the page's script tell an address, by POST, each time the item's site is opened from the pane.
+func (c *Pane) WithUsed(address string) *Pane {
+	c.Used = address
+	return c
 }

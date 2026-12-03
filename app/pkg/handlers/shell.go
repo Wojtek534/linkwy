@@ -66,6 +66,8 @@ type placeView struct {
 	Tabs    *webcomponents.Tabs
 	Body    []webcomponents.Part
 	Pane    bool
+	// status is the status the page is sent with where it is not 200.
+	status int
 }
 
 // newShell returns the shell on what the container holds.
@@ -80,15 +82,9 @@ func newEmptyPlace(heading *webcomponents.Heading, title, text string) placeView
 	}}
 }
 
-// newLibraryPlace returns a place under its head that lists the links and notes of a source: the bar that
+// newLibraryPlaceOf returns a place under its head that lists the links and notes of a source: the bar that
 // sets the list's display mode and shows the detail pane, then the list, which with nothing in it says what
-// belongs here. The source's name is what the browser keeps the list's mode by.
-func newLibraryPlace(heading *webcomponents.Heading, source, title, text string) placeView {
-	return newLibraryPlaceOf(heading, source, webcomponents.NewEmptyState(title, text))
-}
-
-// newLibraryPlaceOf returns a place that lists the links and notes of a source, as newLibraryPlace does, whose
-// list says what the empty state given says when nothing is in it.
+// the empty state given says. The source's name is what the browser keeps the list's mode by.
 func newLibraryPlaceOf(heading *webcomponents.Heading, source string, empty *webcomponents.EmptyState) placeView {
 	list := webcomponents.NewLibrary(libraryID, heading.Title).
 		WithSource(source).
@@ -144,6 +140,13 @@ func (s *shell) render(ctx echo.Context, lib *places, view placeView) error {
 	return s.print(ctx, view, sidebar, bottomBar(ctx, sidebar))
 }
 
+// renderStatus prints a place as render does, with the status given: a form that came back with something
+// wrong in it is sent as unprocessable.
+func (s *shell) renderStatus(ctx echo.Context, lib *places, view placeView, status int) error {
+	view.status = status
+	return s.render(ctx, lib, view)
+}
+
 // tabBar returns the bar of the open tabs over a place, which names the place as its tab shows it; a new tab
 // opens on All items.
 func tabBar(ctx echo.Context, heading *webcomponents.Heading) *webcomponents.TabBar {
@@ -164,6 +167,9 @@ func (s *shell) print(ctx echo.Context, view placeView, sidebar *webcomponents.S
 	p.Name = pagePlace
 	p.Title = view.Heading.Title
 	p.Data = view
+	if view.status != 0 {
+		p.StatusCode = view.status
+	}
 	p.Frame = &page.Frame{Sidebar: sidebar, Bar: bar, Year: time.Now().Year()}
 	if sidebar.Tabs != "" {
 		p.Frame.Tabs = tabBar(ctx, view.Heading)

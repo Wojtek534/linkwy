@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"fmt"
 	"net/http"
 	"net/url"
 	"strings"
@@ -116,14 +117,15 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 		wantTab     string   // the open tab; empty where the page has one view
 		wantWords   string   // the title of what the body says
 		wantSource  string   // the source of the list of links and notes; empty where the page lists none
+		wantRows    []string // the names of the rows of that list, in its order; nil where it is empty
 	}{
 		{path: "/dashboard", wantTitle: "Dashboard", wantCurrent: "Dashboard", wantWords: "Nothing pinned or used yet"},
-		{path: "/library", wantTitle: "All items", wantCurrent: "All items", wantWords: "No links or notes yet", wantSource: "all"},
-		{path: "/library?type=link", wantTitle: "Links", wantCurrent: "Links", wantWords: "No links yet", wantSource: "links"},
-		{path: "/library?type=note", wantTitle: "Notes", wantCurrent: "Notes", wantWords: "No notes yet", wantSource: "notes"},
-		{path: "/library?without_tags=1", wantTitle: "Without tags", wantCurrent: "Without tags", wantWords: "Nothing without a tag", wantSource: "without-tags"},
-		{path: "/library?without_tags=1&type=note", wantTitle: "Without tags", wantCurrent: "Without tags", wantWords: "Nothing without a tag", wantSource: "without-tags"},
-		{path: "/library/unsorted", wantTitle: "Unsorted", wantCurrent: "Unsorted", wantWords: "Nothing unsorted", wantSource: "unsorted"},
+		{path: "/library", wantTitle: "All items", wantCurrent: "All items", wantRows: []string{"Ideas", "The Go Blog"}, wantSource: "all"},
+		{path: "/library?type=link", wantTitle: "Links", wantCurrent: "Links", wantRows: []string{"The Go Blog"}, wantSource: "links"},
+		{path: "/library?type=note", wantTitle: "Notes", wantCurrent: "Notes", wantRows: []string{"Ideas"}, wantSource: "notes"},
+		{path: "/library?without_tags=1", wantTitle: "Without tags", wantCurrent: "Without tags", wantRows: []string{"Ideas", "The Go Blog"}, wantSource: "without-tags"},
+		{path: "/library?without_tags=1&type=note", wantTitle: "Without tags", wantCurrent: "Without tags", wantRows: []string{"Ideas", "The Go Blog"}, wantSource: "without-tags"},
+		{path: "/library/unsorted", wantTitle: "Unsorted", wantCurrent: "Unsorted", wantRows: []string{"Ideas", "The Go Blog"}, wantSource: "unsorted"},
 		{path: "/library/trash", wantTitle: "Trash", wantCurrent: "Trash", wantWords: "The Trash is empty"},
 		{path: "/library/catalog/" + s.root.UUID.String(), wantTitle: "Movies", wantCurrent: "Movies", wantTrail: []string{"All items", "Movies"}, wantTab: "Items", wantWords: "No items in this catalog yet", wantSource: "catalog-" + s.root.UUID.String()},
 		{path: catalog, wantTitle: "Documentaries", wantCurrent: "Documentaries", wantTrail: []string{"All items", "Movies", "Documentaries"}, wantTab: "Items", wantWords: "No items in this catalog yet", wantSource: "catalog-" + s.child.UUID.String()},
@@ -132,7 +134,7 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 		{path: tag + "?tab=rules", wantTitle: "Reading", wantCurrent: "Reading", wantTrail: []string{"All items", "Reading"}, wantTab: "Rules", wantWords: "No rules yet"},
 		{path: "/link/" + s.link.UUID.String(), wantTitle: "The Go Blog", wantTrail: []string{"All items", "The Go Blog"}},
 		{path: "/note/" + s.note.UUID.String(), wantTitle: "Ideas", wantTrail: []string{"All items", "Ideas"}},
-		{path: "/link/new", wantTitle: "New link", wantWords: "Nothing to fill in yet"},
+		{path: "/link/new", wantTitle: "New link"},
 		{path: "/note/new", wantTitle: "New note", wantWords: "Nothing to fill in yet"},
 		{path: "/catalog/new", wantTitle: "New catalog", wantWords: "Nothing to fill in yet"},
 		{path: "/workpod/new", wantTitle: "New workpod", wantWords: "Nothing to fill in yet"},
@@ -146,7 +148,7 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 		{path: "/settings/tags", wantTitle: "Tags", wantCurrent: "Settings", wantTab: "Tags", wantWords: "No tags yet"},
 		{path: "/settings/rules", wantTitle: "Rules", wantCurrent: "Settings", wantTab: "Rules", wantWords: "No rules yet"},
 		{path: "/settings/import-export", wantTitle: "Import & export", wantCurrent: "Settings", wantTab: "Import & export", wantWords: "Nothing to export yet"},
-		{path: "/settings/services", wantTitle: "Services", wantCurrent: "Settings", wantTab: "Services", wantWords: "No service to set yet"},
+		{path: "/settings/services", wantTitle: "Services", wantCurrent: "Settings", wantTab: "Services"},
 		{path: "/settings/api-keys", wantTitle: "API keys", wantCurrent: "Settings", wantTab: "API keys", wantWords: "No API keys yet"},
 		{path: "/admin/trusted-domain", wantTitle: "Trusted domains", wantCurrent: "Trusted domains", wantWords: "No changes to the trusted sites"},
 		{path: "/admin/task", wantTitle: "Tasks", wantCurrent: "Tasks", wantWords: "No tasks to run yet"},
@@ -210,6 +212,7 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 			require.Equal(t, 1, list.Length())
 			assert.Equal(t, tt.wantSource, list.AttrOr("data-source", ""))
 			assert.Equal(t, tt.wantTitle, list.AttrOr("aria-label", ""))
+			assert.Equal(t, tt.wantRows, texts(list.Find(`[data-row] [data-part="name"]`)))
 			assert.Equal(t, "#pane-region", list.AttrOr("data-pane-target", ""))
 			bar := document.Find(`main .lw-librarybar[data-library-bar="` + list.AttrOr("id", "") + `"]`)
 			assert.Equal(t, []string{"Headlines", "List", "Cards"}, texts(bar.Find(`[data-part="mode"]`)))
@@ -224,11 +227,15 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 
 	t.Run("every link of every page leads to a page", func(t *testing.T) {
 		require.NotEmpty(t, linked)
+		var asked []string
 		for address := range linked {
 			if strings.HasPrefix(address, "/static/") {
 				continue
 			}
-			assert.Equal(t, http.StatusOK, tests.NewRequest(t, router, address).Do().Code, "the link to %s", address)
+			// Each is asked from a sender of its own: a list links every order it has, more than one sender may ask at once.
+			sender := fmt.Sprintf("192.0.2.%d:1234", len(asked)%250+2)
+			asked = append(asked, address)
+			assert.Equal(t, http.StatusOK, tests.NewRequest(t, router, address).From(sender).Do().Code, "the link to %s", address)
 		}
 		for _, want := range []string{"/dashboard", "/library", "/library/unsorted", "/library/trash", "/library?type=link", "/library?type=note", "/library?without_tags=1", "/workpod", "/settings/account", "/settings/import-export", "/admin/task", "/link/new", "/note/new", "/catalog/new", "/workpod/new", "/workspace/new", catalog, tag, catalog + "?tab=rules"} {
 			assert.True(t, linked[want], "no page links %s", want)

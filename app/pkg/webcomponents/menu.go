@@ -12,6 +12,8 @@ type MenuItem struct {
 	Action string
 	// Danger marks an action that deletes.
 	Danger bool
+	// Bulk marks an action on the rows ticked in the page's list, which the page's script sends with it.
+	Bulk bool
 	// Current marks the choice that is in force, as the sort order in use.
 	Current bool
 	// Separator makes the entry a rule between two groups, with no words.
@@ -59,5 +61,12 @@ func (c *Menu) AddDanger(label, action, icon string) *Menu {
 // AddSeparator adds a rule between two groups of entries.
 func (c *Menu) AddSeparator() *Menu {
 	c.Items = append(c.Items, MenuItem{Separator: true})
+	return c
+}
+
+// AddBulk adds an action on the rows ticked in the page's list: the page's script sends their ids with it, and
+// with none ticked sends nothing. A danger one deletes.
+func (c *Menu) AddBulk(label, action, icon string, danger bool) *Menu {
+	c.Items = append(c.Items, MenuItem{Label: label, Action: action, Icon: icon, Danger: danger, Bulk: true})
 	return c
 }

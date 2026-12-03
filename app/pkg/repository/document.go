@@ -1,0 +1,285 @@
+package repository
+
+import (
+	"context"
+	"fmt"
+	"time"
+
+	"entgo.io/ent/dialect/sql"
+	"github.com/google/uuid"
+
+	"github.com/wojtek534/linkwy/app/ent"
+	"github.com/wojtek534/linkwy/app/ent/document"
+	"github.com/wojtek534/linkwy/app/ent/documenttocatalog"
+	"github.com/wojtek534/linkwy/app/ent/documenttotag"
+	"github.com/wojtek534/linkwy/app/ent/predicate"
+	"github.com/wojtek534/linkwy/app/pkg/domain"
+)
+
+// DocumentRepository reads and writes links and notes through Ent, each for its own user alone.
+type DocumentRepository struct {
+	orm *ent.Client
+	now func() time.Time
+}
+
+// NewDocumentRepository returns a DocumentRepository on the given client.
+func NewDocumentRepository(orm *ent.Client) *DocumentRepository {
+	return &DocumentRepository{orm: orm, now: func() time.Time { return time.Now().UTC() }}
+}
+
+// CreateLink checks params and saves a link in the state that waits for its page. The check for an address its
+// user already has and the write stand in one transaction, so two saves at once make one link; the second
+// fails with domain.ErrLinkExists.
+func (r *DocumentRepository) CreateLink(ctx context.Context, userID int, params domain.LinkCreateParams) (created *ent.Document, err error) {
+	if err := validate(params); err != nil {
+		return nil, fmt.Errorf("creating the link %q: %w", params.Address, err)
+	}
+	source := params.Source
+	if source == "" {
+		source = domain.DocumentSourceDefault
+	}
+	tx, err := r.orm.Tx(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("creating the link %q: %w", params.Address, err)
+	}
+	defer func() {
+		if err != nil {
+			_ = tx.Rollback() // the first error is the one to report
+		}
+	}()
+	exists, err := tx.Document.Query().
+		Where(
+			document.UserID(userID),
+			document.DocumentTypeEQ(domain.DocumentTypeLink),
+			document.DocumentStateNEQ(domain.DocumentStateDeleted),
+			document.URL(params.Address),
+		).
+		Exist(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("looking for the link %q: %w", params.Address, err)
+	}
+	if exists {
+		return nil, fmt.Errorf("creating the link %q: %w", params.Address, domain.ErrLinkExists)
+	}
+	created, err = tx.Document.Create().
+		SetUserID(userID).
+		SetDocumentType(domain.DocumentTypeLink).
+		SetDocumentState(domain.DocumentStateProcessing).
+		SetDocumentSource(source).
+		SetURL(params.Address).
+		SetDomain(domain.SiteOf(params.Address)).
+		SetIsTrusted(params.Trusted).
+		Save(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("creating the link %q: %w", params.Address, err)
+	}
+	if err = tx.Commit(); err != nil {
+		return nil, fmt.Errorf("creating the link %q: %w", params.Address, err)
+	}
+	return created, nil
+}
+
+// GetDocuments returns one page of the list the filter names, in the filter's order.
+func (r *DocumentRepository) GetDocuments(ctx context.Context, userID int, filter domain.DocumentFilter) ([]*ent.Document, error) {
+	query := r.orm.Document.Query().Where(listed(userID, filter)...)
+	if filter.Type != "" {
+		query = query.Where(document.DocumentTypeEQ(filter.Type))
+	}
+	page := max(filter.Page, 1)
+	documents, err := query.
+		Order(ordered(filter.Sort)...).
+		Offset((page - 1) * domain.DocumentPageSize).
+		Limit(domain.DocumentPageSize).
+		All(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("listing the documents of user %d: %w", userID, err)
+	}
+	return documents, nil
+}
+
+// CountDocuments returns how many links and how many notes the filter's list holds, whichever type it is
+// narrowed to and whichever page is asked for.
+func (r *DocumentRepository) CountDocuments(ctx context.Context, userID int, filter domain.DocumentFilter) (domain.DocumentCounts, error) {
+	var counts domain.DocumentCounts
+	for documentType, into := range map[domain.DocumentType]*int{domain.DocumentTypeLink: &counts.Links, domain.DocumentTypeNote: &counts.Notes} {
+		count, err := r.orm.Document.Query().
+			Where(listed(userID, filter)...).
+			Where(document.DocumentTypeEQ(documentType)).
+			Count(ctx)
+		if err != nil {
+			return domain.DocumentCounts{}, fmt.Errorf("counting the %ss of user %d: %w", documentType, userID, err)
+		}
+		*into = count
+	}
+	return counts, nil
+}
+
+// GetDocumentByUUID returns the user's document of that UUID and type; its error wraps Ent's not-found error
+// when the user has none, it is of another type, or it waits in the Trash.
+func (r *DocumentRepository) GetDocumentByUUID(ctx context.Context, userID int, id uuid.UUID, documentType domain.DocumentType) (*ent.Document, error) {
+	record, err := r.orm.Document.Query().
+		Where(
+			document.UUID(id),
+			document.UserID(userID),
+			document.DocumentTypeEQ(documentType),
+			document.DocumentStateNEQ(domain.DocumentStateDeleted),
+		).
+		Only(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("getting %s %s: %w", documentType, id, err)
+	}
+	return record, nil
+}
+
+// UpdateLink checks params and writes a link's title and description as its user gave them, and marks the
+// link as changed by hand, so a later fetch leaves both alone.
+func (r *DocumentRepository) UpdateLink(ctx context.Context, userID int, id uuid.UUID, params domain.LinkUpdateParams) (*ent.Document, error) {
+	if err := validate(params); err != nil {
+		return nil, fmt.Errorf("updating the link %s: %w", id, err)
+	}
+	record, err := r.GetDocumentByUUID(ctx, userID, id, domain.DocumentTypeLink)
+	if err != nil {
+		return nil, err
+	}
+	updated, err := r.orm.Document.UpdateOne(record).
+		SetTitle(params.Title).
+		SetDescription(params.Description).
+		SetHasDocumentChanged(true).
+		Save(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("updating the link %s: %w", id, err)
+	}
+	return updated, nil
+}
+
+// SetFetched ends a link's wait for its page. What the page said is kept, cut to what a link holds, unless the
+// user has written the link's words: then only the first heading, which is never the user's, is taken.
+func (r *DocumentRepository) SetFetched(ctx context.Context, userID int, id uuid.UUID, facts domain.LinkFacts) error {
+	record, err := r.GetDocumentByUUID(ctx, userID, id, domain.DocumentTypeLink)
+	if err != nil {
+		return err
+	}
+	update := r.orm.Document.UpdateOne(record).SetDocumentState(domain.DocumentStateActive)
+	if facts.Heading != "" {
+		update.SetHeader(domain.Clip(facts.Heading, domain.LinkTitleMax))
+	}
+	if !record.HasDocumentChanged {
+		if facts.Title != "" {
+			update.SetTitle(domain.Clip(facts.Title, domain.LinkTitleMax))
+		}
+		if facts.Description != "" {
+			update.SetDescription(domain.Clip(facts.Description, domain.LinkDescriptionMax))
+		}
+	}
+	if err := update.Exec(ctx); err != nil {
+		return fmt.Errorf("keeping what the page of link %s said: %w", id, err)
+	}
+	return nil
+}
+
+// MarkProcessing sets the user's links among ids to wait for their page again, and returns the UUIDs of those
+// it set: a UUID that is another user's, a note's or in the Trash is passed over.
+func (r *DocumentRepository) MarkProcessing(ctx context.Context, userID int, ids []uuid.UUID) ([]uuid.UUID, error) {
+	if len(ids) == 0 {
+		return nil, nil
+	}
+	own := []predicate.Document{
+		document.UserID(userID),
+		document.UUIDIn(ids...),
+		document.DocumentTypeEQ(domain.DocumentTypeLink),
+		document.DocumentStateNEQ(domain.DocumentStateDeleted),
+	}
+	found, err := r.orm.Document.Query().Where(own...).Select(document.FieldUUID).All(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("finding the links of user %d to fetch again: %w", userID, err)
+	}
+	if err := r.orm.Document.Update().Where(own...).SetDocumentState(domain.DocumentStateProcessing).Exec(ctx); err != nil {
+		return nil, fmt.Errorf("marking the links of user %d to fetch again: %w", userID, err)
+	}
+	marked := make([]uuid.UUID, 0, len(found))
+	for _, record := range found {
+		marked = append(marked, record.UUID)
+	}
+	return marked, nil
+}
+
+// MarkUsed records that a link was opened now; its error wraps Ent's not-found error when the user has none.
+func (r *DocumentRepository) MarkUsed(ctx context.Context, userID int, id uuid.UUID) error {
+	record, err := r.GetDocumentByUUID(ctx, userID, id, domain.DocumentTypeLink)
+	if err != nil {
+		return err
+	}
+	if err := r.orm.Document.UpdateOne(record).SetLastUsedAt(r.now()).Exec(ctx); err != nil {
+		return fmt.Errorf("marking the link %s as used: %w", id, err)
+	}
+	return nil
+}
+
+// MarkDeleted moves the user's links and notes among ids to the Trash, with the day, and returns how many it
+// moved: a UUID that is another user's, or already there, is passed over.
+func (r *DocumentRepository) MarkDeleted(ctx context.Context, userID int, ids []uuid.UUID) (int, error) {
+	if len(ids) == 0 {
+		return 0, nil
+	}
+	moved, err := r.orm.Document.Update().
+		Where(
+			document.UserID(userID),
+			document.UUIDIn(ids...),
+			document.DocumentTypeIn(domain.DocumentTypeLink, domain.DocumentTypeNote),
+			document.DocumentStateNEQ(domain.DocumentStateDeleted),
+		).
+		SetDocumentState(domain.DocumentStateDeleted).
+		SetDeletedAt(r.now()).
+		Save(ctx)
+	if err != nil {
+		return 0, fmt.Errorf("deleting the documents of user %d: %w", userID, err)
+	}
+	return moved, nil
+}
+
+// listed returns what every row of a filter's list must be: its user's, a link or a note, out of the Trash,
+// and in the place the filter names.
+func listed(userID int, filter domain.DocumentFilter) []predicate.Document {
+	where := []predicate.Document{
+		document.UserID(userID),
+		document.DocumentTypeIn(domain.DocumentTypeLink, domain.DocumentTypeNote),
+		document.DocumentStateNEQ(domain.DocumentStateDeleted),
+	}
+	if filter.Unsorted {
+		where = append(where, document.Not(document.HasCatalogLinks()))
+	}
+	if filter.WithoutTags {
+		where = append(where, document.Not(document.HasTagLinks()))
+	}
+	if filter.CatalogID != 0 {
+		where = append(where, document.HasCatalogLinksWith(documenttocatalog.CatalogID(filter.CatalogID)))
+	}
+	if filter.TagID != 0 {
+		where = append(where, document.HasTagLinksWith(documenttotag.TagID(filter.TagID)))
+	}
+	return where
+}
+
+// ordered returns the order a sort names; every order ends on the row's number, so two pages never share a row.
+func ordered(sort domain.DocumentSort) []document.OrderOption {
+	var first document.OrderOption
+	switch sort {
+	case domain.DocumentSortOldest:
+		first = document.ByCreatedAt()
+	case domain.DocumentSortNameAsc:
+		first = document.ByTitle()
+	case domain.DocumentSortNameDesc:
+		first = document.ByTitle(sql.OrderDesc())
+	case domain.DocumentSortSiteAsc:
+		first = document.ByDomain()
+	case domain.DocumentSortSiteDesc:
+		first = document.ByDomain(sql.OrderDesc())
+	case domain.DocumentSortUsed:
+		first = document.ByLastUsedAt(sql.OrderDesc())
+	case domain.DocumentSortNewest:
+		first = document.ByCreatedAt(sql.OrderDesc())
+	default:
+		first = document.ByCreatedAt(sql.OrderDesc())
+	}
+	return []document.OrderOption{first, document.ByID(sql.OrderDesc())}
+}

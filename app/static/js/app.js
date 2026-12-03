@@ -3,6 +3,7 @@
 // Written by: hand.
 // Read by: templates/layouts/app.gohtml; templates/layouts/dev.gohtml.
 
+import "./bulk.js";
 import "./busy.js";
 import "./choice.js";
 import "./clipboard.js";
@@ -22,3 +23,4 @@ import "./sortable.js";
 import "./tabbar.js";
 import "./tabs.js";
 import "./toast.js";
+import "./used.js";

@@ -1,4 +1,4 @@
-{{- /* components/menu — a short list of places and actions: what a dropdown opens. Printed from webcomponents.Menu; static/js/menu.js adds the arrow keys. */ -}}
+{{- /* components/menu — a short list of places and actions: what a dropdown opens. Printed from webcomponents.Menu; static/js/menu.js adds the arrow keys, and static/js/bulk.js sends the ticked rows with an action on them. */ -}}
 {{ define "menu" -}}
 <ul class="lw-menu" data-menu role="menu">
   {{- $csrf := .CSRF }}
@@ -7,7 +7,7 @@
   <li data-part="separator" role="separator"></li>
   {{- else if .Action }}
   <li role="none">
-    <form method="post" action="{{ .Action }}">
+    <form method="post" action="{{ .Action }}"{{ if .Bulk }} data-bulk{{ end }}>
       <input type="hidden" name="_csrf" value="{{ $csrf }}">
       <button data-part="item" role="menuitem" type="submit"{{ if .Danger }} data-variant="danger"{{ end }}>
         {{- if .Icon }}{{ icon .Icon "sm" }}{{ end }}<span>{{ .Label }}</span></button>

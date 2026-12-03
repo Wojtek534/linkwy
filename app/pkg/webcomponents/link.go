@@ -16,6 +16,10 @@ type Link struct {
 	External bool
 	// Button says the link is the action of a block, as an empty state's, so it stands as a neutral button.
 	Button bool
+	// Used is the address the page's script tells that the link was followed, with UsedToken as the request's
+	// forgery token; a link nobody counts has neither.
+	Used      string
+	UsedToken string
 }
 
 // NewLink returns a link that stands on its own, as in a menu or a list.
@@ -50,5 +54,11 @@ func (c *Link) AsButton() *Link {
 // AsExternal marks the link as one that leaves Linkwy.
 func (c *Link) AsExternal() *Link {
 	c.External = true
+	return c
+}
+
+// WithUsed makes the page's script tell an address, by POST with the request's token, each time the link is followed.
+func (c *Link) WithUsed(address, csrf string) *Link {
+	c.Used, c.UsedToken = address, csrf
 	return c
 }

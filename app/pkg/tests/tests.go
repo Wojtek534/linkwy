@@ -53,6 +53,7 @@ type Request struct {
 	body    io.Reader
 	header  http.Header
 	cookies []*http.Cookie
+	sender  string
 }
 
 // NewRequest returns a GET for the path, addressed as a browser addresses the desktop edition.
@@ -64,6 +65,13 @@ func NewRequest(t *testing.T, handler http.Handler, path string) *Request {
 // Host sends the request to another host than the desktop's own.
 func (r *Request) Host(host string) *Request {
 	r.host = host
+	return r
+}
+
+// From sends the request from another address than the one every test's request comes from, so that a test
+// which sends many is not counted as one sender in a hurry. The address is an IP with a port.
+func (r *Request) From(sender string) *Request {
+	r.sender = sender
 	return r
 }
 
@@ -92,6 +100,9 @@ func (r *Request) Do() *Response {
 	r.t.Helper()
 	request := httptest.NewRequestWithContext(r.t.Context(), r.method, r.path, r.body)
 	request.Host = r.host
+	if r.sender != "" {
+		request.RemoteAddr = r.sender
+	}
 	maps.Copy(request.Header, r.header)
 	for _, cookie := range r.cookies {
 		request.AddCookie(cookie)

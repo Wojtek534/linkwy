@@ -24,6 +24,12 @@ type FormError struct {
 	Message string
 }
 
+// FormHidden is one value a form sends back as it was given it.
+type FormHidden struct {
+	Name  string
+	Value string
+}
+
 // Form is a set of questions sent together. Its action stays enabled: pressed with something missing, the form
 // comes back with what is missing said beside each field, listed at its top, and the first of them in focus.
 type Form struct {
@@ -33,6 +39,8 @@ type Form struct {
 	CSRF string
 	// Multipart says the form carries a file.
 	Multipart bool
+	// Hidden are the values the form sends back as it was given them, which nobody is asked.
+	Hidden []FormHidden
 	// Parts are the form's components, in the order they are asked.
 	Parts []Part
 	// Errors lists what is wrong, in the parts' order.
@@ -48,6 +56,20 @@ type Form struct {
 // NewForm returns a form sent to the action, whose button reads the submit's words.
 func NewForm(action, csrf, submit string) *Form {
 	return &Form{Action: action, CSRF: csrf, Submit: NewButton(submit).WithVariant(ButtonAccent).AsSubmit("", "")}
+}
+
+// WithHidden adds values the form sends back under a name, one field a value.
+func (c *Form) WithHidden(name string, values ...string) *Form {
+	for _, value := range values {
+		c.Hidden = append(c.Hidden, FormHidden{Name: name, Value: value})
+	}
+	return c
+}
+
+// AsDanger makes the form's action one that deletes: set apart, and never filled.
+func (c *Form) AsDanger() *Form {
+	c.Submit.WithVariant(ButtonDanger)
+	return c
 }
 
 // WithCancel adds the way out that sends nothing.

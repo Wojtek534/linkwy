@@ -1,0 +1,220 @@
+package handlers
+
+import (
+	"fmt"
+	"net/url"
+	"strconv"
+	"time"
+
+	"github.com/labstack/echo/v4"
+
+	"github.com/wojtek534/linkwy/app/ent"
+	"github.com/wojtek534/linkwy/app/pkg/contextx"
+	"github.com/wojtek534/linkwy/app/pkg/domain"
+	"github.com/wojtek534/linkwy/app/pkg/routenames"
+	"github.com/wojtek534/linkwy/app/pkg/webcomponents"
+)
+
+const (
+	// The names a list's address carries its order and its page by.
+	querySort = "sort"
+	queryPage = "page"
+	// dateLayout writes a day out in full, as 27 November 2026.
+	dateLayout = "2 January 2006"
+
+	messageNoSuchSort = "This list has no such order."
+	// The words of a row's and a page's actions on a link.
+	actionOpenPage = "Open its page"
+	actionEdit     = "Edit"
+	actionRefetch  = "Fetch the page again"
+	actionDelete   = "Delete"
+)
+
+// The bulk actions' names, as their forms send them.
+const (
+	bulkRefetch = "refetch"
+	bulkDelete  = "delete"
+)
+
+// listOf reads what a list's address asks beside its place — its order and its page — into the filter of that
+// place: 400 for an order no list has. A page that is no number is the first.
+func listOf(ctx echo.Context, filter domain.DocumentFilter) (domain.DocumentFilter, error) {
+	if sort := domain.DocumentSort(ctx.QueryParam(querySort)); sort != "" {
+		if !sort.IsValid() {
+			return filter, domain.NewValidationError(messageNoSuchSort)
+		}
+		filter.Sort = sort
+	}
+	if page, err := strconv.Atoi(ctx.QueryParam(queryPage)); err == nil && page > 1 {
+		filter.Page = page
+	}
+	return filter, nil
+}
+
+// withQuery returns the request's own address with its query changed: a name set to nothing is taken out. A
+// change of anything but the page starts from the first page again.
+func withQuery(ctx echo.Context, name, value string) string {
+	query := url.Values{}
+	for key, values := range ctx.QueryParams() {
+		if key != queryPage || name == queryPage {
+			query[key] = values
+		}
+	}
+	if value == "" {
+		query.Del(name)
+	} else {
+		query.Set(name, value)
+	}
+	path := ctx.Request().URL.Path
+	if len(query) == 0 {
+		return path
+	}
+	return path + "?" + query.Encode()
+}
+
+// countWords writes a list's counts as its head shows them: "650 | 605 links | 45 notes".
+func countWords(counts domain.DocumentCounts) string {
+	plural := func(n int, one string) string {
+		if n == 1 {
+			return "1 " + one
+		}
+		return strconv.Itoa(n) + " " + one + "s"
+	}
+	return fmt.Sprintf("%d | %s | %s", counts.Total(), plural(counts.Links, "link"), plural(counts.Notes, "note"))
+}
+
+// fillList reads the list a filter names for the request's user and puts it into a place's view: the counts
+// beside the heading, the order's menu and the menu of what is done with the ticked rows among its actions,
+// then the bar and the rows, a page at a time. A list with nothing in it says what the empty state given says.
+func (h *Library) fillList(ctx echo.Context, heading *webcomponents.Heading, source string, filter domain.DocumentFilter, empty *webcomponents.EmptyState) (placeView, error) {
+	filter, err := listOf(ctx, filter)
+	if err != nil {
+		return placeView{}, err
+	}
+	owner := contextx.User(ctx).ID
+	counts, err := h.documents.CountDocuments(ctx.Request().Context(), owner, filter)
+	if err != nil {
+		return placeView{}, domain.NewDatabaseError(err)
+	}
+	view := newLibraryPlaceOf(heading, source, empty)
+	if counts.Total() == 0 {
+		return view, nil
+	}
+	documents, err := h.documents.GetDocuments(ctx.Request().Context(), owner, filter)
+	if err != nil {
+		return placeView{}, domain.NewDatabaseError(err)
+	}
+	sites := make([]string, 0, len(documents))
+	for _, record := range documents {
+		if record.Domain != "" {
+			sites = append(sites, record.Domain)
+		}
+	}
+	icons, err := h.sites.IconsOf(ctx.Request().Context(), sites)
+	if err != nil {
+		return placeView{}, domain.NewDatabaseError(err)
+	}
+	csrf := contextx.CSRFToken(ctx)
+	list, ok := view.Body[len(view.Body)-1].Component.(*webcomponents.Library)
+	if !ok {
+		return placeView{}, domain.NewInternalError(nil)
+	}
+	for _, record := range documents {
+		row := newRow(ctx, record, csrf)
+		if icon, has := icons[record.Domain]; has && record.Domain != "" {
+			row.WithIcon(address(ctx, routenames.Icon, icon))
+		}
+		list.Add(row)
+	}
+	total := counts.Total()
+	switch filter.Type {
+	case domain.DocumentTypeLink:
+		total = counts.Links
+	case domain.DocumentTypeNote:
+		total = counts.Notes
+	case domain.DocumentTypeHeader:
+		total = 0
+	}
+	page := max(filter.Page, 1)
+	from := (page-1)*domain.DocumentPageSize + 1
+	if total > domain.DocumentPageSize {
+		pages := webcomponents.NewPagination(min(from, total), min(from+len(documents)-1, total), total)
+		if page > 1 {
+			pages.WithPrevious(withQuery(ctx, queryPage, strconv.Itoa(page-1)))
+		}
+		if from+domain.DocumentPageSize <= total {
+			pages.WithNext(withQuery(ctx, queryPage, strconv.Itoa(page+1)))
+		}
+		list.WithPagination(pages)
+	}
+	heading.WithCount(countWords(counts))
+	heading.AddAction(webcomponents.KindDropdown, sortMenu(ctx, filter.Sort, csrf))
+	heading.AddAction(webcomponents.KindDropdown, bulkMenu(ctx, csrf))
+	return view, nil
+}
+
+// sortMenu returns the menu of a list's orders under a button that names the one in force.
+func sortMenu(ctx echo.Context, current domain.DocumentSort, csrf string) *webcomponents.Dropdown {
+	if current == "" {
+		current = domain.DocumentSortNewest
+	}
+	menu := webcomponents.NewMenu(csrf)
+	for _, sort := range domain.DocumentSorts {
+		value := string(sort)
+		if sort == domain.DocumentSortNewest {
+			value = ""
+		}
+		if sort == current {
+			menu.AddCurrent(sort.Label(), withQuery(ctx, querySort, value), "")
+		} else {
+			menu.AddLink(sort.Label(), withQuery(ctx, querySort, value), "")
+		}
+	}
+	return webcomponents.NewDropdown(webcomponents.NewButton(current.Label()).WithIconAfter("dropdown-arrow"), menu).WithAlignEnd()
+}
+
+// bulkMenu returns the menu of what is done with the rows ticked in the list.
+func bulkMenu(ctx echo.Context, csrf string) *webcomponents.Dropdown {
+	bulk := address(ctx, routenames.LibraryBulk)
+	menu := webcomponents.NewMenu(csrf).
+		AddBulk(actionRefetch, bulk+"?action="+bulkRefetch, "refresh", false).
+		AddSeparator().
+		AddBulk(actionDelete, bulk+"?action="+bulkDelete, "trash", true)
+	return webcomponents.NewDropdown(webcomponents.NewButton("Selected").WithIconAfter("dropdown-arrow"), menu).WithAlignEnd()
+}
+
+// newRow returns the row of a link or a note in a list: its name, which leads to its own page, its words, its
+// site and the day it was saved, and for a link the pane it opens in and the menu of what is done with it.
+func newRow(ctx echo.Context, record *ent.Document, csrf string) *webcomponents.Row {
+	saved := record.CreatedAt.Format(dateLayout)
+	if record.DocumentType == domain.DocumentTypeNote {
+		page := address(ctx, routenames.Note, record.UUID)
+		return webcomponents.NewRow(record.UUID.String(), webcomponents.ItemNote, named(record.Title, untitledNote), page).
+			WithDescription(record.Description).WithDate(saved)
+	}
+	page := address(ctx, routenames.Link, record.UUID)
+	name := named(record.Title, record.URL)
+	return webcomponents.NewRow(record.UUID.String(), webcomponents.ItemLink, name, page).
+		WithPane(address(ctx, routenames.LinkPane, record.UUID)).
+		WithDescription(record.Description).
+		WithSite(record.Domain, saved).
+		WithActions(webcomponents.NewDropdown(webcomponents.NewButton("Actions of "+name).AsSquare("ellipsis-horizontal"), linkMenu(ctx, record, csrf)).WithAlignEnd())
+}
+
+// linkMenu returns the menu of what is done with one link.
+func linkMenu(ctx echo.Context, record *ent.Document, csrf string) *webcomponents.Menu {
+	return webcomponents.NewMenu(csrf).
+		AddLink(actionOpenPage, address(ctx, routenames.Link, record.UUID), "external").
+		AddLink(actionEdit, address(ctx, routenames.LinkEdit, record.UUID), "edit").
+		AddAction(actionRefetch, address(ctx, routenames.LinkRefetch, record.UUID), "refresh").
+		AddSeparator().
+		AddDanger(actionDelete, address(ctx, routenames.LinkDelete, record.UUID), "trash")
+}
+
+// day writes a time as the day it fell on, or as never where there is none.
+func day(at *time.Time) string {
+	if at == nil {
+		return "Never"
+	}
+	return at.Format(dateLayout)
+}

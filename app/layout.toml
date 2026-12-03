@@ -108,6 +108,20 @@ edit = "signed"
 tier = "flagship"
 
 [[path]]
+match = "pkg/services/fetch*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg/services/secret_box*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
 match = "pkg/handlers/handler.go"
 role = "code"
 writer = "hand"

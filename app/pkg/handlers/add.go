@@ -42,7 +42,7 @@ func addMenu(ctx echo.Context, trigger *webcomponents.Button) *webcomponents.Dro
 }
 
 // Add serves the pages the Add menu leads to, one for each thing it makes. Each answers as its frame alone
-// until its package builds its form.
+// until its package builds its form, as the link's has.
 type Add struct {
 	shell *shell
 }
@@ -61,6 +61,9 @@ func (h *Add) Init(c *services.Container) error {
 func (h *Add) Routes() []Route {
 	routes := make([]Route, 0, len(addPages))
 	for _, p := range addPages {
+		if p.name == routenames.LinkNew {
+			continue // a link's own handler serves the page it is saved on
+		}
 		routes = append(routes, Route{Method: http.MethodGet, Path: p.path, Name: p.name, Guard: GuardUser, Handler: h.page(p)})
 	}
 	return routes

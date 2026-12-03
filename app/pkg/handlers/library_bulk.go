@@ -1,0 +1,112 @@
+package handlers
+
+import (
+	"net/http"
+	"strconv"
+	"strings"
+
+	"github.com/google/uuid"
+	"github.com/labstack/echo/v4"
+
+	"github.com/wojtek534/linkwy/app/pkg/contextx"
+	"github.com/wojtek534/linkwy/app/pkg/domain"
+	"github.com/wojtek534/linkwy/app/pkg/routenames"
+	"github.com/wojtek534/linkwy/app/pkg/webcomponents"
+)
+
+const (
+	queryAction = "action"
+	fieldItem   = "item"
+	fieldBack   = "back"
+	// bulkMax is how many rows one action takes: no page lists more than a page of them.
+	bulkMax = domain.DocumentPageSize
+
+	messageNoBulk = "That action on the selected rows could not be read"
+)
+
+// backOf returns where an action on a list leads back to: the address sent, where it is a path of this app —
+// one slash, then no second slash or backslash, so that it names no other site — and All items otherwise.
+func backOf(ctx echo.Context) string {
+	back := ctx.FormValue(fieldBack)
+	if !strings.HasPrefix(back, "/") || strings.HasPrefix(back, "//") || strings.ContainsAny(back, "\\\r\n") {
+		return address(ctx, routenames.Library)
+	}
+	return back
+}
+
+// itemsOf reads the rows an action names: 400 for one that is no id, or for more than a page of them.
+func itemsOf(ctx echo.Context) ([]uuid.UUID, error) {
+	values, err := ctx.FormParams()
+	if err != nil {
+		return nil, domain.NewValidationError(messageNoBulk)
+	}
+	sent := values[fieldItem]
+	if len(sent) > bulkMax {
+		return nil, domain.NewValidationError(messageNoBulk)
+	}
+	ids := make([]uuid.UUID, 0, len(sent))
+	for _, value := range sent {
+		id, err := uuid.Parse(value)
+		if err != nil {
+			return nil, domain.NewValidationError(messageNoBulk)
+		}
+		ids = append(ids, id)
+	}
+	return ids, nil
+}
+
+// Bulk takes an action on the rows ticked in a list — fetch their pages again, or delete them — and leads back
+// to the list. A delete first asks, naming how many; the rows of another user are left as they are, since each
+// is looked for among the request's user's own.
+func (h *Library) Bulk(ctx echo.Context) error {
+	ids, err := itemsOf(ctx)
+	if err != nil {
+		return err
+	}
+	back := backOf(ctx)
+	if len(ids) == 0 {
+		return ctx.Redirect(http.StatusSeeOther, back)
+	}
+	owner := contextx.User(ctx).ID
+	switch ctx.QueryParam(queryAction) {
+	case bulkRefetch:
+		if _, err := h.links.Refetch(ctx.Request().Context(), owner, ids); err != nil {
+			return domain.NewDatabaseError(err)
+		}
+	case bulkDelete:
+		if ctx.FormValue(fieldConfirmed) != confirmedYes {
+			return h.confirmBulkDelete(ctx, ids, back)
+		}
+		if _, err := h.documents.MarkDeleted(ctx.Request().Context(), owner, ids); err != nil {
+			return domain.NewDatabaseError(err)
+		}
+	default:
+		return domain.NewValidationError(messageNoBulk)
+	}
+	return ctx.Redirect(http.StatusSeeOther, back)
+}
+
+// confirmBulkDelete prints the page that asks whether the ticked rows are to be deleted.
+func (h *Library) confirmBulkDelete(ctx echo.Context, ids []uuid.UUID, back string) error {
+	lib, err := h.shell.load(ctx)
+	if err != nil {
+		return err
+	}
+	sent := make([]string, 0, len(ids))
+	for _, id := range ids {
+		sent = append(sent, id.String())
+	}
+	count := strconv.Itoa(len(ids)) + " items"
+	if len(ids) == 1 {
+		count = "1 item"
+	}
+	asked := webcomponents.NewForm(address(ctx, routenames.LibraryBulk)+"?"+queryAction+"="+bulkDelete, contextx.CSRFToken(ctx), "Delete "+count).
+		WithHidden(fieldItem, sent...).WithHidden(fieldBack, back).WithHidden(fieldConfirmed, confirmedYes).
+		AsDanger().WithCancel("Keep them", back)
+	view := placeView{Heading: webcomponents.NewHeading("Delete " + count), Body: []webcomponents.Part{
+		{Kind: webcomponents.KindMessage, Component: webcomponents.NewMessage("Delete the "+count+" you selected?",
+			"They leave every list, catalog and tag they stand in.").WithVariant(webcomponents.MessageWarning)},
+		{Kind: webcomponents.KindForm, Component: asked},
+	}}
+	return h.shell.render(ctx, lib, view)
+}

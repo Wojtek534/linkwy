@@ -32,6 +32,27 @@ const (
 	Link = "link"
 	// Note is one note's own page.
 	Note = "note"
+	// LibraryBulk takes an action on the rows ticked in a list: fetch again, or delete.
+	LibraryBulk = "library.bulk"
+	// Icon is a site's icon, as a link's row shows it.
+	Icon = "icon"
+)
+
+// What is done with a link, beside its page.
+const (
+	// LinkCreate saves a link from its address.
+	LinkCreate = "link.create"
+	// LinkPane is a link in the detail pane, as a part of a page.
+	LinkPane = "link.pane"
+	// LinkEdit is where a link's words are edited, and LinkUpdate saves them.
+	LinkEdit   = "link.edit"
+	LinkUpdate = "link.update"
+	// LinkRefetch fetches a link's page again.
+	LinkRefetch = "link.refetch"
+	// LinkUsed records that a link was opened.
+	LinkUsed = "link.used"
+	// LinkDelete asks whether a link is to be deleted, and deletes it once that is confirmed.
+	LinkDelete = "link.delete"
 )
 
 // The pages the Add menu leads to, one for each thing it makes.
@@ -76,6 +97,8 @@ const (
 	SettingsServices = "settings.services"
 	// SettingsAPIKeys is the keys of the user's scripts and extensions.
 	SettingsAPIKeys = "settings.api-keys"
+	// SettingsServicesSave saves what the Services page sets.
+	SettingsServicesSave = "settings.services.save"
 )
 
 // The pages of the admin area.

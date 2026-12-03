@@ -73,6 +73,9 @@ func (h *Settings) Routes() []Route {
 		{Method: http.MethodGet, Path: "/settings", Name: routenames.Settings, Guard: GuardUser, Handler: h.First},
 	}
 	for _, p := range settingsPages {
+		if p.name == routenames.SettingsServices {
+			continue // the Services page has a handler of its own
+		}
 		routes = append(routes, Route{Method: http.MethodGet, Path: p.path, Name: p.name, Guard: GuardUser, Handler: h.page(p)})
 	}
 	return routes
@@ -91,11 +94,16 @@ func (h *Settings) page(open settingsPage) echo.HandlerFunc {
 			return err
 		}
 		view := newEmptyPlace(webcomponents.NewHeading(open.label), open.emptyTitle, open.emptyText)
-		view.Tabs = webcomponents.NewTabs("Settings")
-		for _, p := range settingsPages {
-			view.Tabs.Add(p.label, address(ctx, p.name))
-		}
-		view.Tabs.WithCurrent(address(ctx, open.name))
+		view.Tabs = settingsTabs(ctx, open.name)
 		return h.shell.render(ctx, lib, view)
 	}
+}
+
+// settingsTabs returns the tabs of the pages of Settings, with the page of that route's name marked as open.
+func settingsTabs(ctx echo.Context, open string) *webcomponents.Tabs {
+	tabs := webcomponents.NewTabs("Settings")
+	for _, p := range settingsPages {
+		tabs.Add(p.label, address(ctx, p.name))
+	}
+	return tabs.WithCurrent(address(ctx, open))
 }

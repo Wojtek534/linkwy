@@ -14,7 +14,7 @@
     <div>
       <h2 data-part="title" id="{{ .TitleID }}" tabindex="-1">{{ .Name }}</h2>
       {{- if .SiteURL }}
-      <a class="lw-link" data-part="site" href="{{ .SiteURL }}" target="_blank" rel="noopener noreferrer"><span data-part="label">{{ .Site }}</span><span data-part="icon">{{ icon "external" "sm" }}</span></a>
+      <a class="lw-link" data-part="site" href="{{ .SiteURL }}" target="_blank" rel="noopener noreferrer"{{ if .Used }} data-used="{{ .Used }}" data-used-token="{{ .CSRF }}"{{ end }}><span data-part="label">{{ .Site }}</span><span data-part="icon">{{ icon "external" "sm" }}</span></a>
       {{- end }}
     </div>
   </div>

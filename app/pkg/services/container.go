@@ -36,6 +36,12 @@ const (
 type Repository struct {
 	// PlaceRepository reads the places a sidebar lists and the object a page is about.
 	PlaceRepository adapter.PlaceRepository
+	// DocumentRepository reads and writes links and notes.
+	DocumentRepository adapter.DocumentRepository
+	// UserSettingRepository reads and writes a user's own switches and keys.
+	UserSettingRepository adapter.UserSettingRepository
+	// SiteRepository keeps what belongs to a site for every user alike: its icon, its place on the trusted list.
+	SiteRepository adapter.SiteRepository
 }
 
 // Container holds everything the program builds once at its start and shares from then on.
@@ -58,6 +64,12 @@ type Container struct {
 	LocalUser *ent.User
 	// Tasks is the task queue and the schedules.
 	Tasks *tasks.Service
+	// Secrets seals what Linkwy stores for later use, under the encryption key.
+	Secrets *SecretBox
+	// Fetcher makes every request Linkwy sends out.
+	Fetcher *Fetcher
+	// Links saves a link from its address and fetches its page.
+	Links *Links
 	// Development says this is no release: a build that carries no version of its own. Only then does the
 	// program answer on its development pages.
 	Development bool
@@ -99,6 +111,9 @@ func NewContainer(ctx context.Context, version string) (c *Container, err error)
 	}
 	c.ORM = ent.NewClient(ent.Driver(entsql.OpenDB(dialect.SQLite, c.Database.DB)))
 	c.Repository.PlaceRepository = repository.NewPlaceRepository(c.ORM)
+	c.Repository.DocumentRepository = repository.NewDocumentRepository(c.ORM)
+	c.Repository.UserSettingRepository = repository.NewUserSettingRepository(c.ORM)
+	c.Repository.SiteRepository = repository.NewSiteRepository(c.ORM)
 	if c.Tasks, err = tasks.New(c.Database.DB, logx.With("part", "tasks")); err != nil {
 		return c, err
 	}
@@ -109,6 +124,9 @@ func NewContainer(ctx context.Context, version string) (c *Container, err error)
 		if c.LocalUser, err = EnsureLocalUser(ctx, c.ORM); err != nil {
 			return c, err
 		}
+	}
+	if err = c.initLinks(); err != nil {
+		return c, err
 	}
 	if c.Icons, err = NewIcons(data.Files, BuiltInIconPack); err != nil {
 		return c, err
@@ -121,6 +139,23 @@ func NewContainer(ctx context.Context, version string) (c *Container, err error)
 	}
 	logx.Info("linkwy is ready", "version", version, "edition", string(c.Config.Edition), "schema", c.Database.SchemaVersion)
 	return c, nil
+}
+
+// initLinks builds what saves a link: the fetcher, which is the program's one way out to the network, the
+// check on the built-in list of trusted sites, and the service whose queue fetches a saved link's page.
+func (c *Container) initLinks() error {
+	var err error
+	if c.Secrets, err = NewSecretBox(c.EncryptionKey); err != nil {
+		return err
+	}
+	c.Fetcher = NewFetcher(c.Config.Edition, c.Config.Port())
+	security, err := NewLinkSecurity(data.Files, c.Repository.SiteRepository, c.Repository.UserSettingRepository, c.Secrets, c.Fetcher, c.Version)
+	if err != nil {
+		return err
+	}
+	c.Links = NewLinks(c.Repository.DocumentRepository, c.Repository.UserSettingRepository, security,
+		NewMetadata(c.Fetcher), NewSiteIcons(c.Repository.SiteRepository, c.Fetcher), c.Tasks)
+	return nil
 }
 
 // initLog sets where the log goes: JSON lines to standard output on a server, for whatever collects them; text
