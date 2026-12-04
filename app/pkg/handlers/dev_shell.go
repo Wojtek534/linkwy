@@ -135,7 +135,7 @@ func newDevShell(mode, csrf string) []devGroup {
 		{"Theme select", webcomponents.KindThemeSelect, []devSample{
 			{"The theme in use on the button; each entry of the list a form that saves on a press, the one in use checked", webcomponents.NewThemeSelect(name("theme"), "Theme", devToastPath, "theme", csrf).
 				Add("Linkwy", true).Add("Catppuccin Latte", false).Add("Nord", false).Add("Rosé Pine Moon", false).Add("Night", false).
-				WithHelp("5 installed: Linkwy, 3 that ship with it and 1 of your own.")},
+				WithHelp("5 installed: Linkwy, 3 that ship with it and 1 of your own.").WithManage("Manage themes", "#themes")},
 		}},
 		{"Clipboard", webcomponents.KindClipboard, []devSample{
 			{"A value shown beside the button that copies it", webcomponents.NewClipboard("Copy the key", "lw_dev_7Kq2NfX9mB4pR8sT").WithValueShown()},

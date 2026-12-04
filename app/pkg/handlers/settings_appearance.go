@@ -113,7 +113,7 @@ func (h *Appearance) renderAppearance(ctx echo.Context, sent *quickForm, failed 
 		return domain.NewInternalError(err)
 	}
 	mode := webcomponents.NewSection("appearance-mode", "Mode").Add(webcomponents.KindModeControl, webcomponents.NewModeControl("appearance-mode-choice", string(kept.Mode)).AsThumbnails().WithSave(address(ctx, routenames.SettingsAppearanceMode), contextx.CSRFToken(ctx)))
-	theme := webcomponents.NewSection("appearance-themes", "Theme").Add(webcomponents.KindThemeSelect, choice).Add(webcomponents.KindLink, webcomponents.NewLink("Manage themes", address(ctx, routenames.SettingsAppearanceThemes)).AsButton())
+	theme := webcomponents.NewSection("appearance-themes", "Theme").Add(webcomponents.KindThemeSelect, choice.WithManage("Manage themes", address(ctx, routenames.SettingsAppearanceThemes)))
 	quickSection := webcomponents.NewSection("appearance-quick", "Quick settings").WithText("Override the theme on this account. Empty values keep the theme's defaults.").Add(webcomponents.KindForm, quick).Add(webcomponents.KindForm, webcomponents.NewForm(address(ctx, routenames.SettingsAppearanceQuickReset), contextx.CSRFToken(ctx), "Reset to default"))
 	return h.shell.renderStatus(ctx, lib, placeView{Heading: webcomponents.NewHeading("Appearance"), Tabs: settingsTabs(ctx, routenames.SettingsAppearance), Swatches: len(themes) > 1, Body: []webcomponents.Part{{Kind: webcomponents.KindSection, Component: mode}, {Kind: webcomponents.KindSection, Component: theme}, {Kind: webcomponents.KindSection, Component: quickSection}}}, statusOf(failed))
 }

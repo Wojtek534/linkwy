@@ -1,7 +1,8 @@
-{{- /* components/themeselect — the account's theme, chosen from the installed ones: a button with the theme in use and its swatch, and the list of them all, each a form that saves on a press. A details element, so it opens with no script; static/js/dropdown.js closes it on a press elsewhere and on Escape, static/js/menu.js adds the arrow keys. Printed from webcomponents.ThemeSelect. */ -}}
+{{- /* components/themeselect — the account's theme, chosen from the installed ones: a button with the theme in use and its swatch, and the list of them all, each a form that saves on a press; beside the button, where the page has one, the way to manage them. A details element, so it opens with no script; static/js/dropdown.js closes it on a press elsewhere and on Escape, static/js/menu.js adds the arrow keys. Printed from webcomponents.ThemeSelect. */ -}}
 {{ define "themeselect" -}}
 <div class="lw-themeselect" id="{{ .ID }}">
   <span data-part="label" id="{{ .LabelID }}">{{ .Label }}</span>
+  <div data-part="row">
   <details class="lw-dropdown" data-dropdown>
     <summary class="lw-button" data-variant="neutral" aria-haspopup="menu" aria-labelledby="{{ .LabelID }} {{ .ID }}-current">
       <span data-part="current" id="{{ .ID }}-current">{{ template "swatch" (dict "Theme" .Current) }}<span data-part="label">{{ .Current }}</span></span>
@@ -23,6 +24,8 @@
       </ul>
     </div>
   </details>
+  {{- if .Manage }}{{ template "link" .Manage }}{{ end }}
+  </div>
   {{- if .Help }}<p data-part="help">{{ .Help }}</p>{{ end }}
 </div>
 {{- end }}

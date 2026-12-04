@@ -26,6 +26,15 @@
   font-size: var(--font-size-sm);
 }
 
+/* The select and the action beside it share a row and a height, and wrap at phone width. */
+.lw-themeselect > [data-part="row"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+}
+
 /* The button is as wide as a name is long, the theme at its start and the arrow at its end. */
 .lw-themeselect summary {
   justify-content: space-between;

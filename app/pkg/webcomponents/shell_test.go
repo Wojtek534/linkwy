@@ -110,4 +110,8 @@ func TestThemeSelect_ShowsTheThemeInUse(t *testing.T) {
 	chosen := NewThemeSelect("theme", "Theme", "/theme", "theme", "token").Add("Linkwy", false).Add("Nord", true)
 	assert.Equal(t, "Nord", chosen.Current())
 	assert.Equal(t, "theme-label", chosen.LabelID())
+	assert.Nil(t, chosen.Manage)
+	managed := chosen.WithManage("Manage themes", "/settings/appearance/themes")
+	assert.True(t, managed.Manage.Button, "the way to manage them stands as a button")
+	assert.Equal(t, "/settings/appearance/themes", managed.Manage.Href)
 }

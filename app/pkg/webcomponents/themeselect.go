@@ -26,6 +26,8 @@ type ThemeSelect struct {
 	Help string
 	// Options are the themes, in the order they are listed.
 	Options []ThemeOption
+	// Manage leads from the select to where the themes are managed: a neutral button beside it, on its row.
+	Manage *Link
 }
 
 // NewThemeSelect returns an empty select under its label, which sends a choice to the action as name.
@@ -42,6 +44,12 @@ func (c *ThemeSelect) Add(name string, current bool) *ThemeSelect {
 // WithHelp adds a sentence under the button.
 func (c *ThemeSelect) WithHelp(help string) *ThemeSelect {
 	c.Help = help
+	return c
+}
+
+// WithManage puts the way to the themes' own page beside the button, as a neutral button on the same row.
+func (c *ThemeSelect) WithManage(label, href string) *ThemeSelect {
+	c.Manage = NewLink(label, href).AsButton()
 	return c
 }
 
