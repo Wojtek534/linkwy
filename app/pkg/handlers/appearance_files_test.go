@@ -109,6 +109,10 @@ func TestAppearanceFiles_ServeAUsersOwnAndTheSharedAlone(t *testing.T) {
 	assert.Equal(t, http.StatusNotFound, get("/appearance/snippet/wide.css", ownerCookie).Code)
 }
 
+// lookPage is the page the look is read off: any page of the app carries it, and this one links no stylesheet
+// of its own — Appearance itself adds the swatches of the installed themes, which are no part of a look.
+const lookPage = "/settings/services"
+
 // It needs the database and writes into a temporary data folder: a page links its user's look after the
 // app's stylesheet — the theme, the quick settings, the snippets in their order — and nobody else's.
 func TestAppearance_APageCarriesItsUsersLook(t *testing.T) {
@@ -138,7 +142,7 @@ func TestAppearance_APageCarriesItsUsersLook(t *testing.T) {
 			return href
 		})
 	}
-	page := get("/settings/appearance", ownerCookie)
+	page := get(lookPage, ownerCookie)
 	require.Equal(t, http.StatusOK, page.Code)
 	links := linksOf(page)
 	require.Len(t, links, 4, "the theme, the quick settings and the two snippets that stand")
@@ -160,7 +164,7 @@ func TestAppearance_APageCarriesItsUsersLook(t *testing.T) {
 	quick := get("/appearance/quick.css", ownerCookie)
 	assert.Equal(t, ".theme-light, .theme-dark {\n  --color-accent: #3e5fdd;\n  --color-focus: #3e5fdd;\n}\n:root {\n  font-size: 18px;\n}\n", quick.Body.String())
 
-	plain := get("/settings/appearance", otherCookie)
+	plain := get(lookPage, otherCookie)
 	require.Equal(t, http.StatusOK, plain.Code)
 	assert.Empty(t, linksOf(plain), "a user with no look of their own carries the app's stylesheet alone")
 	assert.Equal(t, 1, plain.Document().Find(`head link[rel="stylesheet"]`).Length())
@@ -200,7 +204,7 @@ func TestAppearance_TheDesktopsPageWatchesItsFiles(t *testing.T) {
 	require.NoError(t, c.Appearance.WriteFile(c.Appearance.Shared(), services.AppearanceSnippets, []byte(".a {}"), "wide.css"))
 	require.NoError(t, c.Repository.AppearanceRepository.SetSnippets(t.Context(), c.LocalUser.ID, []string{"wide.css"}))
 
-	page := tests.NewRequest(t, router, "/settings/appearance").Do()
+	page := tests.NewRequest(t, router, lookPage).Do()
 	require.Equal(t, http.StatusOK, page.Code)
 	html := page.Document().Find("html")
 	assert.Equal(t, "/appearance/stamp", html.AttrOr("data-appearance-watch", ""))
@@ -221,21 +225,27 @@ func TestAppearanceFiles_SwatchesAreOfTheUsersOwnThemes(t *testing.T) {
 		return tests.NewRequest(t, router, path).Host(serverHost).Cookie(cookie).Do()
 	}
 	store, own := c.Appearance, c.Appearance.Own(owner.UUID)
-	require.NoError(t, store.WriteFile(own, services.AppearanceThemes, []byte(".theme-dark { --color-surface: #0f0f11; --color-accent: var(--x); }"), "Night Owl", services.ThemeStylesheet))
+	// The colours are ones no shipped theme has, so the test holds whichever themes the program ships.
+	require.NoError(t, store.WriteFile(own, services.AppearanceThemes, []byte(".theme-dark { --color-surface: #0a0b0c; --color-accent: var(--x); }"), "Night Owl", services.ThemeStylesheet))
 	require.NoError(t, store.WriteFile(own, services.AppearanceThemes, []byte(".theme-dark { --color-surface: #bad000; background: url(//example.com/a.png); }"), "Remote", services.ThemeStylesheet))
-	require.NoError(t, store.WriteFile(store.Shared(), services.AppearanceThemes, []byte(".theme-light { --color-surface: #fdf6e3; }"), "Office", services.ThemeStylesheet))
+	require.NoError(t, store.WriteFile(store.Shared(), services.AppearanceThemes, []byte(".theme-light { --color-surface: #fedcba; }"), "Office", services.ThemeStylesheet))
 	// The owner's own theme of the installation's name stands before the installation's.
-	require.NoError(t, store.WriteFile(own, services.AppearanceThemes, []byte(".theme-light { --color-surface: #ffffff; }"), "Office", services.ThemeStylesheet))
+	require.NoError(t, store.WriteFile(own, services.AppearanceThemes, []byte(".theme-light { --color-surface: #abcdef; }"), "Office", services.ThemeStylesheet))
 
 	mine := get("/appearance/swatches.css", signIn(t, c, owner))
 	require.Equal(t, http.StatusOK, mine.Code)
 	assert.Equal(t, typeCSS, mine.Header().Get("Content-Type"))
-	assert.Equal(t, ".theme-dark .lw-swatch[data-theme=\"Night Owl\"] {\n  --swatch-surface: #0f0f11;\n}\n"+
-		".theme-light .lw-swatch[data-theme=\"Office\"] {\n  --swatch-surface: #ffffff;\n}\n", mine.Body.String(),
-		"a value that is no plain colour, and a theme the scanner refuses, give no swatch")
+	assert.Contains(t, mine.Body.String(), ".theme-dark .lw-swatch[data-theme=\"Night Owl\"] {\n  --swatch-surface: #0a0b0c;\n}\n", "a value that is no plain colour is left out")
+	assert.Contains(t, mine.Body.String(), ".theme-light .lw-swatch[data-theme=\"Office\"] {\n  --swatch-surface: #abcdef;\n}\n")
+	assert.NotContains(t, mine.Body.String(), "#fedcba", "the installation's theme of the same name stands behind the user's own")
+	assert.NotContains(t, mine.Body.String(), "Remote", "a theme the scanner refuses gives no swatch")
+	assert.NotContains(t, mine.Body.String(), "#bad000")
+	require.NoError(t, services.ScanCSS(mine.Body.String()))
 
 	theirs := get("/appearance/swatches.css", signIn(t, c, other))
 	require.Equal(t, http.StatusOK, theirs.Code)
-	assert.Equal(t, ".theme-light .lw-swatch[data-theme=\"Office\"] {\n  --swatch-surface: #fdf6e3;\n}\n", theirs.Body.String())
+	assert.Contains(t, theirs.Body.String(), ".theme-light .lw-swatch[data-theme=\"Office\"] {\n  --swatch-surface: #fedcba;\n}\n")
+	assert.NotContains(t, theirs.Body.String(), "Night Owl", "another user's theme gives this one no swatch")
+	assert.NotContains(t, theirs.Body.String(), "#abcdef")
 	assert.Equal(t, http.StatusUnauthorized, tests.NewRequest(t, router, "/appearance/swatches.css").Host(serverHost).Do().Code)
 }

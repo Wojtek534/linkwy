@@ -862,3 +862,17 @@ sha256 = "6611680af257ec0ddcbfad33b195102359c509e553c5cf56f098bee6082f9aa1"
 date = "2026-12-04"
 by = "Claude Fable 5.2"
 why = "the list of served kinds moved to the store, so an install and a serve read one list"
+
+[[signed]]
+path = "pkg/handlers/appearance_files_test.go"
+sha256 = "43963edbc2702bd5e2ac96561924d3a25dca01edd8bf84de722a390d0a383059"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "the look is read off a page that links no stylesheet of its own: Appearance adds the swatches once themes ship (Appearance plan, step 6's stop)"
+
+[[signed]]
+path = "pkg/handlers/appearance_files_test.go"
+sha256 = "69b267dfa9a923a9e818dc3f2a7cf3c50407e1091bad1c1137fac347aaebf2a0"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "the swatches' test holds whichever themes ship: it reads its own themes' rules by colours no shipped theme has"
