@@ -1,0 +1,42 @@
+/* data/themes/Catppuccin Frappé/theme.css — Catppuccin Frappé mapped to Linkwy’s semantic roles.
+ * Written by: hand, from the published palette recorded in data/themes/sources.json.
+ * Read by: pkg/services/appearance_store.go and the appearance stylesheet routes.
+ */
+
+.theme-dark {
+  --color-surface: #303446;
+  --color-surface-subtle: #292c3c;
+  --color-surface-raised: #292c3c;
+  --color-surface-inset: #303446;
+  --color-surface-strong: #232634;
+  --color-surface-hover: #292c3c;
+  --color-surface-active: #232634;
+  --color-content: #c6d0f5;
+  --color-content-secondary: #c6d0f5;
+  --color-content-muted: #a5adce;
+  --color-content-disabled: #a5adce;
+  --color-on-accent: #303446;
+  --color-line-subtle: #a5adce;
+  --color-line: #a5adce;
+  --color-line-strong: #a5adce;
+  --color-accent: #8caaee;
+  --color-accent-hover: #8caaee;
+  --color-accent-subtle: #232634;
+  --color-focus: #8caaee;
+  --color-success: #a6d189;
+  --color-success-subtle: #232634;
+  --color-warning: #e5c890;
+  --color-warning-subtle: #232634;
+  --color-danger: #e78284;
+  --color-danger-subtle: #232634;
+  --color-info: #8caaee;
+  --color-info-subtle: #232634;
+  --color-code-keyword: #ca9ee6;
+  --color-code-string: #a6d189;
+  --color-code-function: #8caaee;
+  --color-code-number: #ef9f76;
+  --color-code-type: #81c8be;
+  --color-code-property: #e78284;
+  --color-code-constant: #e5c890;
+  --color-code-comment: #949cbb;
+}

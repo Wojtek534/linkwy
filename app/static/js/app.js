@@ -24,6 +24,7 @@ import "./palette.js";
 import "./picker.js";
 import "./reload.js";
 import "./sidebar.js";
+import "./snippets.js";
 import "./sortable.js";
 import "./tabbar.js";
 import "./tabs.js";

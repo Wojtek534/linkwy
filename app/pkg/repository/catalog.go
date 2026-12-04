@@ -34,6 +34,9 @@ func (r *CatalogRepository) GetCatalogByUUID(ctx context.Context, userID int, id
 }
 
 func catalogParamsValid(params domain.CatalogParams) error {
+	if err := (domain.IconParams{Icon: params.Icon}).Validate(); err != nil {
+		return err
+	}
 	if strings.TrimSpace(params.Name) == "" || len(params.Name) > 100 || !params.Color.IsValid() {
 		return domain.NewValidationError("Give the catalog a name of at most 100 characters and choose a colour.")
 	}
@@ -91,7 +94,7 @@ func (r *CatalogRepository) CreateCatalog(ctx context.Context, userID int, param
 		if last != nil {
 			order = last.Order + 1
 		}
-		created, err = orm.Catalog.Create().SetUserID(userID).SetName(strings.TrimSpace(params.Name)).SetColor(params.Color).SetLevel(level).SetOrder(order).SetNillableParentCatalogID(parentID).Save(ctx)
+		created, err = orm.Catalog.Create().SetUserID(userID).SetName(strings.TrimSpace(params.Name)).SetIcon(params.Icon).SetColor(params.Color).SetLevel(level).SetOrder(order).SetNillableParentCatalogID(parentID).Save(ctx)
 		if err != nil {
 			return fmt.Errorf("creating catalog: %w", err)
 		}
@@ -103,7 +106,7 @@ func (r *CatalogRepository) CreateCatalog(ctx context.Context, userID int, param
 	return created.Unwrap(), nil
 }
 
-// UpdateCatalog saves a catalog's name and colour, leaving its parent to MoveCatalog.
+// UpdateCatalog saves a catalog's name, colour and icon, leaving its parent to MoveCatalog.
 func (r *CatalogRepository) UpdateCatalog(ctx context.Context, userID int, id uuid.UUID, params domain.CatalogParams) (*ent.Catalog, error) {
 	record, err := r.GetCatalogByUUID(ctx, userID, id)
 	if err != nil {
@@ -112,7 +115,7 @@ func (r *CatalogRepository) UpdateCatalog(ctx context.Context, userID int, id uu
 	if err := catalogParamsValid(params); err != nil {
 		return nil, err
 	}
-	updated, err := record.Update().SetName(strings.TrimSpace(params.Name)).SetColor(params.Color).Save(ctx)
+	updated, err := record.Update().SetName(strings.TrimSpace(params.Name)).SetIcon(params.Icon).SetColor(params.Color).Save(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("updating catalog: %w", err)
 	}

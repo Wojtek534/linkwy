@@ -50,6 +50,8 @@ func (h *Tag) Routes() []Route {
 }
 
 type tagForm struct {
+	Icon        string `form:"icon"`
+	Emoji       string `form:"icon_emoji"`
 	Name        string `form:"name" label:"Name" validate:"required,max=25"`
 	Description string `form:"description" label:"Description" kind:"textarea" validate:"max=150"`
 	Color       string `form:"color" label:"Colour" validate:"required,oneof=gray lightgray darkgray black red green teal blue yellow orange purple pink brown"`
@@ -91,10 +93,10 @@ func (h *Tag) Edit(ctx echo.Context) error {
 	if err != nil {
 		return err
 	}
-	return h.renderForm(ctx, record, tagForm{Name: record.Name, Description: record.Description, Color: string(record.Color)}, nil)
+	return h.renderForm(ctx, record, tagForm{Name: record.Name, Description: record.Description, Color: string(record.Color), Icon: record.Icon}, nil)
 }
 
-// Update saves the user's tag's words and colour.
+// Update saves the user's tag's words, colour and icon.
 func (h *Tag) Update(ctx echo.Context) error {
 	record, err := h.find(ctx)
 	if err != nil {
@@ -116,10 +118,17 @@ func (h *Tag) save(ctx echo.Context, record *ent.Tag) error {
 	if len(values.Description) > 150 && submitted.Errors()["description"] == "" {
 		submitted.SetError("description", "Description is too long. Use fewer characters.")
 	}
+	chosen, iconErr := services.IconChoice(values.Icon, values.Emoji)
+	if iconErr == nil {
+		iconErr = (domain.IconParams{Icon: chosen}).Validate()
+	}
+	if iconErr != nil {
+		submitted.SetError("icon", "Choose a drawing or one emoji.")
+	}
 	if !submitted.Valid() {
 		return h.renderForm(ctx, record, values, submitted.Errors())
 	}
-	params := domain.TagParams{Name: values.Name, Description: values.Description, Color: domain.Color(values.Color)}
+	params := domain.TagParams{Icon: chosen, Name: values.Name, Description: values.Description, Color: domain.Color(values.Color)}
 	if record == nil {
 		_, err = h.tags.CreateTag(ctx.Request().Context(), contextx.User(ctx).ID, params)
 	} else {
@@ -149,6 +158,7 @@ func (h *Tag) renderForm(ctx echo.Context, record *ent.Tag, values tagForm, fail
 	description := webcomponents.NewField("description", "Description").AsOptional().WithValue(values.Description).WithError(failed["description"])
 	asked.Add(webcomponents.KindTextArea, webcomponents.NewTextArea(description))
 	addColorPicker(asked, values.Color, failed["color"])
+	addIconPicker(ctx, h.shell.icons, asked, values.Icon, values.Emoji, values.Name, values.Color, iconTag, failed["icon"])
 	trail := webcomponents.NewTrail().Add("Tags", address(ctx, routenames.SettingsTags)).Add(title, ctx.Request().URL.Path)
 	return h.shell.renderStatus(ctx, lib, placeView{Heading: webcomponents.NewHeading(title).WithTrail(trail), Body: []webcomponents.Part{{Kind: webcomponents.KindForm, Component: asked}}}, statusOf(failed))
 }

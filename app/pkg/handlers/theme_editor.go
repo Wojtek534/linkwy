@@ -26,14 +26,11 @@ func (h *Appearance) Edit(ctx echo.Context) error {
 }
 
 func (h *Appearance) renderEditor(ctx echo.Context, theme services.Theme, source, version, failed string, status int) error {
-	editor := webcomponents.NewEditor("theme-editor", "content", "theme.css", source, version).WithLanguage("css")
-	note := webcomponents.NewNote("theme", theme.Name).AsStylesheet().AsEditing(editor).WithToggle(address(ctx, routenames.SettingsAppearanceThemes)).WithTrail(webcomponents.NewTrail().Add("Settings", address(ctx, routenames.Settings)).Add("Appearance", address(ctx, routenames.SettingsAppearance)).Add("Themes", address(ctx, routenames.SettingsAppearanceThemes)).Add(theme.Name, address(ctx, routenames.SettingsAppearanceThemeEdit, url.PathEscape(theme.Name)))).WithErrors("", failed)
+	save := ""
 	if h.themes.Writable(contextx.User(ctx).UUID, theme) {
-		note.WithSave(address(ctx, routenames.SettingsAppearanceThemeSave, url.PathEscape(theme.Name)), contextx.CSRFToken(ctx))
-	} else {
-		editor.AsReadOnly()
+		save = address(ctx, routenames.SettingsAppearanceThemeSave, url.PathEscape(theme.Name))
 	}
-	return h.renderThemePage(ctx, placeView{Heading: webcomponents.NewHeading(theme.Name), Note: note}, status)
+	return h.renderStylesheet(ctx, stylesheetEditor{ID: "theme", Name: theme.Name, Label: "theme.css", Source: source, Version: version, Done: address(ctx, routenames.SettingsAppearanceThemes), Save: save, Trail: webcomponents.NewTrail().Add("Settings", address(ctx, routenames.Settings)).Add("Appearance", address(ctx, routenames.SettingsAppearance)).Add("Themes", address(ctx, routenames.SettingsAppearanceThemes)).Add(theme.Name, address(ctx, routenames.SettingsAppearanceThemeEdit, url.PathEscape(theme.Name)))}, failed, status)
 }
 
 // Save keeps source verbatim after newline normalization, with a stale version answered as 409.
@@ -66,4 +63,21 @@ func (h *Appearance) Save(ctx echo.Context) error {
 		return ctx.JSON(status, map[string]any{"errors": map[string]string{"content": err.Error()}})
 	}
 	return h.renderEditor(ctx, theme, source, version, err.Error(), status)
+}
+
+// stylesheetEditor supplies the existing Note and Editor components for a theme or a snippet.
+type stylesheetEditor struct {
+	ID, Name, Label, Source, Version, Done, Save string
+	Trail                                        *webcomponents.Trail
+}
+
+func (h *Appearance) renderStylesheet(ctx echo.Context, sheet stylesheetEditor, failed string, status int) error {
+	editor := webcomponents.NewEditor(sheet.ID+"-editor", "content", sheet.Label, sheet.Source, sheet.Version).WithLanguage("css")
+	note := webcomponents.NewNote(sheet.ID, sheet.Name).AsStylesheet().AsEditing(editor).WithToggle(sheet.Done).WithTrail(sheet.Trail).WithErrors("", failed)
+	if sheet.Save != "" {
+		note.WithSave(sheet.Save, contextx.CSRFToken(ctx))
+	} else {
+		editor.AsReadOnly()
+	}
+	return h.renderThemePage(ctx, placeView{Heading: webcomponents.NewHeading(sheet.Name), Note: note}, status)
 }

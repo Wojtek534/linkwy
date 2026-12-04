@@ -212,7 +212,7 @@ func (h *Library) Catalog(ctx echo.Context) error {
 		trail.Add(a.Name, address(ctx, routenames.LibraryCatalog, a.UUID))
 	}
 	self := address(ctx, routenames.LibraryCatalog, catalog.UUID)
-	heading := webcomponents.NewHeading(catalog.Name).WithIcon(iconCatalog, string(catalog.Color)).WithTrail(trail.Add(catalog.Name, self))
+	heading := webcomponents.NewHeading(catalog.Name).WithIcon(h.shell.icons.Object(ctx, catalog.Icon, iconCatalog), string(catalog.Color)).WithTrail(trail.Add(catalog.Name, self))
 	view, err := h.sourcePlace(ctx, heading, self, "catalog-"+catalog.UUID.String(), domain.DocumentFilter{CatalogID: catalog.ID},
 		[2]string{"No items in this catalog yet", "Links and notes filed in this catalog show here. A rule files every link it matches in this catalog."},
 		[2]string{"No rules yet", "A rule files every link it matches in this catalog."})
@@ -224,7 +224,7 @@ func (h *Library) Catalog(ctx echo.Context) error {
 		if err != nil {
 			return catalogError(err)
 		}
-		view.Body = append(catalogChildren(ctx, children, catalog.UUID), view.Body...)
+		view.Body = append(h.catalogChildren(ctx, children, catalog.UUID), view.Body...)
 	}
 	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink("Edit catalog", address(ctx, routenames.CatalogEdit, catalog.UUID)).AsButton())
 	menu := webcomponents.NewMenu(contextx.CSRFToken(ctx))
@@ -259,7 +259,7 @@ func (h *Library) Tag(ctx echo.Context) error {
 	}
 	self := address(ctx, routenames.LibraryTag, tag.UUID)
 	trail := webcomponents.NewTrail().Add(filterAll.title, address(ctx, routenames.Library)).Add(tag.Name, self)
-	heading := webcomponents.NewHeading(tag.Name).WithIcon(iconTag, string(tag.Color)).WithTrail(trail)
+	heading := webcomponents.NewHeading(tag.Name).WithIcon(h.shell.icons.Object(ctx, tag.Icon, iconTag), string(tag.Color)).WithTrail(trail)
 	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink("Edit tag", address(ctx, routenames.TagEdit, tag.UUID)).AsButton())
 	heading.AddAction(webcomponents.KindDropdown, webcomponents.NewDropdown(webcomponents.NewButton("More actions").AsSquare("ellipsis-horizontal"), webcomponents.NewMenu(contextx.CSRFToken(ctx)).AddDanger("Delete tag", address(ctx, routenames.TagDelete, tag.UUID), "trash")))
 
@@ -322,7 +322,7 @@ func (h *Library) sourcePlace(ctx echo.Context, heading *webcomponents.Heading, 
 }
 
 // catalogChildren assembles the existing cards and drag order above a source's items.
-func catalogChildren(ctx echo.Context, children []*ent.Catalog, parent uuid.UUID) []webcomponents.Part {
+func (h *Library) catalogChildren(ctx echo.Context, children []*ent.Catalog, parent uuid.UUID) []webcomponents.Part {
 	if len(children) == 0 {
 		return nil
 	}
@@ -334,9 +334,9 @@ func catalogChildren(ctx echo.Context, children []*ent.Catalog, parent uuid.UUID
 	order := webcomponents.NewSortable("catalog-order", "Catalog order", action, contextx.CSRFToken(ctx))
 	for _, child := range children {
 		section.Add(webcomponents.KindCard, webcomponents.NewCard("catalog-"+child.UUID.String(), child.Name).
-			Add(webcomponents.KindLink, webcomponents.NewLink("Open "+child.Name, address(ctx, routenames.LibraryCatalog, child.UUID)).WithIcon(iconCatalog)).
+			Add(webcomponents.KindLink, webcomponents.NewLink("Open "+child.Name, address(ctx, routenames.LibraryCatalog, child.UUID)).WithIcon(h.shell.icons.Object(ctx, child.Icon, iconCatalog))).
 			Add(webcomponents.KindLink, webcomponents.NewLink("Edit catalog", address(ctx, routenames.CatalogEdit, child.UUID))))
-		order.Add(webcomponents.SortableItem{ID: child.UUID.String(), Label: child.Name, Icon: iconCatalog, Color: string(child.Color)})
+		order.Add(webcomponents.SortableItem{ID: child.UUID.String(), Label: child.Name, Icon: h.shell.icons.Object(ctx, child.Icon, iconCatalog), Color: string(child.Color)})
 	}
 	section.Add(webcomponents.KindFold, webcomponents.NewFold("catalog-order-fold", "Change catalog order").Add(webcomponents.KindSortable, order))
 	return []webcomponents.Part{{Kind: webcomponents.KindSection, Component: section}}

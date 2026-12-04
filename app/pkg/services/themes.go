@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -24,7 +25,7 @@ var (
 )
 
 // themeWrites protects the version check and app writes across all handlers. Changes from an outside
-// editor are detected by the store's stamp; an outside editor does not participate in this lock.
+// editor are detected from the stylesheet's bytes; an outside editor does not participate in this lock.
 var themeWrites sync.Mutex
 
 // Theme is one installed theme, with the scope that decides which actions its list offers.
@@ -76,9 +77,10 @@ func (s *Themes) List(ctx context.Context, userID uuid.UUID) ([]Theme, error) {
 			if err != nil {
 				continue
 			} // an incomplete folder is no installed theme
-			if _, _, err := s.store.ReadFile(scope, AppearanceThemes, CSSMaxBytes, entry.Name, ThemeStylesheet); err != nil {
+			files, err := s.store.List(scope, AppearanceThemes, entry.Name)
+			if err != nil || !slices.ContainsFunc(files, func(file AppearanceEntry) bool { return !file.Folder && file.Name == ThemeStylesheet }) {
 				continue
-			}
+			} // management needs identity, not readable CSS; owners can remove oversized files
 			seen[entry.Name] = true
 			groups[i] = append(groups[i], Theme{Manifest: manifest, Scope: scope})
 		}
@@ -231,7 +233,7 @@ func (s *Themes) Source(ctx context.Context, userID uuid.UUID, name string) (The
 	return s.source(ctx, userID, name)
 }
 
-// source reads text and stamp under the same lock used by app writes.
+// source reads text and its content version under the same lock used by app writes.
 func (s *Themes) source(ctx context.Context, userID uuid.UUID, name string) (Theme, string, string, error) {
 	theme, err := s.Find(ctx, userID, name)
 	if err != nil {
@@ -245,11 +247,10 @@ func (s *Themes) source(ctx context.Context, userID uuid.UUID, name string) (The
 	if err != nil {
 		return Theme{}, "", "", err
 	}
-	stamp, err := s.store.Stamp(theme.Scope, AppearanceThemes, name)
-	return theme, string(source), stamp, err
+	return theme, string(source), stylesheetVersion(source), nil
 }
 
-// Save checks the version and scanner before replacing the stylesheet and returns its new stamp.
+// Save checks the content version and scanner before replacing the stylesheet and returns its new version.
 func (s *Themes) Save(ctx context.Context, userID uuid.UUID, name, version, source string) (string, error) {
 	themeWrites.Lock()
 	defer themeWrites.Unlock()
@@ -269,5 +270,8 @@ func (s *Themes) Save(ctx context.Context, userID uuid.UUID, name, version, sour
 	if err := s.store.WriteFile(theme.Scope, AppearanceThemes, []byte(source), name, ThemeStylesheet); err != nil {
 		return "", err
 	}
-	return s.store.Stamp(theme.Scope, AppearanceThemes, name)
+	return stylesheetVersion([]byte(source)), nil
 }
+
+// stylesheetVersion identifies exactly the bytes an editor opened, independent of other files' timestamps.
+func stylesheetVersion(source []byte) string { return fmt.Sprintf("%x", sha256.Sum256(source)) }

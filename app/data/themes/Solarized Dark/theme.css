@@ -1,0 +1,42 @@
+/* data/themes/Solarized Dark/theme.css — Solarized Dark mapped to Linkwy’s semantic roles.
+ * Written by: hand, from the published palette recorded in data/themes/sources.json.
+ * Read by: pkg/services/appearance_store.go and the appearance stylesheet routes.
+ */
+
+.theme-dark {
+  --color-surface: #002b36;
+  --color-surface-subtle: #002b36;
+  --color-surface-raised: #002b36;
+  --color-surface-inset: #002b36;
+  --color-surface-strong: #002b36;
+  --color-surface-hover: #002b36;
+  --color-surface-active: #002b36;
+  --color-content: #839496;
+  --color-content-secondary: #839496;
+  --color-content-muted: #93a1a1;
+  --color-content-disabled: #93a1a1;
+  --color-on-accent: #002b36;
+  --color-line-subtle: #93a1a1;
+  --color-line: #93a1a1;
+  --color-line-strong: #93a1a1;
+  --color-accent: #2aa198;
+  --color-accent-hover: #2aa198;
+  --color-accent-subtle: #002b36;
+  --color-focus: #2aa198;
+  --color-success: #859900;
+  --color-success-subtle: #002b36;
+  --color-warning: #b58900;
+  --color-warning-subtle: #002b36;
+  --color-danger: #b58900;
+  --color-danger-subtle: #002b36;
+  --color-info: #2aa198;
+  --color-info-subtle: #002b36;
+  --color-code-keyword: #859900;
+  --color-code-string: #2aa198;
+  --color-code-function: #2aa198;
+  --color-code-number: #839496;
+  --color-code-type: #b58900;
+  --color-code-property: #b58900;
+  --color-code-constant: #839496;
+  --color-code-comment: #93a1a1;
+}

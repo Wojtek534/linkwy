@@ -4,12 +4,16 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/url"
+	"os"
+	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/wojtek534/linkwy/app/pkg/domain"
+	"github.com/wojtek534/linkwy/app/pkg/services"
 	"github.com/wojtek534/linkwy/app/pkg/tests"
 )
 
@@ -73,4 +77,42 @@ func TestAppearanceThemes_CreateEditConflictAndRemove(t *testing.T) {
 	builtin := get("/settings/appearance/themes/Linkwy/edit")
 	assert.Equal(t, 1, builtin.Document().Find("textarea[readonly]").Length())
 	assert.Equal(t, 0, builtin.Document().Find("form[data-note-save]").Length())
+}
+
+// A manifest dated ahead must not conceal a stylesheet change from two editors' conflict checks.
+func TestAppearanceThemes_VersionUsesStylesheetBytes(t *testing.T) {
+	router, c, _ := newRouter(t, domain.EditionServer)
+	owner, err := c.ORM.User.Create().SetEmail("owner@example.com").Save(t.Context())
+	require.NoError(t, err)
+	cookie := signIn(t, c, owner)
+	themes := services.NewThemes(c.Appearance, false)
+	_, err = themes.Create(t.Context(), owner.UUID, "Two editors")
+	require.NoError(t, err)
+	scope := c.Appearance.Own(owner.UUID)
+	future := time.Now().Add(time.Hour)
+	manifest := filepath.Join(c.Appearance.Dir(scope, services.AppearanceThemes), "Two editors", services.ThemeManifest)
+	require.NoError(t, os.Chtimes(manifest, future, future))
+	stamp, err := c.Appearance.Stamp(scope, services.AppearanceThemes, "Two editors")
+	require.NoError(t, err)
+	version := func() string {
+		response := tests.NewRequest(t, router, "/settings/appearance/themes/Two%20editors/edit").Host(serverHost).Cookie(cookie).Do()
+		require.Equal(t, http.StatusOK, response.Code)
+		return response.Document().Find(`input[name="version"]`).AttrOr("value", "")
+	}
+	first, second := version(), version()
+	require.NotEmpty(t, first)
+	require.Equal(t, first, second)
+	save := func(version, source string) *tests.Response {
+		return tests.NewRequest(t, router, "/settings/appearance/themes/Two%20editors/save").Host(serverHost).Cookie(cookie).Header("Sec-Fetch-Site", sameOrigin).Post(url.Values{"version": {version}, "content": {source}}).Do()
+	}
+	wanted := ".theme-dark { --color-surface: #112233; }\n"
+	require.Equal(t, http.StatusSeeOther, save(first, wanted).Code)
+	assert.NotEqual(t, first, version())
+	assert.Equal(t, http.StatusConflict, save(second, ".overwritten {}\n").Code)
+	_, kept, _, err := themes.Source(t.Context(), owner.UUID, "Two editors")
+	require.NoError(t, err)
+	assert.Equal(t, wanted, kept)
+	after, err := c.Appearance.Stamp(scope, services.AppearanceThemes, "Two editors")
+	require.NoError(t, err)
+	assert.Equal(t, stamp, after, "the unchanged package stamp is separate from the editor version")
 }

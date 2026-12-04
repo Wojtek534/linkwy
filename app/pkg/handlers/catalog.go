@@ -50,8 +50,10 @@ func (h *Catalog) Routes() []Route {
 	}
 }
 
-// catalogForm is what the catalog form asks: a name and one of the thirteen colours.
+// catalogForm is what the catalog form asks: a name, colour and drawing or emoji.
 type catalogForm struct {
+	Icon  string `form:"icon"`
+	Emoji string `form:"icon_emoji"`
 	Name  string `form:"name" label:"Name" validate:"required,max=100"`
 	Color string `form:"color" label:"Colour" validate:"required,oneof=gray lightgray darkgray black red green teal blue yellow orange purple pink brown"`
 }
@@ -113,10 +115,10 @@ func (h *Catalog) Edit(ctx echo.Context) error {
 	if err != nil {
 		return err
 	}
-	return h.renderForm(ctx, record, catalogForm{Name: record.Name, Color: string(record.Color)}, catalogParentForm{}, nil)
+	return h.renderForm(ctx, record, catalogForm{Name: record.Name, Color: string(record.Color), Icon: record.Icon}, catalogParentForm{}, nil)
 }
 
-// Update saves the catalog's name and colour.
+// Update saves the catalog's name, colour and icon.
 func (h *Catalog) Update(ctx echo.Context) error {
 	record, err := h.find(ctx)
 	if err != nil {
@@ -145,10 +147,17 @@ func (h *Catalog) save(ctx echo.Context, record *ent.Catalog) error {
 			submitted.SetError(key, message)
 		}
 	}
+	chosen, iconErr := services.IconChoice(values.Icon, values.Emoji)
+	if iconErr == nil {
+		iconErr = (domain.IconParams{Icon: chosen}).Validate()
+	}
+	if iconErr != nil {
+		submitted.SetError("icon", "Choose a drawing or one emoji.")
+	}
 	if !submitted.Valid() {
 		return h.renderForm(ctx, record, values, parent, submitted.Errors())
 	}
-	params := domain.CatalogParams{Name: values.Name, Color: domain.Color(values.Color)}
+	params := domain.CatalogParams{Icon: chosen, Name: values.Name, Color: domain.Color(values.Color)}
 	if parent.Parent != "" {
 		params.Parent, err = uuid.Parse(parent.Parent)
 		if err != nil {
@@ -227,6 +236,7 @@ func (h *Catalog) renderForm(ctx echo.Context, record *ent.Catalog, values catal
 	asked := webcomponents.NewForm(action, contextx.CSRFToken(ctx), "Save catalog").WithCancel("Cancel", address(ctx, routenames.Library))
 	asked.Add(webcomponents.KindField, webcomponents.NewField("name", "Name").WithValue(values.Name).WithError(failed["name"]))
 	addColorPicker(asked, values.Color, failed["color"])
+	addIconPicker(ctx, h.shell.icons, asked, values.Icon, values.Emoji, values.Name, values.Color, iconCatalog, failed["icon"])
 
 	if record == nil {
 		if _, err := asked.From(parent, failed, map[string][]webcomponents.Option{"parent": parentOptions(lib, nil)}); err != nil {
@@ -258,7 +268,7 @@ func (h *Catalog) renderForm(ctx echo.Context, record *ent.Catalog, values catal
 		}
 		order := webcomponents.NewSortable("sibling-order", "Catalog order", orderAction, contextx.CSRFToken(ctx))
 		for _, sibling := range siblings {
-			order.Add(webcomponents.SortableItem{ID: sibling.UUID.String(), Label: sibling.Name, Icon: iconCatalog, Color: string(sibling.Color)})
+			order.Add(webcomponents.SortableItem{ID: sibling.UUID.String(), Label: sibling.Name, Icon: h.shell.icons.Object(ctx, sibling.Icon, iconCatalog), Color: string(sibling.Color)})
 		}
 		view.Body = append(view.Body, webcomponents.Part{Kind: webcomponents.KindFold, Component: webcomponents.NewFold("sibling-order-fold", "Change catalog order").Add(webcomponents.KindSortable, order)})
 	}
@@ -277,7 +287,7 @@ func (h *Catalog) Move(ctx echo.Context) error {
 	}
 	if err := h.catalogs.MoveCatalog(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID, parent); err != nil {
 		if failure, ok := errors.AsType[*domain.AppError](err); ok && failure.Code == domain.ErrorCodeValidation {
-			return h.renderForm(ctx, record, catalogForm{Name: record.Name, Color: string(record.Color)}, catalogParentForm{}, map[string]string{"parent": failure.Message})
+			return h.renderForm(ctx, record, catalogForm{Name: record.Name, Color: string(record.Color), Icon: record.Icon}, catalogParentForm{}, map[string]string{"parent": failure.Message})
 		}
 		return catalogError(err)
 	}

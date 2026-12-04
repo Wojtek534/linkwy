@@ -248,3 +248,33 @@ const (
 	// AdminAppearanceThemeRemove confirms and removes a shared theme.
 	AdminAppearanceThemeRemove = "admin.appearance.themes.remove"
 )
+
+// CSS snippet actions in Appearance.
+const (
+	// SettingsAppearanceSnippetCreate starts a disabled snippet.
+	SettingsAppearanceSnippetCreate = "settings.appearance.snippets.create"
+	// SettingsAppearanceSnippetToggle saves an absolute switch state.
+	SettingsAppearanceSnippetToggle = "settings.appearance.snippets.toggle"
+	// SettingsAppearanceSnippetOrder saves cascade order.
+	SettingsAppearanceSnippetOrder = "settings.appearance.snippets.order"
+	// SettingsAppearanceSnippetEdit opens an owned snippet in the CSS editor.
+	SettingsAppearanceSnippetEdit = "settings.appearance.snippets.edit"
+	// SettingsAppearanceSnippetSave saves a versioned snippet.
+	SettingsAppearanceSnippetSave = "settings.appearance.snippets.save"
+	// SettingsAppearanceSnippetRemove confirms and removes a snippet.
+	SettingsAppearanceSnippetRemove = "settings.appearance.snippets.remove"
+	// SettingsAppearanceReload rereads the account's appearance files.
+	SettingsAppearanceReload = "settings.appearance.reload"
+)
+
+// The icon picker and account and shared pack actions.
+const (
+	IconChoice                    = "icon-choice"
+	SettingsAppearanceIconPack    = "settings.appearance.icons.pack"
+	SettingsAppearanceIconInstall = "settings.appearance.icons.install"
+	SettingsAppearanceIconRemove  = "settings.appearance.icons.remove"
+	AdminAppearanceIcons          = "admin.appearance.icons"
+	AdminAppearanceIconPack       = "admin.appearance.icons.pack"
+	AdminAppearanceIconInstall    = "admin.appearance.icons.install"
+	AdminAppearanceIconRemove     = "admin.appearance.icons.remove"
+)

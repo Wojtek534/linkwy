@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"net/http"
+	"net/url"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -62,4 +63,96 @@ func TestIconPack_APageIsDrawnWithItsAccountsPack(t *testing.T) {
 
 	require.NoError(t, c.IconPacks.Remove(own, "Outline"))
 	assert.Equal(t, linkwys, settingOf(ownerCookie), "the pack removed, the account falls back at its next request")
+}
+
+// A real upload, account selection and confirmation exercise the guards and the signed readers together.
+func TestIconPack_ManageAndIsolate(t *testing.T) {
+	router, c, _ := newRouter(t, domain.EditionServer)
+	owner, err := c.ORM.User.Create().SetEmail("owner@example.com").Save(t.Context())
+	require.NoError(t, err)
+	other, err := c.ORM.User.Create().SetEmail("other@example.com").Save(t.Context())
+	require.NoError(t, err)
+	cookie, otherCookie := signIn(t, c, owner), signIn(t, c, other)
+	send := func(path string, who *http.Cookie, values url.Values) *tests.Response {
+		return tests.NewRequest(t, router, path).Host(serverHost).Cookie(who).Header("Sec-Fetch-Site", sameOrigin).Post(values).Do()
+	}
+	files := map[string]string{"manifest.json": packManifest, "setting.svg": packSetting, "private-drawing.svg": packSetting}
+	installed := uploadTheme(t, router, "/settings/appearance/icons/install", cookie, files)
+	require.Equal(t, http.StatusSeeOther, installed.Code, installed.Body.String())
+	require.Equal(t, "/settings/appearance", installed.Header().Get("Location"))
+	page := tests.NewRequest(t, router, "/settings/appearance").Host(serverHost).Cookie(cookie).Do()
+	require.Equal(t, http.StatusOK, page.Code, page.Body.String())
+	assert.Contains(t, page.Body.String(), "Outline")
+	require.Equal(t, http.StatusSeeOther, send("/settings/appearance/icons/pack", cookie, url.Values{"pack": {"Outline"}}).Code)
+	changed := tests.NewRequest(t, router, packPage).Host(serverHost).Cookie(cookie).Do()
+	assert.Contains(t, changed.Body.String(), packMark)
+	unchanged := tests.NewRequest(t, router, packPage).Host(serverHost).Cookie(otherCookie).Do()
+	assert.NotContains(t, unchanged.Body.String(), packMark)
+	assert.Equal(t, http.StatusNotFound, send("/settings/appearance/icons/pack", otherCookie, url.Values{"pack": {"Outline"}}).Code)
+	for _, confirmed := range []string{"", "1"} {
+		assert.Equal(t, http.StatusNotFound, send("/settings/appearance/icons/Outline/remove", otherCookie, url.Values{"confirmed": {confirmed}}).Code)
+	}
+	assert.Equal(t, http.StatusUnprocessableEntity, uploadTheme(t, router, "/settings/appearance/icons/install", cookie, files).Code)
+	refused := map[string]string{"manifest.json": `{"name":"Refused","version":"1"}`, "wrong.txt": "not an SVG"}
+	assert.Equal(t, http.StatusUnprocessableEntity, uploadTheme(t, router, "/settings/appearance/icons/install", cookie, refused).Code)
+	_, found := c.Appearance.Find(owner.UUID, services.AppearanceIcons, "Refused")
+	assert.False(t, found)
+	confirm := send("/settings/appearance/icons/Outline/remove", cookie, url.Values{})
+	require.Equal(t, http.StatusOK, confirm.Code)
+	assert.Equal(t, 1, confirm.Document().Find(`input[name="confirmed"][value="1"]`).Length())
+	assert.Len(t, c.IconPacks.List(owner.UUID), 1, "asking first removes nothing")
+	require.Equal(t, http.StatusSeeOther, send("/settings/appearance/icons/Outline/remove", cookie, url.Values{"confirmed": {"1"}}).Code)
+	fallback := tests.NewRequest(t, router, packPage).Host(serverHost).Cookie(cookie).Do()
+	assert.NotContains(t, fallback.Body.String(), packMark)
+	assert.Empty(t, c.IconPacks.List(owner.UUID))
+	selected := tests.NewRequest(t, router, "/settings/appearance").Host(serverHost).Cookie(cookie).Do()
+	assert.Equal(t, "linkwy", selected.Document().Find(`select[name="pack"] option[selected]`).AttrOr("value", ""))
+	assert.Equal(t, http.StatusNotFound, send("/settings/appearance/icons/linkwy/remove", cookie, url.Values{"confirmed": {"1"}}).Code)
+	forged := tests.NewRequest(t, router, "/settings/appearance/icons/pack").Host(serverHost).Cookie(cookie).Header("Sec-Fetch-Site", "cross-site").Post(url.Values{"pack": {"linkwy"}}).Do()
+	assert.Equal(t, http.StatusForbidden, forged.Code)
+	for _, path := range []string{"/settings/appearance/icons/pack", "/settings/appearance/icons/install", "/settings/appearance/icons/Outline/remove"} {
+		response := tests.NewRequest(t, router, path).Host(serverHost).Header("Sec-Fetch-Site", sameOrigin).Post(url.Values{}).Do()
+		assert.Equal(t, http.StatusUnauthorized, response.Code, path)
+	}
+}
+
+// Shared packs are installed and removed by admins, and selectable by members without granting file writes.
+func TestIconPack_SharedAdminRoutes(t *testing.T) {
+	router, c, _ := newRouter(t, domain.EditionServer)
+	admin, err := c.ORM.User.Create().SetEmail("admin@example.com").SetUserRole(domain.UserRoleAdmin).Save(t.Context())
+	require.NoError(t, err)
+	member, err := c.ORM.User.Create().SetEmail("member@example.com").Save(t.Context())
+	require.NoError(t, err)
+	adminCookie, memberCookie := signIn(t, c, admin), signIn(t, c, member)
+	send := func(path string, who *http.Cookie, values url.Values) *tests.Response {
+		return tests.NewRequest(t, router, path).Host(serverHost).Cookie(who).Header("Sec-Fetch-Site", sameOrigin).Post(values).Do()
+	}
+	files := map[string]string{"manifest.json": packManifest, "setting.svg": packSetting}
+	assert.Equal(t, http.StatusForbidden, uploadTheme(t, router, "/admin/appearance/icons/install", memberCookie, files).Code)
+	installed := uploadTheme(t, router, "/admin/appearance/icons/install", adminCookie, files)
+	require.Equal(t, http.StatusSeeOther, installed.Code, installed.Body.String())
+	assert.Equal(t, "/admin/appearance/icons", installed.Header().Get("Location"))
+	assert.Equal(t, http.StatusForbidden, tests.NewRequest(t, router, "/admin/appearance/icons").Host(serverHost).Cookie(memberCookie).Do().Code)
+	assert.Equal(t, http.StatusOK, tests.NewRequest(t, router, "/admin/appearance/icons").Host(serverHost).Cookie(adminCookie).Do().Code)
+	assert.Equal(t, http.StatusSeeOther, send("/settings/appearance/icons/pack", memberCookie, url.Values{"pack": {"Outline"}}).Code)
+	assert.Equal(t, http.StatusNotFound, send("/settings/appearance/icons/Outline/remove", memberCookie, url.Values{"confirmed": {"1"}}).Code)
+	for _, path := range []string{"/admin/appearance/icons/pack", "/admin/appearance/icons/Outline/remove"} {
+		assert.Equal(t, http.StatusForbidden, send(path, memberCookie, url.Values{"pack": {"Outline"}, "confirmed": {"1"}}).Code)
+	}
+	require.Equal(t, http.StatusOK, send("/admin/appearance/icons/Outline/remove", adminCookie, url.Values{}).Code)
+	require.Equal(t, http.StatusSeeOther, send("/admin/appearance/icons/pack", adminCookie, url.Values{"pack": {"Outline"}}).Code)
+	private := map[string]string{"manifest.json": `{"name":"Private","version":"1"}`, "private-drawing.svg": packSetting}
+	require.Equal(t, http.StatusSeeOther, uploadTheme(t, router, "/settings/appearance/icons/install", memberCookie, private).Code)
+	assert.Equal(t, http.StatusNotFound, send("/admin/appearance/icons/Private/remove", adminCookie, url.Values{"confirmed": {"1"}}).Code)
+	personal := map[string]string{"manifest.json": `{"name":"Personal","version":"1"}`, "setting.svg": packSetting}
+	require.Equal(t, http.StatusSeeOther, uploadTheme(t, router, "/settings/appearance/icons/install", adminCookie, personal).Code)
+	require.Equal(t, http.StatusSeeOther, send("/settings/appearance/icons/pack", adminCookie, url.Values{"pack": {"Personal"}}).Code)
+	sharedPage := tests.NewRequest(t, router, "/admin/appearance/icons").Host(serverHost).Cookie(adminCookie).Do()
+	assert.NotContains(t, sharedPage.Body.String(), ">Private<")
+	assert.Equal(t, "Personal", sharedPage.Document().Find(`select[name="pack"] option[selected]`).AttrOr("value", ""), "shared management still names the admin's actual account pack")
+	assert.NotContains(t, sharedPage.Document().Find("table").Text(), "Personal", "the shared file list excludes personal files")
+	require.Equal(t, http.StatusSeeOther, send("/admin/appearance/icons/Outline/remove", adminCookie, url.Values{"confirmed": {"1"}}).Code)
+	sharedPage = tests.NewRequest(t, router, packPage).Host(serverHost).Cookie(memberCookie).Do()
+	assert.NotContains(t, sharedPage.Body.String(), packMark)
+	assert.Len(t, c.IconPacks.List(member.UUID), 1, "removing shared leaves private packs intact")
 }

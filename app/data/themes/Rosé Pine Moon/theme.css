@@ -1,0 +1,42 @@
+/* data/themes/Rosé Pine Moon/theme.css — Rosé Pine Moon mapped to Linkwy’s semantic roles.
+ * Written by: hand, from the published palette recorded in data/themes/sources.json.
+ * Read by: pkg/services/appearance_store.go and the appearance stylesheet routes.
+ */
+
+.theme-dark {
+  --color-surface: #232136;
+  --color-surface-subtle: #2a273f;
+  --color-surface-raised: #2a273f;
+  --color-surface-inset: #232136;
+  --color-surface-strong: #393552;
+  --color-surface-hover: #2a273f;
+  --color-surface-active: #393552;
+  --color-content: #e0def4;
+  --color-content-secondary: #e0def4;
+  --color-content-muted: #9ccfd8;
+  --color-content-disabled: #9ccfd8;
+  --color-on-accent: #232136;
+  --color-line-subtle: #908caa;
+  --color-line: #908caa;
+  --color-line-strong: #908caa;
+  --color-accent: #9ccfd8;
+  --color-accent-hover: #9ccfd8;
+  --color-accent-subtle: #393552;
+  --color-focus: #9ccfd8;
+  --color-success: #9ccfd8;
+  --color-success-subtle: #393552;
+  --color-warning: #f6c177;
+  --color-warning-subtle: #393552;
+  --color-danger: #ea9a97;
+  --color-danger-subtle: #393552;
+  --color-info: #9ccfd8;
+  --color-info-subtle: #393552;
+  --color-code-keyword: #9ccfd8;
+  --color-code-string: #f6c177;
+  --color-code-function: #ea9a97;
+  --color-code-number: #ea9a97;
+  --color-code-type: #9ccfd8;
+  --color-code-property: #c4a7e7;
+  --color-code-constant: #f6c177;
+  --color-code-comment: #ea9a97;
+}

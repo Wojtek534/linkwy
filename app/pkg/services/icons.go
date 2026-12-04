@@ -11,8 +11,9 @@ import (
 	"path"
 	"slices"
 	"strings"
-	"unicode"
 	"unicode/utf8"
+
+	"github.com/wojtek534/linkwy/app/pkg/domain"
 )
 
 const (
@@ -122,27 +123,22 @@ func IsIconName(name string) bool {
 // ErrIconChoice is what a refused icon of an object wraps.
 var ErrIconChoice = errors.New("the icon is refused")
 
-// IconChoice returns the icon an object keeps from what an icon picker sent: the emoji where one was
-// typed, and otherwise the drawing's name, which may be empty — the object then shows its kind's icon. It
-// fails with ErrIconChoice on a name no drawing can have and on an emoji that is text: one with a letter or
-// a digit of ASCII, a space, a control or markup's own marks, or longer than one emoji is.
+// IconChoice returns the icon a picker submits: its emoji, or otherwise its drawing. The domain check
+// refuses text and adjacent emoji while keeping joined emoji and flag pairs as one choice.
 func IconChoice(drawing, emoji string) (string, error) {
-	emoji = strings.TrimSpace(emoji)
-	if emoji == "" {
-		if drawing != "" && !IsIconName(drawing) {
-			return "", fmt.Errorf("%w: %q is no drawing's name", ErrIconChoice, drawing)
+	chosen := strings.TrimSpace(emoji)
+	if chosen == "" {
+		chosen = drawing
+		if chosen != "" && !IsIconName(chosen) {
+			return "", fmt.Errorf("%w: no drawing named %q", ErrIconChoice, chosen)
 		}
-		return drawing, nil
+	} else if IsIconName(chosen) {
+		return "", fmt.Errorf("%w: an emoji is not a drawing's name", ErrIconChoice)
 	}
-	if len(emoji) > emojiMax || !utf8.ValidString(emoji) {
-		return "", fmt.Errorf("%w: an emoji is one sign", ErrIconChoice)
+	if err := (domain.IconParams{Icon: chosen}).Validate(); err != nil {
+		return "", fmt.Errorf("%w: %w", ErrIconChoice, err)
 	}
-	for _, r := range emoji {
-		if r < 0x80 || unicode.IsSpace(r) || unicode.IsControl(r) || unicode.IsLetter(r) {
-			return "", fmt.Errorf("%w: an emoji is one sign, not text", ErrIconChoice)
-		}
-	}
-	return emoji, nil
+	return chosen, nil
 }
 
 // Icon returns the drawing of the name as markup to print inline, marked with the icon's hook, its name and,

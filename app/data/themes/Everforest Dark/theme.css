@@ -1,0 +1,42 @@
+/* data/themes/Everforest Dark/theme.css — Everforest Dark mapped to Linkwy’s semantic roles.
+ * Written by: hand, from the published palette recorded in data/themes/sources.json.
+ * Read by: pkg/services/appearance_store.go and the appearance stylesheet routes.
+ */
+
+.theme-dark {
+  --color-surface: #2d353b;
+  --color-surface-subtle: #232a2e;
+  --color-surface-raised: #232a2e;
+  --color-surface-inset: #2d353b;
+  --color-surface-strong: #343f44;
+  --color-surface-hover: #232a2e;
+  --color-surface-active: #343f44;
+  --color-content: #d3c6aa;
+  --color-content-secondary: #d3c6aa;
+  --color-content-muted: #83c092;
+  --color-content-disabled: #83c092;
+  --color-on-accent: #2d353b;
+  --color-line-subtle: #859289;
+  --color-line: #859289;
+  --color-line-strong: #859289;
+  --color-accent: #7fbbb3;
+  --color-accent-hover: #7fbbb3;
+  --color-accent-subtle: #343f44;
+  --color-focus: #7fbbb3;
+  --color-success: #a7c080;
+  --color-success-subtle: #343f44;
+  --color-warning: #dbbc7f;
+  --color-warning-subtle: #343f44;
+  --color-danger: #e69875;
+  --color-danger-subtle: #343f44;
+  --color-info: #7fbbb3;
+  --color-info-subtle: #343f44;
+  --color-code-keyword: #e69875;
+  --color-code-string: #a7c080;
+  --color-code-function: #a7c080;
+  --color-code-number: #d699b6;
+  --color-code-type: #dbbc7f;
+  --color-code-property: #7fbbb3;
+  --color-code-constant: #e69875;
+  --color-code-comment: #83c092;
+}

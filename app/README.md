@@ -75,6 +75,10 @@ Settings › Appearance saves the account’s mode, theme and five quick setting
 
 CSS snippets are owned `.css` files listed in Appearance, with a switch, Edit CSS and a removal confirmation. Enabled files load after the theme and quick settings, in their saved order; Move up, Move down and drag update that cascade. Inactive files follow by name. The existing limit is 50 enabled snippets. New snippet opens an empty, disabled file in the CSS editor; the same scanner and version check protect saves, and enabled changes apply behind the editor. Reload rereads files added or removed in an outside editor. Without JavaScript, Apply submits a switch and Save keeps the source.
 
+The Icons section selects the account's interface pack, installs `.zip` packs and confirms removal. Server admins can manage shared packs at `/admin/appearance/icons`; personal files stay account scoped. Catalog and tag forms use the existing folded icon picker beside the colour control, with all installed drawings and browser recents, or one emoji. Unknown or removed drawings show the object's kind icon. The chosen icon follows catalogs through the sidebar, heading, child cards, order rows and tabs, and tags through their sidebar, heading and tabs. Workspace and workpod form integration waits for those features' forms.
+
+Icon validation uses the Unicode 17.0 emoji property ranges without a runtime dependency. Joined emoji, flag pairs, modifiers and keycaps count as one choice; adjacent emoji are refused. Drawing names follow the icon core's syntax and the schema's 100-byte limit. The Unicode notice is in `NOTICE`.
+
 The shipped themes contain 13 variants from seven MIT-licensed families. Their source URLs, read date, original colours, role mappings and licence review are recorded in `data/themes/sources.json`; the full attribution and notices are in the repository’s `NOTICE`. Each theme changes one mode only, and the other keeps Linkwy’s defaults. The palette test in `make check` verifies every declaration against its published source colours and checks text, accent, status, code, focus and control-border contrast.
 
 | Family | Licence | Kept variants | Dropped variants |

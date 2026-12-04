@@ -45,6 +45,8 @@ const (
 const (
 	// AppearanceNameMax is the most bytes the name of a theme, a snippet, an icon pack or a font holds.
 	AppearanceNameMax = 150
+	// AppearanceSnippetsMax bounds how many stylesheets an account may load.
+	AppearanceSnippetsMax = 50
 	// FontSizeMin and FontSizeMax are the base sizes, in pixels, a user may set.
 	FontSizeMin = 12
 	FontSizeMax = 24

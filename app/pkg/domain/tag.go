@@ -30,8 +30,9 @@ func (TagSource) Values() []string {
 	return Values(TagSources)
 }
 
-// TagParams is the name, description and colour of a tag.
+// TagParams is the name, description, colour and icon of a tag.
 type TagParams struct {
+	Icon        string
 	Name        string `validate:"required,max=25"`
 	Description string `validate:"max=150"`
 	Color       Color  `validate:"required"`

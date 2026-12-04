@@ -65,8 +65,9 @@ func (CatalogSource) Values() []string {
 // CatalogMaxLevel is the deepest level counted from zero.
 const CatalogLevels = CatalogMaxLevel + 1
 
-// CatalogParams is the name, colour and optional parent of a catalog.
+// CatalogParams is the name, colour, icon and optional parent of a catalog.
 type CatalogParams struct {
+	Icon   string
 	Name   string `validate:"required,max=100"`
 	Color  Color  `validate:"required"`
 	Parent uuid.UUID

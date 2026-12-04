@@ -1,0 +1,42 @@
+/* data/themes/Catppuccin Macchiato/theme.css — Catppuccin Macchiato mapped to Linkwy’s semantic roles.
+ * Written by: hand, from the published palette recorded in data/themes/sources.json.
+ * Read by: pkg/services/appearance_store.go and the appearance stylesheet routes.
+ */
+
+.theme-dark {
+  --color-surface: #24273a;
+  --color-surface-subtle: #1e2030;
+  --color-surface-raised: #1e2030;
+  --color-surface-inset: #24273a;
+  --color-surface-strong: #181926;
+  --color-surface-hover: #1e2030;
+  --color-surface-active: #181926;
+  --color-content: #cad3f5;
+  --color-content-secondary: #cad3f5;
+  --color-content-muted: #a5adcb;
+  --color-content-disabled: #a5adcb;
+  --color-on-accent: #24273a;
+  --color-line-subtle: #a5adcb;
+  --color-line: #a5adcb;
+  --color-line-strong: #a5adcb;
+  --color-accent: #8aadf4;
+  --color-accent-hover: #8aadf4;
+  --color-accent-subtle: #363a4f;
+  --color-focus: #8aadf4;
+  --color-success: #a6da95;
+  --color-success-subtle: #363a4f;
+  --color-warning: #eed49f;
+  --color-warning-subtle: #363a4f;
+  --color-danger: #ed8796;
+  --color-danger-subtle: #363a4f;
+  --color-info: #8aadf4;
+  --color-info-subtle: #363a4f;
+  --color-code-keyword: #c6a0f6;
+  --color-code-string: #a6da95;
+  --color-code-function: #8aadf4;
+  --color-code-number: #f5a97f;
+  --color-code-type: #8bd5ca;
+  --color-code-property: #ed8796;
+  --color-code-constant: #eed49f;
+  --color-code-comment: #a5adcb;
+}

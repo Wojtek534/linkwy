@@ -51,6 +51,7 @@ type shell struct {
 	places   adapter.PlaceRepository
 	edition  domain.Edition
 	look     *look
+	icons    *services.IconPacks
 }
 
 // places is what one request reads of its user's library: what the sidebar lists.
@@ -73,12 +74,13 @@ type placeView struct {
 	// Swatches says the page shows themes by their swatches, and links the stylesheet that colours them.
 	Swatches bool
 	// status is the status the page is sent with where it is not 200.
-	status int
+	status      int
+	objectIcons []string
 }
 
 // newShell returns the shell on what the container holds.
 func newShell(c *services.Container) *shell {
-	return &shell{renderer: c.Renderer, places: c.Repository.PlaceRepository, edition: c.Config.Edition, look: newLook(c)}
+	return &shell{renderer: c.Renderer, places: c.Repository.PlaceRepository, edition: c.Config.Edition, look: newLook(c), icons: c.IconPacks}
 }
 
 // newEmptyPlace returns a place under its head whose body says what belongs here.
@@ -142,6 +144,12 @@ func (s *shell) load(ctx echo.Context) (*places, error) {
 // render prints a place of the library beside the sidebar that lists the user's places, under the bar of the
 // open tabs, with the bar a phone shows at its foot.
 func (s *shell) render(ctx echo.Context, lib *places, view placeView) error {
+	for _, record := range lib.catalogs {
+		view.objectIcons = append(view.objectIcons, s.icons.Object(ctx, record.Icon, iconCatalog))
+	}
+	for _, record := range lib.tags {
+		view.objectIcons = append(view.objectIcons, s.icons.Object(ctx, record.Icon, iconTag))
+	}
 	sidebar := s.sidebar(ctx, lib).WithTabs(tabBarID)
 	return s.print(ctx, view, sidebar, bottomBar(ctx, sidebar))
 }
@@ -186,6 +194,7 @@ func (s *shell) print(ctx echo.Context, view placeView, sidebar *webcomponents.S
 	p.Frame = &page.Frame{Sidebar: sidebar, Bar: bar, Year: time.Now().Year(), Palette: webcomponents.NewPalette(paletteID, address(ctx, routenames.Search))}
 	if sidebar.Tabs != "" {
 		p.Frame.Tabs = tabBar(ctx, view.Heading)
+		p.Frame.Tabs.WithIcons(view.objectIcons...)
 	}
 	if view.Pane {
 		p.Frame.Pane = paneID

@@ -10,9 +10,6 @@ import (
 	"github.com/wojtek534/linkwy/app/pkg/domain"
 )
 
-// snippetsMax is the most snippets one user may switch on: each is a stylesheet every page then links.
-const snippetsMax = 50
-
 // The refusals of a write to a user's appearance.
 var (
 	// ErrAppearanceMode says the mode is none of the three.
@@ -85,7 +82,7 @@ func (r *AppearanceRepository) SetQuick(ctx context.Context, userID int, params 
 
 // SetSnippets keeps the snippets switched on, in the order given.
 func (r *AppearanceRepository) SetSnippets(ctx context.Context, userID int, names []string) error {
-	if len(names) > snippetsMax {
+	if len(names) > domain.AppearanceSnippetsMax {
 		return ErrAppearanceSnippets
 	}
 	for _, name := range names {

@@ -68,7 +68,7 @@ func (l *look) build(ctx echo.Context, owner *ent.User, appearance *ent.UserAppe
 	shown := page.Look{Mode: string(appearance.Mode)}
 	if appearance.Theme != domain.DefaultTheme {
 		if scope, ok := l.store.Find(owner.UUID, services.AppearanceThemes, appearance.Theme); ok {
-			if stamp, err := l.store.Stamp(scope, services.AppearanceThemes, appearance.Theme); err == nil {
+			if stamp, err := l.themeStamp(scope, appearance.Theme); err == nil {
 				href := address(ctx, routenames.AppearanceThemeFile, url.PathEscape(appearance.Theme), services.ThemeStylesheet)
 				shown.Stylesheets = append(shown.Stylesheets, stamped(href, stamp))
 			}
@@ -82,7 +82,7 @@ func (l *look) build(ctx echo.Context, owner *ent.User, appearance *ent.UserAppe
 		if !strings.HasSuffix(name, snippetCSS) {
 			continue
 		}
-		if stamp, err := l.store.Stamp(own, services.AppearanceSnippets, name); err == nil {
+		if stamp, err := l.cssStamp(own, services.AppearanceSnippets, name); err == nil {
 			shown.Stylesheets = append(shown.Stylesheets, stamped(address(ctx, routenames.AppearanceSnippet, url.PathEscape(name)), stamp))
 		}
 	}
@@ -92,6 +92,29 @@ func (l *look) build(ctx echo.Context, owner *ent.User, appearance *ent.UserAppe
 		shown.Watch = address(ctx, routenames.AppearanceStamp)
 	}
 	return shown
+}
+
+// cssStamp versions the bounded bytes the existing reader serves, including timestamp-preserving edits.
+func (l *look) cssStamp(scope services.AppearanceScope, kind services.AppearanceKind, names ...string) (string, error) {
+	source, _, err := l.store.ReadFile(scope, kind, services.CSSMaxBytes, names...)
+	if err != nil {
+		return "", err
+	}
+	return sumOf(string(source)), nil
+}
+
+// themeStamp keeps the package's asset invalidation and adds the actual stylesheet content. A future
+// manifest timestamp cannot conceal an edit to theme.css from a browser using immutable stylesheet URLs.
+func (l *look) themeStamp(scope services.AppearanceScope, name string) (string, error) {
+	pack, err := l.store.Stamp(scope, services.AppearanceThemes, name)
+	if err != nil {
+		return "", err
+	}
+	css, err := l.cssStamp(scope, services.AppearanceThemes, name, services.ThemeStylesheet)
+	if err != nil {
+		return "", err
+	}
+	return sumOf(pack + "\x00" + css), nil
 }
 
 // quickOf returns the quick settings an appearance keeps.
@@ -138,7 +161,7 @@ func (l *look) themes(ctx echo.Context) []themeFound {
 			if !entry.Folder || seen[entry.Name] {
 				continue
 			}
-			stamp, err := l.store.Stamp(scope, services.AppearanceThemes, entry.Name)
+			stamp, err := l.themeStamp(scope, entry.Name)
 			if err != nil {
 				continue
 			}

@@ -1,0 +1,42 @@
+/* data/themes/Nord/theme.css — Nord mapped to Linkwy’s semantic roles.
+ * Written by: hand, from the published palette recorded in data/themes/sources.json.
+ * Read by: pkg/services/appearance_store.go and the appearance stylesheet routes.
+ */
+
+.theme-dark {
+  --color-surface: #2e3440;
+  --color-surface-subtle: #3b4252;
+  --color-surface-raised: #3b4252;
+  --color-surface-inset: #2e3440;
+  --color-surface-strong: #2e3440;
+  --color-surface-hover: #3b4252;
+  --color-surface-active: #2e3440;
+  --color-content: #d8dee9;
+  --color-content-secondary: #d8dee9;
+  --color-content-muted: #d8dee9;
+  --color-content-disabled: #d8dee9;
+  --color-on-accent: #2e3440;
+  --color-line-subtle: #d8dee9;
+  --color-line: #d8dee9;
+  --color-line-strong: #d8dee9;
+  --color-accent: #88c0d0;
+  --color-accent-hover: #88c0d0;
+  --color-accent-subtle: #3b4252;
+  --color-focus: #88c0d0;
+  --color-success: #a3be8c;
+  --color-success-subtle: #3b4252;
+  --color-warning: #ebcb8b;
+  --color-warning-subtle: #3b4252;
+  --color-danger: #a3be8c;
+  --color-danger-subtle: #3b4252;
+  --color-info: #88c0d0;
+  --color-info-subtle: #3b4252;
+  --color-code-keyword: #8fbcbb;
+  --color-code-string: #a3be8c;
+  --color-code-function: #88c0d0;
+  --color-code-number: #8fbcbb;
+  --color-code-type: #8fbcbb;
+  --color-code-property: #a3be8c;
+  --color-code-constant: #ebcb8b;
+  --color-code-comment: #d8dee9;
+}

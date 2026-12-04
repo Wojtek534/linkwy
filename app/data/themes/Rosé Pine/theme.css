@@ -1,0 +1,42 @@
+/* data/themes/Rosé Pine/theme.css — Rosé Pine mapped to Linkwy’s semantic roles.
+ * Written by: hand, from the published palette recorded in data/themes/sources.json.
+ * Read by: pkg/services/appearance_store.go and the appearance stylesheet routes.
+ */
+
+.theme-dark {
+  --color-surface: #191724;
+  --color-surface-subtle: #1f1d2e;
+  --color-surface-raised: #1f1d2e;
+  --color-surface-inset: #191724;
+  --color-surface-strong: #26233a;
+  --color-surface-hover: #1f1d2e;
+  --color-surface-active: #26233a;
+  --color-content: #e0def4;
+  --color-content-secondary: #e0def4;
+  --color-content-muted: #908caa;
+  --color-content-disabled: #908caa;
+  --color-on-accent: #191724;
+  --color-line-subtle: #908caa;
+  --color-line: #908caa;
+  --color-line-strong: #908caa;
+  --color-accent: #9ccfd8;
+  --color-accent-hover: #9ccfd8;
+  --color-accent-subtle: #26233a;
+  --color-focus: #9ccfd8;
+  --color-success: #908caa;
+  --color-success-subtle: #26233a;
+  --color-warning: #f6c177;
+  --color-warning-subtle: #26233a;
+  --color-danger: #eb6f92;
+  --color-danger-subtle: #26233a;
+  --color-info: #9ccfd8;
+  --color-info-subtle: #26233a;
+  --color-code-keyword: #908caa;
+  --color-code-string: #f6c177;
+  --color-code-function: #ebbcba;
+  --color-code-number: #eb6f92;
+  --color-code-type: #9ccfd8;
+  --color-code-property: #c4a7e7;
+  --color-code-constant: #f6c177;
+  --color-code-comment: #908caa;
+}

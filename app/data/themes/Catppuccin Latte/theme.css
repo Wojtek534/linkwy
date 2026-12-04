@@ -1,0 +1,42 @@
+/* data/themes/Catppuccin Latte/theme.css — Catppuccin Latte mapped to Linkwy’s semantic roles.
+ * Written by: hand, from the published palette recorded in data/themes/sources.json.
+ * Read by: pkg/services/appearance_store.go and the appearance stylesheet routes.
+ */
+
+.theme-light {
+  --color-surface: #eff1f5;
+  --color-surface-subtle: #eff1f5;
+  --color-surface-raised: #eff1f5;
+  --color-surface-inset: #eff1f5;
+  --color-surface-strong: #eff1f5;
+  --color-surface-hover: #eff1f5;
+  --color-surface-active: #eff1f5;
+  --color-content: #4c4f69;
+  --color-content-secondary: #4c4f69;
+  --color-content-muted: #5c5f77;
+  --color-content-disabled: #5c5f77;
+  --color-on-accent: #eff1f5;
+  --color-line-subtle: #6c6f85;
+  --color-line: #6c6f85;
+  --color-line-strong: #6c6f85;
+  --color-accent: #8839ef;
+  --color-accent-hover: #8839ef;
+  --color-accent-subtle: #eff1f5;
+  --color-focus: #8839ef;
+  --color-success: #4c4f69;
+  --color-success-subtle: #eff1f5;
+  --color-warning: #d20f39;
+  --color-warning-subtle: #eff1f5;
+  --color-danger: #d20f39;
+  --color-danger-subtle: #eff1f5;
+  --color-info: #8839ef;
+  --color-info-subtle: #eff1f5;
+  --color-code-keyword: #8839ef;
+  --color-code-string: #4c4f69;
+  --color-code-function: #8839ef;
+  --color-code-number: #d20f39;
+  --color-code-type: #5c5f77;
+  --color-code-property: #d20f39;
+  --color-code-constant: #d20f39;
+  --color-code-comment: #5c5f77;
+}

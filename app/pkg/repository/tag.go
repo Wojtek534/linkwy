@@ -44,6 +44,9 @@ func (r *TagRepository) transaction(ctx context.Context, work func(*ent.Client) 
 }
 
 func validTag(params domain.TagParams) error {
+	if err := (domain.IconParams{Icon: params.Icon}).Validate(); err != nil {
+		return err
+	}
 	if err := validate(params); err != nil {
 		return err
 	}
@@ -86,7 +89,7 @@ func (r *TagRepository) CreateTag(ctx context.Context, userID int, params domain
 		if last != nil {
 			order = last.Order + 1
 		}
-		created, err = orm.Tag.Create().SetUserID(userID).SetName(params.Name).SetDescription(params.Description).SetColor(params.Color).SetOrder(order).Save(ctx)
+		created, err = orm.Tag.Create().SetUserID(userID).SetName(params.Name).SetDescription(params.Description).SetIcon(params.Icon).SetColor(params.Color).SetOrder(order).Save(ctx)
 		if err != nil {
 			return fmt.Errorf("creating tag: %w", err)
 		}
@@ -98,7 +101,7 @@ func (r *TagRepository) CreateTag(ctx context.Context, userID int, params domain
 	return created.Unwrap(), nil
 }
 
-// UpdateTag saves a tag's words and colour, refusing another tag's name.
+// UpdateTag saves a tag's words, colour and icon, refusing another tag's name.
 func (r *TagRepository) UpdateTag(ctx context.Context, userID int, id uuid.UUID, params domain.TagParams) (*ent.Tag, error) {
 	params.Name = strings.TrimSpace(params.Name)
 	var updated *ent.Tag
@@ -113,7 +116,7 @@ func (r *TagRepository) UpdateTag(ctx context.Context, userID int, id uuid.UUID,
 		if err := checkTagName(ctx, orm.Tag.Query().Where(tag.UserID(userID), tag.IDNEQ(record.ID)), params.Name); err != nil {
 			return err
 		}
-		updated, err = record.Update().SetName(params.Name).SetDescription(params.Description).SetColor(params.Color).Save(ctx)
+		updated, err = record.Update().SetName(params.Name).SetDescription(params.Description).SetIcon(params.Icon).SetColor(params.Color).Save(ctx)
 		if err != nil {
 			return fmt.Errorf("updating tag: %w", err)
 		}

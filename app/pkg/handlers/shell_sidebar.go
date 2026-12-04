@@ -49,13 +49,13 @@ func (s *shell) sidebar(ctx echo.Context, lib *places) *webcomponents.Sidebar {
 		AddPlace(place("place-library", filterAll.title, libraryAddress, "")).
 		AddPlace(place("place-unsorted", "Unsorted", address(ctx, routenames.LibraryUnsorted), "stream"))
 
-	if catalogs := catalogItems(ctx, lib.catalogs, here); len(catalogs) > 0 {
+	if catalogs := s.catalogItems(ctx, lib.catalogs, here); len(catalogs) > 0 {
 		sidebar.AddSection(webcomponents.SidebarSection{ID: sidebarCatalogs, Title: "Catalogs", Tree: true, Items: catalogs})
 	}
 	workspaces := workspaceItems(ctx, lib.workspaces, here)
 	workspaces = append(workspaces, place("place-workpods", titleWorkpods, address(ctx, routenames.Workpods), iconWorkpod))
 	sidebar.AddSection(webcomponents.SidebarSection{ID: sidebarWorkspaces, Title: "Workspaces", Tree: true, Items: workspaces})
-	if tags := tagItems(ctx, lib.tags, here); len(tags) > 0 {
+	if tags := s.tagItems(ctx, lib.tags, here); len(tags) > 0 {
 		sidebar.AddSection(webcomponents.SidebarSection{ID: sidebarID + "-tags", Title: "Tags", Shown: sidebarTagsShown, Items: tags})
 	}
 	filters := webcomponents.SidebarSection{ID: sidebarID + "-filters", Title: "Filters"}
@@ -127,7 +127,7 @@ func userMenu(ctx echo.Context) *webcomponents.Dropdown {
 
 // catalogItems returns the catalogs as the sidebar's tree: each root with the catalogs under it, in the order
 // they were listed in. A catalog whose parent is not among them stands as a root, so none is hidden.
-func catalogItems(ctx echo.Context, catalogs []*ent.Catalog, here string) []webcomponents.SidebarItem {
+func (s *shell) catalogItems(ctx echo.Context, catalogs []*ent.Catalog, here string) []webcomponents.SidebarItem {
 	listed := make(map[int]bool, len(catalogs))
 	for _, catalog := range catalogs {
 		listed[catalog.ID] = true
@@ -144,7 +144,7 @@ func catalogItems(ctx echo.Context, catalogs []*ent.Catalog, here string) []webc
 	var item func(catalog *ent.Catalog) webcomponents.SidebarItem
 	item = func(catalog *ent.Catalog) webcomponents.SidebarItem {
 		href := address(ctx, routenames.LibraryCatalog, catalog.UUID)
-		out := webcomponents.SidebarItem{ID: "catalog-" + catalog.UUID.String(), Label: catalog.Name, Href: href, Icon: iconCatalog, Color: string(catalog.Color), Current: href == here}
+		out := webcomponents.SidebarItem{ID: "catalog-" + catalog.UUID.String(), Label: catalog.Name, Href: href, Icon: s.icons.Object(ctx, catalog.Icon, iconCatalog), Color: string(catalog.Color), Current: href == here}
 		for _, child := range children[catalog.ID] {
 			out.Children = append(out.Children, item(child))
 		}
@@ -181,11 +181,11 @@ func workspaceItems(ctx echo.Context, workspaces []*ent.Workspace, here string) 
 }
 
 // tagItems returns the tags as the sidebar's places.
-func tagItems(ctx echo.Context, tags []*ent.Tag, here string) []webcomponents.SidebarItem {
+func (s *shell) tagItems(ctx echo.Context, tags []*ent.Tag, here string) []webcomponents.SidebarItem {
 	items := make([]webcomponents.SidebarItem, 0, len(tags))
 	for _, tag := range tags {
 		href := address(ctx, routenames.LibraryTag, tag.UUID)
-		items = append(items, webcomponents.SidebarItem{ID: "tag-" + tag.UUID.String(), Label: tag.Name, Href: href, Icon: iconTag, Color: string(tag.Color), Current: href == here})
+		items = append(items, webcomponents.SidebarItem{ID: "tag-" + tag.UUID.String(), Label: tag.Name, Href: href, Icon: s.icons.Object(ctx, tag.Icon, iconTag), Color: string(tag.Color), Current: href == here})
 	}
 	return items
 }
