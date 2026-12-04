@@ -47,6 +47,7 @@ type Link struct {
 	documents adapter.DocumentRepository
 	links     *services.Links
 	catalogs  adapter.CatalogRepository
+	tags      adapter.TagRepository
 }
 
 func init() {
@@ -59,6 +60,7 @@ func (h *Link) Init(c *services.Container) error {
 	h.documents = c.Repository.DocumentRepository
 	h.links = c.Links
 	h.catalogs = c.Repository.CatalogRepository
+	h.tags = c.Repository.TagRepository
 	return nil
 }
 
@@ -94,7 +96,7 @@ func (h *Link) Create(ctx echo.Context) error {
 	if !submission.Valid() {
 		return h.renderNew(ctx, sent, submission.Errors())
 	}
-	link, err := h.links.Save(ctx.Request().Context(), contextx.User(ctx).ID, sent.Address, domain.DocumentSourceDefault)
+	id, err := h.links.Save(ctx.Request().Context(), contextx.User(ctx).ID, sent.Address, domain.DocumentSourceDefault)
 	switch {
 	case errors.Is(err, domain.ErrAddressInvalid):
 		submission.SetError(fieldAddress, "Enter a web address, as https://example.com.")
@@ -105,7 +107,7 @@ func (h *Link) Create(ctx echo.Context) error {
 	case err != nil:
 		return domain.NewDatabaseError(err)
 	default:
-		return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Link, link.UUID))
+		return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Link, id))
 	}
 	return h.renderNew(ctx, sent, submission.Errors())
 }
@@ -176,6 +178,7 @@ func (h *Link) Page(ctx echo.Context) error {
 	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink(actionEdit, address(ctx, routenames.LinkEdit, record.UUID)).AsButton())
 	heading.AddAction(webcomponents.KindDropdown, webcomponents.NewDropdown(webcomponents.NewButton("More actions").AsSquare("ellipsis-horizontal"),
 		webcomponents.NewMenu(csrf).
+			AddLink("Add tags", address(ctx, routenames.DocumentTags, record.UUID), iconTag).
 			AddAction(actionRefetch, address(ctx, routenames.LinkRefetch, record.UUID), "refresh").
 			AddSeparator().
 			AddDanger(actionDelete, address(ctx, routenames.LinkDelete, record.UUID), "trash")).WithAlignEnd())
@@ -237,10 +240,21 @@ func (h *Link) Pane(ctx echo.Context) error {
 		chips = append(chips, webcomponents.PaneChip{Label: catalog.Name, Href: address(ctx, routenames.LibraryCatalog, catalog.UUID), Color: string(catalog.Color)})
 	}
 	picker := webcomponents.NewPicker("pane-catalogs", "Add to catalog", address(ctx, routenames.DocumentCatalogsSave, record.UUID), "catalog", csrf)
+	labels := catalogLabels(lib.catalogs)
 	for _, catalog := range lib.catalogs {
-		picker.Add(catalog.UUID.String(), catalog.Name, string(catalog.Color), catalog.Level, checked[catalog.ID])
+		picker.Add(catalog.UUID.String(), labels[catalog.ID], string(catalog.Color), 0, checked[catalog.ID])
 	}
 	pane.AddRelation("Catalogs", chips, webcomponents.NewPickerDropdown(webcomponents.NewButton("Add to…"), picker))
+	tags, err := h.tags.ListTagsOfDocument(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID)
+	if err != nil {
+		return tagError(err)
+	}
+	var tagChips []webcomponents.PaneChip
+	for _, tag := range tags {
+		tagChips = append(tagChips, webcomponents.PaneChip{Label: tag.Name, Href: address(ctx, routenames.LibraryTag, tag.UUID), Color: string(tag.Color)})
+	}
+	pane.AddRelation("Tags", tagChips, webcomponents.NewPickerDropdown(webcomponents.NewButton("Add to…"), documentTagPicker(ctx, record.UUID, lib.tags, tags, "pane-tags")))
+
 	if err := h.shell.renderer.RenderPart(ctx, webcomponents.KindPane, pane); err != nil {
 		return domain.NewInternalError(err)
 	}

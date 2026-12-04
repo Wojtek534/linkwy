@@ -30,7 +30,7 @@ The Go program behind Linkwy: one code base that builds the desktop app and the 
 | `make webview-probe` | Asks this computer's web view which cookies it keeps on a loopback address |
 | `make image` | Builds the server image, `linkwy:dev`; `PLATFORM=linux/arm64` builds it for another processor |
 
-`make editor` is named and not built yet: it says what it waits for, and fails.
+`make editor` installs the exact lockfile in `editor/` and builds the committed Markdown editor bundle. It needs Node 26 or later and npm; Go builds and tests use the committed bundle and need no Node. The editor uses a shadow root and constructed stylesheets under the existing content policy. Rebuild the bundle after changing its source, then update its SHA-256 in `static/static_test.go`.
 
 ## Where files live
 
@@ -129,10 +129,11 @@ The built-in icons are files in `data/icons/linkwy/`, printed inline by a templa
 
 A page's files are addressed as `/static/{tag}/…`, where the tag is taken from the files themselves: an address changes exactly when a file does, so a browser keeps what it has. A template asks for one with `static "css/app.css"`, and for a route's address with `route "home"`.
 
-The scripts in `static/vendor/` are other projects' own builds, never edited. A test holds each file to its sum; to move to a new release, replace the file from the package's `dist/` and change the sum in `static/static_test.go` and the row here.
+The scripts in `static/vendor/` are other projects' own builds, never edited by hand. `editor.min.js` is the reproducible exception: `make editor` builds our editor entry point and its pinned CodeMirror dependencies. A test holds each file to its sum; to move to a new release, replace the file from the package's `dist/` and change the sum in `static/static_test.go` and the row here.
 
 | File | Package | Release | Licence |
 |---|---|---|---|
+| `editor.min.js` | `codemirror`, `@codemirror/lang-markdown` | 6.0.2 / 6.5.3 (esbuild 0.28.2) | MIT |
 | `htmx.min.js` | `htmx.org` | 2.0.11 | 0BSD |
 | `alpine-csp.min.js` | `@alpinejs/csp` | 3.17.5 | MIT |
 | `alpine-persist.min.js` | `@alpinejs/persist` | 3.17.5 | MIT |
@@ -153,3 +154,5 @@ The CSS is built by Tailwind's standalone binary, with no Node. The Makefile pin
 `make check` runs the tests. On the maintainer's machine it first runs the studio's own checks, for the Go code, the scripts and the layout of the whole repository. They live outside this repository, and `local.mk`, which git ignores, says where.
 
 The pipeline in `.github/workflows/check.yml` runs on every push, and once a week on `main`: `make check`, `go vet`, staticcheck, gosec, govulncheck, a secret scan over every commit and a linter over the workflows. It also builds the desktop app for macOS on both processors and for Windows — with the analysers run again on the desktop's code as each system builds it — and keeps each build for a week; and it builds the server image for both processors, starts it and waits for its health check. `.github/workflows/webview.yml` runs the web view probe on macOS and Windows when it is started by hand.
+
+`make seed` adds a fixed development library of 10,000 links and 1,000 notes for the desktop local user, with a catalog and tag to exercise source filters. It uses reserved `.invalid` addresses and queues no fetches. Repeating it preserves the existing seed. Like `make sample`, it uses `LW_DATA_DIR` or the ignored `.data` folder. The ordinary `make check` includes the 11,000-item speed test: every source and sort, counts, palette queries and source queries must each finish within 200 ms.

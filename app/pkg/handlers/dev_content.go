@@ -60,7 +60,10 @@ func newDevContent(mode, csrf string, icons []string) []devGroup {
 		WithToggle("#edit").WithActions(webcomponents.NewDropdown(webcomponents.NewButton("Note actions").AsSquare("ellipsis-horizontal"),
 		webcomponents.NewMenu(csrf).AddLink("Export as Markdown", "#", "download").AddSeparator().AddDanger("Delete note", devToastPath+"?kind=undo", "trash")).WithAlignEnd())
 	editing := chips(webcomponents.NewNote(name("note-editing"), "Questions for the accountant")).
-		AsEditing(webcomponents.NewEditor(name("editor"), "body", "The note's Markdown", devNoteSource, "7")).WithToggle("#read")
+		AsEditing(webcomponents.NewEditor(name("editor"), "body", "The note's Markdown", devNoteSource, "7")).WithToggle("#read").WithSave("#save", csrf)
+	refused := webcomponents.NewNote(name("note-refused"), "").
+		AsEditing(webcomponents.NewEditor(name("editor-refused"), "body", "The note's Markdown", devNoteSource, "6")).WithToggle("#read").WithSave("#save", csrf).
+		WithErrors("", "This note was changed in another tab since you opened it. Reload the page to see that version, then edit again.")
 	catalogs := webcomponents.NewCreator(1, "Welcome", "Catalogs", "Tags").
 		WithText("Choose your catalogs", "Each catalog comes with rules that file a link into it by its address. Keep what you would use; you can change everything later.").
 		WithForm("#", csrf).
@@ -84,7 +87,8 @@ func newDevContent(mode, csrf string, icons []string) []devGroup {
 		}},
 		{"Note, its Markdown view and its editor", webcomponents.KindNote, []devSample{
 			{"Reading: the text at the measure, On this page beside it, folded above it below 64 rem", reading},
-			{"Editing: the title a field, Saved beside it, the editor's frame in the text's place", editing},
+			{"Editing: the title a field, Saved beside it, Save for a page with no script, the editor's frame in the form that saves", editing},
+			{"Editing, a save refused: a note with no title, named Untitled note in its heading, and what was refused over the editor", refused},
 		}},
 		{"Creator", webcomponents.KindCreator, []devSample{
 			{"The first run's catalogs: a box each, a box a group, the count of what is chosen", catalogs},

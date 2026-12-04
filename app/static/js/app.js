@@ -17,6 +17,7 @@ import "./library.js";
 import "./menu.js";
 import "./mode.js";
 import "./note.js";
+import "./note-save.js";
 import "./palette.js";
 import "./picker.js";
 import "./reload.js";

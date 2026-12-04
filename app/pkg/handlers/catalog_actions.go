@@ -190,8 +190,9 @@ func (h *Catalog) documentCatalogs(ctx echo.Context, save bool) error {
 		checked[record.ID] = true
 	}
 	picker := webcomponents.NewPicker("document-catalogs", "Add to catalog", address(ctx, routenames.DocumentCatalogsSave, id), "catalog", contextx.CSRFToken(ctx))
+	labels := catalogLabels(lib.catalogs)
 	for _, record := range lib.catalogs {
-		picker.Add(record.UUID.String(), record.Name, string(record.Color), record.Level, checked[record.ID])
+		picker.Add(record.UUID.String(), labels[record.ID], string(record.Color), 0, checked[record.ID])
 	}
 	return h.shell.render(ctx, lib, placeView{Heading: webcomponents.NewHeading("Add to catalog"), Body: []webcomponents.Part{{Kind: webcomponents.KindPicker, Component: picker}}})
 }

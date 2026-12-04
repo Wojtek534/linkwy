@@ -1,6 +1,8 @@
 package handlers
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -8,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/PuerkitoBio/goquery"
+	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -188,7 +191,7 @@ func TestLibrary_ListsSortsPagesAndActsOnRows(t *testing.T) {
 	bulk := page.Find(`main .lw-heading form[data-bulk][method="post"]`).Map(func(_ int, form *goquery.Selection) string {
 		return form.AttrOr("action", "")
 	})
-	assert.Equal(t, []string{"/library/bulk?action=add-catalog", "/library/bulk?action=remove-catalog", "/library/bulk?action=refetch", "/library/bulk?action=delete"}, bulk)
+	assert.Equal(t, []string{"/library/bulk?action=add-catalog", "/library/bulk?action=remove-catalog", "/library/bulk?action=add-tag", "/library/bulk?action=remove-tag", "/library/bulk?action=refetch", "/library/bulk?action=delete"}, bulk)
 
 	t.Run("a page at a time", func(t *testing.T) {
 		for i := range domain.DocumentPageSize {
@@ -290,4 +293,35 @@ func TestServices_KeepsTheKeySealed(t *testing.T) {
 	assert.NotEmpty(t, setting().SafeBrowsingKey)
 	require.Equal(t, http.StatusSeeOther, post(t, router, "/settings/services", url.Values{"remove_key": {"true"}}).Code)
 	assert.Empty(t, setting().SafeBrowsingKey)
+}
+
+// A read failure after a successful transaction cannot turn a durable save into a reported failure.
+func TestLink_CommittedSaveDoesNotRequireAnotherRead(t *testing.T) {
+	router, c, _ := newRouter(t, domain.EditionDesktop)
+	reads := 0
+	c.ORM.Document.Intercept(ent.InterceptFunc(func(ent.Querier) ent.Querier {
+		return ent.QuerierFunc(func(context.Context, ent.Query) (ent.Value, error) {
+			reads++
+			return nil, errors.New("forced ordinary document read failure")
+		})
+	}))
+	values := url.Values{"address": {"https://example.com/committed"}}
+	response := post(t, router, "/link", values)
+	require.Equal(t, http.StatusSeeOther, response.Code, response.Body.String())
+	assert.Zero(t, reads, "save success must not depend on a second lookup")
+	var documents, jobs int
+	require.NoError(t, c.Database.DB.QueryRowContext(t.Context(), "SELECT count(*) FROM documents").Scan(&documents))
+	require.NoError(t, c.Database.DB.QueryRowContext(t.Context(), "SELECT count(*) FROM backlite_tasks WHERE queue='link.fetch'").Scan(&jobs))
+	assert.Equal(t, 1, documents)
+	assert.Equal(t, 1, jobs)
+	location := response.Header().Get("Location")
+	id, err := uuid.Parse(strings.TrimPrefix(location, "/link/"))
+	require.NoError(t, err)
+	// Prove the fault remains armed; the create route deliberately does not need this read.
+	_, err = c.Repository.DocumentRepository.GetDocumentByUUID(t.Context(), c.LocalUser.ID, id, domain.DocumentTypeLink)
+	require.ErrorContains(t, err, "forced ordinary document read failure")
+	assert.Equal(t, 1, reads)
+	duplicate := post(t, router, "/link", values)
+	assert.Equal(t, http.StatusUnprocessableEntity, duplicate.Code)
+	assert.Contains(t, duplicate.Body.String(), "already saved")
 }

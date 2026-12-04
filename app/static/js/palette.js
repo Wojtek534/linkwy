@@ -65,6 +65,11 @@ document.addEventListener("keydown", (event) => {
   if (!(palette instanceof HTMLDialogElement) || !(field instanceof HTMLInputElement)) {
     return;
   }
+  if (event.key === "Escape") {
+    event.preventDefault();
+    palette.close();
+    return;
+  }
   const results = [...palette.querySelectorAll(RESULT)];
   const at = results.findIndex((result) => result.getAttribute("aria-selected") === "true");
   if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -104,5 +109,76 @@ document.body.addEventListener("htmx:afterSwap", (event) => {
   const palette = event.target instanceof Element ? event.target.closest("dialog[data-palette]") : null;
   if (palette instanceof HTMLDialogElement) {
     choose(palette, palette.querySelector(RESULT));
+  }
+});
+
+/** @type {WeakMap<HTMLInputElement, number>} */
+const revisions = new WeakMap();
+/** @type {WeakMap<XMLHttpRequest, {field: HTMLInputElement, revision: number}>} */
+const requests = new WeakMap();
+
+/** Sets the existing palette field's debounce before htmx processes it.
+ * @returns {void}
+ */
+function preparePalettes() {
+  for (const field of document.querySelectorAll('dialog[data-palette] input[type="search"]')) {
+    if (field instanceof HTMLInputElement) {
+      field.setAttribute("hx-trigger", "input changed delay:200ms, search");
+    }
+  }
+}
+preparePalettes();
+document.body.addEventListener("htmx:afterSwap", preparePalettes);
+
+/** Reads only the request facts this module needs from an htmx event.
+ * @param {Event} event the htmx event
+ * @returns {{xhr: XMLHttpRequest, elt: Element} | null} checked facts
+ */
+function requestOf(event) {
+  if (!(event instanceof CustomEvent)) {
+    return null;
+  }
+  /** @type {unknown} */
+  const detail = event.detail;
+  if (typeof detail !== "object" || detail === null || !("xhr" in detail) || !("elt" in detail)) {
+    return null;
+  }
+  if (!(detail.xhr instanceof XMLHttpRequest) || !(detail.elt instanceof Element)) {
+    return null;
+  }
+  return { xhr: detail.xhr, elt: detail.elt };
+}
+
+document.addEventListener("input", (event) => {
+  const field = event.target;
+  if (!(field instanceof HTMLInputElement) || !field.closest("dialog[data-palette]")) {
+    return;
+  }
+  revisions.set(field, (revisions.get(field) ?? 0) + 1);
+  field.removeAttribute("aria-activedescendant");
+  const results = document.getElementById(field.getAttribute("aria-controls") ?? "");
+  if (results) {
+    const hint = document.createElement("p");
+    hint.dataset.part = "hint";
+    hint.setAttribute("role", "status");
+    hint.textContent = field.value.trim() ? "Searching…" : "Type a word of a name, a description or an address.";
+    results.replaceChildren(hint);
+  }
+});
+
+document.body.addEventListener("htmx:beforeRequest", (event) => {
+  const request = requestOf(event);
+  const field = request?.elt;
+  if (request && field instanceof HTMLInputElement && field.closest("dialog[data-palette]")) {
+    requests.set(request.xhr, { field, revision: revisions.get(field) ?? 0 });
+  }
+});
+
+// A response becomes stale as soon as the user types again, even before the next request has started.
+document.body.addEventListener("htmx:beforeSwap", (event) => {
+  const request = requestOf(event);
+  const sent = request ? requests.get(request.xhr) : null;
+  if (sent && sent.revision !== (revisions.get(sent.field) ?? 0)) {
+    event.preventDefault();
   }
 });

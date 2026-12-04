@@ -60,6 +60,8 @@ func (s DocumentSort) Label() string {
 // DocumentFilter says which of a user's links and notes a list holds, in which order, and which page of them.
 // Its zero value is All items: every link and note, newest first, from the first.
 type DocumentFilter struct {
+	// Text narrows this source with literal full-text matching; under three characters searches names.
+	Text string
 	// Type narrows the list to links or to notes; empty holds both.
 	Type DocumentType
 	// Unsorted keeps what stands in no catalog, and WithoutTags what carries no tag.

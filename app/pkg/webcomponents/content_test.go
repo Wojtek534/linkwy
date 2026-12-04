@@ -39,6 +39,15 @@ func TestNote_HasTwoViews(t *testing.T) {
 	assert.True(t, note.Editing())
 	assert.Same(t, editor, note.Editor)
 	assert.Equal(t, "7", editor.Version)
+
+	// The editing view saves to an address of its own, with the token, and says what a save refused.
+	note.WithSave("/note/3/save", "token").WithErrors("Title is too long.", "")
+	assert.Equal(t, "/note/3/save", note.Save)
+	assert.Equal(t, "token", note.CSRF)
+	assert.Equal(t, "Title is too long.", note.TitleError)
+	assert.Empty(t, note.TextError)
+	assert.Equal(t, "Questions", note.Heading())
+	assert.Equal(t, NoteUntitled, NewNote("new", "").Heading(), "a note with no title still names its page")
 }
 
 func TestCreator_CountsWhatIsChosen(t *testing.T) {

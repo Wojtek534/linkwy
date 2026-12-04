@@ -15,6 +15,9 @@ type NoteHeading struct {
 	Label string
 }
 
+// NoteUntitled is what a note with no title is called, in its heading and wherever it is listed.
+const NoteUntitled = "Untitled note"
+
 // The two views of a note.
 const (
 	NoteReading = "reading"
@@ -23,7 +26,8 @@ const (
 
 // Note is a note's page in its two views. Reading: the trail, the title, Edit with its shortcut, the dates and
 // the reading time, the chips of what it belongs to, then the text at the measure with On this page beside it.
-// Editing: the title as a field, the save's state beside it, Done, and the editor in the text's place. Ctrl+E
+// Editing: the page's H1 kept for a screen reader, the title as a field, the save's state beside it, Save and
+// Done, what a save refused, and the editor in the text's place inside the form that saves. Ctrl+E
 // — ⌘E on a Mac — swaps the two.
 type Note struct {
 	// ID is the note's id, from which its parts' ids are made.
@@ -48,6 +52,13 @@ type Note struct {
 	Toggle string
 	// Actions is the note's menu.
 	Actions *Dropdown
+	// Save is where the editing view's form sends the title and the text, by the page's script as they change
+	// and by its own button where no script runs; CSRF is the token it sends back.
+	Save string
+	CSRF string
+	// TitleError and TextError say, under the title and over the editor, what a save refused.
+	TitleError string
+	TextError  string
 }
 
 // NewNote returns a note's page in the reading view.
@@ -107,4 +118,28 @@ func (c *Note) Editing() bool {
 // TitleID returns the id of the title, or of its field in the editing view.
 func (c *Note) TitleID() string {
 	return c.ID + "-title"
+}
+
+// WithSave sets where the editing view saves and the token its form sends back. With it the view carries a
+// Save button, which the page's script hides once it saves on every change.
+func (c *Note) WithSave(action, csrf string) *Note {
+	c.Save = action
+	c.CSRF = csrf
+	return c
+}
+
+// WithErrors sets what a save refused: of the title, and of the text. Either may be empty.
+func (c *Note) WithErrors(title, text string) *Note {
+	c.TitleError = title
+	c.TextError = text
+	return c
+}
+
+// Heading returns what the note is called in its H1: its title, or NoteUntitled where it has none. The
+// editing view's field keeps the title as it is, empty where it is empty.
+func (c *Note) Heading() string {
+	if c.Title == "" {
+		return NoteUntitled
+	}
+	return c.Title
 }

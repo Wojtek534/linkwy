@@ -31,3 +31,24 @@ func TestNewUUID_IsVersionSeven(t *testing.T) {
 	assert.Equal(t, 7, int(first.Version()))
 	assert.NotEqual(t, first, second)
 }
+
+func TestSearchContains_SimpleFoldingKeepsLiteralMeaning(t *testing.T) {
+	for _, tc := range []struct {
+		text, term string
+		want       bool
+	}{
+		{"École", "é", true},
+		{"ΚΟΣΜΟΣ", "ος", true},
+		{"ΚΟΣΜΟΣ", "μοσ", true},
+		{"KELVIN", "ke", true},
+		{"ſeed", "se", true},
+		{"ΜΙΚΡΟ", "µι", true},
+		{"Straße", "ss", false},
+		{"Café", "cafe", false},
+		{"Literal *_%", "*_%", true},
+		{"Note", "", true},
+		{"", "n", false},
+	} {
+		t.Run(tc.text+"/"+tc.term, func(t *testing.T) { assert.Equal(t, tc.want, SearchContains(tc.text, tc.term)) })
+	}
+}

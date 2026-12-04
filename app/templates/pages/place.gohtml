@@ -4,6 +4,13 @@
 {{- if .Data.Tabs }}
 {{ template "tabs" .Data.Tabs }}
 {{- end }}
+{{- with .Data.Search }}
+<form class="lw-form" role="search" method="get" action="{{ .Action }}">
+  {{- range .Hidden }}<input type="hidden" name="{{ .Name }}" value="{{ .Value }}">{{ end }}
+  {{ template "field" .Field }}
+  <div data-part="actions">{{ template "button" .Submit }}{{ with .Clear }}{{ template "link" . }}{{ end }}</div>
+</form>
+{{- end }}
 {{- range .Data.Body }}
 {{ template "part" . }}
 {{- end }}

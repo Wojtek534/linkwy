@@ -194,6 +194,38 @@
   color: var(--color-success);
 }
 
+/* The save's state, as the page's script sets it: while a save runs and where one failed the tick is gone and
+   the words say which; a failed save's words take the danger colour too. */
+.lw-note [data-part="saved"][data-state="saving"] .lw-icon,
+.lw-note [data-part="saved"][data-state="failed"] .lw-icon {
+  display: none;
+}
+
+.lw-note [data-part="saved"][data-state="failed"] {
+  color: var(--color-danger);
+}
+
+/* Save is the form's own button, for a page with no script: once the script saves on every change it marks
+   the note, and the button is gone. */
+.lw-note[data-autosave] [data-part="save"] {
+  display: none;
+}
+
+/* What a save refused, in words: under the title, and over the editor. */
+.lw-note [data-part="error"] {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-bottom: var(--space-2);
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
+.lw-note [data-part="title-field"] input[aria-invalid="true"] {
+  border-bottom-style: solid;
+  border-bottom-color: var(--color-danger);
+}
+
 .lw-note [data-part="form"] {
   max-width: var(--note-measure);
   margin-top: var(--space-6);

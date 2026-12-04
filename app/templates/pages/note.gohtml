@@ -1,0 +1,7 @@
+{{- /* pages/note — the existing Note component supplies the page's heading, reading view and editor. */ -}}
+{{ define "content" -}}
+{{ template "note" .Data.Note }}
+{{- if .Data.Note.Editing }}
+<script type="module" nonce="{{ .Nonce }}" src="{{ static "vendor/editor.min.js" }}"></script>
+{{- end }}
+{{- end }}

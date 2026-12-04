@@ -54,6 +54,7 @@
     {{ template "bottombar" .Frame.Bar }}
     {{- end }}
   </div>
+  {{- if .Frame.Palette }}{{ template "palette" .Frame.Palette }}{{ end }}
   {{ template "toasts" . }}
 </body>
 </html>

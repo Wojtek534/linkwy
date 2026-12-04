@@ -78,3 +78,57 @@ func TestCatalog_FormsTreeAndFiling(t *testing.T) {
 	_, err = c.Repository.CatalogRepository.GetCatalogByUUID(t.Context(), c.LocalUser.ID, parent.UUID)
 	assert.True(t, ent.IsNotFound(err))
 }
+
+// Every chooser must identify the parent, including panes whose level-ordered input is not a tree walk.
+func TestCatalog_ChoicesIdentifyDuplicateChildNames(t *testing.T) {
+	router, c, _ := newRouter(t, domain.EditionDesktop)
+	ctx, owner := t.Context(), c.LocalUser.ID
+	for _, name := range []string{"A", "B"} {
+		root, err := c.Repository.CatalogRepository.CreateCatalog(ctx, owner, domain.CatalogParams{Name: name, Color: domain.ColorBlue})
+		require.NoError(t, err)
+		_, err = c.Repository.CatalogRepository.CreateCatalog(ctx, owner, domain.CatalogParams{Name: "Inbox", Color: domain.ColorBlue, Parent: root.UUID})
+		require.NoError(t, err)
+	}
+	link := newLink(t, c, c.LocalUser, "Link", "https://example.invalid/")
+	note, err := c.Repository.DocumentRepository.CreateNote(ctx, owner, domain.NoteParams{Title: "Note"})
+	require.NoError(t, err)
+	for _, path := range []string{"/catalog/new", "/document/" + link.UUID.String() + "/catalogs", "/link/" + link.UUID.String() + "/pane", "/note/" + note.UUID.String() + "/pane"} {
+		response := tests.NewRequest(t, router, path).Do()
+		require.Equal(t, http.StatusOK, response.Code, response.Body.String())
+		assert.Contains(t, response.Document().Text(), "A › Inbox", path)
+		assert.Contains(t, response.Document().Text(), "B › Inbox", path)
+	}
+}
+
+func TestCatalog_BulkChoicesIdentifyPathAndUUID(t *testing.T) {
+	router, c, _ := newRouter(t, domain.EditionDesktop)
+	ctx, owner := t.Context(), c.LocalUser.ID
+	var children []*ent.Catalog
+	for _, name := range []string{"A", "B"} {
+		root, err := c.Repository.CatalogRepository.CreateCatalog(ctx, owner, domain.CatalogParams{Name: name, Color: domain.ColorBlue})
+		require.NoError(t, err)
+		child, err := c.Repository.CatalogRepository.CreateCatalog(ctx, owner, domain.CatalogParams{Name: "Inbox", Color: domain.ColorBlue, Parent: root.UUID})
+		require.NoError(t, err)
+		children = append(children, child)
+	}
+	link := newLink(t, c, c.LocalUser, "Filed link", "https://example.invalid/choices")
+	for _, action := range []string{bulkAddCatalog, bulkRemoveCatalog} {
+		path := "/library/bulk?action=" + action
+		response := post(t, router, path, url.Values{"item": {link.UUID.String()}})
+		require.Equal(t, http.StatusOK, response.Code, response.Body.String())
+		for i, name := range []string{"A", "B"} {
+			option := response.Document().Find(`select[name="catalog"] option[value="` + children[i].UUID.String() + `"]`)
+			assert.Equal(t, name+" › Inbox", option.Text(), action)
+			assert.Equal(t, 1, option.Length())
+			result := post(t, router, path, url.Values{"item": {link.UUID.String()}, "catalog": {children[i].UUID.String()}})
+			require.Equal(t, http.StatusSeeOther, result.Code, result.Body.String())
+			filed, err := c.Repository.CatalogRepository.ListCatalogsOfDocument(ctx, owner, link.UUID)
+			require.NoError(t, err)
+			if action == bulkAddCatalog {
+				assert.Len(t, filed, i+1)
+			} else {
+				assert.Len(t, filed, len(children)-i-1)
+			}
+		}
+	}
+}

@@ -65,6 +65,11 @@ watch: clear-port css
 sample:
 	LW_DATA_DIR="$${LW_DATA_DIR:-$(DEV_DATA_DIR)}" go run ./cmd/sample
 
+# Add the fixed 10,000-link and 1,000-note development library, once, without fetching a site.
+.PHONY: seed
+seed:
+	LW_DATA_DIR="$${LW_DATA_DIR:-$(DEV_DATA_DIR)}" go run ./cmd/seed
+
 # Stop a development build an earlier watch left running, which would still hold the port. Only Air's own
 # build is stopped, by its path: never another program on the port, and never an installed Linkwy.
 .PHONY: clear-port
@@ -170,8 +175,13 @@ PLATFORM ?=
 image: css
 	docker build $(if $(PLATFORM),--platform $(PLATFORM)) --build-arg VERSION=$(VERSION) --tag $(IMAGE):$(VERSION) .
 
-# The command whose subject is not written yet. It says what it waits for and fails, so it never passes by doing nothing.
-NOT_YET_editor := the notes editor's bundle
+# Build the committed note-editor bundle from the exact lockfile, on Node 26 or later.
 .PHONY: editor
 editor:
-	@echo "make $@: not built yet — it waits for $(NOT_YET_$@)" >&2; exit 1
+	cd editor && npm ci && npm run build
+
+# Check the scripts and editor package through this checkout's configured tools.
+.PHONY: check-js
+check-js:
+	@test -n "$(STUDIO_TOOLS)" || { echo "make check-js: configure STUDIO_TOOLS in local.mk" >&2; exit 1; }
+	python3 $(STUDIO_TOOLS)/js_check.py --root .

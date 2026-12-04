@@ -6,6 +6,16 @@ const (
 	ItemNote = "note"
 )
 
+// rowTagsShown is how many of an item's tags a row shows by name; the rest are counted.
+const rowTagsShown = 3
+
+// RowTag is one tag an item carries, as a row shows it: its name, in its colour, leading to the tag's items.
+type RowTag struct {
+	Label string
+	Href  string
+	Color string
+}
+
 // Row is one link or note in the library: one model printed in each of the three display modes, Headlines,
 // List and Cards, which the list it stands in chooses. Its name leads to the item's own page; with the page's
 // script, at desktop width, a press opens the item in the detail pane instead.
@@ -34,6 +44,8 @@ type Row struct {
 	Current bool
 	// Actions is the row's more-actions menu.
 	Actions *Dropdown
+	// Tags are the tags the item carries, in their order: the first three show by name, the rest as a count.
+	Tags []RowTag
 }
 
 // NewRow returns the row of an item of that kind.
@@ -96,4 +108,27 @@ func (c *Row) Drawing() string {
 		return "note"
 	}
 	return "link"
+}
+
+// AddTag adds a tag the item carries: its name, the address of the tag's items and its colour.
+func (c *Row) AddTag(label, href, color string) *Row {
+	c.Tags = append(c.Tags, RowTag{Label: label, Href: href, Color: color})
+	return c
+}
+
+// ShownTags returns the tags the row shows by name: the first three.
+func (c *Row) ShownTags() []RowTag {
+	return c.Tags[:min(len(c.Tags), rowTagsShown)]
+}
+
+// MoreTags returns the names of the tags the row only counts, in their order; none where three or fewer.
+func (c *Row) MoreTags() []string {
+	if len(c.Tags) <= rowTagsShown {
+		return nil
+	}
+	names := make([]string, 0, len(c.Tags)-rowTagsShown)
+	for _, tag := range c.Tags[rowTagsShown:] {
+		names = append(names, tag.Label)
+	}
+	return names
 }

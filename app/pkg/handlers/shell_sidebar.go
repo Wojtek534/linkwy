@@ -43,7 +43,7 @@ func (s *shell) sidebar(ctx echo.Context, lib *places) *webcomponents.Sidebar {
 		return webcomponents.SidebarItem{ID: id, Label: label, Href: href, Icon: icon, Current: href == here}
 	}
 	libraryAddress := address(ctx, routenames.Library)
-	sidebar := webcomponents.NewSidebar(sidebarID, "").
+	sidebar := webcomponents.NewSidebar(sidebarID, paletteID).
 		WithAdd(addMenu(ctx, webcomponents.NewButton("Add").WithVariant(webcomponents.ButtonAccent).WithIcon("plus").WithIconAfter("dropdown-arrow"))).
 		AddPlace(place("place-dashboard", "Dashboard", address(ctx, routenames.Dashboard), "dashboard")).
 		AddPlace(place("place-library", filterAll.title, libraryAddress, "")).

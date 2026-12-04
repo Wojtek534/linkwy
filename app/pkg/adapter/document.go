@@ -12,6 +12,12 @@ import (
 // DocumentRepository is what handlers and services may ask of the store of links and notes. Every method takes
 // the user, and none reaches another user's document or one that waits in the Trash.
 type DocumentRepository interface {
+	// ListLinkIDs snapshots eligible link identities for mutation-safe bulk work.
+	ListLinkIDs(context.Context, int) ([]uuid.UUID, error)
+	// CreateNote saves a note with version one.
+	CreateNote(context.Context, int, domain.NoteParams) (*ent.Document, error)
+	// SaveNote conditionally saves a note and advances its version.
+	SaveNote(context.Context, int, uuid.UUID, int, string, string) (*ent.Document, error)
 	// CreateLink saves a link that waits for its page to be fetched; domain.ErrLinkExists where its user has
 	// the address already.
 	CreateLink(ctx context.Context, userID int, params domain.LinkCreateParams) (*ent.Document, error)

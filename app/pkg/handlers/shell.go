@@ -62,6 +62,9 @@ type places struct {
 // placeView is what the page of a place prints: the head that names it, the tabs of its views where it has
 // more than one, and its body. A place that lists links and notes has the detail pane's column beside it.
 type placeView struct {
+	Search *sourceSearch
+	// Note is the Note component on its dedicated page, which supplies its own H1.
+	Note    *webcomponents.Note
 	Heading *webcomponents.Heading
 	Tabs    *webcomponents.Tabs
 	Body    []webcomponents.Part
@@ -165,12 +168,15 @@ func (s *shell) print(ctx echo.Context, view placeView, sidebar *webcomponents.S
 	p := page.New(ctx)
 	p.Layout = page.LayoutApp
 	p.Name = pagePlace
+	if view.Note != nil {
+		p.Name = "pages/note"
+	}
 	p.Title = view.Heading.Title
 	p.Data = view
 	if view.status != 0 {
 		p.StatusCode = view.status
 	}
-	p.Frame = &page.Frame{Sidebar: sidebar, Bar: bar, Year: time.Now().Year()}
+	p.Frame = &page.Frame{Sidebar: sidebar, Bar: bar, Year: time.Now().Year(), Palette: webcomponents.NewPalette(paletteID, address(ctx, routenames.Search))}
 	if sidebar.Tabs != "" {
 		p.Frame.Tabs = tabBar(ctx, view.Heading)
 	}

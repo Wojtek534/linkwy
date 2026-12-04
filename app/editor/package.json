@@ -1,0 +1,19 @@
+{
+  "name": "@linkwy/editor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "build": "node build.ts",
+    "check": "make -C .. check-js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@codemirror/lang-markdown": "6.5.3",
+    "codemirror": "6.0.2",
+    "esbuild": "0.28.2"
+  }
+}

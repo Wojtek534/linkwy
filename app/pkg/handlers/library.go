@@ -100,6 +100,8 @@ type Library struct {
 	sites     adapter.SiteRepository
 	links     *services.Links
 	catalogs  adapter.CatalogRepository
+	tags      adapter.TagRepository
+	rules     adapter.RuleRepository
 }
 
 func init() {
@@ -113,6 +115,8 @@ func (h *Library) Init(c *services.Container) error {
 	h.sites = c.Repository.SiteRepository
 	h.links = c.Links
 	h.catalogs = c.Repository.CatalogRepository
+	h.tags = c.Repository.TagRepository
+	h.rules = c.Repository.RuleRepository
 	return nil
 }
 
@@ -125,7 +129,6 @@ func (h *Library) Routes() []Route {
 		{Method: http.MethodGet, Path: "/library/catalog/:" + paramUUID, Name: routenames.LibraryCatalog, Guard: GuardUser, Handler: h.Catalog},
 		{Method: http.MethodGet, Path: "/library/tag/:" + paramUUID, Name: routenames.LibraryTag, Guard: GuardUser, Handler: h.Tag},
 		{Method: http.MethodPost, Path: "/library/bulk", Name: routenames.LibraryBulk, Guard: GuardUser, Handler: h.Bulk},
-		{Method: http.MethodGet, Path: "/note/:" + paramUUID, Name: routenames.Note, Guard: GuardUser, Handler: h.Note},
 	}
 }
 
@@ -254,6 +257,9 @@ func (h *Library) Tag(ctx echo.Context) error {
 	self := address(ctx, routenames.LibraryTag, tag.UUID)
 	trail := webcomponents.NewTrail().Add(filterAll.title, address(ctx, routenames.Library)).Add(tag.Name, self)
 	heading := webcomponents.NewHeading(tag.Name).WithIcon(iconTag, string(tag.Color)).WithTrail(trail)
+	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink("Edit tag", address(ctx, routenames.TagEdit, tag.UUID)).AsButton())
+	heading.AddAction(webcomponents.KindDropdown, webcomponents.NewDropdown(webcomponents.NewButton("More actions").AsSquare("ellipsis-horizontal"), webcomponents.NewMenu(contextx.CSRFToken(ctx)).AddDanger("Delete tag", address(ctx, routenames.TagDelete, tag.UUID), "trash")))
+
 	view, err := h.sourcePlace(ctx, heading, self, "tag-"+tag.UUID.String(), domain.DocumentFilter{TagID: tag.ID},
 		[2]string{"Nothing carries this tag yet", "Links and notes that carry this tag show here. A rule gives this tag to every link it matches."},
 		[2]string{"No rules yet", "A rule gives this tag to every link it matches."})
@@ -283,35 +289,33 @@ func (h *Library) sourcePlace(ctx echo.Context, heading *webcomponents.Heading, 
 		}
 		open, view = self, filled
 	case tabRules:
-		open, view = rulesAddress, newEmptyPlace(heading, rules[0], rules[1])
+		id, err := objectUUID(ctx, "rule target")
+		if err != nil {
+			return placeView{}, err
+		}
+		target := domain.RuleTarget{Kind: domain.RuleTypeTag, UUID: id}
+		if filter.CatalogID != 0 {
+			target.Kind = domain.RuleTypeCatalog
+		}
+		list, err := makeRulesList(ctx, h.rules, target, heading.Title+" rules", ruleForm{}, nil)
+		if err != nil {
+			return placeView{}, err
+		}
+		open, view = rulesAddress, placeView{Heading: heading, Body: []webcomponents.Part{{Kind: webcomponents.KindRulesList, Component: list}}}
+		apply := webcomponents.NewForm(address(ctx, routenames.RuleApply), contextx.CSRFToken(ctx), "Apply to every item").WithHidden("kind", string(target.Kind)).WithHidden("target", target.UUID.String())
+		apply.Submit.WithVariant(webcomponents.ButtonNeutral)
+		view.Body = append(view.Body, webcomponents.Part{Kind: webcomponents.KindForm, Component: apply})
+		if target.Kind == domain.RuleTypeCatalog {
+			fromSites := webcomponents.NewForm(address(ctx, routenames.RulesFromSites, id), contextx.CSRFToken(ctx), "Create rules from sites")
+			fromSites.Submit.WithVariant(webcomponents.ButtonNeutral)
+			view.Body = append(view.Body, webcomponents.Part{Kind: webcomponents.KindForm, Component: fromSites})
+		}
 	default:
 		return placeView{}, domain.NewValidationError(messageNoSuchView)
 	}
 	views := webcomponents.NewTabs(heading.Title+" views").Add("Items", self).Add("Rules", rulesAddress).WithCurrent(open)
 	heading.AddAction(webcomponents.KindTabs, views.AsSegmented())
 	return view, nil
-}
-
-// Note renders one note's own page: its title under the trail. 404 where the user has no such note.
-func (h *Library) Note(ctx echo.Context) error {
-	id, err := objectUUID(ctx, string(domain.DocumentTypeNote))
-	if err != nil {
-		return err
-	}
-	lib, err := h.shell.load(ctx)
-	if err != nil {
-		return err
-	}
-	record, err := h.documents.GetDocumentByUUID(ctx.Request().Context(), contextx.User(ctx).ID, id, domain.DocumentTypeNote)
-	if ent.IsNotFound(err) {
-		return domain.NewNotFoundError(string(domain.DocumentTypeNote))
-	}
-	if err != nil {
-		return domain.NewDatabaseError(err)
-	}
-	title := named(record.Title, untitledNote)
-	trail := webcomponents.NewTrail().Add(filterAll.title, address(ctx, routenames.Library)).Add(title, address(ctx, routenames.Note, record.UUID))
-	return h.shell.render(ctx, lib, placeView{Heading: webcomponents.NewHeading(title).WithIcon(iconNote, "").WithTrail(trail)})
 }
 
 // catalogChildren assembles the existing cards and drag order above a source's items.

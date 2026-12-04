@@ -11,6 +11,7 @@
   --row-name: var(--color-content);
   --row-content: var(--color-content-secondary);
   --row-muted: var(--color-content-muted);
+  --row-tag-line: var(--color-line);
   --row-surface-hover: var(--color-surface-hover);
   --row-surface-current: var(--color-accent-subtle);
   --row-line-current: var(--color-accent);
@@ -85,6 +86,7 @@
 }
 
 .lw-row [data-part="description"] {
+  flex: 0 100 auto;
   min-width: 0;
   overflow: hidden;
   color: var(--row-muted);
@@ -99,6 +101,65 @@
 
 .lw-row [data-part="meta"] {
   display: none;
+  color: var(--row-muted);
+  font-size: var(--font-size-xs);
+}
+
+/* The tags an item carries: Monastic's tag with its colour's mark, leading to the tag's items (its part 4.8).
+   In Headlines they stand on the row's one line: the description gives way to them first, and where the line
+   is still too short they are cut at its end, never drawn over the next column. */
+.lw-row [data-part="tags"] {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  align-self: center;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.lw-row [data-part="tags"] > li {
+  flex: none;
+}
+
+.lw-row [data-part="tag"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 1.25rem;
+  max-width: 9rem;
+  padding: 0 0.375rem;
+  border: 1px solid var(--row-tag-line);
+  border-radius: var(--radius-sm);
+  color: var(--row-content);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+.lw-row [data-part="tag"] > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lw-row [data-part="tag"]:hover {
+  color: var(--row-name);
+  text-decoration: underline;
+}
+
+.lw-row [data-part="tag"]:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 1px var(--color-focus);
+}
+
+.lw-row [data-part="tag"] [data-part="mark"] {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background-color: var(--object-color, var(--row-muted));
+}
+
+.lw-row [data-part="more"] {
   color: var(--row-muted);
   font-size: var(--font-size-xs);
 }
@@ -167,6 +228,13 @@
 
 [data-mode="list"] .lw-row [data-part="meta"] {
   display: block;
+}
+
+/* Where the text stands in lines — List, Cards and a phone's row — the tags take a line and wrap on it. */
+[data-mode="list"] .lw-row [data-part="tags"],
+[data-mode="cards"] .lw-row [data-part="tags"] {
+  flex-wrap: wrap;
+  align-self: stretch;
 }
 
 [data-mode="list"] .lw-row > [data-part="site"] {
@@ -290,5 +358,10 @@
     display: block;
     font-size: var(--font-size-base);
     overflow-wrap: anywhere;
+  }
+
+  .lw-row [data-part="tags"] {
+    flex-wrap: wrap;
+    align-self: stretch;
   }
 }

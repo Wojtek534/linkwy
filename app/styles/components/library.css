@@ -13,6 +13,7 @@
 
   display: flex;
   flex-direction: column;
+  container: library / inline-size;
 }
 
 /* The head of the columns, over Headlines and List, as a table's (Monastic, 4.10): the box that ticks every row, then the columns' names. */
@@ -69,5 +70,21 @@
   .lw-library[data-mode="cards"] > [data-part="rows"] {
     display: block;
     padding-top: 0;
+  }
+}
+
+/* A list narrowed by the pane beside it keeps its room for the names: in Headlines and List, below 36 rem on a
+   screen wider than a phone's, the site's column goes, and List carries the site under the words as it always does. */
+@media (width >= 48rem) {
+  @container library (width < 36rem) {
+    .lw-library:not([data-mode="cards"]) > [data-part="head"],
+    .lw-library:not([data-mode="cards"]) .lw-row {
+      grid-template-columns: 1.75rem 1.5rem minmax(0, 1fr) 4.5rem;
+    }
+
+    .lw-library > [data-part="head"] [data-part="site"],
+    .lw-library:not([data-mode="cards"]) .lw-row > [data-part="site"] {
+      display: none;
+    }
   }
 }

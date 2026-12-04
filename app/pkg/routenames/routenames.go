@@ -4,6 +4,8 @@ package routenames
 
 // The routes that are no page of the app.
 const (
+	// Search answers the library palette.
+	Search = "search"
 	// Home is the program's own address, which leads to the library.
 	Home = "home"
 	// Up answers whether the program runs, to whatever watches it.
@@ -155,4 +157,54 @@ const (
 	DocumentCatalogs = "document.catalogs"
 	// DocumentCatalogsSave saves an item's catalog picker.
 	DocumentCatalogsSave = "document.catalogs.save"
+)
+
+// Actions on tags and document tagging.
+const (
+	// TagNew is the new tag form.
+	TagNew = "tag.new"
+	// TagCreate saves a new tag.
+	TagCreate = "tag.create"
+	// TagEdit is the tag edit form.
+	TagEdit = "tag.edit"
+	// TagUpdate saves a tag's words and colour.
+	TagUpdate = "tag.update"
+	// TagOrder saves the order of tags.
+	TagOrder = "tag.order"
+	// TagDelete confirms and deletes a tag permanently.
+	TagDelete = "tag.delete"
+	// DocumentTags opens the tag picker.
+	DocumentTags = "document.tags"
+	// DocumentTagsSave saves the tag picker.
+	DocumentTagsSave = "document.tags.save"
+)
+
+// Actions on rules.
+const (
+	// RuleCreate adds a pattern to a target.
+	RuleCreate = "rule.create"
+	// RuleEdit opens the existing rule's pattern form.
+	RuleEdit = "rule.edit"
+	// RuleUpdate saves a changed pattern.
+	RuleUpdate = "rule.update"
+	// RuleToggle pauses or resumes a rule.
+	RuleToggle = "rule.toggle"
+	// RuleDelete confirms and deletes a rule.
+	RuleDelete = "rule.delete"
+	// RuleApply queues rules for the current user's items.
+	RuleApply = "rule.apply"
+	// RulesFromSites adds missing site rules for an owned catalog.
+	RulesFromSites = "rules.from-sites"
+)
+
+// Actions on notes.
+const (
+	// NoteCreate saves a new note.
+	NoteCreate = "note.create"
+	// NoteSave conditionally saves a note at its starting version.
+	NoteSave = "note.save"
+	// NotePane opens a note in the detail pane.
+	NotePane = "note.pane"
+	// NoteDelete confirms and deletes a note.
+	NoteDelete = "note.delete"
 )

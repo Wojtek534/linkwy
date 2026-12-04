@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"time"
@@ -43,39 +44,34 @@ type Links struct {
 	metadata  *Metadata
 	icons     *SiteIcons
 	queue     *backlite.Client
+	db        *sql.DB
 }
 
 // NewLinks returns the service and registers its queue with the task service, which must not have started yet.
-func NewLinks(documents adapter.DocumentRepository, settings adapter.UserSettingRepository, security *LinkSecurity, metadata *Metadata, icons *SiteIcons, queue *tasks.Service) *Links {
-	s := &Links{documents: documents, settings: settings, security: security, metadata: metadata, icons: icons, queue: queue.Client}
+func NewLinks(documents adapter.DocumentRepository, settings adapter.UserSettingRepository, security *LinkSecurity, metadata *Metadata, icons *SiteIcons, queue *tasks.Service, db *sql.DB) *Links {
+	s := &Links{documents: documents, settings: settings, security: security, metadata: metadata, icons: icons, queue: queue.Client, db: db}
 	queue.Client.Register(backlite.NewQueue(s.fetch))
 	return s
 }
 
 // Save puts an address in order, checks it and saves a link to it, whose page is then fetched in a task. It
 // fails with domain.ErrAddressInvalid on what is no web address, with ErrLinkBlocked on an address the user's
-// Safe Browsing check reports, and with domain.ErrLinkExists on one the user has saved already. A check that
+// Safe Browsing check reports, and with domain.ErrLinkExists on one the user has saved already. It returns
+// the committed UUID; a caller needing an ORM entity loads it separately after the save succeeds. A check that
 // could not be made does not stop the save: the service that did not answer is the user's own, and optional.
-func (s *Links) Save(ctx context.Context, userID int, raw string, source domain.DocumentSource) (*ent.Document, error) {
+func (s *Links) Save(ctx context.Context, userID int, raw string, source domain.DocumentSource) (uuid.UUID, error) {
 	address, err := domain.NormalizeAddress(raw)
 	if err != nil {
-		return nil, err
+		return uuid.Nil, err
 	}
 	verdict, err := s.security.Check(ctx, userID, address, domain.SiteOf(address))
 	if errors.Is(err, ErrLinkBlocked) {
-		return nil, err
+		return uuid.Nil, err
 	}
 	if err != nil {
 		logx.Warn("a link was saved unchecked: its check could not be made", logx.Err(err), "user_id", userID)
 	}
-	link, err := s.documents.CreateLink(ctx, userID, domain.LinkCreateParams{Address: address, Source: source, Trusted: verdict.Trusted})
-	if err != nil {
-		return nil, err
-	}
-	if err := s.enqueue(ctx, userID, link.UUID); err != nil {
-		return nil, err
-	}
-	return link, nil
+	return s.saveLink(ctx, userID, domain.LinkCreateParams{Address: address, Source: source, Trusted: verdict.Trusted})
 }
 
 // Refetch queues the fetch again for the user's links among ids, and returns how many it queued.

@@ -69,6 +69,8 @@ func (h *Library) Bulk(ctx echo.Context) error {
 	}
 	owner := contextx.User(ctx).ID
 	switch ctx.QueryParam(queryAction) {
+	case bulkAddTag, bulkRemoveTag:
+		return h.bulkTag(ctx, ids, back)
 	case bulkAddCatalog, bulkRemoveCatalog:
 		return h.bulkCatalog(ctx, ids, back)
 	case bulkRefetch:
@@ -145,13 +147,52 @@ func (h *Library) bulkCatalog(ctx echo.Context, ids []uuid.UUID, back string) er
 		title = "Remove from catalog"
 	}
 	options := []webcomponents.Option{{Value: "", Label: "Choose a catalog"}}
+	labels := catalogLabels(lib.catalogs)
 	for _, record := range lib.catalogs {
-		options = append(options, webcomponents.Option{Value: record.UUID.String(), Label: record.Name})
+		options = append(options, webcomponents.Option{Value: record.UUID.String(), Label: labels[record.ID]})
 	}
 	asked := webcomponents.NewForm(address(ctx, routenames.LibraryBulk)+"?action="+ctx.QueryParam(queryAction), contextx.CSRFToken(ctx), title).WithHidden(fieldBack, back).WithCancel("Cancel", back)
 	for _, id := range ids {
 		asked.WithHidden(fieldItem, id.String())
 	}
 	asked.Add(webcomponents.KindSelect, webcomponents.NewSelect(webcomponents.NewField("catalog", "Catalog"), options...))
+	return h.shell.render(ctx, lib, placeView{Heading: webcomponents.NewHeading(title), Body: []webcomponents.Part{{Kind: webcomponents.KindForm, Component: asked}}})
+}
+
+// bulkTag carries the selection to a tag choice, then changes all memberships atomically.
+func (h *Library) bulkTag(ctx echo.Context, ids []uuid.UUID, back string) error {
+	owner := contextx.User(ctx).ID
+	for _, id := range ids {
+		if _, err := h.tags.ListTagsOfDocument(ctx.Request().Context(), owner, id); err != nil {
+			return tagError(err)
+		}
+	}
+	if value := ctx.FormValue("tag"); value != "" {
+		id, err := uuid.Parse(value)
+		if err != nil {
+			return domain.NewNotFoundError("tag")
+		}
+		if err := h.tags.ChangeDocumentTags(ctx.Request().Context(), owner, ids, id, ctx.QueryParam(queryAction) == bulkAddTag); err != nil {
+			return tagError(err)
+		}
+		return ctx.Redirect(http.StatusSeeOther, back)
+	}
+	lib, err := h.shell.load(ctx)
+	if err != nil {
+		return err
+	}
+	title := "Add tag"
+	if ctx.QueryParam(queryAction) == bulkRemoveTag {
+		title = "Remove tag"
+	}
+	options := []webcomponents.Option{{Value: "", Label: "Choose a tag"}}
+	for _, record := range lib.tags {
+		options = append(options, webcomponents.Option{Value: record.UUID.String(), Label: record.Name})
+	}
+	asked := webcomponents.NewForm(address(ctx, routenames.LibraryBulk)+"?action="+ctx.QueryParam(queryAction), contextx.CSRFToken(ctx), title).WithHidden(fieldBack, back).WithCancel("Cancel", back)
+	for _, id := range ids {
+		asked.WithHidden(fieldItem, id.String())
+	}
+	asked.Add(webcomponents.KindSelect, webcomponents.NewSelect(webcomponents.NewField("tag", "Tag"), options...))
 	return h.shell.render(ctx, lib, placeView{Heading: webcomponents.NewHeading(title), Body: []webcomponents.Part{{Kind: webcomponents.KindForm, Component: asked}}})
 }

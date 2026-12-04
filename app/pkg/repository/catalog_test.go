@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/wojtek534/linkwy/app/ent"
+	"github.com/wojtek534/linkwy/app/ent/documenttocatalog"
 	"github.com/wojtek534/linkwy/app/pkg/domain"
 )
 
@@ -135,4 +136,25 @@ func TestCatalogRepository_Access(t *testing.T) {
 	require.NoError(t, r.MarkCatalogDeleted(ctx, other.ID, theirs.UUID))
 	assert.True(t, ent.IsNotFound(r.OrderCatalogs(ctx, other.ID, uuid.Nil, []uuid.UUID{root.UUID})), "even a user with no catalogs gets 404 for a foreign id")
 	assert.Nil(t, c.ORM.Catalog.GetX(ctx, root.ID).DeletedAt)
+}
+
+func TestCatalogPicker_PreservesHiddenMemberships(t *testing.T) {
+	c, owner, _ := twoUsers(t)
+	ctx, r := t.Context(), c.Repository.CatalogRepository
+	a, err := r.CreateCatalog(ctx, owner.ID, domain.CatalogParams{Name: "Hidden", Color: domain.ColorBlue})
+	require.NoError(t, err)
+	b, err := r.CreateCatalog(ctx, owner.ID, domain.CatalogParams{Name: "Visible", Color: domain.ColorBlue})
+	require.NoError(t, err)
+	link, err := c.Repository.DocumentRepository.CreateLink(ctx, owner.ID, domain.LinkCreateParams{Address: "https://example.invalid/"})
+	require.NoError(t, err)
+	require.NoError(t, r.SetDocumentCatalogs(ctx, owner.ID, link.UUID, []uuid.UUID{a.UUID}))
+	_, err = c.ORM.Catalog.UpdateOne(a).SetCatalogState(domain.CatalogStateDeleted).Save(ctx)
+	require.NoError(t, err)
+	require.NoError(t, r.SetDocumentCatalogs(ctx, owner.ID, link.UUID, []uuid.UUID{b.UUID}))
+	assert.Equal(t, 2, c.ORM.DocumentToCatalog.Query().Where(documenttocatalog.DocumentID(link.ID)).CountX(ctx))
+	require.NoError(t, r.SetDocumentCatalogs(ctx, owner.ID, link.UUID, nil))
+	rows, err := c.ORM.DocumentToCatalog.Query().Where(documenttocatalog.DocumentID(link.ID)).All(ctx)
+	require.NoError(t, err)
+	require.Len(t, rows, 1)
+	assert.Equal(t, a.ID, rows[0].CatalogID)
 }

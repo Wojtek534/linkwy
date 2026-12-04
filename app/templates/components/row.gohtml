@@ -1,4 +1,4 @@
-{{- /* components/row — one link or note of the library, one model for the three display modes, which its list sets. Printed from webcomponents.Row. The name leads to the item's page; static/js/library.js opens the pane in its place at desktop width. */ -}}
+{{- /* components/row — one link or note of the library, one model for the three display modes, which its list sets; the tags it carries stand after its words. Printed from webcomponents.Row. The name leads to the item's page; static/js/library.js opens the pane in its place at desktop width. */ -}}
 {{ define "row" -}}
 <li class="lw-row" data-row data-type="{{ .Type }}" data-id="{{ .ID }}"{{ if .PaneURL }} data-pane="{{ .PaneURL }}"{{ end }} draggable="true"{{ if .Current }} aria-current="true"{{ end }}>
   <span data-part="select"><span class="lw-checkbox" data-variant="bare"><input data-part="control" type="checkbox" name="item" value="{{ .ID }}" aria-label="Select {{ .Name }}"></span></span>
@@ -9,6 +9,16 @@
     <a data-part="name" href="{{ .Href }}">{{ .Name }}</a>
     {{- if .Description }}
     <p data-part="description">{{ .Description }}</p>
+    {{- end }}
+    {{- if .Tags }}
+    <ul data-part="tags" aria-label="Tags">
+      {{- range .ShownTags }}
+      <li><a data-part="tag" href="{{ .Href }}"{{ if .Color }} data-color="{{ .Color }}"{{ end }}><span data-part="mark"></span><span>{{ .Label }}</span></a></li>
+      {{- end }}
+      {{- with .MoreTags }}
+      <li data-part="more"><span aria-hidden="true">+{{ len . }}</span><span data-part="hidden">and {{ range $i, $name := . }}{{ if $i }}, {{ end }}{{ $name }}{{ end }}</span></li>
+      {{- end }}
+    </ul>
     {{- end }}
     <p data-part="meta">
       {{- if .Site }}<span>{{ .Site }}</span>{{ end }}

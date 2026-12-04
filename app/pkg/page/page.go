@@ -27,6 +27,8 @@ const headerHTMX = "HX-Request"
 
 // Frame is what a page of the app stands in.
 type Frame struct {
+	// Palette is the global search dialog on every app page.
+	Palette *webcomponents.Palette
 	// Sidebar is the column of places beside the page: the app's, or the admin area's. At phone width it is
 	// a drawer.
 	Sidebar *webcomponents.Sidebar

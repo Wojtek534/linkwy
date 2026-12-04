@@ -82,7 +82,9 @@ func TestLinks_SaveThenFetch(t *testing.T) {
 	c := newLinksContainer(t, site)
 	ctx, owner, documents := t.Context(), c.LocalUser.ID, c.Repository.DocumentRepository
 
-	link, err := c.Links.Save(ctx, owner, site.URL+"/article#part", domain.DocumentSourceDefault)
+	id, err := c.Links.Save(ctx, owner, site.URL+"/article#part", domain.DocumentSourceDefault)
+	require.NoError(t, err)
+	link, err := documents.GetDocumentByUUID(ctx, owner, id, domain.DocumentTypeLink)
 	require.NoError(t, err)
 	assert.Equal(t, site.URL+"/article", link.URL)
 	assert.Equal(t, domain.DocumentStateProcessing, link.DocumentState)
@@ -111,8 +113,8 @@ func TestLinks_SaveThenFetch(t *testing.T) {
 
 	missing, err := c.Links.Save(ctx, owner, site.URL+"/missing", domain.DocumentSourceDefault)
 	require.NoError(t, err)
-	require.Error(t, c.Links.fetch(ctx, linkFetch{UserID: owner, UUID: missing.UUID}), "a page that does not answer sends the task to be tried again")
-	waited, err := documents.GetDocumentByUUID(ctx, owner, missing.UUID, domain.DocumentTypeLink)
+	require.Error(t, c.Links.fetch(ctx, linkFetch{UserID: owner, UUID: missing}), "a page that does not answer sends the task to be tried again")
+	waited, err := documents.GetDocumentByUUID(ctx, owner, missing, domain.DocumentTypeLink)
 	require.NoError(t, err)
 	assert.Equal(t, domain.DocumentStateActive, waited.DocumentState, "and the link no longer waits")
 	assert.Empty(t, waited.Title)
@@ -130,9 +132,9 @@ func TestLinks_Fetch_KeepsNoIconThatIsNoPicture(t *testing.T) {
 	ctx, owner := t.Context(), c.LocalUser.ID
 	address := strings.Replace(site.URL, "127.0.0.1", "localhost", 1) + "/plain"
 
-	link, err := c.Links.Save(ctx, owner, address, domain.DocumentSourceDefault)
+	id, err := c.Links.Save(ctx, owner, address, domain.DocumentSourceDefault)
 	require.NoError(t, err)
-	require.NoError(t, c.Links.fetch(ctx, linkFetch{UserID: owner, UUID: link.UUID}))
+	require.NoError(t, c.Links.fetch(ctx, linkFetch{UserID: owner, UUID: id}))
 	has, err := c.Repository.SiteRepository.HasIcon(ctx, "localhost")
 	require.NoError(t, err)
 	assert.False(t, has)

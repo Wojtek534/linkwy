@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/labstack/echo/v4"
 
 	"github.com/wojtek534/linkwy/app/ent"
@@ -36,11 +37,14 @@ const (
 	bulkDelete        = "delete"
 	bulkAddCatalog    = "add-catalog"
 	bulkRemoveCatalog = "remove-catalog"
+	bulkAddTag        = "add-tag"
+	bulkRemoveTag     = "remove-tag"
 )
 
 // listOf reads what a list's address asks beside its place — its order and its page — into the filter of that
 // place: 400 for an order no list has. A page that is no number is the first.
 func listOf(ctx echo.Context, filter domain.DocumentFilter) (domain.DocumentFilter, error) {
+	filter.Text = ctx.QueryParam("q")
 	if sort := domain.DocumentSort(ctx.QueryParam(querySort)); sort != "" {
 		if !sort.IsValid() {
 			return filter, domain.NewValidationError(messageNoSuchSort)
@@ -98,7 +102,11 @@ func (h *Library) fillList(ctx echo.Context, heading *webcomponents.Heading, sou
 	if err != nil {
 		return placeView{}, domain.NewDatabaseError(err)
 	}
+	if filter.Text != "" {
+		empty = webcomponents.NewEmptyState("Nothing matches this search", "Try another word or clear the search to see this source again.")
+	}
 	view := newLibraryPlaceOf(heading, source, empty)
+	view.Search = searchOf(ctx, filter.Text)
 	if counts.Total() == 0 {
 		return view, nil
 	}
@@ -116,6 +124,14 @@ func (h *Library) fillList(ctx echo.Context, heading *webcomponents.Heading, sou
 	if err != nil {
 		return placeView{}, domain.NewDatabaseError(err)
 	}
+	ids := make([]uuid.UUID, 0, len(documents))
+	for _, record := range documents {
+		ids = append(ids, record.UUID)
+	}
+	tags, err := h.tags.ListTagsOfDocuments(ctx.Request().Context(), owner, ids)
+	if err != nil {
+		return placeView{}, tagError(err)
+	}
 	csrf := contextx.CSRFToken(ctx)
 	list, ok := view.Body[len(view.Body)-1].Component.(*webcomponents.Library)
 	if !ok {
@@ -123,6 +139,9 @@ func (h *Library) fillList(ctx echo.Context, heading *webcomponents.Heading, sou
 	}
 	for _, record := range documents {
 		row := newRow(ctx, record, csrf)
+		for _, tag := range tags[record.UUID] {
+			row.AddTag(tag.Name, address(ctx, routenames.LibraryTag, tag.UUID), string(tag.Color))
+		}
 		if icon, has := icons[record.Domain]; has && record.Domain != "" {
 			row.WithIcon(address(ctx, routenames.Icon, icon))
 		}
@@ -181,6 +200,8 @@ func bulkMenu(ctx echo.Context, csrf string) *webcomponents.Dropdown {
 	menu := webcomponents.NewMenu(csrf).
 		AddBulk("Add to catalog", bulk+"?action="+bulkAddCatalog, iconCatalog, false).
 		AddBulk("Remove from catalog", bulk+"?action="+bulkRemoveCatalog, iconCatalog, false).
+		AddBulk("Add tag", bulk+"?action="+bulkAddTag, iconTag, false).
+		AddBulk("Remove tag", bulk+"?action="+bulkRemoveTag, iconTag, false).
 		AddBulk(actionRefetch, bulk+"?action="+bulkRefetch, "refresh", false).
 		AddSeparator().
 		AddBulk(actionDelete, bulk+"?action="+bulkDelete, "trash", true)
@@ -194,7 +215,8 @@ func newRow(ctx echo.Context, record *ent.Document, csrf string) *webcomponents.
 	if record.DocumentType == domain.DocumentTypeNote {
 		page := address(ctx, routenames.Note, record.UUID)
 		return webcomponents.NewRow(record.UUID.String(), webcomponents.ItemNote, named(record.Title, untitledNote), page).
-			WithDescription(record.Description).WithDate(saved)
+			WithDescription(record.Description).WithDate(saved).WithPane(address(ctx, routenames.NotePane, record.UUID)).
+			WithActions(webcomponents.NewDropdown(webcomponents.NewButton("Actions of "+named(record.Title, untitledNote)).AsSquare("ellipsis-horizontal"), webcomponents.NewMenu(csrf).AddLink("Edit", address(ctx, routenames.Note, record.UUID)+"?view=edit", "edit").AddLink("Add tags", address(ctx, routenames.DocumentTags, record.UUID), iconTag).AddLink("Add to catalog", address(ctx, routenames.DocumentCatalogs, record.UUID), iconCatalog).AddDanger("Delete note", address(ctx, routenames.NoteDelete, record.UUID), "trash")))
 	}
 	page := address(ctx, routenames.Link, record.UUID)
 	name := named(record.Title, record.URL)
@@ -208,6 +230,7 @@ func newRow(ctx echo.Context, record *ent.Document, csrf string) *webcomponents.
 // linkMenu returns the menu of what is done with one link.
 func linkMenu(ctx echo.Context, record *ent.Document, csrf string) *webcomponents.Menu {
 	return webcomponents.NewMenu(csrf).
+		AddLink("Add tags", address(ctx, routenames.DocumentTags, record.UUID), iconTag).
 		AddLink(actionOpenPage, address(ctx, routenames.Link, record.UUID), "external").
 		AddLink(actionEdit, address(ctx, routenames.LinkEdit, record.UUID), "edit").
 		AddAction(actionRefetch, address(ctx, routenames.LinkRefetch, record.UUID), "refresh").

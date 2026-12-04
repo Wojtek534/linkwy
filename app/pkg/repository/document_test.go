@@ -2,6 +2,7 @@ package repository_test
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -204,4 +205,79 @@ func TestDocumentRepository_GetDocuments_FiltersSortsAndPages(t *testing.T) {
 	require.NoError(t, err)
 	assert.Len(t, first, domain.DocumentPageSize)
 	assert.Equal(t, []string{"Delta", "Gamma", "Alpha", "Beta"}, titles(second))
+}
+
+// It needs the database: real tags narrow links and notes, and removing or deleting a tag restores Without tags.
+func TestDocumentRepository_TagFilters(t *testing.T) {
+	c, owner, other := twoUsers(t)
+	ctx, docs, tags := t.Context(), c.Repository.DocumentRepository, c.Repository.TagRepository
+	link, err := docs.CreateLink(ctx, owner.ID, domain.LinkCreateParams{Address: "https://example.com/"})
+	require.NoError(t, err)
+	note, err := c.ORM.Document.Create().SetUserID(owner.ID).SetDocumentType(domain.DocumentTypeNote).SetTitle("Note").Save(ctx)
+	require.NoError(t, err)
+	target, err := tags.CreateTag(ctx, owner.ID, domain.TagParams{Name: "Reading", Color: domain.ColorBlue})
+	require.NoError(t, err)
+	require.NoError(t, tags.SetDocumentTags(ctx, owner.ID, link.UUID, []uuid.UUID{target.UUID}))
+	filtered, err := docs.GetDocuments(ctx, owner.ID, domain.DocumentFilter{TagID: target.ID})
+	require.NoError(t, err)
+	require.Len(t, filtered, 1)
+	assert.Equal(t, link.UUID, filtered[0].UUID)
+	filtered, err = docs.GetDocuments(ctx, owner.ID, domain.DocumentFilter{WithoutTags: true})
+	require.NoError(t, err)
+	require.Len(t, filtered, 1)
+	assert.Equal(t, note.UUID, filtered[0].UUID)
+	counts, err := docs.CountDocuments(ctx, owner.ID, domain.DocumentFilter{TagID: target.ID})
+	require.NoError(t, err)
+	assert.Equal(t, domain.DocumentCounts{Links: 1}, counts)
+	filtered, err = docs.GetDocuments(ctx, other.ID, domain.DocumentFilter{TagID: target.ID})
+	require.NoError(t, err)
+	assert.Empty(t, filtered)
+	require.NoError(t, tags.SetDocumentTags(ctx, owner.ID, link.UUID, nil))
+	filtered, err = docs.GetDocuments(ctx, owner.ID, domain.DocumentFilter{WithoutTags: true})
+	require.NoError(t, err)
+	assert.Len(t, filtered, 2)
+	require.NoError(t, tags.SetDocumentTags(ctx, owner.ID, link.UUID, []uuid.UUID{target.UUID}))
+	require.NoError(t, tags.DeleteTag(ctx, owner.ID, target.UUID))
+	counts, err = docs.CountDocuments(ctx, owner.ID, domain.DocumentFilter{WithoutTags: true})
+	require.NoError(t, err)
+	assert.Equal(t, 2, counts.Total())
+}
+
+// It needs SQLite: competing versions are conditional writes, whitespace survives, and users never cross.
+func TestDocumentRepository_Notes(t *testing.T) {
+	c, owner, other := twoUsers(t)
+	ctx, docs := t.Context(), c.Repository.DocumentRepository
+	original := "    indented code\n\nText with trailing spaces  \n"
+	note, err := docs.CreateNote(ctx, owner.ID, domain.NoteParams{Title: "Draft", Content: original})
+	require.NoError(t, err)
+	assert.Equal(t, 1, note.Version)
+	assert.Equal(t, original, note.Content)
+	saved, err := docs.SaveNote(ctx, owner.ID, note.UUID, 1, "Revised", strings.Repeat("x", 50000))
+	require.NoError(t, err)
+	assert.Equal(t, 2, saved.Version)
+	assert.Len(t, saved.Content, 50000)
+	_, err = docs.SaveNote(ctx, owner.ID, note.UUID, 1, "Stale", "lost")
+	require.ErrorIs(t, err, domain.ErrNoteStale)
+	current, err := docs.GetDocumentByUUID(ctx, owner.ID, note.UUID, domain.DocumentTypeNote)
+	require.NoError(t, err)
+	assert.Equal(t, "Revised", current.Title)
+	_, err = docs.SaveNote(ctx, other.ID, note.UUID, 2, "Taken", "taken")
+	assert.True(t, ent.IsNotFound(err))
+	_, err = docs.GetDocumentByUUID(ctx, other.ID, note.UUID, domain.DocumentTypeNote)
+	assert.True(t, ent.IsNotFound(err))
+	_, err = docs.SaveNote(ctx, owner.ID, note.UUID, 2, "Long", strings.Repeat("x", 50001))
+	require.Error(t, err)
+	_, err = docs.CreateNote(ctx, owner.ID, domain.NoteParams{Content: strings.Repeat("é", 25001)})
+	require.Error(t, err, "the schema counts UTF-8 bytes")
+	current, err = docs.GetDocumentByUUID(ctx, owner.ID, note.UUID, domain.DocumentTypeNote)
+	require.NoError(t, err)
+	assert.Equal(t, 2, current.Version)
+	link, err := docs.CreateLink(ctx, owner.ID, domain.LinkCreateParams{Address: "https://example.com/note"})
+	require.NoError(t, err)
+	_, err = docs.SaveNote(ctx, owner.ID, link.UUID, 1, "Not a note", "text")
+	assert.True(t, ent.IsNotFound(err))
+	_, err = docs.MarkDeleted(ctx, owner.ID, []uuid.UUID{note.UUID})
+	require.NoError(t, err)
+	_, err = docs.SaveNote(ctx, owner.ID, note.UUID, 2, "Deleted", "text")
+	assert.True(t, ent.IsNotFound(err))
 }

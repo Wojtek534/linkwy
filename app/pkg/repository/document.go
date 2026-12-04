@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"time"
+	"unicode/utf8"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/google/uuid"
@@ -258,6 +259,20 @@ func listed(userID int, filter domain.DocumentFilter) []predicate.Document {
 	if filter.TagID != 0 {
 		where = append(where, document.HasTagLinksWith(documenttotag.TagID(filter.TagID)))
 	}
+	if text := searchText(filter.Text); text != "" {
+		if utf8.RuneCountInString(text) < 3 {
+			where = append(where, func(s *sql.Selector) {
+				s.Where(sql.ExprP("linkwy_contains_fold("+s.C(document.FieldTitle)+",?)>0", text))
+			})
+		} else {
+			where = append(where, func(s *sql.Selector) {
+				index := sql.Table("search")
+				indexed := sql.In(s.C(document.FieldID), sql.Select(index.C("object_id")).From(index).Where(sql.And(sql.EQ(index.C("user_id"), userID), sql.EQ(index.C("kind"), string(domain.SearchKindDocument)), sql.ExprP("search MATCH ?", searchPhrase(text)))))
+				// The title path shares the short-query folding even when the index misses a newer case pair.
+				s.Where(sql.Or(indexed, sql.ExprP("linkwy_contains_fold("+s.C(document.FieldTitle)+",?)>0", text)))
+			})
+		}
+	}
 	return where
 }
 
@@ -283,4 +298,70 @@ func ordered(sort domain.DocumentSort) []document.OrderOption {
 		first = document.ByCreatedAt(sql.OrderDesc())
 	}
 	return []document.OrderOption{first, document.ByID(sql.OrderDesc())}
+}
+
+// CreateNote saves the user's Markdown source without trimming its significant whitespace.
+func (r *DocumentRepository) CreateNote(ctx context.Context, userID int, params domain.NoteParams) (*ent.Document, error) {
+	if err := validNote(params); err != nil {
+		return nil, err
+	}
+	record, err := r.orm.Document.Create().SetUserID(userID).SetDocumentType(domain.DocumentTypeNote).SetTitle(params.Title).SetContent(params.Content).Save(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("creating note: %w", err)
+	}
+	return record, nil
+}
+
+func validNote(params domain.NoteParams) error {
+	if err := validate(params); err != nil {
+		return fmt.Errorf("validating note: %w", err)
+	}
+	if len(params.Title) > 250 || len(params.Content) > 50000 {
+		return domain.NewValidationError("The title or text exceeds the note's limit.")
+	}
+	return nil
+}
+
+// SaveNote checks ownership before validating, then uses a single version-conditional update. The transaction
+// also keeps its returned version and content together, even if another tab immediately saves again.
+func (r *DocumentRepository) SaveNote(ctx context.Context, userID int, id uuid.UUID, version int, title, content string) (*ent.Document, error) {
+	var saved *ent.Document
+	err := NewTagRepository(r.orm).transaction(ctx, func(orm *ent.Client) error {
+		record, err := NewDocumentRepository(orm).GetDocumentByUUID(ctx, userID, id, domain.DocumentTypeNote)
+		if err != nil {
+			return err
+		}
+		if err := validNote(domain.NoteParams{Title: title, Content: content}); err != nil {
+			return err
+		}
+		changed, err := orm.Document.Update().Where(document.UserID(userID), document.ID(record.ID), document.DocumentTypeEQ(domain.DocumentTypeNote), document.DocumentStateNEQ(domain.DocumentStateDeleted), document.Version(version)).SetTitle(title).SetContent(content).SetUpdatedAt(r.now()).AddVersion(1).Save(ctx)
+		if err != nil {
+			return fmt.Errorf("saving note: %w", err)
+		}
+		if changed == 0 {
+			return domain.ErrNoteStale
+		}
+		saved, err = orm.Document.Get(ctx, record.ID)
+		if err != nil {
+			return fmt.Errorf("reading saved note: %w", err)
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return saved.Unwrap(), nil
+}
+
+// ListLinkIDs snapshots owned live links in stable ID order before a bulk job mutates or re-reads them.
+func (r *DocumentRepository) ListLinkIDs(ctx context.Context, userID int) ([]uuid.UUID, error) {
+	records, err := r.orm.Document.Query().Where(document.UserID(userID), document.DocumentTypeEQ(domain.DocumentTypeLink), document.DocumentStateNEQ(domain.DocumentStateDeleted)).Select(document.FieldUUID).Order(document.ByID()).All(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("snapshotting links: %w", err)
+	}
+	ids := make([]uuid.UUID, 0, len(records))
+	for _, record := range records {
+		ids = append(ids, record.UUID)
+	}
+	return ids, nil
 }

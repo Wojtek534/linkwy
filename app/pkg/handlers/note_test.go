@@ -1,0 +1,89 @@
+package handlers
+
+import (
+	"net/http"
+	"net/url"
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/wojtek534/linkwy/app/pkg/domain"
+	"github.com/wojtek534/linkwy/app/pkg/tests"
+)
+
+func TestNote_CreateReadEditAndVersionedSave(t *testing.T) {
+	router, c, _ := newRouter(t, domain.EditionDesktop)
+	created := post(t, router, "/note", url.Values{"title": {"Draft"}, "content": {"# Heading\n\n    code\n\n<script>bad()</script>"}})
+	require.Equal(t, http.StatusSeeOther, created.Code)
+	notes, err := c.Repository.DocumentRepository.GetDocuments(t.Context(), c.LocalUser.ID, domain.DocumentFilter{Type: domain.DocumentTypeNote})
+	require.NoError(t, err)
+	require.Len(t, notes, 1)
+	note := notes[0]
+	own := "/note/" + note.UUID.String()
+	read := tests.NewRequest(t, router, own).Do()
+	require.Equal(t, http.StatusOK, read.Code)
+	assertFrame(t, read.Document(), "Draft")
+	assert.Contains(t, read.Document().Find("main").Text(), "<script>bad()</script>")
+	assert.Zero(t, read.Document().Find("main script:not([src]), main img").Length())
+	assert.Equal(t, 1, read.Document().Find(`nav[aria-label="On this page"] a`).Length())
+	edit := tests.NewRequest(t, router, own+"?view=edit").Do()
+	require.Equal(t, http.StatusOK, edit.Code, edit.Body.String())
+	assertFrame(t, edit.Document(), "Draft")
+	form := edit.Document().Find("form[data-note-save]")
+	assert.Equal(t, own+"/save", form.AttrOr("action", ""))
+	assert.NotEmpty(t, form.Find(`input[name="_csrf"]`).AttrOr("value", ""))
+	assert.Equal(t, "1", form.Find(`input[name="version"]`).AttrOr("value", ""))
+	assert.Contains(t, form.Find("textarea").Text(), "    code")
+	assert.Equal(t, 1, edit.Document().Find(`button[data-part="save"]`).Length())
+	save := url.Values{"title": {"Revised"}, "content": {strings.Repeat("x", 50000)}, "version": {"1"}}
+	success := tests.NewRequest(t, router, own+"/save").Header("Sec-Fetch-Site", sameOrigin).Header("Accept", "application/json").Post(save).Do()
+	require.Equal(t, http.StatusOK, success.Code)
+	assert.Contains(t, success.Body.String(), `"version":2`)
+	stale := tests.NewRequest(t, router, own+"/save").Header("Sec-Fetch-Site", sameOrigin).Header("Accept", "application/json").Post(save).Do()
+	require.Equal(t, http.StatusConflict, stale.Code)
+	assert.Contains(t, stale.Body.String(), "Another tab")
+	save.Set("version", "2")
+	save.Set("content", strings.Repeat("x", 50001))
+	tooLong := post(t, router, own+"/save", save)
+	require.Equal(t, http.StatusUnprocessableEntity, tooLong.Code)
+	assert.Contains(t, tooLong.Body.String(), "50,000")
+	assert.Equal(t, strings.Repeat("x", 50001), tooLong.Document().Find("textarea").Text())
+	save.Set("content", "    whitespace\n\n")
+	save.Set("title", "")
+	require.Equal(t, http.StatusSeeOther, post(t, router, own+"/save", save).Code)
+	read = tests.NewRequest(t, router, own).Do()
+	assertFrame(t, read.Document(), "Untitled note")
+	record, err := c.Repository.DocumentRepository.GetDocumentByUUID(t.Context(), c.LocalUser.ID, note.UUID, domain.DocumentTypeNote)
+	require.NoError(t, err)
+	assert.Equal(t, 3, record.Version)
+	assert.Equal(t, "    whitespace\n\n", record.Content)
+	pane := tests.NewRequest(t, router, own+"/pane").Do()
+	require.Equal(t, http.StatusOK, pane.Code)
+	assert.Contains(t, pane.Body.String(), "Untitled note")
+	require.Equal(t, http.StatusOK, post(t, router, own+"/delete", nil).Code)
+	require.Equal(t, http.StatusSeeOther, post(t, router, own+"/delete", url.Values{"confirmed": {"1"}}).Code)
+	assert.Equal(t, http.StatusNotFound, tests.NewRequest(t, router, own).Do().Code)
+}
+
+// Browser form encoding expands LF to CRLF. Normalize before checking the byte cap on both endpoints.
+func TestNote_MultilineFormAtByteLimit(t *testing.T) {
+	router, c, _ := newRouter(t, domain.EditionDesktop)
+	source := strings.Repeat("a", 49998) + "\r\nz"
+	created := post(t, router, "/note", url.Values{"title": {"Boundary"}, "content": {source}})
+	require.Equal(t, http.StatusSeeOther, created.Code, created.Body.String())
+	notes, err := c.Repository.DocumentRepository.GetDocuments(t.Context(), c.LocalUser.ID, domain.DocumentFilter{Type: domain.DocumentTypeNote})
+	require.NoError(t, err)
+	require.Len(t, notes, 1)
+	assert.Len(t, notes[0].Content, 50000)
+	assert.NotContains(t, notes[0].Content, "\r")
+	saved := post(t, router, "/note/"+notes[0].UUID.String()+"/save", url.Values{"title": {"Boundary"}, "content": {source}, "version": {"1"}})
+	require.Equal(t, http.StatusSeeOther, saved.Code, saved.Body.String())
+	record, err := c.Repository.DocumentRepository.GetDocumentByUUID(t.Context(), c.LocalUser.ID, notes[0].UUID, domain.DocumentTypeNote)
+	require.NoError(t, err)
+	assert.Equal(t, 2, record.Version)
+	assert.Equal(t, strings.ReplaceAll(source, "\r\n", "\n"), record.Content)
+	tooLong := post(t, router, "/note/"+record.UUID.String()+"/save", url.Values{"title": {"Boundary"}, "content": {source + "x"}, "version": {"2"}})
+	assert.Equal(t, http.StatusUnprocessableEntity, tooLong.Code)
+}

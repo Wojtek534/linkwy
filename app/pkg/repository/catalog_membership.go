@@ -111,7 +111,7 @@ func (r *CatalogRepository) SetCatalogTags(ctx context.Context, userID int, id u
 	})
 }
 
-// SetDocumentCatalogs replaces a document's catalog memberships in one transaction.
+// SetDocumentCatalogs replaces editable active memberships, preserving hidden memberships for restore.
 func (r *CatalogRepository) SetDocumentCatalogs(ctx context.Context, userID int, id uuid.UUID, ids []uuid.UUID) error {
 	return r.catalogTransaction(ctx, func(orm *ent.Client) error {
 		record, err := catalogDocument(ctx, orm, userID, id)
@@ -126,7 +126,7 @@ func (r *CatalogRepository) SetDocumentCatalogs(ctx context.Context, userID int,
 			}
 			targets[target.ID] = true
 		}
-		if _, err := orm.DocumentToCatalog.Delete().Where(documenttocatalog.DocumentID(record.ID), documenttocatalog.HasCatalogWith(catalog.UserID(userID))).Exec(ctx); err != nil {
+		if _, err := orm.DocumentToCatalog.Delete().Where(documenttocatalog.DocumentID(record.ID), documenttocatalog.HasCatalogWith(catalog.UserID(userID), catalog.CatalogStateEQ(domain.CatalogStateActive))).Exec(ctx); err != nil {
 			return fmt.Errorf("clearing document catalogs: %w", err)
 		}
 		for target := range targets {

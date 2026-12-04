@@ -170,11 +170,12 @@ func (h *Catalog) save(ctx echo.Context, record *ent.Catalog) error {
 
 func parentOptions(lib *places, omit int) []webcomponents.Option {
 	options := []webcomponents.Option{{Value: "", Label: "No parent"}}
+	labels := catalogLabels(lib.catalogs)
 	for _, record := range lib.catalogs {
 		if record.ID == omit {
 			continue
 		}
-		options = append(options, webcomponents.Option{Value: record.UUID.String(), Label: strings.Repeat("— ", record.Level) + record.Name})
+		options = append(options, webcomponents.Option{Value: record.UUID.String(), Label: labels[record.ID]})
 	}
 	return options
 }
@@ -266,4 +267,26 @@ func catalogParentOf(value string) (uuid.UUID, error) {
 		return uuid.Nil, domain.NewNotFoundError("catalog")
 	}
 	return id, nil
+}
+
+// catalogLabels identifies every choice by its ancestor path, independently of the list's ordering.
+func catalogLabels(catalogs []*ent.Catalog) map[int]string {
+	byID := make(map[int]*ent.Catalog, len(catalogs))
+	labels := make(map[int]string, len(catalogs))
+	for _, item := range catalogs {
+		byID[item.ID] = item
+	}
+	for _, record := range catalogs {
+		names := []string{record.Name}
+		for parent := record.ParentCatalogID; parent != nil; {
+			ancestor := byID[*parent]
+			if ancestor == nil || len(names) > len(catalogs) {
+				break
+			}
+			names = append([]string{ancestor.Name}, names...)
+			parent = ancestor.ParentCatalogID
+		}
+		labels[record.ID] = strings.Join(names, " › ")
+	}
+	return labels
 }

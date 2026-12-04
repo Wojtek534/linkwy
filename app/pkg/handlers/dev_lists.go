@@ -31,7 +31,9 @@ var devItems = []devItem{
 	{ID: "3", Kind: webcomponents.ItemNote, Name: "Questions for the accountant", Date: "27 October 2026",
 		Description: "The invoice numbering, the VAT on the studio's software, and when the next return is due."},
 	{ID: "4", Kind: webcomponents.ItemLink, Name: "Typefully: Best social media tool for creators and businesses", Site: "typefully.com", Date: "4 November 2026",
-		Description: "Create, schedule, and publish social media posts on X, LinkedIn, Threads, Bluesky, and more. Grow faster with analytics, tools and automations."},
+		Description: "Create, schedule, and publish social media posts on X, LinkedIn, Threads, Bluesky, and more. Grow faster with analytics, tools and automations.",
+		Tags: []webcomponents.PaneChip{{Label: "Marketing", Href: "#", Color: "orange"}, {Label: "Tools", Href: "#", Color: "gray"}, {Label: "Writing", Href: "#", Color: "green"},
+			{Label: "Reading", Href: "#", Color: "blue"}, {Label: "Buy ideas", Href: "#", Color: "red"}}},
 	{ID: "5", Kind: webcomponents.ItemLink, Name: "SimpleBench", Site: "simple-bench.com", Date: "22 November 2026"},
 }
 
@@ -140,6 +142,9 @@ func newDevRow(item devItem, mode, csrf string) *webcomponents.Row {
 		row.WithSite(item.Site, item.Date)
 	} else {
 		row.WithDate(item.Date)
+	}
+	for _, tag := range item.Tags {
+		row.AddTag(tag.Label, tag.Href, tag.Color)
 	}
 	pin := "Pin"
 	if item.Pinned {

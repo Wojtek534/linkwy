@@ -34,6 +34,12 @@ const (
 
 // Repository holds the stores, each behind the interface handlers and services see it by.
 type Repository struct {
+	// SearchRepository searches live objects in the user’s library.
+	SearchRepository adapter.SearchRepository
+	// RuleRepository manages rules on catalogs and tags.
+	RuleRepository adapter.RuleRepository
+	// TagRepository manages tags and their memberships.
+	TagRepository adapter.TagRepository
 	// CatalogRepository manages the catalog tree and document memberships.
 	CatalogRepository adapter.CatalogRepository
 	// PlaceRepository reads the places a sidebar lists and the object a page is about.
@@ -70,6 +76,8 @@ type Container struct {
 	Secrets *SecretBox
 	// Fetcher makes every request Linkwy sends out.
 	Fetcher *Fetcher
+	// Rules files links through matching rules.
+	Rules *Rules
 	// Links saves a link from its address and fetches its page.
 	Links *Links
 	// Development says this is no release: a build that carries no version of its own. Only then does the
@@ -112,6 +120,9 @@ func NewContainer(ctx context.Context, version string) (c *Container, err error)
 		return c, err
 	}
 	c.ORM = ent.NewClient(ent.Driver(entsql.OpenDB(dialect.SQLite, c.Database.DB)))
+	c.Repository.SearchRepository = repository.NewSearchRepository(c.ORM)
+	c.Repository.RuleRepository = repository.NewRuleRepository(c.ORM)
+	c.Repository.TagRepository = repository.NewTagRepository(c.ORM)
 	c.Repository.CatalogRepository = repository.NewCatalogRepository(c.ORM)
 	c.Repository.PlaceRepository = repository.NewPlaceRepository(c.ORM)
 	c.Repository.DocumentRepository = repository.NewDocumentRepository(c.ORM)
@@ -156,8 +167,9 @@ func (c *Container) initLinks() error {
 	if err != nil {
 		return err
 	}
+	c.Rules = NewRules(c.Repository.RuleRepository, c.Repository.DocumentRepository, c.Repository.CatalogRepository, c.Repository.TagRepository, c.Tasks)
 	c.Links = NewLinks(c.Repository.DocumentRepository, c.Repository.UserSettingRepository, security,
-		NewMetadata(c.Fetcher), NewSiteIcons(c.Repository.SiteRepository, c.Fetcher), c.Tasks)
+		NewMetadata(c.Fetcher), NewSiteIcons(c.Repository.SiteRepository, c.Fetcher), c.Tasks, c.Database.DB)
 	return nil
 }
 

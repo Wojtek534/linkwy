@@ -158,3 +158,31 @@ func TestRulesList_SaysEachRulesState(t *testing.T) {
 	}
 	assert.Equal(t, [2]string{"Pause rule", "Resume rule"}, [2]string{toggle(0), toggle(1)})
 }
+
+// A row names its first three tags and counts the rest, so a row of many tags keeps its one line.
+func TestRow_ShowsThreeTagsAndCountsTheRest(t *testing.T) {
+	cases := []struct {
+		name      string
+		tags      []string
+		wantShown []string
+		wantMore  []string
+	}{
+		{name: "none"},
+		{name: "three", tags: []string{"a", "b", "c"}, wantShown: []string{"a", "b", "c"}},
+		{name: "five", tags: []string{"a", "b", "c", "d", "e"}, wantShown: []string{"a", "b", "c"}, wantMore: []string{"d", "e"}},
+	}
+	for _, tt := range cases {
+		t.Run(tt.name, func(t *testing.T) {
+			row := NewRow("1", ItemLink, "Name", "/link/1")
+			for _, tag := range tt.tags {
+				row.AddTag(tag, "/library/tag/"+tag, "blue")
+			}
+			var shown []string
+			for _, tag := range row.ShownTags() {
+				shown = append(shown, tag.Label)
+			}
+			assert.Equal(t, tt.wantShown, shown)
+			assert.Equal(t, tt.wantMore, row.MoreTags())
+		})
+	}
+}
