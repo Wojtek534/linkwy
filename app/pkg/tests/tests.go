@@ -96,6 +96,14 @@ func (r *Request) Post(form url.Values) *Request {
 	return r
 }
 
+// PostBody makes the request a POST of the bytes given, as the type given.
+func (r *Request) PostBody(contentType string, body []byte) *Request {
+	r.method = http.MethodPost
+	r.body = bytes.NewReader(body)
+	r.header.Set("Content-Type", contentType)
+	return r
+}
+
 // PostMultipart makes the request a POST of the form's values as a browser sends a form whose encoding is
 // multipart/form-data: each value a part, its line breaks sent as CR LF.
 func (r *Request) PostMultipart(form url.Values) *Request {

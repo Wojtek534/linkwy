@@ -1,6 +1,8 @@
 package handlers
 
 import (
+	"bytes"
+	"mime/multipart"
 	"net/http"
 	"net/url"
 	"strings"
@@ -10,6 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/wojtek534/linkwy/app/pkg/domain"
+	"github.com/wojtek534/linkwy/app/pkg/middleware"
 	"github.com/wojtek534/linkwy/app/pkg/services"
 	"github.com/wojtek534/linkwy/app/pkg/tests"
 )
@@ -100,5 +103,43 @@ func TestStylesheetForm_KeepsTheLinesASourceOpensOn(t *testing.T) {
 				source = read
 			}
 		}
+	}
+}
+
+// It needs the database: the two routes that save a stylesheet take a body of their cap to the byte and
+// refuse one byte more before a handler reads it — decision 3's exception — and the stylesheet is unchanged.
+func TestStylesheetForm_ItsRoutesTakeTheirCapAndNoMore(t *testing.T) {
+	router, cookie, editors := stylesheetForms(t)
+	for kind, editor := range editors {
+		save := strings.TrimSuffix(editor, "/edit") + "/save"
+		read := func() (source, version string) {
+			page := tests.NewRequest(t, router, editor).Host(serverHost).Cookie(cookie).Do().Document()
+			return page.Find("textarea").Text(), page.Find(`input[name="version"]`).AttrOr("value", "")
+		}
+		// A form of exactly size bytes: the stylesheet, its version, and a field no handler reads, as long as
+		// the size asks.
+		send := func(content string, size int) int {
+			_, version := read()
+			form := func(pad int) (string, []byte) {
+				var body bytes.Buffer
+				writer := multipart.NewWriter(&body)
+				require.NoError(t, writer.SetBoundary("linkwy-test-boundary"))
+				for name, value := range map[string]string{"content": content, "version": version, "pad": strings.Repeat("a", pad)} {
+					require.NoError(t, writer.WriteField(name, value))
+				}
+				require.NoError(t, writer.Close())
+				return writer.FormDataContentType(), body.Bytes()
+			}
+			_, empty := form(0)
+			contentType, body := form(size - len(empty))
+			require.Len(t, body, size)
+			return tests.NewRequest(t, router, save).Host(serverHost).Cookie(cookie).Header("Sec-Fetch-Site", sameOrigin).PostBody(contentType, body).Do().Code
+		}
+		assert.Equal(t, http.StatusSeeOther, send(".at-the-cap {}", middleware.StylesheetBodyMax), "%s: a body of the cap is read and saved", kind)
+		kept, _ := read()
+		assert.Equal(t, ".at-the-cap {}", kept, kind)
+		assert.Equal(t, http.StatusBadRequest, send(".past-the-cap {}", middleware.StylesheetBodyMax+1), "%s: one byte more is not read", kind)
+		kept, _ = read()
+		assert.Equal(t, ".at-the-cap {}", kept, "%s: and nothing of it is saved", kind)
 	}
 }

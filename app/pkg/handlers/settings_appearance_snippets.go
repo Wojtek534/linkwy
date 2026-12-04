@@ -32,7 +32,7 @@ func (h *Appearance) snippetRoutes() []Route {
 		{Method: http.MethodPost, Path: "/settings/appearance/snippets/order", Name: routenames.SettingsAppearanceSnippetOrder, Guard: GuardUser, Handler: h.SnippetOrder},
 		{Method: http.MethodPost, Path: "/settings/appearance/snippets/:name/toggle", Name: routenames.SettingsAppearanceSnippetToggle, Guard: GuardUser, Handler: h.SnippetToggle},
 		{Method: http.MethodGet, Path: "/settings/appearance/snippets/:name/edit", Name: routenames.SettingsAppearanceSnippetEdit, Guard: GuardUser, Handler: h.SnippetEdit},
-		{Method: http.MethodPost, Path: "/settings/appearance/snippets/:name/save", Name: routenames.SettingsAppearanceSnippetSave, Guard: GuardUser, Upload: true, Handler: h.SnippetSave},
+		{Method: http.MethodPost, Path: "/settings/appearance/snippets/:name/save", Name: routenames.SettingsAppearanceSnippetSave, Guard: GuardUser, Stylesheet: true, Handler: h.SnippetSave},
 		{Method: http.MethodPost, Path: "/settings/appearance/snippets/:name/remove", Name: routenames.SettingsAppearanceSnippetRemove, Guard: GuardUser, Handler: h.SnippetRemove},
 		{Method: http.MethodPost, Path: "/settings/appearance/reload", Name: routenames.SettingsAppearanceReload, Guard: GuardUser, Handler: h.Reload},
 	}

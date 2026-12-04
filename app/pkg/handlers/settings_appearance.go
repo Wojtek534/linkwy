@@ -64,7 +64,7 @@ func (h *Appearance) Routes() []Route {
 		{Method: http.MethodPost, Path: "/settings/appearance/themes", Name: routenames.SettingsAppearanceThemeCreate, Guard: GuardUser, Handler: h.Create},
 		{Method: http.MethodPost, Path: "/settings/appearance/themes/:name/remove", Name: routenames.SettingsAppearanceThemeRemove, Guard: GuardUser, Handler: h.Remove},
 		{Method: http.MethodGet, Path: "/settings/appearance/themes/:name/edit", Name: routenames.SettingsAppearanceThemeEdit, Guard: GuardUser, Handler: h.Edit},
-		{Method: http.MethodPost, Path: "/settings/appearance/themes/:name/save", Name: routenames.SettingsAppearanceThemeSave, Guard: GuardUser, Upload: true, Handler: h.Save},
+		{Method: http.MethodPost, Path: "/settings/appearance/themes/:name/save", Name: routenames.SettingsAppearanceThemeSave, Guard: GuardUser, Stylesheet: true, Handler: h.Save},
 	}
 	if h.edition == domain.EditionServer {
 		routes = append(routes,

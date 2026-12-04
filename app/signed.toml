@@ -911,3 +911,31 @@ sha256 = "6c59dd09261fe4da2738c2edafc3c28e19b791f31baef58fc2031739d470a650"
 date = "2026-12-04"
 by = "Claude Fable 5.2"
 why = "Appearance step 8: the SVG cleaner and the icon packs, as first written, and their signed rows"
+
+[[signed]]
+path = "pkg/handlers/handler.go"
+sha256 = "4d53c21adb467ef18101f94cbf46354a764452bcd0789c4d88684ff52da3eaff"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "Appearance decision 3, as changed: a route that saves a stylesheet takes 1,032 KiB, its own cap"
+
+[[signed]]
+path = "pkg/handlers/router.go"
+sha256 = "659afac16dfb3dae0754f286eee0fd352b0ee8a8e17dcbefe99a57b44c49e462"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "Appearance decision 3, as changed: a route that saves a stylesheet takes 1,032 KiB, its own cap"
+
+[[signed]]
+path = "pkg/handlers/router_test.go"
+sha256 = "00b0bb87e8302ab296a80252164be66129a84f0c3217870861ee8913a641a5c6"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "Appearance decision 3, as changed: a route that saves a stylesheet takes 1,032 KiB, its own cap"
+
+[[signed]]
+path = "pkg/middleware/body_limit.go"
+sha256 = "e0c9ac51499424d0abf98890f9412e90a49e3ce222325de9e12bbd590382183f"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "Appearance decision 3, as changed: a route that saves a stylesheet takes 1,032 KiB, its own cap"

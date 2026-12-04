@@ -151,6 +151,9 @@ func TestNewRouter_RefusesARouteThatIsNotWhole(t *testing.T) {
 		{name: "a name that stands twice", routes: []Route{{Method: http.MethodGet, Path: "/home-again", Name: "home", Guard: GuardUser, Handler: ok}}, wantErr: `the route name "home" stands twice`},
 		{name: "a file taken by a GET", routes: []Route{{Method: http.MethodGet, Path: "/install", Name: "install", Guard: GuardUser, Handler: ok, Upload: true}}, wantErr: "takes a file"},
 		{name: "a file taken from anybody", routes: []Route{{Method: http.MethodPost, Path: "/install", Name: "install", Guard: GuardPublic, Handler: ok, Upload: true}}, wantErr: "takes a file"},
+		{name: "a stylesheet taken by a GET", routes: []Route{{Method: http.MethodGet, Path: "/save", Name: "save", Guard: GuardUser, Handler: ok, Stylesheet: true}}, wantErr: "takes a stylesheet"},
+		{name: "a stylesheet taken from anybody", routes: []Route{{Method: http.MethodPost, Path: "/save", Name: "save", Guard: GuardOpen, Handler: ok, Stylesheet: true}}, wantErr: "takes a stylesheet"},
+		{name: "a route of two sizes", routes: []Route{{Method: http.MethodPost, Path: "/save", Name: "save", Guard: GuardUser, Handler: ok, Upload: true, Stylesheet: true}}, wantErr: "one size"},
 		{name: "an address that stands twice", routes: []Route{{Method: http.MethodGet, Path: "/", Name: "second home", Guard: GuardPublic, Handler: ok}}, wantErr: "the route GET / stands twice"},
 	}
 	for _, tt := range cases {
@@ -426,4 +429,29 @@ func TestRouter_LetsAFileThroughOnARouteThatTakesOne(t *testing.T) {
 	assert.Equal(t, 2, ran)
 	assert.Equal(t, http.StatusBadRequest, send("/install/theme", 6<<20), "6 MB on a route that takes a file")
 	assert.Equal(t, 2, ran, "and its handler never runs")
+}
+
+// It needs the database: a route whose row says it saves a stylesheet takes a body to its own cap, to the
+// byte — the largest stylesheet as a browser sends it — and neither a form's size nor a file's.
+func TestRouter_LetsAStylesheetThroughToItsOwnCap(t *testing.T) {
+	ran := 0
+	save := probe(http.MethodPost, "/save/:name", GuardUser, &ran)
+	save.Stylesheet = true
+	router, _, _ := newRouter(t, domain.EditionDesktop, save, probe(http.MethodPost, "/form", GuardUser, &ran))
+	send := func(path string, size int) int {
+		body := bytes.Repeat([]byte("a"), size)
+		copy(body, "content=")
+		return tests.NewRequest(t, router, path).PostBody("application/x-www-form-urlencoded", body).Header("Sec-Fetch-Site", "same-origin").Do().Code
+	}
+
+	require.Equal(t, 1032<<10, middleware.StylesheetBodyMax, "decision 3, as changed on 4 December 2026")
+	require.Equal(t, 2*services.CSSMaxBytes+8<<10, middleware.StylesheetBodyMax, "every byte of the largest stylesheet sent as two, and 8 KiB of form")
+	assert.Equal(t, http.StatusOK, send("/save/mine", middleware.StylesheetBodyMax), "a body of the cap, to the byte")
+	assert.Equal(t, 1, ran)
+	assert.Equal(t, http.StatusBadRequest, send("/save/mine", middleware.StylesheetBodyMax+1), "one byte more")
+	assert.Equal(t, http.StatusBadRequest, send("/save/mine", 2<<20), "a file's size is not a stylesheet's")
+	assert.Equal(t, http.StatusBadRequest, send("/form", middleware.StylesheetBodyMax), "a stylesheet's size on a form's route")
+	assert.Equal(t, http.StatusOK, send("/form", 1_000_000), "a form's route keeps its megabyte")
+	assert.Equal(t, http.StatusBadRequest, send("/form", 1_000_001))
+	assert.Equal(t, 2, ran, "and no handler ran on a body past its route's cap")
 }

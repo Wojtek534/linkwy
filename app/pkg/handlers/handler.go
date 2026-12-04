@@ -54,6 +54,9 @@ type Route struct {
 	// Upload says the route takes a file — a theme's or an icon pack's archive — so its body may hold a
 	// file's size where every other route's holds a form's.
 	Upload bool
+	// Stylesheet says the route saves a stylesheet — a theme's or a snippet's, from its editor — so its body
+	// may hold the largest one as a browser sends it, and no more: far less than a file's.
+	Stylesheet bool
 }
 
 // Handler is a group of routes that belong together.
