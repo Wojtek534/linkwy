@@ -61,8 +61,9 @@ func (CatalogSource) Values() []string {
 	return Values(CatalogSources)
 }
 
-// CatalogLevelMax counts the five levels, including the root at level zero.
-const CatalogLevelMax = CatalogMaxLevel + 1
+// CatalogLevels is how many levels a tree of catalogs has — five, the root at level zero among them — where
+// CatalogMaxLevel is the deepest level counted from zero.
+const CatalogLevels = CatalogMaxLevel + 1
 
 // CatalogParams is the name, colour and optional parent of a catalog.
 type CatalogParams struct {
@@ -73,5 +74,5 @@ type CatalogParams struct {
 
 // CatalogMoveFits reports whether a subtree of height fits at the proposed zero-based level.
 func CatalogMoveFits(level, height int) bool {
-	return level >= 0 && height >= 0 && level+height < CatalogLevelMax
+	return level >= 0 && height >= 0 && level+height < CatalogLevels
 }

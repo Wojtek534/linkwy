@@ -48,6 +48,14 @@ func TestLink_AnotherUsersLinkIsNotFound(t *testing.T) {
 	assert.Nil(t, after.LastUsedAt)
 	assert.Equal(t, domain.DocumentStateActive, after.DocumentState)
 
+	// A site's icon is kept once, and shown only to a user with a link on that site.
+	require.NoError(t, c.Repository.SiteRepository.SaveIcon(t.Context(), "owner.example", "png", "image/png", []byte("\x89PNG\r\n\x1a\n")))
+	icons, err := c.Repository.SiteRepository.IconsOf(t.Context(), []string{"owner.example"})
+	require.NoError(t, err)
+	icon := "/icon/" + icons["owner.example"].String()
+	assert.Equal(t, http.StatusOK, get(icon, ownerCookie).Code, "its owner sees it")
+	assert.Equal(t, http.StatusNotFound, get(icon, otherCookie).Code, "GET %s", icon)
+
 	// The same address is each user's own to save.
 	require.Equal(t, http.StatusSeeOther, send("/link", otherCookie, url.Values{"address": {"https://owner.example/"}}).Code)
 }

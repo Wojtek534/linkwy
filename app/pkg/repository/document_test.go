@@ -64,6 +64,28 @@ func TestDocumentRepository_CreateLink_SavesAnAddressOnce(t *testing.T) {
 	require.Error(t, err)
 }
 
+// It needs the database: a user has a site while a live link of theirs stands on it, and another user has
+// none of the first's sites.
+func TestDocumentRepository_HasSite_ReadsTheUsersLiveLinks(t *testing.T) {
+	c, owner, other := twoUsers(t)
+	ctx, documents := t.Context(), c.Repository.DocumentRepository
+	link, err := documents.CreateLink(ctx, owner.ID, domain.LinkCreateParams{Address: "https://go.dev/blog"})
+	require.NoError(t, err)
+
+	has, err := documents.HasSite(ctx, owner.ID, "go.dev")
+	require.NoError(t, err)
+	assert.True(t, has)
+	has, err = documents.HasSite(ctx, other.ID, "go.dev")
+	require.NoError(t, err)
+	assert.False(t, has, "the site is the owner's link, not the other user's")
+
+	_, err = documents.MarkDeleted(ctx, owner.ID, []uuid.UUID{link.UUID})
+	require.NoError(t, err)
+	has, err = documents.HasSite(ctx, owner.ID, "go.dev")
+	require.NoError(t, err)
+	assert.False(t, has, "a link in the Trash shows no icon")
+}
+
 // It needs the database: a second user reads, changes and deletes nothing of the first's.
 func TestDocumentRepository_KeepsAUsersDocumentsToThatUser(t *testing.T) {
 	c, owner, other := twoUsers(t)

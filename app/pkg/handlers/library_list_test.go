@@ -15,7 +15,7 @@ import (
 	"github.com/wojtek534/linkwy/app/pkg/tests"
 )
 
-func TestNounCount(t *testing.T) {
+func TestNounCount_TakesTheSingularForOne(t *testing.T) {
 	for _, test := range []struct {
 		noun string
 		want [3]string

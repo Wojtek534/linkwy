@@ -1,3 +1,8 @@
+//go:build !race
+
+// The race detector slows every query many times over, so under it the limit would prove nothing: a run with
+// -race leaves this file out, and make check runs it as before.
+
 package repository_test
 
 import (
@@ -35,7 +40,7 @@ func fastest(t *testing.T, run func() error) time.Duration {
 // This is an ordinary make-check test, not an opt-in benchmark: the same fixed 11,000-item library as make
 // seed exercises every source in every sort, including counts, plus the palette and source searches, each
 // held to the limit by the fastest of its runs.
-func TestLibrarySpeed(t *testing.T) {
+func TestLibrarySpeed_EveryListUnderTheLimit(t *testing.T) {
 	c, owner, _ := twoUsers(t)
 	ctx := t.Context()
 	require.NoError(t, seed.Populate(ctx, c.ORM, owner.ID))

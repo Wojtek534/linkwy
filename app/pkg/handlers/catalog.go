@@ -50,8 +50,8 @@ func (h *Catalog) Routes() []Route {
 	}
 }
 
+// catalogForm is what the catalog form asks: a name and one of the thirteen colours.
 type catalogForm struct {
-
 	Name  string `form:"name" label:"Name" validate:"required,max=100"`
 	Color string `form:"color" label:"Colour" validate:"required,oneof=gray lightgray darkgray black red green teal blue yellow orange purple pink brown"`
 }

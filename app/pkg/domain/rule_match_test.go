@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func TestRuleKindOf(t *testing.T) {
+func TestRuleKindOf_ReadsTheKindFromThePattern(t *testing.T) {
 	for _, tt := range []struct {
 		pattern string
 		want    RuleMatchType
@@ -19,7 +19,7 @@ func TestRuleKindOf(t *testing.T) {
 	assert.Equal(t, "example.com/path", NormalizePattern(" HTTPS://WWW.Example.com/Path/ "))
 }
 
-func TestMatchesSite(t *testing.T) {
+func TestMatchesSite_FollowsSitesAndEndings(t *testing.T) {
 	for _, tt := range []struct {
 		pattern, site string
 		want          bool
@@ -33,7 +33,7 @@ func TestMatchesSite(t *testing.T) {
 	}
 }
 
-func TestMatchesAddress(t *testing.T) {
+func TestMatchesAddress_MatchesPartsOfThePath(t *testing.T) {
 	for _, tt := range []struct {
 		pattern, address string
 		want             bool

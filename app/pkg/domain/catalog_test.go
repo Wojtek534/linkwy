@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func TestCatalogMoveFits(t *testing.T) {
+func TestCatalogMoveFits_KeepsFiveLevels(t *testing.T) {
 	for _, tt := range []struct {
 		name          string
 		level, height int

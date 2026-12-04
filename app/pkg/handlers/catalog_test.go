@@ -27,7 +27,7 @@ func TestCatalog_FormsTreeAndFiling(t *testing.T) {
 	root := roots[0]
 	page := "/library/catalog/" + root.UUID.String()
 	parent := root
-	for i := 1; i < domain.CatalogLevelMax; i++ {
+	for i := 1; i < domain.CatalogLevels; i++ {
 		response = post(t, router, "/catalog", url.Values{"name": {"Child"}, "color": {"teal"}, "parent": {parent.UUID.String()}})
 		require.Equal(t, http.StatusSeeOther, response.Code)
 		children, err := c.Repository.CatalogRepository.ListChildren(t.Context(), c.LocalUser.ID, parent.UUID)

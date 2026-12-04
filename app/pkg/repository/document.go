@@ -205,6 +205,23 @@ func (r *DocumentRepository) MarkProcessing(ctx context.Context, userID int, ids
 	return marked, nil
 }
 
+// HasSite reports whether the user has a link on the site that is not in the Trash: an icon is a site's, kept
+// once, and shown to a user only for a site of theirs.
+func (r *DocumentRepository) HasSite(ctx context.Context, userID int, site string) (bool, error) {
+	has, err := r.orm.Document.Query().
+		Where(
+			document.UserID(userID),
+			document.DocumentTypeEQ(domain.DocumentTypeLink),
+			document.Domain(site),
+			document.DocumentStateNEQ(domain.DocumentStateDeleted),
+		).
+		Exist(ctx)
+	if err != nil {
+		return false, fmt.Errorf("looking for a link on %s: %w", site, err)
+	}
+	return has, nil
+}
+
 // MarkUsed records that a link was opened now; its error wraps Ent's not-found error when the user has none.
 func (r *DocumentRepository) MarkUsed(ctx context.Context, userID int, id uuid.UUID) error {
 	record, err := r.GetDocumentByUUID(ctx, userID, id, domain.DocumentTypeLink)

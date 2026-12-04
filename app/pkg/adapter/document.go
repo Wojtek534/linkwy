@@ -33,6 +33,8 @@ type DocumentRepository interface {
 	SetFetched(ctx context.Context, userID int, id uuid.UUID, facts domain.LinkFacts) error
 	// MarkProcessing sets the user's links among ids to wait for their page again, and returns those it set.
 	MarkProcessing(ctx context.Context, userID int, ids []uuid.UUID) ([]uuid.UUID, error)
+	// HasSite reports whether the user has a live link on the site.
+	HasSite(ctx context.Context, userID int, site string) (bool, error)
 	// MarkUsed records that a link was opened now.
 	MarkUsed(ctx context.Context, userID int, id uuid.UUID) error
 	// MarkDeleted moves the user's documents among ids to the Trash, and returns how many it moved.

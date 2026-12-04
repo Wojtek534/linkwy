@@ -62,7 +62,7 @@ func TestSiteOf_DropsTheWWW(t *testing.T) {
 	assert.Empty(t, SiteOf("://"))
 }
 
-func TestTitleSaysNothing(t *testing.T) {
+func TestTitleSaysNothing_DropsEmptyTitles(t *testing.T) {
 	assert.True(t, TitleSaysNothing("Home"))
 	assert.True(t, TitleSaysNothing(" Just a moment... "))
 	assert.True(t, TitleSaysNothing("404 Not Found"))
