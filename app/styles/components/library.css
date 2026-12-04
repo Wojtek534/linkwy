@@ -82,6 +82,11 @@
       grid-template-columns: 1.75rem 1.5rem minmax(0, 1fr) 4.5rem;
     }
 
+    /* A workpod's header keeps its title and its menu, with no box, icon or site to make room for. */
+    .lw-library:not([data-mode="cards"]) .lw-row[data-type="header"] {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
     .lw-library > [data-part="head"] [data-part="site"],
     .lw-library:not([data-mode="cards"]) .lw-row > [data-part="site"] {
       display: none;

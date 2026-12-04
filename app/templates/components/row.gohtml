@@ -1,5 +1,18 @@
-{{- /* components/row — one link or note of the library, one model for the three display modes, which its list sets; the tags it carries stand after its words. Printed from webcomponents.Row. The name leads to the item's page; static/js/library.js opens the pane in its place at desktop width. */ -}}
+{{- /* components/row — one link or note of the library, or a workpod's header between them, one model for the three display modes, which its list sets; the tags it carries stand after its words. Printed from webcomponents.Row. The name leads to the item's page; static/js/library.js opens the pane in its place at desktop width. */ -}}
 {{ define "row" -}}
+{{- if .Header }}
+<li class="lw-row" data-row data-type="header" data-id="{{ .ID }}">
+  <div data-part="text">
+    <h2 data-part="header">{{ .Name }}</h2>
+    {{- if .Description }}
+    <p data-part="description">{{ .Description }}</p>
+    {{- end }}
+  </div>
+  <span data-part="actions">
+    {{- if .Actions }}{{ template "dropdown" .Actions }}{{ end -}}
+  </span>
+</li>
+{{- else }}
 <li class="lw-row" data-row data-type="{{ .Type }}" data-id="{{ .ID }}"{{ if .PaneURL }} data-pane="{{ .PaneURL }}"{{ end }} draggable="true"{{ if .Current }} aria-current="true"{{ end }}>
   <span data-part="select"><span class="lw-checkbox" data-variant="bare"><input data-part="control" type="checkbox" name="item" value="{{ .ID }}" aria-label="Select {{ .Name }}"></span></span>
   <span data-part="icon">
@@ -32,4 +45,5 @@
     {{- if .Actions }}{{ template "dropdown" .Actions }}{{ end -}}
   </span>
 </li>
+{{- end }}
 {{- end }}

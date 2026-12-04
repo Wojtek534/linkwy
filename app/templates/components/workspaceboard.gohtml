@@ -1,10 +1,10 @@
-{{- /* components/workspaceboard — workpod cards: a workspace's board in two columns, a drag order when arranged, or the rows of All workpods. Printed from webcomponents.WorkspaceBoard. */ -}}
+{{- /* components/workspaceboard — workpod cards: a workspace's board of twelve columns, each card at its width, a drag order when arranged, or the rows of All workpods. Printed from webcomponents.WorkspaceBoard. */ -}}
 {{ define "workspaceboard" -}}
 <section class="lw-workspaceboard" id="{{ .ID }}" data-variant="{{ if .List }}list{{ else }}board{{ end }}" aria-label="{{ .Label }}">
   {{- if .Cards }}
   <ul data-part="cards"{{ if .Order }} data-sortable="{{ .Order.ID }}"{{ end }}>
     {{- range .Cards }}
-    <li data-part="slot"{{ if .Full }} data-size="full"{{ end }}{{ if $.Order }} data-sortable-item data-id="{{ .ID }}"{{ end }}>{{ template "workpodcard" . }}</li>
+    <li data-part="slot"{{ if .Size }} data-size="{{ .Size }}"{{ end }}{{ if $.Order }} data-sortable-item data-id="{{ .ID }}"{{ end }}>{{ template "workpodcard" . }}</li>
     {{- end }}
   </ul>
   {{- if .Order }}

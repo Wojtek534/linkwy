@@ -1,4 +1,4 @@
-{{- /* components/workpodcard — a workpod: on a board, a card of its lines under their headers; in All workpods, one row. Printed from webcomponents.WorkpodCard. */ -}}
+{{- /* components/workpodcard — a workpod: on a board, a card of its width with its lines under their headers and how many more its limit leaves out; in All workpods, one row. Printed from webcomponents.WorkpodCard. */ -}}
 {{ define "workpodcard" -}}
 {{- if .Row }}
 <article class="lw-workpodcard" id="{{ .ID }}" data-variant="row" aria-labelledby="{{ .TitleID }}">
@@ -15,7 +15,7 @@
   </span>
 </article>
 {{- else }}
-<article class="lw-workpodcard" id="{{ .ID }}"{{ if .Color }} data-color="{{ .Color }}"{{ end }}{{ if .Full }} data-size="full"{{ end }} aria-labelledby="{{ .TitleID }}">
+<article class="lw-workpodcard" id="{{ .ID }}"{{ if .Color }} data-color="{{ .Color }}"{{ end }}{{ if .Size }} data-size="{{ .Size }}"{{ end }} aria-labelledby="{{ .TitleID }}">
   <header data-part="head">
     {{- if .Handle }}<span data-part="handle" title="Drag to move">{{ icon "sortable" "sm" }}</span>{{ end }}
     <h2 data-part="title" id="{{ .TitleID }}"><span data-part="icon">{{ icon "workpod" "sm" }}</span><a data-part="name" href="{{ .Href }}">{{ .Name }}</a></h2>
@@ -42,6 +42,9 @@
         {{- end }}
       </ul>
     </section>
+    {{- end }}
+    {{- if .More }}
+    <a data-part="more" href="{{ .More.Href }}">{{ .More.Label }}</a>
     {{- end }}
     {{- else }}
     <p data-part="empty">{{ .Empty }}</p>

@@ -53,6 +53,25 @@ func newDevWork(mode, csrf string) []devGroup {
 			AddLine(line("a1", webcomponents.ItemLink, "Excalidraw", "excalidraw.com"))).
 		Add(webcomponents.NewWorkpodCard(name("pod-b"), "Launch", "#").WithColor("purple").WithCount("1 document").WithActions(podMenu("Launch")).
 			AddLine(line("b1", webcomponents.ItemNote, "Release checklist", "")))
+	// A board at each of the six widths, twelve columns to a line; two cards whose limit leaves lines out.
+	widths := webcomponents.NewWorkspaceBoard(name("board-widths"), "Desk's workpods")
+	for _, pod := range []struct {
+		id, label, color, size string
+		more                   int
+	}{
+		{"w1", "Inbox", "gray", webcomponents.CardQuarter, 0},
+		{"w2", "Launch", "purple", webcomponents.CardQuarter, 0},
+		{"w3", "Focus", "blue", webcomponents.CardHalf, 4},
+		{"w4", "Reading", "green", webcomponents.CardThird, 0},
+		{"w5", "Tools", "", webcomponents.CardTwoThirds, 0},
+		{"w6", "Research", "teal", webcomponents.CardThreeQuarters, 2},
+		{"w7", "Later", "orange", webcomponents.CardQuarter, 0},
+	} {
+		widths.Add(webcomponents.NewWorkpodCard(name("pod-"+pod.id), pod.label, "#").WithColor(pod.color).WithSize(pod.size).WithMore(pod.more).
+			WithActions(podMenu(pod.label)).
+			AddLine(line(pod.id+"a", webcomponents.ItemLink, "Excalidraw", "excalidraw.com")).
+			AddLine(line(pod.id+"b", webcomponents.ItemNote, "Release checklist", "")))
+	}
 	list := webcomponents.NewWorkpodList(name("workpods"), "All workpods")
 	for _, pod := range []struct{ id, label, color, meta, date string }{
 		{"agents", "Agents", "teal", "19 documents | 1 tag | in 1 workspace", "13 March 2026"},
@@ -68,6 +87,7 @@ func newDevWork(mode, csrf string) []devGroup {
 	return []devGroup{
 		{"Workspace board and workpod card", webcomponents.KindWorkspaceBoard, []devSample{
 			{"A workspace's board: cards with their headers and lines, one with nothing in it, one across the board", board},
+			{"Widths: a quarter, a third, a half, two thirds, three quarters; a card's limit says how many lines it leaves out", widths},
 			{"Arranged: drag a card by its handle", arranged},
 			{"All workpods: a row a workpod, its counts on one line", list},
 			{"A workspace with no workpod", webcomponents.NewWorkspaceBoard(name("board-empty"), "Empty's workpods").

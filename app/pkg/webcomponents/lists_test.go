@@ -186,3 +186,11 @@ func TestRow_ShowsThreeTagsAndCountsTheRest(t *testing.T) {
 		})
 	}
 }
+
+func TestRow_AHeaderIsAWorkpodsTitleAndItsLine(t *testing.T) {
+	header := NewHeaderRow("h1", "Read first", "What the release needs settled this week")
+	assert.True(t, header.Header())
+	assert.Equal(t, [4]string{"header", "Read first", "What the release needs settled this week", ""}, [4]string{header.Type, header.Name, header.Description, header.Href})
+	assert.False(t, NewRow("1", ItemLink, "Go 1.27 release notes", "/link/1").Header(), "a link is taken for a header")
+	assert.False(t, NewRow("2", ItemNote, "Questions", "/note/2").Header(), "a note is taken for a header")
+}

@@ -79,6 +79,19 @@ func newDevLists(mode, csrf string) []devGroup {
 	for _, row := range rows(3) {
 		cards.Add(row)
 	}
+	// A workpod's page: its links and notes in its order, under the headers that part them.
+	workpod := func(id, mode string) *webcomponents.Library {
+		lines := webcomponents.NewLibrary(name(id), "Release").WithMode(mode)
+		header := func(hid, title, description string) *webcomponents.Row {
+			menu := webcomponents.NewDropdown(webcomponents.NewButton("Actions of "+title).AsSquare("ellipsis-horizontal"),
+				webcomponents.NewMenu(csrf).AddLink("Edit header", "#", "edit").AddAction("Remove from the workpod", devToastPath, "list-minus")).WithAlignEnd()
+			return webcomponents.NewHeaderRow(name(id+"-"+hid), title, description).WithActions(menu)
+		}
+		items := rows(4)
+		lines.Add(header("h1", "Read first", "What the release needs settled this week")).Add(items[0]).Add(items[1]).
+			Add(header("h2", "Later", "")).Add(items[2]).Add(items[3])
+		return lines
+	}
 	empty := webcomponents.NewLibrary(name("library-empty"), "Unsorted").
 		WithEmpty(webcomponents.NewEmptyState("Nothing unsorted", "A link or a note in no catalog shows here.").WithIcon("checkcheck"))
 	tags := []webcomponents.TagRow{
@@ -104,6 +117,8 @@ func newDevLists(mode, csrf string) []devGroup {
 			{"List: the name, two lines of description, the site and the day", list},
 			{"Cards: a box an item", cards},
 			{"A source with nothing in it", empty},
+			{"A workpod's lines in Headlines: its links and notes under its headers, each header's one line after it", workpod("workpod-headlines", webcomponents.ModeHeadlines)},
+			{"A workpod's lines in Cards: a header across the grid, its cards under it", workpod("workpod-cards", webcomponents.ModeCards)},
 		}},
 		{"Detail pane", "paneregion", []devSample{
 			{"The item open beside the list: what it belongs to, with the picker that adds more; the delete set apart", devPaneRegion{ID: region, Pane: newDevPane(devItems[0], mode, csrf)}},

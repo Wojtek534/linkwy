@@ -882,12 +882,12 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-button` | `data-part`: `action` | `styles/components/emptystate.css` |
 | `.lw-emptystate` | `data-part`: `icon`, `title`, `text`, `action`; `data-variant`: `failed` | `styles/components/emptystate.css` |
 | `.lw-loading` | `data-part`: `row`, `mark`, `line` | `styles/components/loading.css` |
-| `.lw-row` | `data-mode`: `list`, `cards`; `data-part`: `select`, `icon`, `text`, `name`, `description`, `meta`, `tags`, `tag`, `mark`, `more`, `site`, `actions`, `pinned`, `hidden` | `styles/components/row.css` |
+| `.lw-row` | `data-mode`: `list`, `cards`; `data-part`: `select`, `icon`, `text`, `name`, `description`, `meta`, `tags`, `tag`, `mark`, `more`, `site`, `actions`, `pinned`, `hidden`, `header`; `data-type`: `header` | `styles/components/row.css` |
 | `.lw-dropdown` | `data-bulk`: — | `styles/components/library.css` |
 | `.lw-heading` | `data-bulk`: — | `styles/components/library.css` |
-| `.lw-library` | `data-mode`: `cards`, `list`; `data-part`: `head`, `select`, `site`, `rows` | `styles/components/library.css` |
+| `.lw-library` | `data-mode`: `cards`, `list`; `data-part`: `head`, `select`, `site`, `rows`; `data-type`: `header` | `styles/components/library.css` |
 | `.lw-pagination` | — | `styles/components/library.css` |
-| `.lw-row` | `data-mode`: `cards`; `data-part`: `head`, `site` | `styles/components/library.css` |
+| `.lw-row` | `data-mode`: `cards`; `data-part`: `head`, `site`; `data-type`: `header` | `styles/components/library.css` |
 | `.lw-librarybar` | `data-part`: `modes`, `legend`, `mode`, `details` | `styles/components/librarybar.css` |
 | `.lw-pane` | `data-part`: `head`, `item`, `icon`, `title`, `site`, `description`, `facts`, `fact`, `none`, `chip`, `mark`, `actions`, `delete` | `styles/components/pane.css` |
 | `.lw-picker` | `data-depth`: `1`, `2`, `3`, `4`; `data-part`: `title`, `filter`, `search`, `options`, `option`, `mark`, `nomatch`, `actions` | `styles/components/picker.css` |
@@ -916,8 +916,8 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-clipboard` | `data-part`: `value`, `done` | `styles/components/clipboard.css` |
 | `.lw-colorpicker` | `data-part`: `legend`, `swatches`, `label`, `swatch`, `mark` | `styles/components/colorpicker.css` |
 | `.lw-icon` | `data-part`: `mark` | `styles/components/colorpicker.css` |
-| `.lw-workpodcard` | `data-part`: `head`, `title`, `icon`, `count`, `actions`, `pinned`, `hidden`, `handle`, `body`, `group`, `header`, `line`, `name`, `site`, `empty`, `select`, `meta`, `date`; `data-size`: `full`; `data-variant`: `row` | `styles/components/workpodcard.css` |
-| `.lw-workspaceboard` | `data-dragging`: —; `data-part`: `cards`, `slot`; `data-size`: `full`; `data-variant`: `board`, `list` | `styles/components/workspaceboard.css` |
+| `.lw-workpodcard` | `data-part`: `head`, `title`, `icon`, `count`, `actions`, `pinned`, `hidden`, `handle`, `body`, `group`, `line`, `site`, `more`, `header`, `name`, `empty`, `select`, `meta`, `date`; `data-size`: `full`, `1_4`, `1_3`; `data-variant`: `row` | `styles/components/workpodcard.css` |
+| `.lw-workspaceboard` | `data-dragging`: —; `data-part`: `cards`, `slot`; `data-size`: `1_4`, `1_3`, `2_3`, `3_4`, `full`; `data-variant`: `board`, `list` | `styles/components/workspaceboard.css` |
 | `.lw-mark` | `data-for`: `light`, `dark` | `styles/components/mark.css` |
 | `.lw-iconpicker` | `data-part`: `legend`, `filter`, `option`, `nomatch`, `search`, `grid`, `label`, `none`, `count`, `preview`, `preview-icon` | `styles/components/iconpicker.css` |
 | `.lw-markdown` | `data-outside`: — | `styles/components/markdown.css` |
@@ -926,7 +926,8 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-note` | `data-autosave`: —; `data-part`: `head`, `row`, `title`, `actions`, `meta`, `chips`, `chip`, `mark`, `layout`, `toc`, `title-field`, `saved`, `save`, `error`, `form`, `hidden`; `data-state`: `saving`, `failed` | `styles/components/note.css` |
 | `.lw-button` | `data-part`: `bar`; `data-variant`: `accent` | `styles/components/creator.css` |
 | `.lw-checkbox` | `data-part`: `template`, `control`, `text` | `styles/components/creator.css` |
-| `.lw-creator` | `data-done`: —; `data-part`: `brand`, `steps`, `title`, `lead`, `groups`, `group`, `group-head`, `group-box`, `group-name`, `group-desc`, `group-count`, `templates`, `template`, `control`, `icon`, `text`, `rules`, `bar`, `total`, `space`; `data-variant`: `accent` | `styles/components/creator.css` |
+| `.lw-creator` | `data-done`: —; `data-folded`: —; `data-part`: `brand`, `steps`, `title`, `lead`, `groups`, `group`, `group-head`, `group-box`, `group-name`, `group-desc`, `group-count`, `templates`, `template`, `control`, `icon`, `text`, `rules`, `bar`, `total`, `space`, `marker`, `group-text`, `body`; `data-variant`: `accent` | `styles/components/creator.css` |
+| `.lw-fold` | `data-folded`: —; `data-part`: `group`, `marker`, `body` | `styles/components/creator.css` |
 
 ## Object colours
 

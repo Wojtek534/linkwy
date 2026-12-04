@@ -24,10 +24,10 @@ func TestDev_ComponentsPrintsEveryComponentInEveryState(t *testing.T) {
 	require.Equal(t, http.StatusOK, response.Code)
 	document := response.Document()
 
-	// The sheet shows the title of a page in its heading, a note read, two notes edited and two first runs, once
-	// a mode, beside the page's own: thirteen titles on this one page, where a page of the app has one.
+	// The sheet shows the title of a page in its heading, a note read, two notes edited and three first runs,
+	// once a mode, beside the page's own: twenty-one titles on this one page, where a page of the app has one.
 	assert.Equal(t, 1, document.Find("main > h1").Length())
-	assert.Equal(t, 19, document.Find("h1").Length())
+	assert.Equal(t, 21, document.Find("h1").Length())
 	assert.Equal(t, 0, document.Find("[style], style").Length(), "a component carries a style of its own")
 	ids := map[string]bool{}
 	document.Find("[id]").Each(func(_ int, element *goquery.Selection) {
@@ -331,24 +331,24 @@ var devSheetWants = []devWant{
 
 // devListWants are counted inside the lists' samples.
 var devListWants = []devWant{
-	{"the item lists, each naming its source", "section.lw-library[data-library][aria-label]", 4},
+	{"the item lists, each naming its source", "section.lw-library[data-library][aria-label]", 6},
 	{"the list in List", `section.lw-library[data-mode="list"]`, 1},
-	{"the list in Cards", `section.lw-library[data-mode="cards"]`, 1},
-	{"the head of the columns over every list with rows, with the box that ticks every row", `.lw-library > [data-part="head"] input[data-select-all][aria-label="Select all"]`, 3},
+	{"the list in Cards", `section.lw-library[data-mode="cards"]`, 2},
+	{"the head of the columns over every list with rows, with the box that ticks every row", `.lw-library > [data-part="head"] input[data-select-all][aria-label="Select all"]`, 5},
 	{"the bar's three display modes, each with its label", `.lw-librarybar[data-library-bar^="library-headlines-"] [data-part="mode"] > input[type="radio"]`, 3},
 	{"the mode the list is printed in, checked", `.lw-librarybar input[value="headlines"][checked]`, 1},
 	{"Details, on until it is turned off, which names the pane its rows open in", `.lw-librarybar button[data-pane-toggle^="pane-region-"][aria-controls][aria-pressed="true"]`, 1},
-	{"the rows, each one a drag can take to the sidebar", `ul[data-part="rows"] > li.lw-row[data-row][draggable="true"]`, 11},
-	{"the rows of notes, each carrying its kind", `.lw-row[data-type="note"]`, 3},
-	{"the rows of links", `.lw-row[data-type="link"]`, 8},
+	{"the rows, each one a drag can take to the sidebar", `ul[data-part="rows"] > li.lw-row[data-row][draggable="true"]`, 19},
+	{"the rows of notes, each carrying its kind", `.lw-row[data-type="note"]`, 5},
+	{"the rows of links", `.lw-row[data-type="link"]`, 14},
 	{"the rows of the list that opens the pane, each asking for its own", `.lw-library[data-pane-target^="#pane-region-"] .lw-row[data-pane^="/dev/components/pane?id="]`, 5},
 	{"the item open in the pane", `.lw-row[aria-current="true"]`, 1},
-	{"the pinned items, each with its mark and its word", `.lw-row [data-part="pinned"] > svg[data-icon="pin"] + [data-part="hidden"]`, 3},
-	{"each row's name, a link to the item's page", `.lw-row [data-part="text"] > a[data-part="name"][href^="#item-"]`, 11},
-	{"each row's box, sent under its item's id", `.lw-row [data-part="select"] input[type="checkbox"][name="item"]`, 11},
-	{"a note's drawing, in the place of a site's icon", `.lw-row [data-part="icon"] > svg[data-icon="note"]`, 3},
-	{"a note's empty site", `.lw-row[data-type="note"] > [data-part="site"]:empty`, 3},
-	{"each row's actions, hung from the end", `.lw-row [data-part="actions"] details.lw-dropdown[data-align="end"]`, 11},
+	{"the pinned items, each with its mark and its word", `.lw-row [data-part="pinned"] > svg[data-icon="pin"] + [data-part="hidden"]`, 5},
+	{"each row's name, a link to the item's page", `.lw-row [data-part="text"] > a[data-part="name"][href^="#item-"]`, 19},
+	{"each row's box, sent under its item's id", `.lw-row [data-part="select"] input[type="checkbox"][name="item"]`, 19},
+	{"a note's drawing, in the place of a site's icon", `.lw-row [data-part="icon"] > svg[data-icon="note"]`, 5},
+	{"a note's empty site", `.lw-row[data-type="note"] > [data-part="site"]:empty`, 5},
+	{"each row's actions, hung from the end", `.lw-row [data-part="actions"] details.lw-dropdown[data-align="end"]`, 23},
 	{"the pagination under the list", ".lw-library > nav.lw-pagination", 1},
 	{"what an empty source says", ".lw-library > .lw-emptystate", 1},
 	{"the pane, in its region, named by its title", `[data-pane-region] > aside.lw-pane[data-pane-item][aria-labelledby]`, 1},
@@ -426,14 +426,14 @@ var devShellWants = []devWant{
 	{"the colour picker, named", `[data-samples="colorpicker"] fieldset.lw-colorpicker > legend`, 1},
 	{"its thirteen colours, each named", `[data-samples="colorpicker"] .lw-colorpicker label[data-part="swatch"][data-color] > input[type="radio"][name="color"] + [data-part="mark"] + [data-part="label"]`, 13},
 	{"the colour chosen", `[data-samples="colorpicker"] .lw-colorpicker input[value="teal"][checked]`, 1},
-	{"the boards, each named", `section.lw-workspaceboard[data-variant="board"][aria-label]`, 3},
+	{"the boards, each named", `section.lw-workspaceboard[data-variant="board"][aria-label]`, 4},
 	{"the list of All workpods", `section.lw-workspaceboard[data-variant="list"][aria-label] > ul[data-part="cards"] > li > article.lw-workpodcard[data-variant="row"]`, 3},
-	{"the cards on the boards, each named by its title", `.lw-workspaceboard[data-variant="board"] li[data-part="slot"] > article.lw-workpodcard[aria-labelledby] > header[data-part="head"] > h2[data-part="title"]`, 6},
+	{"the cards on the boards, each named by its title", `.lw-workspaceboard[data-variant="board"] li[data-part="slot"] > article.lw-workpodcard[aria-labelledby] > header[data-part="head"] > h2[data-part="title"]`, 13},
 	{"the card across the board", `li[data-part="slot"][data-size="full"] > .lw-workpodcard[data-size="full"]`, 1},
-	{"the cards in a colour, which their rule takes", `.lw-workspaceboard[data-variant="board"] .lw-workpodcard[data-color]`, 5},
+	{"the cards in a colour, which their rule takes", `.lw-workspaceboard[data-variant="board"] .lw-workpodcard[data-color]`, 11},
 	{"the headers over their lines", `.lw-workpodcard section[data-part="group"][aria-label] > h3[data-part="header"] + ul[data-part="lines"]`, 2},
-	{"the lines, each its item's name and site", `.lw-workpodcard li[data-part="line"][data-type][data-id] > [data-part="icon"] + a[data-part="name"][href^="#item-"] + [data-part="site"]`, 12},
-	{"the notes among them, each with its drawing", `.lw-workpodcard li[data-part="line"][data-type="note"] > [data-part="icon"] > svg[data-icon="note"]`, 3},
+	{"the lines, each its item's name and site", `.lw-workpodcard li[data-part="line"][data-type][data-id] > [data-part="icon"] + a[data-part="name"][href^="#item-"] + [data-part="site"]`, 26},
+	{"the notes among them, each with its drawing", `.lw-workpodcard li[data-part="line"][data-type="note"] > [data-part="icon"] > svg[data-icon="note"]`, 10},
 	{"the card with nothing in it, which says so", `.lw-workpodcard [data-part="body"] > p[data-part="empty"]`, 1},
 	{"Add on each card of the first board", `.lw-workpodcard [data-part="actions"] > .lw-dropdown > summary[aria-label^="Add to "]`, 4},
 	{"the arranged board, a drag order", `.lw-workspaceboard ul[data-part="cards"][data-sortable] > li[data-sortable-item][data-id]`, 2},
@@ -443,7 +443,7 @@ var devShellWants = []devWant{
 	{"each row's counts and day", `.lw-workpodcard[data-variant="row"] > [data-part="text"] > [data-part="meta"] ~ *, .lw-workpodcard[data-variant="row"] > [data-part="text"] + [data-part="date"]`, 3},
 	{"the pinned workpods, each with its mark", `.lw-workpodcard [data-part="pinned"] > svg[data-icon="pin"]`, 2},
 	{"the workspace with no workpod, which says so", ".lw-workspaceboard > .lw-emptystate", 1},
-	{"the mark in each sidebar and each first run, in both its files", `.lw-mark > [data-for="light"] > svg[data-icon="logo"] + *, .lw-mark > [data-for="dark"] > svg[data-icon="logo-reverse"]`, 4},
+	{"the mark in each sidebar and each first run, in both its files", `.lw-mark > [data-for="light"] > svg[data-icon="logo"] + *, .lw-mark > [data-for="dark"] > svg[data-icon="logo-reverse"]`, 5},
 	{"the icon picker beside its form's colour picker, in its colour", `form.lw-form > .lw-colorpicker + fieldset.lw-iconpicker[data-picker][data-iconpicker][data-color="red"] > legend`, 1},
 	{"its filter, shown by the script, with its label", `.lw-iconpicker [data-part="filter"][hidden] > label[for] + [data-part="search"] > input[type="search"][aria-controls]`, 1},
 	{"its None first, then the pack's icons, each named", `.lw-iconpicker [data-part="grid"] > [data-part="option"]:first-child > input[value=""] + label[for]`, 1},
@@ -468,15 +468,15 @@ var devShellWants = []devWant{
 	{"its editor, told its language, checking no spelling", `.lw-note[data-stylesheet] .lw-editor[data-editor][data-language="css"] > label[for] + textarea[name="content"][spellcheck="false"]`, 3},
 	{"a stylesheet that is only read: a source that cannot be typed in", `.lw-note[data-stylesheet] .lw-editor[data-readonly] > textarea[readonly]`, 1},
 	{"the editor's frame: the source, labelled, and its version", `.lw-note form[data-part="form"] > .lw-editor[data-editor] > label[for] + textarea[name="body"] + input[type="hidden"][name="version"][value="7"]`, 1},
-	{"the first runs, each a form with its token", `form.lw-creator[data-creator][method="post"] > input[name="_csrf"]`, 2},
-	{"their steps, the current one marked", `.lw-creator ol[data-part="steps"] > li[aria-current="step"]`, 2},
-	{"the steps done", `.lw-creator ol[data-part="steps"] > li[data-done]`, 1},
-	{"the groups of templates, each named", `.lw-creator fieldset[data-part="group"][aria-labelledby]`, 2},
-	{"each group's box, shown by the script, its state said", `.lw-creator [data-part="group-box"][hidden] > input[aria-label][data-state]`, 2},
-	{"the group all of whose templates are ticked", `.lw-creator [data-part="group-box"] > input[data-state="all"][checked]`, 1},
-	{"the templates, each a box with its rules", `.lw-creator [data-part="template"][data-rules] > .lw-checkbox + [data-part="icon"] + [data-part="rules"]`, 5},
-	{"the count of what is chosen", `.lw-creator [data-part="total"][data-noun="catalog"][role="status"]`, 1},
-	{"Back, Skip and Next", `.lw-creator [data-part="bar"] > .lw-link + button[name="skip"] + button[data-variant="accent"]`, 1},
+	{"the first runs, each a form with its token", `form.lw-creator[data-creator][method="post"] > input[name="_csrf"]`, 3},
+	{"their steps, the current one marked", `.lw-creator ol[data-part="steps"] > li[aria-current="step"]`, 3},
+	{"the steps done", `.lw-creator ol[data-part="steps"] > li[data-done]`, 2},
+	{"the groups of templates, each named", `.lw-creator fieldset[data-part="group"][aria-labelledby]`, 5},
+	{"each group's box, shown by the script, its state said", `.lw-creator [data-part="group-box"][hidden] > input[aria-label][data-state]`, 5},
+	{"the group all of whose templates are ticked", `.lw-creator [data-part="group-box"] > input[data-state="all"][checked]`, 2},
+	{"the templates, each a box with its rules", `.lw-creator [data-part="template"][data-rules] > .lw-checkbox + [data-part="icon"] + [data-part="rules"]`, 12},
+	{"the count of what is chosen", `.lw-creator [data-part="total"][data-noun="catalog"][role="status"]`, 2},
+	{"Back, Skip and Next", `.lw-creator [data-part="bar"] > .lw-link + button[name="skip"] + button[data-variant="accent"]`, 2},
 	{"the welcome, which offers no templates", `.lw-creator:not(:has([data-part="groups"])) [data-part="bar"] > button[data-variant="accent"]`, 1},
 }
 

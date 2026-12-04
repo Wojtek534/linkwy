@@ -87,9 +87,27 @@ func newDevContent(mode, csrf string, icons []string) []devGroup {
 		}}, "catalog").
 		WithActions(webcomponents.NewLink("Back", "#"), webcomponents.NewButton("Skip catalogs").AsSubmit("skip", "catalogs"),
 			webcomponents.NewButton("Next: tags").WithVariant(webcomponents.ButtonAccent).WithIconAfter("next").AsSubmit("", ""))
+	folded := webcomponents.NewCreator(1, "Welcome", "Catalogs", "Tags").AsFolded().
+		WithText("Choose your catalogs", "Each catalog comes with rules that file a link into it by its address. Keep what you would use; you can change everything later.").
+		WithForm("#", csrf).
+		AddGroup(webcomponents.CreatorGroup{ID: name("fold-work"), Name: "Productivity & Work", Description: "Office tools, project management, and collaboration", Templates: []webcomponents.CreatorTemplate{
+			webcomponents.NewCreatorTemplate(name("catalog-fold"), "cloud", "Cloud Storage", "", "catalog", 4, true),
+			webcomponents.NewCreatorTemplate(name("catalog-fold"), "office", "Office & Documents", "", "catalog", 4, true),
+		}}, "catalog").
+		AddGroup(webcomponents.CreatorGroup{ID: name("fold-software"), Name: "Software Development", Description: "Developer tools, code repositories, and programming resources", Templates: []webcomponents.CreatorTemplate{
+			webcomponents.NewCreatorTemplate(name("catalog-fold"), "code", "Code Repositories", "", "catalog", 3, true),
+			webcomponents.NewCreatorTemplate(name("catalog-fold"), "dev", "Developer Resources", "", "catalog", 7, false),
+			webcomponents.NewCreatorTemplate(name("catalog-fold"), "hosting", "Cloud Hosting", "", "catalog", 5, false),
+		}}, "catalog").
+		AddGroup(webcomponents.CreatorGroup{ID: name("fold-news"), Name: "News & Media", Description: "News outlets, blogs, and media sources", Templates: []webcomponents.CreatorTemplate{
+			webcomponents.NewCreatorTemplate(name("catalog-fold"), "news", "Major News", "", "catalog", 8, false),
+			webcomponents.NewCreatorTemplate(name("catalog-fold"), "finance", "Financial & Business", "", "catalog", 6, false),
+		}}, "catalog").
+		WithActions(webcomponents.NewLink("Back", "#"), webcomponents.NewButton("Skip catalogs").AsSubmit("skip", "catalogs"),
+			webcomponents.NewButton("Next: tags").WithVariant(webcomponents.ButtonAccent).WithIconAfter("next").AsSubmit("", ""))
 	welcome := webcomponents.NewCreator(0, "Welcome", "Catalogs", "Tags").
 		WithText("Welcome to Linkwy", "Linkwy keeps your links and notes, files them into catalogs by rules, and gathers them for the work at hand. Start with a few catalogs and tags, or with none.").
-		WithForm("#", csrf).WithActions(nil, nil, webcomponents.NewButton("Get started").WithVariant(webcomponents.ButtonAccent).WithIconAfter("next").AsSubmit("", ""))
+		WithForm("#", csrf).WithActions(nil, webcomponents.NewButton("Start with an empty library").AsSubmit("skip", "all"), webcomponents.NewButton("Get started").WithVariant(webcomponents.ButtonAccent).WithIconAfter("next").AsSubmit("", ""))
 	return []devGroup{
 		{"Icon picker", webcomponents.KindForm, []devSample{
 			{"An object's colour and icon, as a catalog's edit asks them: the icons follow the colour, the preview follows both", edit},
@@ -104,7 +122,8 @@ func newDevContent(mode, csrf string, icons []string) []devGroup {
 		}},
 		{"Creator", webcomponents.KindCreator, []devSample{
 			{"The first run's catalogs: a box each, a box a group, the count of what is chosen", catalogs},
-			{"Its welcome, in the same frame", welcome},
+			{"Folded: a group a row, its catalogs behind its fold, a group partly chosen open", folded},
+			{"Its welcome, in the same frame: Get started, or start with nothing", welcome},
 		}},
 	}
 }

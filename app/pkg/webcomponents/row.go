@@ -1,9 +1,11 @@
 package webcomponents
 
-// The kinds of an item the library lists, set on its row as data-type.
+// The kinds of an item the library lists, set on its row as data-type. A header is a workpod's own: a title and
+// its one line, standing between the workpod's links and notes.
 const (
-	ItemLink = "link"
-	ItemNote = "note"
+	ItemLink   = "link"
+	ItemNote   = "note"
+	ItemHeader = "header"
 )
 
 // rowTagsShown is how many of an item's tags a row shows by name; the rest are counted.
@@ -51,6 +53,17 @@ type Row struct {
 // NewRow returns the row of an item of that kind.
 func NewRow(id, kind, name, href string) *Row {
 	return &Row{ID: id, Type: kind, Name: name, Href: href}
+}
+
+// NewHeaderRow returns the row of a workpod's header: its title and its one line, between the workpod's items in
+// every display mode, with no box, no icon and no site.
+func NewHeaderRow(id, title, description string) *Row {
+	return &Row{ID: id, Type: ItemHeader, Name: title, Description: description}
+}
+
+// Header reports whether the row is a workpod's header rather than a link or a note.
+func (c *Row) Header() bool {
+	return c.Type == ItemHeader
 }
 
 // WithPane sets the address of the item's detail pane.

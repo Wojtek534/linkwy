@@ -1,5 +1,7 @@
 package webcomponents
 
+import "strconv"
+
 // WorkpodLine is one link or note of a workpod, on one line: its drawing or icon, its name, its site, its menu.
 type WorkpodLine struct {
 	ID   string
@@ -28,6 +30,17 @@ type WorkpodGroup struct {
 	Lines []WorkpodLine
 }
 
+// The widths a card takes on a workspace's board, as a share of the board's twelve columns: the values of the
+// schema's workpod_size, so a card's place is set from its row as it is stored.
+const (
+	CardQuarter       = "1_4"
+	CardThird         = "1_3"
+	CardHalf          = "1_2"
+	CardTwoThirds     = "2_3"
+	CardThreeQuarters = "3_4"
+	CardFull          = "full"
+)
+
 // WorkpodCard is a workpod in its two forms. On a workspace's board it is a card: its colour's rule, its name,
 // its count, Add and its menu, then its lines under their headers. In All workpods it is one row: its box, its
 // name and counts, its day and its menu.
@@ -46,12 +59,17 @@ type WorkpodCard struct {
 	Date string
 	// Pinned says the workpod is pinned: a mark says so beside its menu.
 	Pinned bool
+	// Size is the card's width on the board, one of the Card widths; a card with none takes a half.
+	Size string
 	// Full spans the card across the board, its lines in two columns.
 	Full bool
 	// Groups are the lines under their headers, in order.
 	Groups []WorkpodGroup
 	// Empty is what a card with no line says.
 	Empty string
+	// More stands under the last line shown where the card's limit leaves lines out: how many, leading to the
+	// workpod's page.
+	More *Link
 	// Add adds a link or a note to the workpod; Actions is its menu.
 	Add     *Dropdown
 	Actions *Dropdown
@@ -93,7 +111,26 @@ func (c *WorkpodCard) AsPinned() *WorkpodCard {
 
 // AsFull spans the card across the board.
 func (c *WorkpodCard) AsFull() *WorkpodCard {
-	c.Full = true
+	return c.WithSize(CardFull)
+}
+
+// WithSize sets the card's width on the board; a width that is not one of the six leaves the card as it was.
+func (c *WorkpodCard) WithSize(size string) *WorkpodCard {
+	switch size {
+	case CardQuarter, CardThird, CardHalf, CardTwoThirds, CardThreeQuarters, CardFull:
+		c.Size = size
+		c.Full = size == CardFull
+	}
+	return c
+}
+
+// WithMore says how many lines the card's limit leaves out, leading to the workpod's page; none says nothing.
+func (c *WorkpodCard) WithMore(count int) *WorkpodCard {
+	if count < 1 {
+		c.More = nil
+		return c
+	}
+	c.More = NewLink(strconv.Itoa(count)+" more", c.Href)
 	return c
 }
 

@@ -49,3 +49,33 @@ func TestWorkspaceBoard_SetsItsCardsForm(t *testing.T) {
 	assert.True(t, row.Row)
 	assert.Nil(t, list.Order)
 }
+
+func TestWorkpodCard_TakesOneOfTheSixWidths(t *testing.T) {
+	for _, tc := range []struct {
+		size, want string
+		full       bool
+	}{
+		{CardQuarter, "1_4", false},
+		{CardThird, "1_3", false},
+		{CardHalf, "1_2", false},
+		{CardTwoThirds, "2_3", false},
+		{CardThreeQuarters, "3_4", false},
+		{CardFull, "full", true},
+	} {
+		card := NewWorkpodCard("a", "Inbox", "/workpod/a").WithSize(tc.size)
+		assert.Equal(t, tc.want, card.Size, tc.size)
+		assert.Equal(t, tc.full, card.Full, tc.size)
+	}
+	card := NewWorkpodCard("b", "Launch", "/workpod/b").WithSize(CardThird).WithSize("2_5")
+	assert.Equal(t, CardThird, card.Size, "a width that is not one of the six changes the card")
+	assert.Empty(t, NewWorkpodCard("c", "Later", "/workpod/c").Size, "a new card has a width")
+	assert.Equal(t, CardFull, NewWorkpodCard("d", "Reading", "/workpod/d").AsFull().Size)
+}
+
+func TestWorkpodCard_SaysHowManyLinesItsLimitLeavesOut(t *testing.T) {
+	card := NewWorkpodCard("a", "Focus", "/workpod/a").WithMore(4)
+	require.NotNil(t, card.More)
+	assert.Equal(t, Link{Label: "4 more", Href: "/workpod/a"}, *card.More)
+	assert.Nil(t, card.WithMore(0).More, "a card that leaves nothing out says it does")
+	assert.Nil(t, NewWorkpodCard("b", "Tools", "/workpod/b").WithMore(-1).More)
+}

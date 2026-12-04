@@ -39,6 +39,26 @@ func (c CreatorGroup) Chosen() int {
 	return chosen
 }
 
+// Rules returns how many rules come with all the group's templates.
+func (c CreatorGroup) Rules() int {
+	rules := 0
+	for _, template := range c.Templates {
+		rules += template.Rules
+	}
+	return rules
+}
+
+// RulesText returns the group's rules in words, as a folded group's row says them: "25 rules".
+func (c CreatorGroup) RulesText() string {
+	return countOf(c.Rules(), "rule")
+}
+
+// Open reports whether a folded group stands open: where some of its templates, not all, are chosen, so what
+// its box would change is in view.
+func (c CreatorGroup) Open() bool {
+	return c.State() == "some"
+}
+
 // State returns what the group's box shows: all, some or none.
 func (c CreatorGroup) State() string {
 	switch chosen := c.Chosen(); {
@@ -66,6 +86,9 @@ type Creator struct {
 	CSRF   string
 	// Groups are the templates in their groups; the welcome has none.
 	Groups []CreatorGroup
+	// Folded sets each group as one row — its box, its name, its count and its rules — its templates behind its
+	// fold (direction 39 of the Screen Proposals Reference).
+	Folded bool
 	// Noun names what the step chooses, as the count says it: "catalog", "tag".
 	Noun string
 	// Back leads to the step before; Skip moves on and keeps nothing of this step; Next sends what is ticked.
@@ -94,6 +117,12 @@ func (c *Creator) WithText(title, lead string) *Creator {
 func (c *Creator) WithForm(action, csrf string) *Creator {
 	c.Action = action
 	c.CSRF = csrf
+	return c
+}
+
+// AsFolded sets each group as one row with its templates behind its fold, so a whole group is one press.
+func (c *Creator) AsFolded() *Creator {
+	c.Folded = true
 	return c
 }
 

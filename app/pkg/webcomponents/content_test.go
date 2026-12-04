@@ -71,3 +71,19 @@ func TestCreator_CountsWhatIsChosen(t *testing.T) {
 	single := NewCreator(2, "Welcome", "Catalogs", "Tags").AddGroup(CreatorGroup{Templates: []CreatorTemplate{NewCreatorTemplate("tag", "go", "Go", "teal", "tag", 1, true)}}, "tag")
 	assert.Equal(t, "1 tag and 1 rule chosen", single.Total())
 }
+
+func TestCreator_FoldedOpensAGroupPartlyChosen(t *testing.T) {
+	work := CreatorGroup{ID: "work", Templates: []CreatorTemplate{
+		NewCreatorTemplate("catalog", "cloud", "Cloud Storage", "", "catalog", 4, true),
+		NewCreatorTemplate("catalog", "office", "Office & Documents", "", "catalog", 1, false),
+	}}
+	all := CreatorGroup{ID: "all", Templates: []CreatorTemplate{NewCreatorTemplate("catalog", "movies", "Movies", "", "catalog", 4, true)}}
+	none := CreatorGroup{ID: "none", Templates: []CreatorTemplate{NewCreatorTemplate("catalog", "maps", "Maps", "", "catalog", 2, false)}}
+	assert.Equal(t, [3]bool{true, false, false}, [3]bool{work.Open(), all.Open(), none.Open()})
+	assert.Equal(t, [3]int{5, 4, 2}, [3]int{work.Rules(), all.Rules(), none.Rules()})
+	assert.Equal(t, [2]string{"5 rules", "1 rule"}, [2]string{work.RulesText(), CreatorGroup{Templates: []CreatorTemplate{NewCreatorTemplate("tag", "go", "Go", "", "tag", 1, false)}}.RulesText()})
+
+	creator := NewCreator(1, "Welcome", "Catalogs", "Tags")
+	assert.False(t, creator.Folded)
+	assert.True(t, creator.AsFolded().AddGroup(work, "catalog").Folded)
+}

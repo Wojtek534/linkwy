@@ -1,5 +1,5 @@
 /*
- * styles/components/workspaceboard.css — the workspace board: workpod cards in two columns, a full card across both, or the rows of All workpods.
+ * styles/components/workspaceboard.css — the workspace board: workpod cards on twelve columns, each at its width, or the rows of All workpods.
  * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.9.
  * Read by: styles/app.css; cmd/styles.
  */
@@ -9,11 +9,33 @@
   --workspaceboard-line: var(--color-line);
 }
 
+/* Twelve columns, so each of a card's six widths — a quarter to full — is a whole number of them; a card with
+   no width takes a half (Workspaces plan, §3.2). */
 .lw-workspaceboard[data-variant="board"] > [data-part="cards"] {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   align-items: start;
   gap: var(--workspaceboard-gap);
+}
+
+.lw-workspaceboard[data-variant="board"] [data-part="slot"] {
+  grid-column: span 6;
+}
+
+.lw-workspaceboard[data-variant="board"] [data-part="slot"][data-size="1_4"] {
+  grid-column: span 3;
+}
+
+.lw-workspaceboard[data-variant="board"] [data-part="slot"][data-size="1_3"] {
+  grid-column: span 4;
+}
+
+.lw-workspaceboard[data-variant="board"] [data-part="slot"][data-size="2_3"] {
+  grid-column: span 8;
+}
+
+.lw-workspaceboard[data-variant="board"] [data-part="slot"][data-size="3_4"] {
+  grid-column: span 9;
 }
 
 .lw-workspaceboard [data-part="slot"][data-size="full"] {
@@ -28,9 +50,28 @@
   border-top: 1px solid var(--workspaceboard-line);
 }
 
+/* Under 64 rem a card narrower than a half takes a half, and one wider takes the board's width; on a phone every
+   card takes the one column. */
+@media (width < 64rem) {
+  .lw-workspaceboard[data-variant="board"] [data-part="slot"][data-size="1_4"],
+  .lw-workspaceboard[data-variant="board"] [data-part="slot"][data-size="1_3"] {
+    grid-column: span 6;
+  }
+
+  .lw-workspaceboard[data-variant="board"] [data-part="slot"][data-size="2_3"],
+  .lw-workspaceboard[data-variant="board"] [data-part="slot"][data-size="3_4"] {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (width < 48rem) {
   .lw-workspaceboard[data-variant="board"] > [data-part="cards"] {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
+  }
+
+  .lw-workspaceboard[data-variant="board"] [data-part="slot"],
+  .lw-workspaceboard[data-variant="board"] [data-part="slot"][data-size] {
+    grid-column: 1 / -1;
   }
 }

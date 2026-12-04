@@ -112,6 +112,37 @@
   break-inside: avoid;
 }
 
+/* A card of a quarter or a third drops its lines' site, as a phone's does: the name keeps the room. */
+.lw-workpodcard[data-size="1_4"] [data-part="line"],
+.lw-workpodcard[data-size="1_3"] [data-part="line"] {
+  grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+}
+
+.lw-workpodcard[data-size="1_4"] [data-part="line"] > [data-part="site"],
+.lw-workpodcard[data-size="1_3"] [data-part="line"] > [data-part="site"] {
+  display: none;
+}
+
+/* Under the last line shown, how many more the card's limit leaves out, leading to the workpod's page. */
+.lw-workpodcard [data-part="more"] {
+  display: inline-block;
+  margin: var(--space-1) var(--space-2) 0;
+  border-radius: var(--radius-sm);
+  color: var(--workpodcard-muted);
+  font-size: var(--font-size-sm);
+}
+
+.lw-workpodcard [data-part="more"]:hover {
+  color: var(--workpodcard-name);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lw-workpodcard [data-part="more"]:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 1px var(--color-focus);
+}
+
 /* A header is a label over its lines, not a heading of the page's own weight. */
 .lw-workpodcard [data-part="header"] {
   display: flex;
