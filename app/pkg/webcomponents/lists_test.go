@@ -194,3 +194,18 @@ func TestRow_AHeaderIsAWorkpodsTitleAndItsLine(t *testing.T) {
 	assert.False(t, NewRow("1", ItemLink, "Go 1.27 release notes", "/link/1").Header(), "a link is taken for a header")
 	assert.False(t, NewRow("2", ItemNote, "Questions", "/note/2").Header(), "a note is taken for a header")
 }
+
+func TestRow_CarriesALinksAddressAlone(t *testing.T) {
+	link := NewRow("1", ItemLink, "Go 1.27 release notes", "/link/1").WithAddress("https://go.dev/doc/go1.27")
+	note := NewRow("2", ItemNote, "Questions", "/note/2").WithAddress("https://example.com/")
+	header := NewHeaderRow("h1", "Read first", "").WithAddress("https://example.com/")
+	assert.Equal(t, [3]string{"https://go.dev/doc/go1.27", "", ""}, [3]string{link.Address, note.Address, header.Address})
+	assert.Equal(t, "/link/1", link.Href, "the row's name leads elsewhere than its page")
+}
+
+func TestButton_HookedToAPagesScript(t *testing.T) {
+	button := NewButton("Open all links").WithHook("open-all", "Your browser stopped some of the tabs.")
+	assert.Equal(t, [2]string{"open-all", "Your browser stopped some of the tabs."}, [2]string{button.Hook, button.HookMessage})
+	assert.Equal(t, buttonTypeButton, button.Type, "a hooked button sends a form")
+	assert.Empty(t, NewButton("Save").Hook)
+}

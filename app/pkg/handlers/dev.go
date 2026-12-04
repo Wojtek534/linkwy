@@ -328,6 +328,8 @@ func newDevSheet(title, scope, mode, csrf string, icons []string) devSheet {
 			{"Ghost: a quiet action in a bar", webcomponents.NewButton("Fold the sidebar").WithVariant(webcomponents.ButtonGhost).AsSquare("toggleleft")},
 			{"Ghost, a toggle that is on", webcomponents.NewButton("Show details").WithVariant(webcomponents.ButtonGhost).WithIcon("info").AsToggle(true)},
 			{"Small: in a pager or a toast", webcomponents.NewButton("Undo").WithSize(webcomponents.ButtonSmall)},
+			{"Hooked to a page's script, hidden until the script shows it: a workpod's Open all links", webcomponents.NewButton("Open all links").WithIcon("external").
+				WithHook("open-all", "Your browser stopped some of the tabs. Allow pop-ups for Linkwy, then open them again.")},
 			{"Large: a page's main action", webcomponents.NewButton("Get started").WithVariant(webcomponents.ButtonAccent).WithSize(webcomponents.ButtonLarge)},
 			{"Busy", webcomponents.NewButton("Saving changes").WithIcon("save").WithBusy()},
 			{"Busy, accent", webcomponents.NewButton("Adding link").WithVariant(webcomponents.ButtonAccent).WithBusy()},

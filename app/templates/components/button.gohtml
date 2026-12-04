@@ -1,4 +1,4 @@
-{{- /* components/button — an action: neutral, accent, danger or ghost; small or large; with an icon, as an icon alone, a toggle, busy or disabled. Printed from webcomponents.Button. */ -}}
+{{- /* components/button — an action: neutral, accent, danger or ghost; small or large; with an icon, as an icon alone, a toggle, busy or disabled, or hidden until the script it hooks shows it. Printed from webcomponents.Button. */ -}}
 {{ define "button" -}}
 <button class="lw-button" type="{{ .Type }}" data-variant="{{ .Variant }}"
   {{- if .Square }} data-size="square" aria-label="{{ .Label }}" title="{{ .Label }}"{{ else if .Size }} data-size="{{ .Size }}"{{ end }}
@@ -7,6 +7,7 @@
   {{- if .Opens }} data-dialog-open="{{ .Opens }}" aria-haspopup="dialog"{{ end }}
   {{- if .Closes }} data-dialog-close{{ end }}
   {{- if .Autofocus }} autofocus{{ end }}
+  {{- if .Hook }} data-hook="{{ .Hook }}"{{ if .HookMessage }} data-hook-message="{{ .HookMessage }}"{{ end }} hidden{{ end }}
   {{- if .Busy }} aria-busy="true"{{ end }}
   {{- if .Disabled }} disabled{{ end }}>
   <span data-part="spinner">{{ icon "rotate" "sm" }}</span>

@@ -61,6 +61,12 @@ type Button struct {
 	Closes bool
 	// Autofocus puts the focus on the button when its dialog opens: on the way out of a confirm.
 	Autofocus bool
+	// Hook names the page's script that carries the button's action, as data-hook; the button stays hidden
+	// until that script shows it, so a page with no script offers no button that does nothing.
+	Hook string
+	// HookMessage is what the script says, as a toast, where the action cannot be done in full: the server's
+	// words, so the script writes none of its own.
+	HookMessage string
 }
 
 // NewButton returns a neutral button that acts on its own.
@@ -141,5 +147,13 @@ func (c *Button) ClosesDialog() *Button {
 // WithAutofocus puts the focus on the button when its dialog opens.
 func (c *Button) WithAutofocus() *Button {
 	c.Autofocus = true
+	return c
+}
+
+// WithHook hands the button's action to the page's script of that name, with the words it shows where the action
+// cannot be done in full. The button is hidden until the script shows it.
+func (c *Button) WithHook(hook, message string) *Button {
+	c.Hook = hook
+	c.HookMessage = message
 	return c
 }

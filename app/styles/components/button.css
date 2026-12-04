@@ -4,6 +4,11 @@
  * Read by: styles/app.css; cmd/styles.
  */
 
+/* A button hooked to a page's script stays hidden until the script shows it (Button.WithHook). */
+.lw-button[hidden] {
+  display: none;
+}
+
 .lw-button {
   --btn-surface: var(--color-surface-subtle);
   --btn-surface-hover: var(--color-surface-hover);

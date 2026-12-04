@@ -222,8 +222,8 @@ type devWant struct {
 
 // devSheetWants are counted on each sheet, outside the lists' samples.
 var devSheetWants = []devWant{
-	{"a button of each kind and state, with a dialog's and a block's", "button.lw-button", 25},
-	{"the neutral buttons", `button.lw-button[data-variant="neutral"]`, 15},
+	{"a button of each kind and state, with a dialog's and a block's", "button.lw-button", 26},
+	{"the neutral buttons", `button.lw-button[data-variant="neutral"]`, 16},
 	{"the accent buttons, a dialog's action and an empty block's with them", `button.lw-button[data-variant="accent"]`, 5},
 	{"the ghost buttons, one a toggle that is on", `button.lw-button[data-variant="ghost"]`, 2},
 	{"the toggle, pressed", `button.lw-button[data-variant="ghost"][aria-pressed="true"]`, 1},
@@ -232,7 +232,8 @@ var devSheetWants = []devWant{
 	{"the busy buttons", `.lw-button[aria-busy="true"]`, 2},
 	{"the disabled button", ".lw-button[disabled]", 1},
 	{"the icon alone, with its name and its tooltip", `.lw-button[data-size="square"][aria-label="Search"][title="Search"]`, 1},
-	{"the buttons that act on their own", `button.lw-button[type="button"]`, 22},
+	{"the buttons that act on their own", `button.lw-button[type="button"]`, 23},
+	{"the button hooked to its script, hidden until the script shows it, with the words it says", `button.lw-button[data-hook="open-all"][hidden][data-hook-message]`, 1},
 	{"the links, with a message's, a trail's, a panel's, a fold's and a pagination's", "a.lw-link[href]", 17},
 	{"the current link", `.lw-link[aria-current="page"]`, 1},
 	{"the links in a sentence", `.lw-link[data-variant="inline"]`, 4},
@@ -342,6 +343,7 @@ var devListWants = []devWant{
 	{"the rows, each one a drag can take to the sidebar", `ul[data-part="rows"] > li.lw-row[data-row][draggable="true"]`, 19},
 	{"the rows of notes, each carrying its kind", `.lw-row[data-type="note"]`, 5},
 	{"the rows of links", `.lw-row[data-type="link"]`, 14},
+	{"the links of a workpod's lines, each carrying its address for Open all links", `.lw-row[data-type="link"][data-address^="https://"]`, 6},
 	{"the rows of the list that opens the pane, each asking for its own", `.lw-library[data-pane-target^="#pane-region-"] .lw-row[data-pane^="/dev/components/pane?id="]`, 5},
 	{"the item open in the pane", `.lw-row[aria-current="true"]`, 1},
 	{"the pinned items, each with its mark and its word", `.lw-row [data-part="pinned"] > svg[data-icon="pin"] + [data-part="hidden"]`, 5},

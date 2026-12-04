@@ -88,6 +88,9 @@ func newDevLists(mode, csrf string) []devGroup {
 			return webcomponents.NewHeaderRow(name(id+"-"+hid), title, description).WithActions(menu)
 		}
 		items := rows(4)
+		for i, item := range devItems[:4] {
+			items[i].WithAddress("https://" + item.Site + "/")
+		}
 		lines.Add(header("h1", "Read first", "What the release needs settled this week")).Add(items[0]).Add(items[1]).
 			Add(header("h2", "Later", "")).Add(items[2]).Add(items[3])
 		return lines

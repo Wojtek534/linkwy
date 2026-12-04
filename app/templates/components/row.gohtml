@@ -13,7 +13,7 @@
   </span>
 </li>
 {{- else }}
-<li class="lw-row" data-row data-type="{{ .Type }}" data-id="{{ .ID }}"{{ if .PaneURL }} data-pane="{{ .PaneURL }}"{{ end }} draggable="true"{{ if .Current }} aria-current="true"{{ end }}>
+<li class="lw-row" data-row data-type="{{ .Type }}" data-id="{{ .ID }}"{{ if .PaneURL }} data-pane="{{ .PaneURL }}"{{ end }}{{ if .Address }} data-address="{{ .Address }}"{{ end }} draggable="true"{{ if .Current }} aria-current="true"{{ end }}>
   <span data-part="select"><span class="lw-checkbox" data-variant="bare"><input data-part="control" type="checkbox" name="item" value="{{ .ID }}" aria-label="Select {{ .Name }}"></span></span>
   <span data-part="icon">
     {{- if .Icon }}<img src="{{ .Icon }}" alt="" width="20" height="20" loading="lazy">{{ else }}{{ icon .Drawing }}{{ end -}}

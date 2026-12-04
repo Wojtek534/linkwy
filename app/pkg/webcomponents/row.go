@@ -32,6 +32,9 @@ type Row struct {
 	Href string
 	// PaneURL is the address of the item's detail pane, which the page's script asks for.
 	PaneURL string
+	// Address is a link's own address on the web, as data-address, for a script that opens the links a page
+	// lists; the row's name still leads to the item's page.
+	Address string
 	// Description says what the item is, cut to its mode's lines.
 	Description string
 	// Site is the host of a link's address; a note has none.
@@ -64,6 +67,15 @@ func NewHeaderRow(id, title, description string) *Row {
 // Header reports whether the row is a workpod's header rather than a link or a note.
 func (c *Row) Header() bool {
 	return c.Type == ItemHeader
+}
+
+// WithAddress sets a link's own address on the web, which a script that opens the page's links reads; a note
+// or a header has none.
+func (c *Row) WithAddress(url string) *Row {
+	if c.Type == ItemLink {
+		c.Address = url
+	}
+	return c
 }
 
 // WithPane sets the address of the item's detail pane.
