@@ -173,10 +173,11 @@ func (c *WorkpodCard) TitleID() string {
 	return c.ID + "-title"
 }
 
-// Lines reports whether the card holds a line under any header.
+// Lines reports whether the card shows anything under its head: a header or a line. A card whose limit takes
+// only a header still shows the header, and how many more it leaves out.
 func (c *WorkpodCard) Lines() bool {
 	for _, group := range c.Groups {
-		if len(group.Lines) > 0 {
+		if group.Label != "" || len(group.Lines) > 0 {
 			return true
 		}
 	}

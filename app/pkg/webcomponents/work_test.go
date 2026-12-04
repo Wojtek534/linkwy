@@ -79,3 +79,12 @@ func TestWorkpodCard_SaysHowManyLinesItsLimitLeavesOut(t *testing.T) {
 	assert.Nil(t, card.WithMore(0).More, "a card that leaves nothing out says it does")
 	assert.Nil(t, NewWorkpodCard("b", "Tools", "/workpod/b").WithMore(-1).More)
 }
+
+func TestWorkpodCard_AHeaderAloneIsSomethingToShow(t *testing.T) {
+	card := NewWorkpodCard("a", "Launch", "/workpod/a").AddGroup("Read first", "").WithMore(1)
+	assert.True(t, card.Lines(), "a card holding a header alone says it is empty")
+	require.NotNil(t, card.More)
+
+	empty := NewWorkpodCard("b", "Later", "/workpod/b").AddGroup("", "")
+	assert.False(t, empty.Lines(), "a group with no header and no line is something to show")
+}

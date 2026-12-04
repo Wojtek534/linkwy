@@ -31,6 +31,7 @@
     {{- range .Groups }}
     <section data-part="group"{{ if .Label }} aria-label="{{ .Label }}"{{ end }}>
       {{- if .Label }}<h3 data-part="header">{{ if .Icon }}{{ icon .Icon "sm" }}{{ end }}<span>{{ .Label }}</span></h3>{{ end }}
+      {{- if .Lines }}
       <ul data-part="lines">
         {{- range .Lines }}
         <li data-part="line" data-type="{{ .Type }}" data-id="{{ .ID }}">
@@ -41,6 +42,7 @@
         </li>
         {{- end }}
       </ul>
+      {{- end }}
     </section>
     {{- end }}
     {{- if .More }}
