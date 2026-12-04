@@ -3,6 +3,7 @@
 // Written by: hand.
 // Read by: templates/layouts/app.gohtml; templates/layouts/dev.gohtml.
 
+import "./appearance.js";
 import "./bulk.js";
 import "./busy.js";
 import "./choice.js";

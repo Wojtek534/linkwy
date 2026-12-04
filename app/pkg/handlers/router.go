@@ -33,7 +33,13 @@ func NewRouter(c *services.Container, extra ...Route) (*echo.Echo, error) {
 		e.Pre(middleware.HostCheck(c.Config.Port()))
 	}
 	e.Pre(echomw.RemoveTrailingSlashWithConfig(echomw.TrailingSlashConfig{RedirectCode: http.StatusPermanentRedirect}))
-	e.Use(middleware.RateLimit(), middleware.BodyLimit())
+	uploads := map[string]bool{}
+	for _, route := range routes {
+		if route.Upload {
+			uploads[route.Method+" "+route.Path] = true
+		}
+	}
+	e.Use(middleware.RateLimit(), middleware.BodyLimit(func(method, path string) bool { return uploads[method+" "+path] }))
 
 	// Each route is given the chain of its guard. A route that takes a cookie reads the session's user and is
 	// checked for forgery; the API's takes a key alone, and an open one nothing at all. An address in no row has
@@ -74,6 +80,8 @@ func routeTable(c *services.Container, extra []Route) ([]Route, error) {
 			return nil, fmt.Errorf("the route %s names no guard: it is refused", place)
 		case route.Name == "" || route.Handler == nil || route.Method == "" || route.Path == "":
 			return nil, fmt.Errorf("the route %s is not whole: it needs a method, a path, a name and a handler", place)
+		case route.Upload && (route.Method != http.MethodPost || route.Guard == GuardPublic || route.Guard == GuardOpen):
+			return nil, fmt.Errorf("the route %s takes a file: it must be a POST behind a guard that names its user", place)
 		case names[route.Name]:
 			return nil, fmt.Errorf("the route name %q stands twice", route.Name)
 		case places[place]:

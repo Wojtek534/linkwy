@@ -17,7 +17,8 @@ type ModeOption struct {
 }
 
 // ModeControl sets the mode the interface is shown in: System, which follows the device, Light or Dark. The
-// page's script applies the choice at once and keeps it in the browser.
+// page's script applies the choice at once, keeps it in the browser and, where the control names an address,
+// sends it there for the account.
 type ModeControl struct {
 	// ID is the control's id, from which each option's is made.
 	ID string
@@ -26,6 +27,11 @@ type ModeControl struct {
 	Compact bool
 	// Options are the three modes, in their order.
 	Options []ModeOption
+	// Save is the address the page's script sends a choice to, so the account keeps it; empty keeps the
+	// choice in the browser alone.
+	Save string
+	// CSRF is the request's forgery token, which the script sends back with a choice.
+	CSRF string
 }
 
 // NewModeControl returns the control with the current mode chosen; a mode it does not have chooses System.
@@ -43,6 +49,13 @@ func NewModeControl(id, current string) *ModeControl {
 		options[i].Checked = options[i].Value == current
 	}
 	return &ModeControl{ID: id, Options: options}
+}
+
+// WithSave names where a choice is kept for the account, and the token sent with it.
+func (c *ModeControl) WithSave(action, csrf string) *ModeControl {
+	c.Save = action
+	c.CSRF = csrf
+	return c
 }
 
 // AsCompact shows the icons alone.

@@ -33,6 +33,7 @@ type Dev struct {
 	renderer    *services.Renderer
 	icons       []string
 	development bool
+	look        *look
 }
 
 func init() {
@@ -42,6 +43,7 @@ func init() {
 // Init takes what the handler needs from the container.
 func (h *Dev) Init(c *services.Container) error {
 	h.renderer = c.Renderer
+	h.look = newLook(c)
 	h.icons = c.Icons.Names()
 	h.development = c.Development
 	return nil
@@ -68,6 +70,7 @@ func (h *Dev) Routes() []Route {
 func (h *Dev) Scripts(ctx echo.Context) error {
 	p := page.New(ctx)
 	p.Layout = page.LayoutDev
+	p.Look = h.look.of(ctx)
 	p.Name = pageDevScripts
 	p.Title = "Scripts"
 	p.Data = map[string]any{
@@ -96,6 +99,7 @@ func (h *Dev) Scripts(ctx echo.Context) error {
 func (h *Dev) Fragment(ctx echo.Context) error {
 	p := page.New(ctx)
 	p.Layout = page.LayoutDev
+	p.Look = h.look.of(ctx)
 	p.Name = pageDevFragment
 	p.Title = "Fetched by htmx"
 	if err := h.renderer.RenderPage(ctx, p); err != nil {
@@ -182,6 +186,7 @@ func (h *Dev) ComponentsSubmit(ctx echo.Context) error {
 func (h *Dev) components(ctx echo.Context, values devForm, errors map[string]string, passed bool) error {
 	p := page.New(ctx)
 	p.Layout = page.LayoutDev
+	p.Look = h.look.of(ctx)
 	p.Name = pageDevComponents
 	p.Title = "Components"
 	sample, err := webcomponents.NewForm("/dev/components", p.CSRF, "Save link").

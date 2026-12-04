@@ -149,6 +149,8 @@ func TestNewRouter_RefusesARouteThatIsNotWhole(t *testing.T) {
 		{name: "no name", routes: []Route{{Method: http.MethodGet, Path: "/open", Guard: GuardUser, Handler: ok}}, wantErr: "is not whole"},
 		{name: "no handler", routes: []Route{{Method: http.MethodGet, Path: "/open", Name: "open", Guard: GuardUser}}, wantErr: "is not whole"},
 		{name: "a name that stands twice", routes: []Route{{Method: http.MethodGet, Path: "/home-again", Name: "home", Guard: GuardUser, Handler: ok}}, wantErr: `the route name "home" stands twice`},
+		{name: "a file taken by a GET", routes: []Route{{Method: http.MethodGet, Path: "/install", Name: "install", Guard: GuardUser, Handler: ok, Upload: true}}, wantErr: "takes a file"},
+		{name: "a file taken from anybody", routes: []Route{{Method: http.MethodPost, Path: "/install", Name: "install", Guard: GuardPublic, Handler: ok, Upload: true}}, wantErr: "takes a file"},
 		{name: "an address that stands twice", routes: []Route{{Method: http.MethodGet, Path: "/", Name: "second home", Guard: GuardPublic, Handler: ok}}, wantErr: "the route GET / stands twice"},
 	}
 	for _, tt := range cases {
@@ -404,4 +406,24 @@ func TestRouter_LimitsABodysSize(t *testing.T) {
 	large := tests.NewRequest(t, router, "/probe").Post(url.Values{"title": {strings.Repeat("a", 2<<20)}}).Header("Sec-Fetch-Site", "same-origin").Do()
 	assert.Equal(t, http.StatusBadRequest, large.Code, "a body past the limit is not read")
 	assert.Equal(t, 1, ran, "and its handler never runs")
+}
+
+// It needs the database: only a route whose row says it takes a file takes a body of a file's size, and that
+// one no more than an install may hold.
+func TestRouter_LetsAFileThroughOnARouteThatTakesOne(t *testing.T) {
+	ran := 0
+	install := probe(http.MethodPost, "/install/:kind", GuardUser, &ran)
+	install.Upload = true
+	router, _, _ := newRouter(t, domain.EditionDesktop, install, probe(http.MethodPost, "/form", GuardUser, &ran))
+	send := func(path string, size int) int {
+		return tests.NewRequest(t, router, path).Post(url.Values{"file": {strings.Repeat("a", size)}}).Header("Sec-Fetch-Site", "same-origin").Do().Code
+	}
+
+	assert.Equal(t, http.StatusBadRequest, send("/form", 2<<20), "2 MB on a form's route")
+	assert.Zero(t, ran)
+	assert.Equal(t, http.StatusOK, send("/install/theme", 2<<20), "2 MB on a route that takes a file")
+	assert.Equal(t, http.StatusOK, send("/install/theme", 5<<20), "an archive of 5 MB with its form around it")
+	assert.Equal(t, 2, ran)
+	assert.Equal(t, http.StatusBadRequest, send("/install/theme", 6<<20), "6 MB on a route that takes a file")
+	assert.Equal(t, 2, ran, "and its handler never runs")
 }

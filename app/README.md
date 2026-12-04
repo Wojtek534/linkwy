@@ -44,7 +44,7 @@ The Go program behind Linkwy: one code base that builds the desktop app and the 
 - `templates/` — the templates, built into the program: `layouts/`, `pages/`, and `components/`, one file a component
 - `styles/` — the source of the CSS: `tokens/`, `base/` and `components/`, entered through `app.css`; `reference.md` is written from them
 - `static/` — what the program serves, built into it: its scripts in `js/`, other projects' scripts in `vendor/`, the font in `font/`, and the compiled CSS in `css/`
-- `data/` — what Linkwy ships with: the built-in icon pack in `icons/linkwy/`
+- `data/` — what Linkwy ships with: the built-in icon pack in `icons/linkwy/`, the list of trusted sites in `trusted/`, and the themes that ship with it in `themes/`, a folder a theme
 - `build/`, `.tools/`, `.data/` and `tmp/` — built files, fetched tools, a development run's data and scratch; git tracks none of them
 
 A file marked `signed` in `layout.toml` is one of the rules the rest stands on. A change to it is recorded in `signed.toml`.
@@ -61,9 +61,17 @@ To change the data model: edit `ent/schema/`, run `make ent-gen`, then `make mig
 
 Every route stands in one table, each row with its guard: public, open — the program's own files and its two public texts, which take no cookie — signed in, admin or API key. The router refuses to be built with a route that names no guard, so the program does not start with one. A handler type lists its rows in `Routes`; `pkg/handlers/router.go` gives each row the middleware of its guard.
 
-Every request passes, in this order: the recovery from a panic; its identifier and logger; the security headers, with a content security policy that runs scripts by nonce alone; on the desktop, a check that the request is addressed to the program's own loopback address; the rate limit; a limit of 1 MB on its body; then, for a route that takes a cookie, the session's user and the forgery check. A failed request ends in one error handler, which logs the cause and sends the client a plain sentence with the request's identifier.
+Every request passes, in this order: the recovery from a panic; its identifier and logger; the security headers, with a content security policy that runs scripts by nonce alone; on the desktop, a check that the request is addressed to the program's own loopback address; the rate limit; a limit of 1 MB on its body, or of an archive's 5 MB on a route whose row says it takes a file (`Upload`); then, for a route that takes a cookie, the session's user and the forgery check. A failed request ends in one error handler, which logs the cause and sends the client a plain sentence with the request's identifier.
 
 The log is text on the desktop, on the terminal and in `logs/` of the data folder, one file a day with seven kept; a server writes JSON lines to standard output. A field whose name marks it as a secret is written without its value.
+
+## Appearance
+
+How an account looks is one row, `UserAppearance`: the mode, the theme, the quick settings, the snippets switched on and the icon pack. The files stand in the data folder — `themes/{Name}/` with a `manifest.json` and a `theme.css`, `snippets/{name}.css`, `icons/{pack}/` — and on a server a user's own in the same three folders under `users/{uuid}/`. `pkg/services/appearance_store.go` reaches every one of them through a root opened on its folder, by a name checked first, so no name and no link leads out of a folder.
+
+A page links, after `css/app.css` and in this order, the theme's stylesheet, the quick settings' and each snippet switched on; none stands in a cascade layer, so each wins over the app's five and a later one over an earlier. They are served from `/appearance/…` (`pkg/handlers/appearance_files.go`) to their own user alone, by a fixed list of seven kinds of file, and nothing is printed into a page: the content security policy stays as it is. Each address carries the stamp of its file, so a browser keeps it until the file changes; on the desktop a page asks `/appearance/stamp` every two seconds while it is in view (`static/js/appearance.js`) and loads its stylesheets again when a file was saved under it. `<html>` is printed with the account's mode, which `static/js/mode.js` settles where the account follows the device and sends back when the Mode control changes it.
+
+A theme, a snippet and an icon pack are files a stranger wrote, and three parts read them. `ScanCSS` (`pkg/services/css_scan.go`) refuses a stylesheet that could ask another address — an `@import`, a `url()` that is not a file beside it or a `data:` font or image — when it is installed, saved and served. `ReadZip` (`pkg/services/zip_read.go`) unpacks an install in memory under its limits: 5 MB, 200 entries, 100 to 1, one folder deep, no link. The stylesheet of the quick settings is written from five checked values (`pkg/domain/appearance.go`). No script runs from a theme, a snippet or a pack.
 
 ## Links
 

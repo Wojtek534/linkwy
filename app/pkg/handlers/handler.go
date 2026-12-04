@@ -51,6 +51,9 @@ type Route struct {
 	Name    string
 	Guard   Guard
 	Handler echo.HandlerFunc
+	// Upload says the route takes a file — a theme's or an icon pack's archive — so its body may hold a
+	// file's size where every other route's holds a form's.
+	Upload bool
 }
 
 // Handler is a group of routes that belong together.

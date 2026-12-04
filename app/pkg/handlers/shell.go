@@ -50,6 +50,7 @@ type shell struct {
 	renderer *services.Renderer
 	places   adapter.PlaceRepository
 	edition  domain.Edition
+	look     *look
 }
 
 // places is what one request reads of its user's library: what the sidebar lists.
@@ -75,7 +76,7 @@ type placeView struct {
 
 // newShell returns the shell on what the container holds.
 func newShell(c *services.Container) *shell {
-	return &shell{renderer: c.Renderer, places: c.Repository.PlaceRepository, edition: c.Config.Edition}
+	return &shell{renderer: c.Renderer, places: c.Repository.PlaceRepository, edition: c.Config.Edition, look: newLook(c)}
 }
 
 // newEmptyPlace returns a place under its head whose body says what belongs here.
@@ -173,6 +174,7 @@ func (s *shell) print(ctx echo.Context, view placeView, sidebar *webcomponents.S
 	}
 	p.Title = view.Heading.Title
 	p.Data = view
+	p.Look = s.look.of(ctx)
 	if view.status != 0 {
 		p.StatusCode = view.status
 	}

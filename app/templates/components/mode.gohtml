@@ -1,6 +1,6 @@
-{{- /* components/mode — the mode control: System, Light, Dark, as three radio buttons; static/js/mode.js applies the choice and keeps it in the browser. Printed from webcomponents.ModeControl. */ -}}
+{{- /* components/mode — the mode control: System, Light, Dark, as three radio buttons; static/js/mode.js applies the choice, keeps it in the browser and sends it to the address the control names, for the account. Printed from webcomponents.ModeControl. */ -}}
 {{ define "mode" -}}
-<fieldset class="lw-mode" id="{{ .ID }}" data-mode-control{{ if .Compact }} data-size="compact"{{ end }}>
+<fieldset class="lw-mode" id="{{ .ID }}" data-mode-control{{ if .Compact }} data-size="compact"{{ end }}{{ if .Save }} data-mode-save="{{ .Save }}" data-mode-token="{{ .CSRF }}"{{ end }}>
   <legend data-part="legend">Mode</legend>
   {{- range .Options }}
   <label data-part="option" for="{{ .ID }}" title="{{ .Label }}">

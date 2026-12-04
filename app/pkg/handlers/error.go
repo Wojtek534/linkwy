@@ -35,6 +35,7 @@ var statuses = map[domain.ErrorCode]int{
 // client gets the sentence written for its user, the status and the request's identifier — as a page, as the
 // sentence alone where htmx asked, or as JSON under the API's addresses. Nothing of the cause leaves the program.
 func errorHandler(c *services.Container) echo.HTTPErrorHandler {
+	shown := newLook(c)
 	return func(err error, ctx echo.Context) {
 		if ctx.Response().Committed {
 			return
@@ -64,6 +65,7 @@ func errorHandler(c *services.Container) echo.HTTPErrorHandler {
 			p.Title = http.StatusText(status)
 			p.StatusCode = status
 			p.Data = map[string]string{"Message": appErr.Message, "Details": appErr.Details}
+			p.Look = shown.of(ctx) // a page for nobody, and a look that cannot be read, stay Linkwy's own
 			sendErr = c.Renderer.RenderPage(ctx, p)
 		}
 		if sendErr != nil {

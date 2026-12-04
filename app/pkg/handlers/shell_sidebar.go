@@ -71,7 +71,7 @@ func (s *shell) sidebar(ctx echo.Context, lib *places) *webcomponents.Sidebar {
 	if inSettings(ctx) {
 		settings.AsCurrent()
 	}
-	return sidebar.WithFoot(settings, webcomponents.NewModeControl(sidebarID+"-mode", webcomponents.ModeSystem).AsCompact(), userMenu(ctx))
+	return sidebar.WithFoot(settings, s.modeControl(ctx), userMenu(ctx))
 }
 
 // adminSidebar builds the admin area's sidebar: Back to the app, then the area's pages in their groups, with
@@ -91,7 +91,7 @@ func (s *shell) adminSidebar(ctx echo.Context) *webcomponents.Sidebar {
 			sidebar.AddSection(section)
 		}
 	}
-	return sidebar.WithFoot(nil, webcomponents.NewModeControl(sidebarID+"-mode", webcomponents.ModeSystem).AsCompact(), userMenu(ctx))
+	return sidebar.WithFoot(nil, s.modeControl(ctx), userMenu(ctx))
 }
 
 // bottomBar builds the bar at the foot of a phone's screen: Library and the Dashboard, the menu of the things
@@ -196,4 +196,12 @@ func named(name, fallback string) string {
 		return fallback
 	}
 	return name
+}
+
+// modeControl builds the Mode control of a sidebar's foot, on the account's mode, with the address a choice
+// is kept at.
+func (s *shell) modeControl(ctx echo.Context) *webcomponents.ModeControl {
+	return webcomponents.NewModeControl(sidebarID+"-mode", s.look.of(ctx).Mode).
+		AsCompact().
+		WithSave(address(ctx, routenames.SettingsAppearanceMode), contextx.CSRFToken(ctx))
 }

@@ -45,6 +45,36 @@ type Frame struct {
 	Year int
 }
 
+// The classes <html> carries, which the tokens of each mode stand under.
+const (
+	classLight = "theme-light"
+	classDark  = "theme-dark"
+	modeDark   = "dark"
+)
+
+// Look is how a page is shown to its user: the mode, and the stylesheets laid over the app's own. A page
+// for nobody has the zero Look: Linkwy Light until its script reads the browser's own choice.
+type Look struct {
+	// Mode is the account's mode — system, light or dark — or empty where the page is for nobody.
+	Mode string
+	// Stylesheets are the addresses linked after the app's stylesheet, in the order they apply: the theme's,
+	// the quick settings', then each snippet switched on.
+	Stylesheets []string
+	// Stamp changes whenever one of the stylesheets does.
+	Stamp string
+	// Watch is the address a page asks for the stamp again, on the desktop, where a file may change under it.
+	Watch string
+}
+
+// Class returns the class <html> is printed with: the dark theme's for an account set dark, the light
+// theme's for every other, which the page's script corrects where the account follows the device.
+func (l Look) Class() string {
+	if l.Mode == modeDark {
+		return classDark
+	}
+	return classLight
+}
+
 // Page is one answer in HTML.
 type Page struct {
 	// Layout is the frame the page stands in.
@@ -59,6 +89,8 @@ type Page struct {
 	Data any
 	// Frame is what the app's layout prints around the page; a page in another layout has none.
 	Frame *Frame
+	// Look is the mode and the stylesheets the page is shown in.
+	Look Look
 	// User is who the page is for, or nil where nobody is signed in.
 	User *ent.User
 	// RequestID is the request's identifier, which an error page shows.

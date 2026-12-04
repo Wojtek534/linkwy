@@ -1,12 +1,16 @@
 {{- /* layouts/bare — the frame of a page that stands alone: a notice, an error. It carries the stylesheet and no script. */ -}}
 <!doctype html>
-<html lang="en" class="theme-light">
+<html lang="en" class="{{ .Look.Class }}"{{ if .Look.Mode }} data-mode="{{ .Look.Mode }}"{{ end }}{{ if .Look.Watch }} data-appearance-watch="{{ .Look.Watch }}" data-appearance-stamp="{{ .Look.Stamp }}"{{ end }}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>{{ .Title }} | Linkwy</title>
   <link rel="stylesheet" href="{{ static "css/app.css" }}">
+  {{- /* The account's look, each in no cascade layer and so over the app's own: the theme, the quick settings, the snippets in their order. */}}
+  {{- range .Look.Stylesheets }}
+  <link rel="stylesheet" href="{{ . }}" data-appearance>
+  {{- end }}
 </head>
 <body>
   <main class="p-6">

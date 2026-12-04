@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 
@@ -50,6 +51,8 @@ type Repository struct {
 	UserSettingRepository adapter.UserSettingRepository
 	// SiteRepository keeps what belongs to a site for every user alike: its icon, its place on the trusted list.
 	SiteRepository adapter.SiteRepository
+	// AppearanceRepository reads and writes how a user made Linkwy look.
+	AppearanceRepository adapter.AppearanceRepository
 }
 
 // Container holds everything the program builds once at its start and shares from then on.
@@ -83,6 +86,8 @@ type Container struct {
 	// Development says this is no release: a build that carries no version of its own. Only then does the
 	// program answer on its development pages.
 	Development bool
+	// Appearance keeps the files of themes, snippets and icon packs in the data folder.
+	Appearance *AppearanceStore
 	// Icons is the icon pack the pages print from.
 	Icons *Icons
 	// Static is the files a page loads, and the tag their addresses carry.
@@ -128,6 +133,7 @@ func NewContainer(ctx context.Context, version string) (c *Container, err error)
 	c.Repository.DocumentRepository = repository.NewDocumentRepository(c.ORM)
 	c.Repository.UserSettingRepository = repository.NewUserSettingRepository(c.ORM)
 	c.Repository.SiteRepository = repository.NewSiteRepository(c.ORM)
+	c.Repository.AppearanceRepository = repository.NewAppearanceRepository(c.ORM)
 	if c.Tasks, err = tasks.New(c.Database.DB, logx.With("part", "tasks")); err != nil {
 		return c, err
 	}
@@ -142,6 +148,9 @@ func NewContainer(ctx context.Context, version string) (c *Container, err error)
 	if err = c.initLinks(); err != nil {
 		return c, err
 	}
+	if c.Appearance, err = NewAppearanceStore(c.DataDir, c.Config.Edition, shippedThemes()); err != nil {
+		return c, err
+	}
 	if c.Icons, err = NewIcons(data.Files, BuiltInIconPack); err != nil {
 		return c, err
 	}
@@ -153,6 +162,18 @@ func NewContainer(ctx context.Context, version string) (c *Container, err error)
 	}
 	logx.Info("linkwy is ready", "version", version, "edition", string(c.Config.Edition), "schema", c.Database.SchemaVersion)
 	return c, nil
+}
+
+// shippedThemes returns the themes built into the program, a folder a theme, or nil while it ships none.
+func shippedThemes() fs.FS {
+	themes, err := fs.Sub(data.Files, string(AppearanceThemes))
+	if err != nil {
+		return nil
+	}
+	if _, err := fs.Stat(themes, "."); err != nil {
+		return nil
+	}
+	return themes
 }
 
 // initLinks builds what saves a link: the fetcher, which is the program's one way out to the network, the

@@ -1,6 +1,6 @@
 {{- /* layouts/dev — the frame of a development page: the stylesheet and every script a page of the app loads, in the order they must run. */ -}}
 <!doctype html>
-<html lang="en" class="theme-light">
+<html lang="en" class="{{ .Look.Class }}"{{ if .Look.Mode }} data-mode="{{ .Look.Mode }}"{{ end }}{{ if .Look.Watch }} data-appearance-watch="{{ .Look.Watch }}" data-appearance-stamp="{{ .Look.Stamp }}"{{ end }}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,6 +9,10 @@
   <meta name="htmx-config" content='{"allowEval":false,"allowScriptTags":false,"includeIndicatorStyles":false,"selfRequestsOnly":true,"historyCacheSize":0}'>
   <title>{{ .Title }} | Linkwy</title>
   <link rel="stylesheet" href="{{ static "css/app.css" }}">
+  {{- /* The account's look, each in no cascade layer and so over the app's own: the theme, the quick settings, the snippets in their order. */}}
+  {{- range .Look.Stylesheets }}
+  <link rel="stylesheet" href="{{ . }}" data-appearance>
+  {{- end }}
   {{- /* A plugin and a module of the app each wait for Alpine's start, so each stands before Alpine itself. */}}
   <script defer nonce="{{ .Nonce }}" src="{{ static "vendor/alpine-persist.min.js" }}"></script>
   <script defer nonce="{{ .Nonce }}" src="{{ static "vendor/alpine-sort.min.js" }}"></script>

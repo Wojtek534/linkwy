@@ -38,6 +38,14 @@ const (
 	LibraryBulk = "library.bulk"
 	// Icon is a site's icon, as a link's row shows it.
 	Icon = "icon"
+	// AppearanceThemeFile is a file of a theme: its stylesheet, a font, an image.
+	AppearanceThemeFile = "appearance.theme.file"
+	// AppearanceSnippet is a CSS snippet of the user's own.
+	AppearanceSnippet = "appearance.snippet"
+	// AppearanceQuick is the stylesheet of the account's quick settings.
+	AppearanceQuick = "appearance.quick"
+	// AppearanceStamp says whether the account's stylesheets changed, and names them.
+	AppearanceStamp = "appearance.stamp"
 )
 
 // What is done with a link, beside its page.
@@ -101,6 +109,8 @@ const (
 	SettingsAPIKeys = "settings.api-keys"
 	// SettingsServicesSave saves what the Services page sets.
 	SettingsServicesSave = "settings.services.save"
+	// SettingsAppearanceMode keeps the mode the account shows in.
+	SettingsAppearanceMode = "settings.appearance.mode"
 )
 
 // The pages of the admin area.
