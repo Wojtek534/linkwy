@@ -250,3 +250,53 @@ func TestParseManifest(t *testing.T) {
 		})
 	}
 }
+
+func TestInstallManifest(t *testing.T) {
+	sheet := ZipEntry{Name: ThemeStylesheet, Data: []byte(".theme-dark{}")}
+	tests := []struct {
+		name     string
+		entries  []ZipEntry
+		wantName string
+		wantErr  bool
+	}{
+		{name: "a theme's files", entries: []ZipEntry{{Name: ThemeManifest, Data: []byte(`{"name":"Rosé Pine","version":"1.0.0","author":"Me"}`)}, sheet}, wantName: "Rosé Pine"},
+		{name: "no manifest", entries: []ZipEntry{sheet}, wantErr: true},
+		{name: "no files", entries: nil, wantErr: true},
+		{name: "a manifest under another case", entries: []ZipEntry{{Name: "Manifest.JSON", Data: []byte(`{"name":"Night"}`)}}, wantErr: true},
+		{name: "no name", entries: []ZipEntry{{Name: ThemeManifest, Data: []byte(`{"version":"1"}`)}}, wantErr: true},
+		{name: "a name that climbs out", entries: []ZipEntry{{Name: ThemeManifest, Data: []byte(`{"name":"../../linkwy.key"}`)}}, wantErr: true},
+		{name: "a name with a slash", entries: []ZipEntry{{Name: ThemeManifest, Data: []byte(`{"name":"a/b"}`)}}, wantErr: true},
+		{name: "a hidden name", entries: []ZipEntry{{Name: ThemeManifest, Data: []byte(`{"name":".git"}`)}}, wantErr: true},
+		{name: "a name with markup", entries: []ZipEntry{{Name: ThemeManifest, Data: []byte(`{"name":"<b>Night</b>"}`)}}, wantErr: true},
+		{name: "an address that is a script", entries: []ZipEntry{{Name: ThemeManifest, Data: []byte(`{"name":"Night","authorUrl":"javascript:alert(1)"}`)}}, wantErr: true},
+		{name: "not JSON", entries: []ZipEntry{{Name: ThemeManifest, Data: []byte("name: Night")}}, wantErr: true},
+		{name: "64 KB and a byte", entries: []ZipEntry{{Name: ThemeManifest, Data: []byte(`{"name":"Night","x":"` + strings.Repeat("a", ManifestMaxBytes) + `"}`)}}, wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			manifest, err := InstallManifest(tt.entries)
+			if tt.wantErr {
+				require.ErrorIs(t, err, ErrManifest)
+				assert.Empty(t, manifest.Name, "nothing is handed on from a manifest that was refused")
+				return
+			}
+			require.NoError(t, err)
+			assert.Equal(t, tt.wantName, manifest.Name)
+		})
+	}
+}
+
+func TestAppearanceContentType(t *testing.T) {
+	for file, want := range map[string]string{
+		"theme.css": ContentTypeCSS, "Font.WOFF2": "font/woff2", "paper.png": "image/png", "photo.jpg": "image/jpeg",
+		"a.webp": "image/webp", "a.gif": "image/gif", "mark.svg": ContentTypeSVG,
+	} {
+		got, known := AppearanceContentType(file)
+		assert.True(t, known, file)
+		assert.Equal(t, want, got, file)
+	}
+	for _, file := range []string{"page.html", "run.js", "manifest.json", "photo.jpeg", "font.ttf", "theme.css.exe", "css", ""} {
+		_, known := AppearanceContentType(file)
+		assert.False(t, known, file)
+	}
+}

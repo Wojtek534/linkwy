@@ -68,6 +68,35 @@ var (
 	ErrManifest = errors.New("the manifest is refused")
 )
 
+// The types of the two kinds of file the program looks into before it serves them.
+const (
+	// ContentTypeCSS is a stylesheet's type, which is scanned as it is served.
+	ContentTypeCSS = "text/css; charset=utf-8"
+	// ContentTypeSVG is a drawing's type, which is served under a policy that lets it run nothing.
+	ContentTypeSVG = "image/svg+xml"
+)
+
+// appearanceTypes names the type of every kind of file a theme may hold and the program serves, by its
+// ending. A kind that is not here is neither installed nor served, whatever an archive or a folder holds:
+// no page and no script among them.
+var appearanceTypes = map[string]string{
+	".css":   ContentTypeCSS,
+	".woff2": "font/woff2",
+	".png":   "image/png",
+	".jpg":   "image/jpeg",
+	".webp":  "image/webp",
+	".gif":   "image/gif",
+	".svg":   ContentTypeSVG,
+}
+
+// AppearanceContentType returns the type a file of a theme is served under, by its name's ending, and
+// whether the program serves — and so installs — a file of that kind at all. A theme's manifest is no such
+// file: it is read, never served.
+func AppearanceContentType(file string) (string, bool) {
+	contentType, known := appearanceTypes[strings.ToLower(path.Ext(file))]
+	return contentType, known
+}
+
 // reservedNames are the file names Windows keeps for its devices, whatever follows their dot.
 var reservedNames = []string{
 	"con", "prn", "aux", "nul",
@@ -470,8 +499,34 @@ func (s *AppearanceStore) ReadManifest(scope AppearanceScope, kind AppearanceKin
 	return ParseManifest(content, name)
 }
 
-// ParseManifest reads a manifest's bytes as the manifest of the thing its folder names.
+// ParseManifest reads a manifest's bytes as the manifest of the thing its folder names: every check of
+// InstallManifest's, and the name must be the folder's.
 func ParseManifest(content []byte, folder string) (Manifest, error) {
+	manifest, err := parseManifest(content)
+	if err != nil {
+		return Manifest{}, err
+	}
+	if manifest.Name != folder {
+		return Manifest{}, fmt.Errorf("%w: its name %q is not its folder's, %q", ErrManifest, manifest.Name, folder)
+	}
+	return manifest, nil
+}
+
+// InstallManifest returns the checked manifest of an archive that is being installed, from the files
+// ReadZip handed on: the archive's own folder is gone by then, so the manifest's name — checked as the
+// store checks any name — is what the theme or the pack is installed as. It fails with ErrManifest where
+// the archive holds no manifest.json, or one that is not what a manifest must be.
+func InstallManifest(entries []ZipEntry) (Manifest, error) {
+	for _, entry := range entries {
+		if entry.Name == ThemeManifest {
+			return parseManifest(entry.Data)
+		}
+	}
+	return Manifest{}, fmt.Errorf("%w: the archive holds no %s", ErrManifest, ThemeManifest)
+}
+
+// parseManifest reads a manifest's bytes and checks every value a page may print or a folder be named by.
+func parseManifest(content []byte) (Manifest, error) {
 	if len(content) > ManifestMaxBytes {
 		return Manifest{}, fmt.Errorf("%w: it holds more than %d KB", ErrManifest, ManifestMaxBytes>>10)
 	}
@@ -479,11 +534,8 @@ func ParseManifest(content []byte, folder string) (Manifest, error) {
 	if err := json.Unmarshal(content, &manifest); err != nil {
 		return Manifest{}, fmt.Errorf("%w: it is no JSON object: %w", ErrManifest, err)
 	}
-	if manifest.Name != folder {
-		return Manifest{}, fmt.Errorf("%w: its name %q is not its folder's, %q", ErrManifest, manifest.Name, folder)
-	}
 	if err := CheckAppearanceName(manifest.Name); err != nil {
-		return Manifest{}, fmt.Errorf("%w: %w", ErrManifest, err)
+		return Manifest{}, fmt.Errorf("%w: its name: %w", ErrManifest, err)
 	}
 	for field, value := range map[string]string{"version": manifest.Version, "minAppVersion": manifest.MinAppVersion, "author": manifest.Author} {
 		if len(value) > domain.AppearanceNameMax || strings.ContainsFunc(value, unicode.IsControl) {

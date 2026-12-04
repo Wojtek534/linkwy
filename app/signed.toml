@@ -841,3 +841,24 @@ sha256 = "fd9ceffaaaf52ea557def121d6321d7cde1c385e19e8275e4aaca12811c73773"
 date = "2026-12-04"
 by = "Claude Fable 5.2"
 why = "the swatch's and the theme select's stylesheets join the components' layer"
+
+[[signed]]
+path = "pkg/services/appearance_store.go"
+sha256 = "5d3bb5e4831c85b1dd78671e04b0a9c7d3d3e3f052394bd09ce2f0c5ed94c4b4"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "InstallManifest reads an installed archive's manifest with no folder known, and AppearanceContentType names the kinds of file a theme may hold (Appearance plan, step 5's stop)"
+
+[[signed]]
+path = "pkg/services/appearance_store_test.go"
+sha256 = "2d57a13adc1680d3bea8e577e27a3647e50c431c334fb6028629f0008f4bce60"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "InstallManifest reads an installed archive's manifest with no folder known, and AppearanceContentType names the kinds of file a theme may hold (Appearance plan, step 5's stop)"
+
+[[signed]]
+path = "pkg/handlers/appearance_files.go"
+sha256 = "6611680af257ec0ddcbfad33b195102359c509e553c5cf56f098bee6082f9aa1"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "the list of served kinds moved to the store, so an install and a serve read one list"

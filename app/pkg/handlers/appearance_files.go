@@ -6,7 +6,6 @@ import (
 	"io/fs"
 	"net/http"
 	"net/url"
-	"path"
 	"strings"
 	"time"
 
@@ -23,10 +22,9 @@ const (
 	paramName = "name"
 	paramFile = "file"
 
-	typeCSS = "text/css; charset=utf-8"
-	typeSVG = "image/svg+xml"
+	typeCSS = services.ContentTypeCSS
+	typeSVG = services.ContentTypeSVG
 	extCSS  = ".css"
-	extSVG  = ".svg"
 
 	// An address with its file's stamp names one state of the file: the user's browser, and no cache
 	// between, may keep it for a year.
@@ -38,22 +36,10 @@ const (
 	resourceAppearance = "appearance file"
 )
 
-// appearanceTypes names the type of every kind of file a theme may hold and the program serves. A kind
-// that is not here is not served, whatever a theme's folder holds: no page and no script among them.
-var appearanceTypes = map[string]string{
-	extCSS:   typeCSS,
-	".woff2": "font/woff2",
-	".png":   "image/png",
-	".jpg":   "image/jpeg",
-	".webp":  "image/webp",
-	".gif":   "image/gif",
-	extSVG:   typeSVG,
-}
-
 // AppearanceFiles serves the files a user's look is made of: a theme's stylesheet and what it names, a
 // snippet, the stylesheet of the quick settings, and the stamp a page asks for to learn that one of them
 // changed. A file is the request's user's own, the installation's or the program's, never another user's;
-// its type comes from its ending, by a fixed list; and a stylesheet is scanned again as it is served, so
+// its type comes from its ending, by the store's fixed list; and a stylesheet is scanned again as it is served, so
 // one changed on disk to reach another host is refused then.
 type AppearanceFiles struct {
 	look  *look
@@ -87,7 +73,7 @@ func (h *AppearanceFiles) Routes() []Route {
 // scanner refuses.
 func (h *AppearanceFiles) ThemeFile(ctx echo.Context) error {
 	theme, file := pathParam(ctx, paramName), pathParam(ctx, paramFile)
-	contentType, known := appearanceTypes[strings.ToLower(path.Ext(file))]
+	contentType, known := services.AppearanceContentType(file)
 	if !known {
 		return domain.NewNotFoundError(resourceAppearance)
 	}
