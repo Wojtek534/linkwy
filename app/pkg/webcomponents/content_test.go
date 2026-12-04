@@ -11,7 +11,7 @@ func TestIconPicker_OffersThePackWithoutItsMarks(t *testing.T) {
 	picker := NewIconPicker("icon", "icon", "Icon", []string{"book-open", "catalog", "logo", "logo-reverse", "filter"}, "book-open").
 		WithColor("red").WithPreview("Movies", "catalog")
 	require.Len(t, picker.Options, 3, "the program's marks are offered as an object's icon")
-	assert.Equal(t, IconOption{ID: "icon-icon-book-open", Value: "book-open", Label: "Book open", Checked: true}, picker.Options[0])
+	assert.Equal(t, IconOption{ID: "icon-icon-book-open", Value: "book-open", Label: "Book open", Pack: "Linkwy", Checked: true}, picker.Options[0])
 	assert.Equal(t, "icon-icon-filter", picker.Options[2].ID, "an icon's id is the filter's")
 	assert.NotEqual(t, picker.FilterID(), picker.Options[2].ID)
 	assert.False(t, picker.None.Checked)

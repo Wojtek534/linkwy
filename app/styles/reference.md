@@ -834,7 +834,7 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 
 | Class | Attributes | File |
 |---|---|---|
-| `.lw-icon` | `data-color`: —; `data-size`: `sm`, `lg` | `styles/components/icon.css` |
+| `.lw-icon` | `data-color`: —; `data-emoji`: —; `data-size`: `sm`, `lg` | `styles/components/icon.css` |
 | `.lw-button` | `data-part`: `icon`, `spinner`; `data-size`: `small`, `large`, `square`; `data-variant`: `accent`, `danger`, `ghost` | `styles/components/button.css` |
 | `.lw-link` | `data-part`: `icon`; `data-variant`: `inline` | `styles/components/link.css` |
 | `.lw-checkbox` | `data-part`: `error` | `styles/components/field.css` |
@@ -919,7 +919,7 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-workpodcard` | `data-part`: `head`, `title`, `icon`, `count`, `actions`, `pinned`, `hidden`, `handle`, `body`, `group`, `line`, `site`, `more`, `header`, `name`, `empty`, `select`, `meta`, `date`; `data-size`: `full`, `1_4`, `1_3`; `data-variant`: `row` | `styles/components/workpodcard.css` |
 | `.lw-workspaceboard` | `data-dragging`: —; `data-part`: `cards`, `slot`; `data-size`: `1_4`, `1_3`, `2_3`, `3_4`, `full`; `data-variant`: `board`, `list` | `styles/components/workspaceboard.css` |
 | `.lw-mark` | `data-for`: `light`, `dark` | `styles/components/mark.css` |
-| `.lw-iconpicker` | `data-part`: `legend`, `filter`, `option`, `nomatch`, `search`, `grid`, `label`, `none`, `count`, `preview`, `preview-icon` | `styles/components/iconpicker.css` |
+| `.lw-iconpicker` | `data-part`: `legend`, `filter`, `option`, `nomatch`, `body`, `fold`, `now`, `change`, `now-icon`, `now-words`, `now-from`, `recent`, `recent-title`, `recent-items`, `recent-item`, `emoji`, `help`, `search`, `grid`, `label`, `none`, `count`, `preview`, `preview-icon` | `styles/components/iconpicker.css` |
 | `.lw-markdown` | `data-outside`: — | `styles/components/markdown.css` |
 | `.lw-editor` | `data-part`: `label`, `source` | `styles/components/editor.css` |
 | `.lw-icon` | `data-part`: `chip`, `saved`; `data-state`: `saving`, `failed` | `styles/components/note.css` |

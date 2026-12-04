@@ -45,6 +45,14 @@ func newDevContent(mode, csrf string, icons []string) []devGroup {
 		Add(webcomponents.KindColorPicker, webcomponents.NewColorPicker(name("catalog-color"), "color", "Colour", "red")).
 		Add(webcomponents.KindIconPicker, webcomponents.NewIconPicker(name("catalog-icon"), "icon", "Icon", icons, "images").
 			WithColor("red").WithPreview("Movies", "catalog"))
+	foldedPick := webcomponents.NewForm("#", csrf, "Save catalog").WithCancel("Cancel", "#").
+		Add(webcomponents.KindColorPicker, webcomponents.NewColorPicker(name("folded-color"), "color", "Colour", "teal")).
+		Add(webcomponents.KindIconPicker, webcomponents.NewIconPicker(name("folded-icon"), "icon", "Icon", icons, "images").
+			WithColor("teal").WithPreview("Movies", "catalog").AsFolded())
+	emojiPick := webcomponents.NewForm("#", csrf, "Save tag").WithCancel("Cancel", "#").
+		Add(webcomponents.KindColorPicker, webcomponents.NewColorPicker(name("emoji-color"), "color", "Colour", "blue")).
+		Add(webcomponents.KindIconPicker, webcomponents.NewIconPicker(name("emoji-icon"), "icon", "Icon", icons, "🎬").
+			WithColor("blue").WithPreview("Cinema", "tag").AsFolded())
 	chips := func(note *webcomponents.Note) *webcomponents.Note {
 		return note.WithTrail(webcomponents.NewTrail().Add("Notes", "#").Add("Questions for the accountant", "#")).
 			WithMeta("Created 27 October 2026 · Edited 28 November 2026 · 2 min read").
@@ -111,6 +119,8 @@ func newDevContent(mode, csrf string, icons []string) []devGroup {
 	return []devGroup{
 		{"Icon picker", webcomponents.KindForm, []devSample{
 			{"An object's colour and icon, as a catalog's edit asks them: the icons follow the colour, the preview follows both", edit},
+			{"Folded, as an object's form shows it: the icon chosen by name and pack, the picker behind Change icon, the recently used over the grid once one was chosen", foldedPick},
+			{"Folded, an emoji in a drawing's place: no drawing chosen, the emoji in the fold, the field and the preview", emojiPick},
 		}},
 		{"Note, its Markdown view and its editor", webcomponents.KindNote, []devSample{
 			{"Reading: the text at the measure, On this page beside it, folded above it below 64 rem", reading},
