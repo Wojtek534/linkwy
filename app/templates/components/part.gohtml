@@ -38,6 +38,8 @@
 {{- else if eq .Kind "sidebar" }}{{ template "sidebar" .Component }}
 {{- else if eq .Kind "titlebar" }}{{ template "titlebar" .Component }}
 {{- else if eq .Kind "sortable" }}{{ template "sortable" .Component }}
+{{- else if eq .Kind "swatch" }}{{ template "swatch" .Component }}
+{{- else if eq .Kind "themeselect" }}{{ template "themeselect" .Component }}
 {{- else if eq .Kind "switch" }}{{ template "switch" .Component }}
 {{- else if eq .Kind "table" }}{{ template "table" .Component }}
 {{- else if eq .Kind "tabs" }}{{ template "tabs" .Component }}

@@ -70,6 +70,8 @@ type placeView struct {
 	Tabs    *webcomponents.Tabs
 	Body    []webcomponents.Part
 	Pane    bool
+	// Swatches says the page shows themes by their swatches, and links the stylesheet that colours them.
+	Swatches bool
 	// status is the status the page is sent with where it is not 200.
 	status int
 }
@@ -175,6 +177,9 @@ func (s *shell) print(ctx echo.Context, view placeView, sidebar *webcomponents.S
 	p.Title = view.Heading.Title
 	p.Data = view
 	p.Look = s.look.of(ctx)
+	if view.Swatches {
+		p.Look.Extra = append(p.Look.Extra, s.look.swatchesAddress(ctx))
+	}
 	if view.status != 0 {
 		p.StatusCode = view.status
 	}

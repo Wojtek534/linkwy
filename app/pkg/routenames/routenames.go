@@ -44,6 +44,8 @@ const (
 	AppearanceSnippet = "appearance.snippet"
 	// AppearanceQuick is the stylesheet of the account's quick settings.
 	AppearanceQuick = "appearance.quick"
+	// AppearanceSwatches is the stylesheet that gives each installed theme's swatch its colours.
+	AppearanceSwatches = "appearance.swatches"
 	// AppearanceStamp says whether the account's stylesheets changed, and names them.
 	AppearanceStamp = "appearance.stamp"
 )

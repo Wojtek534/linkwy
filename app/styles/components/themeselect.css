@@ -1,0 +1,48 @@
+/*
+ * styles/components/themeselect.css — the theme select: the theme in use on a button, with its swatch, over the list of the installed ones.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its parts 4.5 and 4.6.
+ * Read by: styles/app.css; cmd/styles. The button, the panel and the list are the dropdown's and the menu's, in their own files.
+ */
+
+.lw-themeselect {
+  --themeselect-label: var(--color-content);
+  --themeselect-help: var(--color-content-muted);
+  --themeselect-width: 16rem;
+  --themeselect-height: 20rem;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.lw-themeselect > [data-part="label"] {
+  color: var(--themeselect-label);
+  font-size: var(--font-size-base);
+}
+
+.lw-themeselect > [data-part="help"] {
+  color: var(--themeselect-help);
+  font-size: var(--font-size-sm);
+}
+
+/* The button is as wide as a name is long, the theme at its start and the arrow at its end. */
+.lw-themeselect summary {
+  justify-content: space-between;
+  width: var(--themeselect-width);
+  max-width: 100%;
+}
+
+.lw-themeselect [data-part="current"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* A list longer than the panel scrolls in it: seventeen themes ship. */
+.lw-themeselect .lw-dropdown > [data-part="panel"] {
+  width: var(--themeselect-width);
+  max-height: var(--themeselect-height);
+  overflow-y: auto;
+}

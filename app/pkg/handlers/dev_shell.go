@@ -127,6 +127,15 @@ func newDevShell(mode, csrf string) []devGroup {
 		}},
 		{"Mode control", webcomponents.KindModeControl, []devSample{
 			{"With its words; the choice applies to this page and stays in the browser", webcomponents.NewModeControl(name("mode"), webcomponents.ModeSystem)},
+			{"As thumbnails, on the Appearance page: a form of its own, which the script sends at once and its button sends with no script", webcomponents.NewModeControl(name("mode-thumbnails"), webcomponents.ModeDark).AsThumbnails().WithSave(devToastPath, csrf)},
+		}},
+		{"Swatch", webcomponents.KindSwatch, []devSample{
+			{"A theme with no colours of its own in the stylesheet of swatches: the page's", webcomponents.NewSwatch("Linkwy")},
+		}},
+		{"Theme select", webcomponents.KindThemeSelect, []devSample{
+			{"The theme in use on the button; each entry of the list a form that saves on a press, the one in use checked", webcomponents.NewThemeSelect(name("theme"), "Theme", devToastPath, "theme", csrf).
+				Add("Linkwy", true).Add("Catppuccin Latte", false).Add("Nord", false).Add("Rosé Pine Moon", false).Add("Night", false).
+				WithHelp("5 installed: Linkwy, 3 that ship with it and 1 of your own.")},
 		}},
 		{"Clipboard", webcomponents.KindClipboard, []devSample{
 			{"A value shown beside the button that copies it", webcomponents.NewClipboard("Copy the key", "lw_dev_7Kq2NfX9mB4pR8sT").WithValueShown()},

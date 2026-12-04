@@ -68,6 +68,8 @@
 @import "./components/bottombar.css" layer(components);
 @import "./components/palette.css" layer(components);
 @import "./components/mode.css" layer(components);
+@import "./components/swatch.css" layer(components);
+@import "./components/themeselect.css" layer(components);
 @import "./components/clipboard.css" layer(components);
 @import "./components/colorpicker.css" layer(components);
 @import "./components/workpodcard.css" layer(components);

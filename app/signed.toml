@@ -701,3 +701,143 @@ sha256 = "e5388c188b545cd00da2960d71d08ce7898b3fede83b406cd2ef3779af852b2e"
 date = "2026-12-03"
 by = "Claude Fable 5.2"
 why = "Library plan step 2: the one way out to the network, which refuses every private address"
+
+[[signed]]
+path = "layout.toml"
+sha256 = "b5a62c96ccd509b9baf8473ddbe48e248fc003a8717eb34c86d7707b25929ee1"
+date = "2026-12-04"
+by = "Claude Opus 5.5"
+why = "Workspaces plan step 1: data/templates, the first run's templates, given its row"
+
+[[signed]]
+path = "pkg/services/appearance_store.go"
+sha256 = "d2177478a2495ebf50dc868bc54ebe5cc50c97dcae8b91577c2f3496e1c35e12"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "the store of themes, snippets and icon packs as first written: every file through a root of its folder, by a checked name"
+
+[[signed]]
+path = "pkg/services/appearance_store_test.go"
+sha256 = "7cb5669406b1c890971ca4a0ba7efe588aa41576a4c0c97bd81c8e278de7b0f8"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "the store of themes, snippets and icon packs as first written: every file through a root of its folder, by a checked name"
+
+[[signed]]
+path = "pkg/services/css_scan.go"
+sha256 = "45c2791d40d495183fb0050cd66ddcef64500f9ba6488249caa47b628a49c7c4"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "the stylesheet scanner as first written: no @import, no url() beyond a file beside it or a data: font or image"
+
+[[signed]]
+path = "pkg/services/css_scan_test.go"
+sha256 = "5e355da2259f1f66394be375e6b0034d2f5a6655b3e8252ac712fa99ae4b9371"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "the stylesheet scanner as first written: no @import, no url() beyond a file beside it or a data: font or image"
+
+[[signed]]
+path = "pkg/services/zip_read.go"
+sha256 = "8ff4b22d8432b12aab4860fb7c483f1644638b9c8ff9d72c48bbaf6ff2966690"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "the reader of an installed .zip as first written: in memory, under its limits, one folder deep, no link"
+
+[[signed]]
+path = "pkg/services/zip_read_test.go"
+sha256 = "64327be2c04a9b0eb71c6fc917204050bac175cf07051ddd0e61c5757bbd00c7"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "the reader of an installed .zip as first written: in memory, under its limits, one folder deep, no link"
+
+[[signed]]
+path = "pkg/handlers/appearance_files.go"
+sha256 = "f4c22a0d943cddcd32326c150bd462f4e2f9c4c48fd435e434a54627143cd3eb"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "the routes that serve a look's files as first written: to their own user, by a list of seven kinds, a stylesheet scanned as served"
+
+[[signed]]
+path = "pkg/handlers/appearance_files_test.go"
+sha256 = "1d359a23283832459d9c640c43ca7ed46b8dc9b5a4ba101671d51b82fae74c26"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "the routes that serve a look's files as first written: to their own user, by a list of seven kinds, a stylesheet scanned as served"
+
+[[signed]]
+path = "pkg/handlers/handler.go"
+sha256 = "fa35649fcd37643c089540f15fbbfa9668f7437b2778c0aaf7cebee9198f1456"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "a route's row says it takes a file: Upload"
+
+[[signed]]
+path = "pkg/handlers/router.go"
+sha256 = "d577badd16d59354f73dc8887683eb27af65df7977326ec74e868479508fbe5b"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "a route that takes a file stands under the larger body cap, and must be a POST behind a guard that names its user"
+
+[[signed]]
+path = "pkg/handlers/router_test.go"
+sha256 = "d1ede468ee703830a45c272395d26f3ce4b60af73686bb4dff4280e5153b2f7e"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "the tests of a route that takes a file: the larger cap, and the rows the router refuses"
+
+[[signed]]
+path = "pkg/middleware/body_limit.go"
+sha256 = "265224b3fa3c992e51964b5765fdd0e667624041e85eac25b67debd42c1b31ec"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "the body cap of a route that takes a file: an archive of 5 MB and its form; 1 MB everywhere else"
+
+[[signed]]
+path = "layout.toml"
+sha256 = "e00f09e1e1f66fc3829ff3689de91e65c803801efba13fc80f6ac950acddebbe"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "the appearance core's four signed rows and data/themes as a source folder (Appearance plan, step 4)"
+
+[[signed]]
+path = "layout.toml"
+sha256 = "f1e682edf861e335f0b77cc11b0d650d1c14d0a657b0334a8f0422391ee0629a"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "the swatch reader's signed row (Appearance plan, decision 5)"
+
+[[signed]]
+path = "pkg/services/theme_swatch.go"
+sha256 = "9d6562914c52d6d2cee9314221aaed2a9993c8198b4fa41c3d4e1fd2ef3c91ec"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "the reader of a theme's swatch as first written: three colours, each only where it is a plain hexadecimal one"
+
+[[signed]]
+path = "pkg/services/theme_swatch_test.go"
+sha256 = "1ed1b7fa30074201803eeb79cc07d0e266c06b0a44306393199aca858f0fb693"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "the reader of a theme's swatch as first written: three colours, each only where it is a plain hexadecimal one"
+
+[[signed]]
+path = "pkg/handlers/appearance_files.go"
+sha256 = "36626184192ec9853f3796664c1b07eaef6695320fa2f1965287144587260295"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "the stylesheet of swatches: the themes of the request's user, a scanned stylesheet's plain colours alone"
+
+[[signed]]
+path = "pkg/handlers/appearance_files_test.go"
+sha256 = "8d2bbdb5ab8ef8718cbcb1a325dc44bdeefb90f1fa9e49fa1b7a8e50703e8842"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "the stylesheet of swatches: the themes of the request's user, a scanned stylesheet's plain colours alone"
+
+[[signed]]
+path = "styles/app.css"
+sha256 = "fd9ceffaaaf52ea557def121d6321d7cde1c385e19e8275e4aaca12811c73773"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "the swatch's and the theme select's stylesheets join the components' layer"

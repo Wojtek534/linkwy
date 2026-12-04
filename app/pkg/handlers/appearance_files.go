@@ -77,6 +77,7 @@ func (h *AppearanceFiles) Routes() []Route {
 		{Method: http.MethodGet, Path: "/appearance/theme/:" + paramName + "/:" + paramFile, Name: routenames.AppearanceThemeFile, Guard: GuardUser, Handler: h.ThemeFile},
 		{Method: http.MethodGet, Path: "/appearance/snippet/:" + paramName, Name: routenames.AppearanceSnippet, Guard: GuardUser, Handler: h.Snippet},
 		{Method: http.MethodGet, Path: "/appearance/quick.css", Name: routenames.AppearanceQuick, Guard: GuardUser, Handler: h.Quick},
+		{Method: http.MethodGet, Path: "/appearance/swatches.css", Name: routenames.AppearanceSwatches, Guard: GuardUser, Handler: h.Swatches},
 		{Method: http.MethodGet, Path: "/appearance/stamp", Name: routenames.AppearanceStamp, Guard: GuardUser, Handler: h.Stamp},
 	}
 }
@@ -124,6 +125,21 @@ func (h *AppearanceFiles) Quick(ctx echo.Context) error {
 		return err
 	}
 	return h.send(ctx, typeCSS, []byte(css), time.Time{})
+}
+
+// Swatches sends the stylesheet that gives the swatch of every theme the request's user may use its three
+// colours. Each colour is read from the theme's own stylesheet and written only where it is a plain
+// hexadecimal one, and a theme whose stylesheet the scanner refuses, or that cannot be read, gets none.
+func (h *AppearanceFiles) Swatches(ctx echo.Context) error {
+	var swatches []services.NamedSwatch
+	for _, theme := range h.look.themes(ctx) {
+		content, _, err := h.store.ReadFile(theme.scope, services.AppearanceThemes, services.CSSMaxBytes, theme.name, services.ThemeStylesheet)
+		if err != nil || services.ScanCSS(string(content)) != nil {
+			continue
+		}
+		swatches = append(swatches, services.NamedSwatch{Name: theme.name, Swatch: services.ReadSwatch(string(content))})
+	}
+	return h.send(ctx, typeCSS, []byte(services.SwatchCSS(swatches)), time.Time{})
 }
 
 // Stamp says, as JSON, the stamp of the account's stylesheets and their addresses, for a page that asks

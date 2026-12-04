@@ -1,10 +1,15 @@
 {{- /* components/note — a note's page, reading or editing: its head with the title, the toggle and the chips, then its text with On this page, or its editor in the form that saves, with what a save refused. Printed from webcomponents.Note; static/js/note.js swaps the views with Ctrl+E or ⌘E. */ -}}
 {{ define "note" -}}
-<article class="lw-note" id="{{ .ID }}" data-note data-view="{{ .View }}" aria-labelledby="{{ .TitleID }}">
+<article class="lw-note" id="{{ .ID }}" data-note data-view="{{ .View }}"{{ if .Stylesheet }} data-stylesheet{{ end }} aria-labelledby="{{ .TitleID }}">
   <header data-part="head">
     {{- if .Trail }}{{ template "trail" .Trail }}{{ end }}
     <div data-part="row">
-      {{- if .Editing }}
+      {{- if and .Editing .Stylesheet }}
+      <h1 data-part="title" id="{{ .TitleID }}">{{ .Title }}</h1>
+      {{- if .Save }}
+      <p data-part="saved" role="status" data-state="saved">{{ icon "check" "sm" }}<span>Saved</span></p>
+      {{- end }}
+      {{- else if .Editing }}
       <h1 data-part="hidden" id="{{ .TitleID }}">{{ .Heading }}</h1>
       <span data-part="title-field"><label data-part="hidden" for="{{ .ID }}-title-field">Title</label><input id="{{ .ID }}-title-field" type="text" name="title" value="{{ .Title }}" form="{{ .ID }}-form" maxlength="250" placeholder="Untitled note"{{ if .TitleError }} aria-invalid="true" aria-describedby="{{ .ID }}-title-error"{{ end }}></span>
       <p data-part="saved" role="status" data-state="saved">{{ icon "check" "sm" }}<span>Saved</span></p>

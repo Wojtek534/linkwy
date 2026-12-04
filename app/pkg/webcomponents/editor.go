@@ -14,9 +14,26 @@ type Editor struct {
 	Source string
 	// Version is the version of the note the source was read at.
 	Version string
+	// Language names what the source is written in where it is not Markdown — "css" — for the script that
+	// mounts the editor; the text area then checks no spelling.
+	Language string
+	// ReadOnly says the source is shown and cannot be changed here: a theme the program ships.
+	ReadOnly bool
 }
 
 // NewEditor returns the frame of the source, read at the version.
 func NewEditor(id, name, label, source, version string) *Editor {
 	return &Editor{ID: id, Name: name, Label: label, Source: source, Version: version}
+}
+
+// WithLanguage names the language of the source where it is not Markdown: "css".
+func (c *Editor) WithLanguage(language string) *Editor {
+	c.Language = language
+	return c
+}
+
+// AsReadOnly shows the source without letting it be changed.
+func (c *Editor) AsReadOnly() *Editor {
+	c.ReadOnly = true
+	return c
 }

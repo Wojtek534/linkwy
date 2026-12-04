@@ -122,6 +122,41 @@ edit = "signed"
 tier = "flagship"
 
 [[path]]
+match = "pkg/services/appearance_store*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg/services/css_scan*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg/services/zip_read*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg/services/theme_swatch*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg/handlers/appearance_files*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
 match = "pkg/handlers/handler.go"
 role = "code"
 writer = "hand"
@@ -227,6 +262,18 @@ match = "data/icons/linkwy/origins.json"
 role = "reference"
 writer = "hand"
 note = "Where each drawing of the Linkwy icon pack comes from: Material Symbols' or Material Icon Theme's icon of that name, or Linkwy itself."
+
+[[path]]
+match = "data/templates"
+role = "reference"
+writer = "hand"
+note = "The first run's templates: eight catalog templates and the tag template, carried from the current app and read at the start by pkg/services/templates.go."
+
+[[path]]
+match = "data/themes"
+role = "source"
+writer = "hand"
+note = "The themes that ship with Linkwy, a folder a theme: its manifest.json and its theme.css, each family under its licence in the repository's notices."
 
 [[path]]
 match = "data"

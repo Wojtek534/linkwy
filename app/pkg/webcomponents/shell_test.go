@@ -93,3 +93,21 @@ func TestPalette_BottomBarAndClipboard(t *testing.T) {
 	assert.False(t, NewClipboard("Copy the key", "lw_123").Shown)
 	assert.True(t, NewClipboard("Copy the key", "lw_123").WithValueShown().Shown)
 }
+
+func TestModeControl_AsThumbnailsIsNeverCompact(t *testing.T) {
+	control := NewModeControl("mode", ModeDark).AsCompact().AsThumbnails().WithSave("/settings/appearance/mode", "token")
+	assert.True(t, control.Thumbnails)
+	assert.False(t, control.Compact)
+	assert.Equal(t, "/settings/appearance/mode", control.Save)
+	for _, option := range control.Options {
+		assert.NotEmpty(t, option.Note, option.Value)
+	}
+}
+
+func TestThemeSelect_ShowsTheThemeInUse(t *testing.T) {
+	assert.Empty(t, NewThemeSelect("theme", "Theme", "/theme", "theme", "token").Current(), "no theme")
+	assert.Equal(t, "Linkwy", NewThemeSelect("theme", "Theme", "/theme", "theme", "token").Add("Linkwy", false).Add("Nord", false).Current(), "none marked: the first")
+	chosen := NewThemeSelect("theme", "Theme", "/theme", "theme", "token").Add("Linkwy", false).Add("Nord", true)
+	assert.Equal(t, "Nord", chosen.Current())
+	assert.Equal(t, "theme-label", chosen.LabelID())
+}

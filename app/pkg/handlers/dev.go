@@ -189,6 +189,7 @@ func (h *Dev) components(ctx echo.Context, values devForm, errors map[string]str
 	p.Look = h.look.of(ctx)
 	p.Name = pageDevComponents
 	p.Title = "Components"
+	p.Look.Extra = append(p.Look.Extra, h.look.swatchesAddress(ctx))
 	sample, err := webcomponents.NewForm("/dev/components", p.CSRF, "Save link").
 		WithCancel("Cancel", "/dev/components").
 		From(values, errors, map[string][]webcomponents.Option{

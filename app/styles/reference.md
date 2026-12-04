@@ -712,6 +712,26 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 | `--mode-surface-checked` | `var(--color-accent-subtle)` — `#cdd5f3` |
 | `--mode-icon-checked` | `var(--color-accent)` — `#3e5fdd` |
 | `--mode-radius` | `5px` |
+| `--mode-thumb-width` | `10rem` |
+| `--mode-thumb-height` | `4.5rem` |
+
+## Variables of `styles/components/swatch.css`
+
+| Variable | Value |
+|---|---|
+| `--swatch-surface` | `var(--color-surface)` — `#fafafa` |
+| `--swatch-content` | `var(--color-content)` — `#242529` |
+| `--swatch-accent` | `var(--color-accent)` — `#3e5fdd` |
+| `--swatch-line` | `var(--color-line)` — `#c9c9ca` |
+
+## Variables of `styles/components/themeselect.css`
+
+| Variable | Value |
+|---|---|
+| `--themeselect-label` | `var(--color-content)` — `#242529` |
+| `--themeselect-help` | `var(--color-content-muted)` — `#58585a` |
+| `--themeselect-width` | `16rem` |
+| `--themeselect-height` | `20rem` |
 
 ## Variables of `styles/components/clipboard.css`
 
@@ -889,7 +909,10 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-dropdown` | `data-part`: `add` | `styles/components/bottombar.css` |
 | `.lw-palette` | `data-part`: `label`, `field`, `shortcut`, `results`, `hint`, `group`, `group-title`, `result`, `icon`, `name`, `meta` | `styles/components/palette.css` |
 | `.lw-icon` | `data-part`: `option` | `styles/components/mode.css` |
-| `.lw-mode` | `data-part`: `legend`, `label`, `option`; `data-size`: `compact` | `styles/components/mode.css` |
+| `.lw-mode` | `data-mode`: `light`, `dark`, `system`; `data-part`: `legend`, `label`, `option`, `name`, `check`, `note`, `thumb`; `data-size`: `compact`, `thumbnails` | `styles/components/mode.css` |
+| `.lw-swatch` | — | `styles/components/swatch.css` |
+| `.lw-dropdown` | `data-part`: `panel` | `styles/components/themeselect.css` |
+| `.lw-themeselect` | `data-part`: `label`, `help`, `current`, `panel` | `styles/components/themeselect.css` |
 | `.lw-clipboard` | `data-part`: `value`, `done` | `styles/components/clipboard.css` |
 | `.lw-colorpicker` | `data-part`: `legend`, `swatches`, `label`, `swatch`, `mark` | `styles/components/colorpicker.css` |
 | `.lw-icon` | `data-part`: `mark` | `styles/components/colorpicker.css` |

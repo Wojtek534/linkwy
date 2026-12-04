@@ -60,6 +60,9 @@ type Look struct {
 	// Stylesheets are the addresses linked after the app's stylesheet, in the order they apply: the theme's,
 	// the quick settings', then each snippet switched on.
 	Stylesheets []string
+	// Extra are the addresses of stylesheets this page alone links, after those: the swatches of the
+	// installed themes, on a page that shows them.
+	Extra []string
 	// Stamp changes whenever one of the stylesheets does.
 	Stamp string
 	// Watch is the address a page asks for the stamp again, on the desktop, where a file may change under it.

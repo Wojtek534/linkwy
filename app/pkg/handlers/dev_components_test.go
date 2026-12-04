@@ -27,7 +27,7 @@ func TestDev_ComponentsPrintsEveryComponentInEveryState(t *testing.T) {
 	// The sheet shows the title of a page in its heading, a note read, two notes edited and two first runs, once
 	// a mode, beside the page's own: thirteen titles on this one page, where a page of the app has one.
 	assert.Equal(t, 1, document.Find("main > h1").Length())
-	assert.Equal(t, 13, document.Find("h1").Length())
+	assert.Equal(t, 19, document.Find("h1").Length())
 	assert.Equal(t, 0, document.Find("[style], style").Length(), "a component carries a style of its own")
 	ids := map[string]bool{}
 	document.Find("[id]").Each(func(_ int, element *goquery.Selection) {
@@ -411,8 +411,15 @@ var devShellWants = []devWant{
 	{"the palette, named by its label", `dialog.lw-palette[data-palette][aria-labelledby] > label[data-part="label"][for]`, 1},
 	{"the palette's field, which asks the source", `.lw-palette input[type="search"][role="combobox"][aria-controls][hx-get="/dev/components/search"][hx-target]`, 1},
 	{"what the palette says before anything is typed", `.lw-palette [role="listbox"] > [data-part="hint"]`, 1},
-	{"the mode controls, each named", "fieldset.lw-mode[data-mode-control] > legend", 2},
-	{"the modes to choose", `.lw-mode label[data-part="option"] > input[type="radio"]`, 6},
+	{"the mode controls, each named", "fieldset.lw-mode[data-mode-control] > legend", 3},
+	{"the modes to choose", `.lw-mode label[data-part="option"] > input[type="radio"]`, 9},
+	{"the mode as thumbnails: a form of its own with the token, the control naming where a choice is sent", `form[method="post"] > input[name="_csrf"] + fieldset.lw-mode[data-size="thumbnails"][data-mode-control][data-mode-save][data-mode-token]`, 1},
+	{"its three thumbnails, each a radio button named mode with its drawing, its name and its note", `.lw-mode[data-size="thumbnails"] label[data-part="option"] > input[type="radio"][name="mode"] + [data-part="thumb"][data-mode] + [data-part="name"] + [data-part="note"]`, 3},
+	{"the button that sends it with no script", `form > fieldset.lw-mode[data-size="thumbnails"] + noscript`, 1},
+	{"the swatches, each naming its theme and hidden from a screen reader", `.lw-swatch[data-theme][aria-hidden="true"]`, 7},
+	{"the theme select: its label, and the button named by the label and the theme in use", `.lw-themeselect > [data-part="label"][id] + details.lw-dropdown[data-dropdown] > summary.lw-button[aria-haspopup="menu"][aria-labelledby] > [data-part="current"] > .lw-swatch + [data-part="label"]`, 1},
+	{"its themes, each a form that sends the token and the theme's name", `.lw-themeselect .lw-menu form[method="post"] > input[name="_csrf"] + input[type="hidden"][name="theme"] + button[data-part="item"][role="menuitem"] > .lw-swatch`, 5},
+	{"the theme in use, checked", `.lw-themeselect button[data-part="item"][aria-current="true"] > [data-part="check"]`, 1},
 	{"the mode chosen", `.lw-mode input[value="system"][checked]`, 2},
 	{"the clipboards, each saying when it copied", `.lw-clipboard[data-clipboard] > button[data-clipboard-value] + [data-part="done"][role="status"]`, 2},
 	{"the value shown beside its button", `.lw-clipboard > code[data-part="value"]`, 1},
@@ -444,7 +451,7 @@ var devShellWants = []devWant{
 	{"the icon chosen", `.lw-iconpicker input[value="images"][checked]`, 1},
 	{"the preview, in the colour and with the icon chosen", `.lw-iconpicker [data-part="preview"][data-color="red"] > [data-part="preview-icon"] > svg[data-icon="images"]`, 1},
 	{"the fallback the preview shows with None", `.lw-iconpicker [data-part="preview"] > template[data-part="fallback"]`, 1},
-	{"the notes, each named by its title", `article.lw-note[data-note][aria-labelledby]`, 3},
+	{"the notes, each named by its title", `article.lw-note[data-note][aria-labelledby]`, 6},
 	{"the reading view's title, its Edit and its shortcut", `.lw-note[data-view="reading"] h1[data-part="title"] + [data-part="actions"] > a[data-note-toggle][data-variant="neutral"][aria-keyshortcuts] > kbd[data-shortcut-edit]`, 1},
 	{"the chips of what a note belongs to", `.lw-note ul[data-part="chips"] > li > a[data-part="chip"][data-color]`, 6},
 	{"On this page, a link a heading", `.lw-note nav[data-part="toc"][aria-label] details[open] li > a[href^="#"]`, 4},
@@ -452,11 +459,14 @@ var devShellWants = []devWant{
 	{"the text's link in place of an outside picture", `.lw-markdown a[data-outside]`, 1},
 	{"the editing view's title field, labelled", `.lw-note[data-view="editing"] [data-part="title-field"] > label[for] + input[name="title"][form]`, 2},
 	{"the editing view's heading, kept for a screen reader, before its field", `.lw-note[data-view="editing"] h1[data-part="hidden"][id] + [data-part="title-field"]`, 2},
-	{"the form that saves, to its own address, with the token", `.lw-note form[data-part="form"][data-note-save][action="#save"] > input[type="hidden"][name="_csrf"]`, 2},
-	{"Save, the form's own button, before Done", `.lw-note[data-view="editing"] [data-part="actions"] > button[data-part="save"][type="submit"][form] + a[data-note-toggle]`, 2},
-	{"what a save refused, over the editor, said at once", `.lw-note form[data-part="form"] > [data-part="error"][role="alert"] + .lw-editor`, 1},
-	{"the save's state beside it, said to a screen reader", `.lw-note[data-view="editing"] [data-part="saved"][role="status"][data-state="saved"]`, 2},
-	{"Done, the accent, with its shortcut", `.lw-note[data-view="editing"] a[data-note-toggle][data-variant="accent"] > kbd`, 2},
+	{"the form that saves, to its own address, with the token", `.lw-note form[data-part="form"][data-note-save][action="#save"] > input[type="hidden"][name="_csrf"]`, 4},
+	{"Save, the form's own button, before Done", `.lw-note[data-view="editing"] [data-part="actions"] > button[data-part="save"][type="submit"][form] + a[data-note-toggle]`, 4},
+	{"what a save refused, over the editor, said at once", `.lw-note form[data-part="form"] > [data-part="error"][role="alert"] + .lw-editor`, 2},
+	{"the save's state beside it, said to a screen reader", `.lw-note[data-view="editing"] [data-part="saved"][role="status"][data-state="saved"]`, 4},
+	{"Done, the accent, with its shortcut", `.lw-note[data-view="editing"] a[data-note-toggle][data-variant="accent"] > kbd`, 5},
+	{"a stylesheet's editing view: marked, its name a heading and no field", `.lw-note[data-view="editing"][data-stylesheet] h1[data-part="title"]`, 3},
+	{"its editor, told its language, checking no spelling", `.lw-note[data-stylesheet] .lw-editor[data-editor][data-language="css"] > label[for] + textarea[name="content"][spellcheck="false"]`, 3},
+	{"a stylesheet that is only read: a source that cannot be typed in", `.lw-note[data-stylesheet] .lw-editor[data-readonly] > textarea[readonly]`, 1},
 	{"the editor's frame: the source, labelled, and its version", `.lw-note form[data-part="form"] > .lw-editor[data-editor] > label[for] + textarea[name="body"] + input[type="hidden"][name="version"][value="7"]`, 1},
 	{"the first runs, each a form with its token", `form.lw-creator[data-creator][method="post"] > input[name="_csrf"]`, 2},
 	{"their steps, the current one marked", `.lw-creator ol[data-part="steps"] > li[aria-current="step"]`, 2},

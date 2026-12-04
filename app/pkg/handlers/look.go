@@ -117,3 +117,50 @@ func sumOf(text string) string {
 	sum := sha256.Sum256([]byte(text))
 	return hex.EncodeToString(sum[:])[:lookStampLen]
 }
+
+// themes returns the themes the request's user may use, the nearest of a name first: the user's own, the
+// installation's, then the program's. Each is a folder with a stylesheet a stamp can be taken of.
+func (l *look) themes(ctx echo.Context) []themeFound {
+	owner := contextx.User(ctx)
+	if owner == nil {
+		return nil
+	}
+	var found []themeFound
+	seen := map[string]bool{}
+	for _, scope := range l.store.Scopes(owner.UUID, services.AppearanceThemes) {
+		entries, err := l.store.List(scope, services.AppearanceThemes)
+		if err != nil {
+			logx.Ctx(ctx).Warn("the themes of a folder could not be listed", logx.Err(err))
+			continue
+		}
+		for _, entry := range entries {
+			if !entry.Folder || seen[entry.Name] {
+				continue
+			}
+			stamp, err := l.store.Stamp(scope, services.AppearanceThemes, entry.Name)
+			if err != nil {
+				continue
+			}
+			seen[entry.Name] = true
+			found = append(found, themeFound{name: entry.Name, scope: scope, stamp: stamp})
+		}
+	}
+	return found
+}
+
+// themeFound is one theme a user may use: its name, where it stands and the stamp of its files.
+type themeFound struct {
+	name  string
+	scope services.AppearanceScope
+	stamp string
+}
+
+// swatchesAddress returns the address of the stylesheet of swatches, with a stamp that moves when a theme
+// is added, removed or changed.
+func (l *look) swatchesAddress(ctx echo.Context) string {
+	var all strings.Builder
+	for _, theme := range l.themes(ctx) {
+		all.WriteString(theme.name + "\x00" + theme.stamp + "\n")
+	}
+	return stamped(address(ctx, routenames.AppearanceSwatches), sumOf(all.String()))
+}

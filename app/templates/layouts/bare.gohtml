@@ -11,6 +11,9 @@
   {{- range .Look.Stylesheets }}
   <link rel="stylesheet" href="{{ . }}" data-appearance>
   {{- end }}
+  {{- range .Look.Extra }}
+  <link rel="stylesheet" href="{{ . }}">
+  {{- end }}
 </head>
 <body>
   <main class="p-6">

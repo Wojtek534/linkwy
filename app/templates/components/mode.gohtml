@@ -1,5 +1,23 @@
-{{- /* components/mode — the mode control: System, Light, Dark, as three radio buttons; static/js/mode.js applies the choice, keeps it in the browser and sends it to the address the control names, for the account. Printed from webcomponents.ModeControl. */ -}}
+{{- /* components/mode — the mode control: System, Light, Dark, as three radio buttons, or as three thumbnails in a form of its own; static/js/mode.js applies the choice, keeps it in the browser and sends it to the address the control names, for the account. Printed from webcomponents.ModeControl. */ -}}
 {{ define "mode" -}}
+{{- if .Thumbnails }}
+<form method="post" action="{{ .Save }}">
+  <input type="hidden" name="_csrf" value="{{ .CSRF }}">
+  <fieldset class="lw-mode" id="{{ .ID }}" data-size="thumbnails" data-mode-control data-mode-save="{{ .Save }}" data-mode-token="{{ .CSRF }}">
+    <legend data-part="legend">Mode</legend>
+    {{- range .Options }}
+    <label data-part="option" for="{{ .ID }}">
+      <input id="{{ .ID }}" type="radio" name="mode" value="{{ .Value }}"{{ if .Checked }} checked{{ end }}>
+      <span data-part="thumb" data-mode="{{ .Value }}" aria-hidden="true"><i></i><i></i></span>
+      <span data-part="name"><span data-part="label">{{ .Label }}</span><span data-part="check">{{ icon "check" "sm" }}</span></span>
+      <span data-part="note">{{ .Note }}</span>
+    </label>
+    {{- end }}
+  </fieldset>
+  {{- /* With a script a choice is applied and sent at once; without one, the form's own button sends it. */}}
+  <noscript><button class="lw-button" data-variant="neutral" type="submit"><span data-part="label">Save mode</span></button></noscript>
+</form>
+{{- else }}
 <fieldset class="lw-mode" id="{{ .ID }}" data-mode-control{{ if .Compact }} data-size="compact"{{ end }}{{ if .Save }} data-mode-save="{{ .Save }}" data-mode-token="{{ .CSRF }}"{{ end }}>
   <legend data-part="legend">Mode</legend>
   {{- range .Options }}
@@ -9,4 +27,5 @@
   </label>
   {{- end }}
 </fieldset>
+{{- end }}
 {{- end }}

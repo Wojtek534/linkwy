@@ -208,3 +208,34 @@ func TestAppearance_TheDesktopsPageWatchesItsFiles(t *testing.T) {
 	assert.Equal(t, 1, page.Document().Find("head link[data-appearance]").Length())
 	assert.Equal(t, http.StatusOK, tests.NewRequest(t, router, "/appearance/snippet/wide.css").Do().Code, "the desktop's one user owns the installation's files")
 }
+
+// It needs the database and writes into a temporary data folder: the stylesheet of swatches colours the
+// themes its user may use — their own and the installation's — from plain colours alone, and no other user's.
+func TestAppearanceFiles_SwatchesAreOfTheUsersOwnThemes(t *testing.T) {
+	router, c, _ := newRouter(t, domain.EditionServer)
+	owner, err := c.ORM.User.Create().SetEmail("owner@example.com").Save(t.Context())
+	require.NoError(t, err)
+	other, err := c.ORM.User.Create().SetEmail("other@example.com").Save(t.Context())
+	require.NoError(t, err)
+	get := func(path string, cookie *http.Cookie) *tests.Response {
+		return tests.NewRequest(t, router, path).Host(serverHost).Cookie(cookie).Do()
+	}
+	store, own := c.Appearance, c.Appearance.Own(owner.UUID)
+	require.NoError(t, store.WriteFile(own, services.AppearanceThemes, []byte(".theme-dark { --color-surface: #0f0f11; --color-accent: var(--x); }"), "Night Owl", services.ThemeStylesheet))
+	require.NoError(t, store.WriteFile(own, services.AppearanceThemes, []byte(".theme-dark { --color-surface: #bad000; background: url(//example.com/a.png); }"), "Remote", services.ThemeStylesheet))
+	require.NoError(t, store.WriteFile(store.Shared(), services.AppearanceThemes, []byte(".theme-light { --color-surface: #fdf6e3; }"), "Office", services.ThemeStylesheet))
+	// The owner's own theme of the installation's name stands before the installation's.
+	require.NoError(t, store.WriteFile(own, services.AppearanceThemes, []byte(".theme-light { --color-surface: #ffffff; }"), "Office", services.ThemeStylesheet))
+
+	mine := get("/appearance/swatches.css", signIn(t, c, owner))
+	require.Equal(t, http.StatusOK, mine.Code)
+	assert.Equal(t, typeCSS, mine.Header().Get("Content-Type"))
+	assert.Equal(t, ".theme-dark .lw-swatch[data-theme=\"Night Owl\"] {\n  --swatch-surface: #0f0f11;\n}\n"+
+		".theme-light .lw-swatch[data-theme=\"Office\"] {\n  --swatch-surface: #ffffff;\n}\n", mine.Body.String(),
+		"a value that is no plain colour, and a theme the scanner refuses, give no swatch")
+
+	theirs := get("/appearance/swatches.css", signIn(t, c, other))
+	require.Equal(t, http.StatusOK, theirs.Code)
+	assert.Equal(t, ".theme-light .lw-swatch[data-theme=\"Office\"] {\n  --swatch-surface: #fdf6e3;\n}\n", theirs.Body.String())
+	assert.Equal(t, http.StatusUnauthorized, tests.NewRequest(t, router, "/appearance/swatches.css").Host(serverHost).Do().Code)
+}

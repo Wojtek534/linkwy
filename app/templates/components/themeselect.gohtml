@@ -1,0 +1,28 @@
+{{- /* components/themeselect — the account's theme, chosen from the installed ones: a button with the theme in use and its swatch, and the list of them all, each a form that saves on a press. A details element, so it opens with no script; static/js/dropdown.js closes it on a press elsewhere and on Escape, static/js/menu.js adds the arrow keys. Printed from webcomponents.ThemeSelect. */ -}}
+{{ define "themeselect" -}}
+<div class="lw-themeselect" id="{{ .ID }}">
+  <span data-part="label" id="{{ .LabelID }}">{{ .Label }}</span>
+  <details class="lw-dropdown" data-dropdown>
+    <summary class="lw-button" data-variant="neutral" aria-haspopup="menu" aria-labelledby="{{ .LabelID }} {{ .ID }}-current">
+      <span data-part="current" id="{{ .ID }}-current">{{ template "swatch" (dict "Theme" .Current) }}<span data-part="label">{{ .Current }}</span></span>
+      <span data-part="icon">{{ icon "dropdown-arrow" "sm" }}</span>
+    </summary>
+    <div data-part="panel">
+      <ul class="lw-menu" data-menu role="menu">
+        {{- range .Options }}
+        <li role="none">
+          <form method="post" action="{{ $.Action }}">
+            <input type="hidden" name="_csrf" value="{{ $.CSRF }}">
+            <input type="hidden" name="{{ $.Name }}" value="{{ .Name }}">
+            <button data-part="item" role="menuitem" type="submit"{{ if .Current }} aria-current="true"{{ end }}>
+              {{- template "swatch" (dict "Theme" .Name) }}<span>{{ .Name }}</span>
+              {{- if .Current }}<span data-part="check">{{ icon "check" "sm" }}</span>{{ end }}</button>
+          </form>
+        </li>
+        {{- end }}
+      </ul>
+    </div>
+  </details>
+  {{- if .Help }}<p data-part="help">{{ .Help }}</p>{{ end }}
+</div>
+{{- end }}

@@ -14,6 +14,9 @@
   {{- range .Look.Stylesheets }}
   <link rel="stylesheet" href="{{ . }}" data-appearance>
   {{- end }}
+  {{- range .Look.Extra }}
+  <link rel="stylesheet" href="{{ . }}">
+  {{- end }}
   {{- /* A plugin and a module of the app each wait for Alpine's start, so each stands before Alpine itself. */}}
   <script defer nonce="{{ .Nonce }}" src="{{ static "vendor/alpine-persist.min.js" }}"></script>
   <script defer nonce="{{ .Nonce }}" src="{{ static "vendor/alpine-sort.min.js" }}"></script>

@@ -1,0 +1,36 @@
+/*
+ * styles/components/swatch.css — the swatch: a theme shown by its surface, its text and its accent.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.8.
+ * Read by: styles/app.css; cmd/styles. The stylesheet of swatches (/appearance/swatches.css) sets the three variables for each theme, by its name.
+ */
+
+.lw-swatch {
+  --swatch-surface: var(--color-surface);
+  --swatch-content: var(--color-content);
+  --swatch-accent: var(--color-accent);
+  --swatch-line: var(--color-line);
+
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-1);
+  width: 2.5rem;
+  height: var(--control-height-sm);
+  border: 1px solid var(--swatch-line);
+  border-radius: var(--radius-sm);
+  background-color: var(--swatch-surface);
+  color: var(--swatch-content);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+}
+
+/* The accent as a dot beside the letters: the swatch's third colour, and no meaning of its own. */
+.lw-swatch::after {
+  width: var(--space-1);
+  height: var(--space-1);
+  border-radius: var(--radius-full);
+  background-color: var(--swatch-accent);
+  content: "";
+}

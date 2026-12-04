@@ -56,6 +56,9 @@ type Note struct {
 	// and by its own button where no script runs; CSRF is the token it sends back.
 	Save string
 	CSRF string
+	// Stylesheet says the page edits a theme's or a snippet's CSS, not a note: its name is a heading and no
+	// field, since a file's name is not changed by typing over it.
+	Stylesheet bool
 	// TitleError and TextError say, under the title and over the editor, what a save refused.
 	TitleError string
 	TextError  string
@@ -107,6 +110,13 @@ func (c *Note) WithToggle(href string) *Note {
 // WithActions sets the note's menu.
 func (c *Note) WithActions(actions *Dropdown) *Note {
 	c.Actions = actions
+	return c
+}
+
+// AsStylesheet makes the editing view a stylesheet's: the name stands as the page's heading, and the
+// element is marked for the script that saves it. Its editor names the language with WithLanguage.
+func (c *Note) AsStylesheet() *Note {
+	c.Stylesheet = true
 	return c
 }
 
