@@ -45,7 +45,7 @@ func TestCatalog_FormsTreeAndFiling(t *testing.T) {
 	require.Equal(t, http.StatusUnprocessableEntity, response.Code, "the schema's byte limit is a field error")
 	assert.Contains(t, response.Body.String(), "Use fewer characters")
 
-	require.Equal(t, http.StatusBadRequest, post(t, router, "/catalog/"+root.UUID.String()+"/move", url.Values{"parent": {parent.UUID.String()}}).Code)
+	require.Equal(t, http.StatusUnprocessableEntity, post(t, router, "/catalog/"+root.UUID.String()+"/move", url.Values{"parent": {parent.UUID.String()}}).Code)
 	require.Equal(t, http.StatusSeeOther, post(t, router, "/catalog/"+root.UUID.String(), url.Values{"name": {"Renamed"}, "color": {"red"}}).Code)
 	edit := tests.NewRequest(t, router, "/catalog/"+parent.UUID.String()+"/edit").Do().Document()
 	assertFrame(t, edit, "Edit catalog")
@@ -128,6 +128,79 @@ func TestCatalog_BulkChoicesIdentifyPathAndUUID(t *testing.T) {
 				assert.Len(t, filed, i+1)
 			} else {
 				assert.Len(t, filed, len(children)-i-1)
+			}
+		}
+	}
+}
+
+func TestCatalog_ParentChoicesFitTheSubtree(t *testing.T) {
+	router, c, _ := newRouter(t, domain.EditionDesktop)
+	create := func(name string, parent uuid.UUID) *ent.Catalog {
+		t.Helper()
+		record, err := c.Repository.CatalogRepository.CreateCatalog(t.Context(), c.LocalUser.ID, domain.CatalogParams{Name: name, Parent: parent, Color: domain.ColorGray})
+		require.NoError(t, err)
+		return record
+	}
+	var branch []*ent.Catalog
+	parent := uuid.Nil
+	for _, name := range []string{"One", "Two", "Three", "Four", "Five"} {
+		row := create(name, parent)
+		branch = append(branch, row)
+		parent = row.UUID
+	}
+	moving := create("Moving", uuid.Nil)
+	child := create("Child", moving.UUID)
+	grandchild := create("Grandchild", child.UUID)
+	path := "/catalog/" + moving.UUID.String()
+	options := tests.NewRequest(t, router, path+"/edit").Do().Document().Find("select[name=parent] option")
+	assert.Equal(t, []string{"No parent", "One", "One › Two"}, texts(options))
+	newOptions := tests.NewRequest(t, router, "/catalog/new").Do().Document().Find("select[name=parent] option")
+	assert.Empty(t, newOptions.Filter("[value='"+parent.String()+"']").Nodes)
+	assert.Equal(t, 1, newOptions.Filter("[value='"+branch[3].UUID.String()+"']").Length())
+	deep := tests.NewRequest(t, router, "/library/catalog/"+parent.String()).Do().Document()
+	assert.Zero(t, deep.Find("main a[href='/catalog/new?parent="+parent.String()+"']").Length())
+	require.Equal(t, http.StatusUnprocessableEntity, tests.NewRequest(t, router, "/catalog/new?parent="+parent.String()).Do().Code)
+	for _, test := range []struct {
+		target uuid.UUID
+		reason string
+	}{
+		{moving.UUID, "itself or its children"}, {grandchild.UUID, "itself or its children"},
+		{branch[2].UUID, "within five levels"},
+	} {
+		result := post(t, router, path+"/move", url.Values{"parent": {test.target.String()}})
+		require.Equal(t, http.StatusUnprocessableEntity, result.Code)
+		doc := result.Document()
+		assert.Equal(t, "Edit catalog", doc.Find("h1").Text())
+		field := doc.Find("form[action='" + path + "/move'] select[name=parent]")
+		assert.Equal(t, "true", field.AttrOr("aria-invalid", ""))
+		assert.Contains(t, doc.Find("#"+field.AttrOr("aria-describedby", "missing")).Text(), test.reason)
+	}
+}
+
+func TestCatalogAndTag_ColorPickers(t *testing.T) {
+	router, c, _ := newRouter(t, domain.EditionDesktop)
+	for _, kind := range []string{"catalog", "tag"} {
+		path := "/" + kind
+		doc := tests.NewRequest(t, router, path+"/new").Do().Document()
+		radios := doc.Find("main .lw-colorpicker input[type=radio][name=color]")
+		require.Equal(t, len(domain.Colors), radios.Length())
+		for _, color := range domain.Colors {
+			assert.Equal(t, 1, radios.Filter("[value='"+string(color)+"']").Length())
+		}
+		assert.Equal(t, "gray", radios.Filter(":checked").AttrOr("value", ""))
+		require.Equal(t, http.StatusSeeOther, post(t, router, path, url.Values{"name": {"Walk"}, "color": {"teal"}}).Code)
+		var id uuid.UUID
+		if kind == "tag" {
+			id = c.ORM.Tag.Query().OnlyX(t.Context()).UUID
+		} else {
+			id = c.ORM.Catalog.Query().OnlyX(t.Context()).UUID
+		}
+		edit := path + "/" + id.String()
+		for _, color := range []string{"teal", "pink"} {
+			page := tests.NewRequest(t, router, edit+"/edit").Do().Document()
+			assert.Equal(t, color, page.Find("main .lw-colorpicker input:checked").AttrOr("value", ""))
+			if color == "teal" {
+				require.Equal(t, http.StatusSeeOther, post(t, router, edit, url.Values{"name": {"Walk"}, "color": {"pink"}}).Code)
 			}
 		}
 	}

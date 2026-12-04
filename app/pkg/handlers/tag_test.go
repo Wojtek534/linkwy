@@ -76,10 +76,32 @@ func TestTag_FormsSettingsAndFiling(t *testing.T) {
 	confirmation := post(t, router, "/tag/"+first.UUID.String()+"/delete", nil)
 	require.Equal(t, http.StatusOK, confirmation.Code)
 	assert.Contains(t, confirmation.Body.String(), "Delete “Read”?")
-	assert.Contains(t, confirmation.Body.String(), "1 links, 1 notes")
+	assert.Contains(t, confirmation.Body.String(), "1 link, 1 note")
 	require.Equal(t, http.StatusSeeOther, post(t, router, "/tag/"+first.UUID.String()+"/delete", url.Values{"confirmed": {"1"}}).Code)
 	assert.Contains(t, tests.NewRequest(t, router, "/library?without_tags=1").Do().Body.String(), "Tagged link")
 	after, err := c.Repository.TagRepository.ListTagsOfDocument(t.Context(), c.LocalUser.ID, link.UUID)
 	require.NoError(t, err)
 	assert.Empty(t, after)
+}
+
+func TestTag_EqualNamesRefusedAtNameField(t *testing.T) {
+	router, c, _ := newRouter(t, domain.EditionDesktop)
+	create := func(name string) *tests.Response {
+		return post(t, router, "/tag", url.Values{"name": {name}, "color": {"blue"}})
+	}
+	require.Equal(t, http.StatusSeeOther, create("Walk").Code)
+	require.Equal(t, http.StatusSeeOther, create("Walking").Code)
+	tags, err := c.Repository.TagRepository.ListTags(t.Context(), c.LocalUser.ID)
+	require.NoError(t, err)
+	require.Len(t, tags, 2)
+	edit := "/tag/" + tags[1].UUID.String()
+	for _, result := range []*tests.Response{create("walk"), post(t, router, edit, url.Values{"name": {"WALK"}, "color": {"red"}})} {
+		require.Equal(t, http.StatusUnprocessableEntity, result.Code)
+		field := result.Document().Find("input[name=name]")
+		assert.Equal(t, "true", field.AttrOr("aria-invalid", ""))
+		assert.Contains(t, result.Document().Find("#"+field.AttrOr("aria-describedby", "missing")).Text(), "already exists")
+	}
+	require.Equal(t, http.StatusSeeOther, create("ΟΣ").Code)
+	require.Equal(t, http.StatusUnprocessableEntity, create("ος").Code)
+	require.Equal(t, http.StatusSeeOther, post(t, router, edit, url.Values{"name": {"WALKING"}, "color": {"blue"}}).Code)
 }

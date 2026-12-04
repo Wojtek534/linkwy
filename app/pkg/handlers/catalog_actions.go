@@ -113,7 +113,7 @@ func (h *Catalog) Delete(ctx echo.Context) error {
 	}
 	asked := webcomponents.NewForm(address(ctx, routenames.CatalogDelete, record.UUID), contextx.CSRFToken(ctx), "Delete catalog").WithHidden(fieldConfirmed, confirmedYes).AsDanger().WithCancel("Keep it", address(ctx, routenames.LibraryCatalog, record.UUID))
 	view := placeView{Heading: webcomponents.NewHeading("Delete catalog"), Body: []webcomponents.Part{
-		{Kind: webcomponents.KindMessage, Component: webcomponents.NewMessage("Delete “"+record.Name+"”?", fmt.Sprintf("%d catalogs and %d items are under it. The items stay in your library.", len(ids)-1, count)).WithVariant(webcomponents.MessageWarning)},
+		{Kind: webcomponents.KindMessage, Component: webcomponents.NewMessage("Delete “"+record.Name+"”?", fmt.Sprintf("%s and %s are under it. The items stay in your library.", nounCount(len(ids)-1, "catalog"), nounCount(count, "item"))).WithVariant(webcomponents.MessageWarning)},
 		{Kind: webcomponents.KindForm, Component: asked},
 	}}
 	return h.shell.render(ctx, lib, view)
@@ -179,7 +179,7 @@ func (h *Catalog) documentCatalogs(ctx echo.Context, save bool) error {
 		if err := h.catalogs.SetDocumentCatalogs(ctx.Request().Context(), contextx.User(ctx).ID, id, ids); err != nil {
 			return catalogError(err)
 		}
-		return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Library))
+		return ctx.Redirect(http.StatusSeeOther, backOf(ctx))
 	}
 	lib, err := h.shell.load(ctx)
 	if err != nil {
@@ -189,7 +189,7 @@ func (h *Catalog) documentCatalogs(ctx echo.Context, save bool) error {
 	for _, record := range current {
 		checked[record.ID] = true
 	}
-	picker := webcomponents.NewPicker("document-catalogs", "Add to catalog", address(ctx, routenames.DocumentCatalogsSave, id), "catalog", contextx.CSRFToken(ctx))
+	picker := webcomponents.NewPicker("document-catalogs", "Add to catalog", withBack(address(ctx, routenames.DocumentCatalogsSave, id), backOf(ctx)), "catalog", contextx.CSRFToken(ctx))
 	labels := catalogLabels(lib.catalogs)
 	for _, record := range lib.catalogs {
 		picker.Add(record.UUID.String(), labels[record.ID], string(record.Color), 0, checked[record.ID])

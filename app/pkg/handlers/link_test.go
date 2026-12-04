@@ -186,7 +186,7 @@ func TestLibrary_ListsSortsPagesAndActsOnRows(t *testing.T) {
 	assert.Equal(t, []string{"Alpha", "Beta"}, names("/library?type=link&sort=name"))
 	assert.Equal(t, http.StatusBadRequest, tests.NewRequest(t, router, "/library?sort=size").Do().Code)
 	row := page.Find(`main [data-row][data-id="` + beta.UUID.String() + `"]`)
-	assert.Equal(t, "/link/"+beta.UUID.String()+"/pane", row.AttrOr("data-pane", ""))
+	assert.Equal(t, "/link/"+beta.UUID.String()+"/pane?back=%2Flibrary", row.AttrOr("data-pane", ""))
 	assert.Equal(t, beta.UUID.String(), row.Find(`input[type="checkbox"][name="item"]`).AttrOr("value", ""))
 	bulk := page.Find(`main .lw-heading form[data-bulk][method="post"]`).Map(func(_ int, form *goquery.Selection) string {
 		return form.AttrOr("action", "")

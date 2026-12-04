@@ -53,6 +53,20 @@ func validTag(params domain.TagParams) error {
 	return nil
 }
 
+// checkTagName compares whole names with the same Unicode simple folding used by library search.
+func checkTagName(ctx context.Context, tags *ent.TagQuery, name string) error {
+	names, err := tags.Select(tag.FieldName).Strings(ctx)
+	if err != nil {
+		return fmt.Errorf("checking tag name: %w", err)
+	}
+	for _, existing := range names {
+		if strings.EqualFold(existing, name) {
+			return domain.ErrTagExists
+		}
+	}
+	return nil
+}
+
 // CreateTag saves a tag at the end of the user's order, refusing an existing name.
 func (r *TagRepository) CreateTag(ctx context.Context, userID int, params domain.TagParams) (*ent.Tag, error) {
 	params.Name = strings.TrimSpace(params.Name)
@@ -61,12 +75,8 @@ func (r *TagRepository) CreateTag(ctx context.Context, userID int, params domain
 	}
 	var created *ent.Tag
 	err := r.transaction(ctx, func(orm *ent.Client) error {
-		exists, err := orm.Tag.Query().Where(tag.UserID(userID), tag.Name(params.Name)).Exist(ctx)
-		if err != nil {
-			return fmt.Errorf("checking tag name: %w", err)
-		}
-		if exists {
-			return domain.ErrTagExists
+		if err := checkTagName(ctx, orm.Tag.Query().Where(tag.UserID(userID)), params.Name); err != nil {
+			return err
 		}
 		last, err := orm.Tag.Query().Where(tag.UserID(userID)).Order(ent.Desc(tag.FieldOrder)).First(ctx)
 		if err != nil && !ent.IsNotFound(err) {
@@ -100,12 +110,8 @@ func (r *TagRepository) UpdateTag(ctx context.Context, userID int, id uuid.UUID,
 		if err := validTag(params); err != nil {
 			return fmt.Errorf("validating tag: %w", err)
 		}
-		exists, err := orm.Tag.Query().Where(tag.UserID(userID), tag.Name(params.Name), tag.IDNEQ(record.ID)).Exist(ctx)
-		if err != nil {
-			return fmt.Errorf("checking changed tag name: %w", err)
-		}
-		if exists {
-			return domain.ErrTagExists
+		if err := checkTagName(ctx, orm.Tag.Query().Where(tag.UserID(userID), tag.IDNEQ(record.ID)), params.Name); err != nil {
+			return err
 		}
 		updated, err = record.Update().SetName(params.Name).SetDescription(params.Description).SetColor(params.Color).Save(ctx)
 		if err != nil {

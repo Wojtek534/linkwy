@@ -239,7 +239,7 @@ func (h *Link) Pane(ctx echo.Context) error {
 		checked[catalog.ID] = true
 		chips = append(chips, webcomponents.PaneChip{Label: catalog.Name, Href: address(ctx, routenames.LibraryCatalog, catalog.UUID), Color: string(catalog.Color)})
 	}
-	picker := webcomponents.NewPicker("pane-catalogs", "Add to catalog", address(ctx, routenames.DocumentCatalogsSave, record.UUID), "catalog", csrf)
+	picker := webcomponents.NewPicker("pane-catalogs", "Add to catalog", withBack(address(ctx, routenames.DocumentCatalogsSave, record.UUID), backOf(ctx)), "catalog", csrf)
 	labels := catalogLabels(lib.catalogs)
 	for _, catalog := range lib.catalogs {
 		picker.Add(catalog.UUID.String(), labels[catalog.ID], string(catalog.Color), 0, checked[catalog.ID])

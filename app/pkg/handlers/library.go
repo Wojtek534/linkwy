@@ -227,10 +227,13 @@ func (h *Library) Catalog(ctx echo.Context) error {
 		view.Body = append(catalogChildren(ctx, children, catalog.UUID), view.Body...)
 	}
 	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink("Edit catalog", address(ctx, routenames.CatalogEdit, catalog.UUID)).AsButton())
-	heading.AddAction(webcomponents.KindDropdown, webcomponents.NewDropdown(webcomponents.NewButton("More actions").AsSquare("ellipsis-horizontal"), webcomponents.NewMenu(contextx.CSRFToken(ctx)).
-		AddLink("New catalog", address(ctx, routenames.CatalogNew)+"?parent="+catalog.UUID.String(), "plus").
-		AddLink("Tags", address(ctx, routenames.CatalogTags, catalog.UUID), iconTag).
-		AddDanger("Delete catalog", address(ctx, routenames.CatalogDelete, catalog.UUID), "trash")))
+	menu := webcomponents.NewMenu(contextx.CSRFToken(ctx))
+	if domain.CatalogMoveFits(catalog.Level+1, 0) {
+		menu.AddLink("New catalog", address(ctx, routenames.CatalogNew)+"?parent="+catalog.UUID.String(), "plus")
+	}
+	menu.AddLink("Tags", address(ctx, routenames.CatalogTags, catalog.UUID), iconTag).
+		AddDanger("Delete catalog", address(ctx, routenames.CatalogDelete, catalog.UUID), "trash")
+	heading.AddAction(webcomponents.KindDropdown, webcomponents.NewDropdown(webcomponents.NewButton("More actions").AsSquare("ellipsis-horizontal"), menu))
 	return h.shell.render(ctx, lib, view)
 }
 

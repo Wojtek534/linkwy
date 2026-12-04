@@ -2,7 +2,7 @@ package handlers
 
 import (
 	"net/http"
-	"strconv"
+	"slices"
 	"strings"
 
 	"github.com/google/uuid"
@@ -28,7 +28,7 @@ const (
 // one slash, then no second slash or backslash, so that it names no other site — and All items otherwise.
 func backOf(ctx echo.Context) string {
 	back := ctx.FormValue(fieldBack)
-	if !strings.HasPrefix(back, "/") || strings.HasPrefix(back, "//") || strings.ContainsAny(back, "\\\r\n") {
+	if !strings.HasPrefix(back, "/") || strings.HasPrefix(back, "//") || strings.ContainsAny(back, "\\\t\r\n") {
 		return address(ctx, routenames.Library)
 	}
 	return back
@@ -50,7 +50,9 @@ func itemsOf(ctx echo.Context) ([]uuid.UUID, error) {
 		if err != nil {
 			return nil, domain.NewValidationError(messageNoBulk)
 		}
-		ids = append(ids, id)
+		if !slices.Contains(ids, id) {
+			ids = append(ids, id)
+		}
 	}
 	return ids, nil
 }
@@ -100,10 +102,7 @@ func (h *Library) confirmBulkDelete(ctx echo.Context, ids []uuid.UUID, back stri
 	for _, id := range ids {
 		sent = append(sent, id.String())
 	}
-	count := strconv.Itoa(len(ids)) + " items"
-	if len(ids) == 1 {
-		count = "1 item"
-	}
+	count := nounCount(len(ids), "item")
 	asked := webcomponents.NewForm(address(ctx, routenames.LibraryBulk)+"?"+queryAction+"="+bulkDelete, contextx.CSRFToken(ctx), "Delete "+count).
 		WithHidden(fieldItem, sent...).WithHidden(fieldBack, back).WithHidden(fieldConfirmed, confirmedYes).
 		AsDanger().WithCancel("Keep them", back)
@@ -142,9 +141,12 @@ func (h *Library) bulkCatalog(ctx echo.Context, ids []uuid.UUID, back string) er
 	if err != nil {
 		return err
 	}
+	count := nounCount(len(ids), "item")
+	heading := "Add " + count + " to a catalog"
 	title := "Add to catalog"
 	if ctx.QueryParam(queryAction) == bulkRemoveCatalog {
 		title = "Remove from catalog"
+		heading = "Remove " + count + " from a catalog"
 	}
 	options := []webcomponents.Option{{Value: "", Label: "Choose a catalog"}}
 	labels := catalogLabels(lib.catalogs)
@@ -156,7 +158,7 @@ func (h *Library) bulkCatalog(ctx echo.Context, ids []uuid.UUID, back string) er
 		asked.WithHidden(fieldItem, id.String())
 	}
 	asked.Add(webcomponents.KindSelect, webcomponents.NewSelect(webcomponents.NewField("catalog", "Catalog"), options...))
-	return h.shell.render(ctx, lib, placeView{Heading: webcomponents.NewHeading(title), Body: []webcomponents.Part{{Kind: webcomponents.KindForm, Component: asked}}})
+	return h.shell.render(ctx, lib, placeView{Heading: webcomponents.NewHeading(heading), Body: []webcomponents.Part{{Kind: webcomponents.KindForm, Component: asked}}})
 }
 
 // bulkTag carries the selection to a tag choice, then changes all memberships atomically.
@@ -181,9 +183,12 @@ func (h *Library) bulkTag(ctx echo.Context, ids []uuid.UUID, back string) error 
 	if err != nil {
 		return err
 	}
+	count := nounCount(len(ids), "item")
+	heading := "Add a tag to " + count
 	title := "Add tag"
 	if ctx.QueryParam(queryAction) == bulkRemoveTag {
 		title = "Remove tag"
+		heading = "Remove a tag from " + count
 	}
 	options := []webcomponents.Option{{Value: "", Label: "Choose a tag"}}
 	for _, record := range lib.tags {
@@ -194,5 +199,5 @@ func (h *Library) bulkTag(ctx echo.Context, ids []uuid.UUID, back string) error 
 		asked.WithHidden(fieldItem, id.String())
 	}
 	asked.Add(webcomponents.KindSelect, webcomponents.NewSelect(webcomponents.NewField("tag", "Tag"), options...))
-	return h.shell.render(ctx, lib, placeView{Heading: webcomponents.NewHeading(title), Body: []webcomponents.Part{{Kind: webcomponents.KindForm, Component: asked}}})
+	return h.shell.render(ctx, lib, placeView{Heading: webcomponents.NewHeading(heading), Body: []webcomponents.Part{{Kind: webcomponents.KindForm, Component: asked}}})
 }

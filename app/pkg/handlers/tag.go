@@ -52,7 +52,7 @@ func (h *Tag) Routes() []Route {
 type tagForm struct {
 	Name        string `form:"name" label:"Name" validate:"required,max=25"`
 	Description string `form:"description" label:"Description" kind:"textarea" validate:"max=150"`
-	Color       string `form:"color" label:"Colour" kind:"select" validate:"required,oneof=gray lightgray darkgray black red green teal blue yellow orange purple pink brown"`
+	Color       string `form:"color" label:"Colour" validate:"required,oneof=gray lightgray darkgray black red green teal blue yellow orange purple pink brown"`
 }
 
 func tagError(err error) error {
@@ -144,14 +144,11 @@ func (h *Tag) renderForm(ctx echo.Context, record *ent.Tag, values tagForm, fail
 	if record != nil {
 		title, action = "Edit tag", address(ctx, routenames.TagUpdate, record.UUID)
 	}
-	var colors []webcomponents.Option
-	for _, color := range domain.Colors {
-		colors = append(colors, webcomponents.Option{Value: string(color), Label: string(color)})
-	}
-	asked, err := webcomponents.NewForm(action, contextx.CSRFToken(ctx), "Save tag").WithCancel("Cancel", address(ctx, routenames.SettingsTags)).From(values, failed, map[string][]webcomponents.Option{"color": colors})
-	if err != nil {
-		return domain.NewInternalError(err)
-	}
+	asked := webcomponents.NewForm(action, contextx.CSRFToken(ctx), "Save tag").WithCancel("Cancel", address(ctx, routenames.SettingsTags))
+	asked.Add(webcomponents.KindField, webcomponents.NewField("name", "Name").WithValue(values.Name).WithError(failed["name"]))
+	description := webcomponents.NewField("description", "Description").AsOptional().WithValue(values.Description).WithError(failed["description"])
+	asked.Add(webcomponents.KindTextArea, webcomponents.NewTextArea(description))
+	addColorPicker(asked, values.Color, failed["color"])
 	trail := webcomponents.NewTrail().Add("Tags", address(ctx, routenames.SettingsTags)).Add(title, ctx.Request().URL.Path)
 	return h.shell.renderStatus(ctx, lib, placeView{Heading: webcomponents.NewHeading(title).WithTrail(trail), Body: []webcomponents.Part{{Kind: webcomponents.KindForm, Component: asked}}}, statusOf(failed))
 }
@@ -221,7 +218,8 @@ func (h *Tag) Delete(ctx echo.Context) error {
 		return err
 	}
 	asked := webcomponents.NewForm(address(ctx, routenames.TagDelete, record.UUID), contextx.CSRFToken(ctx), "Delete tag").WithHidden(fieldConfirmed, confirmedYes).AsDanger().WithCancel("Keep it", address(ctx, routenames.SettingsTags))
-	message := fmt.Sprintf("%d links, %d notes, %d catalogs and %d workpods carry this tag; %d rules target it. The tag and its rules are removed permanently. Your items stay.", counts.Links, counts.Notes, counts.Catalogs, counts.Workpods, counts.Rules)
+	message := fmt.Sprintf("%s, %s, %s and %s carry this tag. Deleting it also removes %s. Your items stay.",
+		nounCount(counts.Links, "link"), nounCount(counts.Notes, "note"), nounCount(counts.Catalogs, "catalog"), nounCount(counts.Workpods, "workpod"), nounCount(counts.Rules, "rule"))
 	return h.shell.render(ctx, lib, placeView{Heading: webcomponents.NewHeading("Delete tag"), Body: []webcomponents.Part{
 		{Kind: webcomponents.KindMessage, Component: webcomponents.NewMessage("Delete “"+record.Name+"”?", message).WithVariant(webcomponents.MessageWarning)},
 		{Kind: webcomponents.KindForm, Component: asked},
@@ -251,7 +249,7 @@ func (h *Tag) documentTags(ctx echo.Context, save bool) error {
 		if err := h.tags.SetDocumentTags(ctx.Request().Context(), contextx.User(ctx).ID, id, ids); err != nil {
 			return tagError(err)
 		}
-		return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Library))
+		return ctx.Redirect(http.StatusSeeOther, backOf(ctx))
 	}
 	lib, err := h.shell.load(ctx)
 	if err != nil {
@@ -266,7 +264,7 @@ func documentTagPicker(ctx echo.Context, id uuid.UUID, tags, current []*ent.Tag,
 	for _, record := range current {
 		checked[record.ID] = true
 	}
-	picker := webcomponents.NewPicker(name, "Add tags", address(ctx, routenames.DocumentTagsSave, id), "tag", contextx.CSRFToken(ctx))
+	picker := webcomponents.NewPicker(name, "Add tags", withBack(address(ctx, routenames.DocumentTagsSave, id), backOf(ctx)), "tag", contextx.CSRFToken(ctx))
 	for _, record := range tags {
 		picker.Add(record.UUID.String(), record.Name, string(record.Color), 0, checked[record.ID])
 	}

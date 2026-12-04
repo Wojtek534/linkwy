@@ -27,7 +27,8 @@ func (h *Tag) Settings(ctx echo.Context) error {
 		}
 		for _, record := range lib.tags {
 			counts := countsByTag[record.UUID]
-			rows = append(rows, webcomponents.TagRow{ID: record.UUID.String(), Name: record.Name, Description: record.Description, Color: string(record.Color), Href: address(ctx, routenames.LibraryTag, record.UUID), UsedBy: fmt.Sprintf("%d links · %d notes · %d catalogs · %d workpods", counts.Links, counts.Notes, counts.Catalogs, counts.Workpods), Rules: counts.Rules, Created: record.CreatedAt.Format(dateLayout)})
+			usedBy := fmt.Sprintf("%s · %s · %s · %s", nounCount(counts.Links, "link"), nounCount(counts.Notes, "note"), nounCount(counts.Catalogs, "catalog"), nounCount(counts.Workpods, "workpod"))
+			rows = append(rows, webcomponents.TagRow{ID: record.UUID.String(), Name: record.Name, Description: record.Description, Color: string(record.Color), Href: address(ctx, routenames.LibraryTag, record.UUID), UsedBy: usedBy, Rules: counts.Rules, Created: record.CreatedAt.Format(dateLayout)})
 		}
 		table := webcomponents.NewTagTable("tags", "Tags in their order", rows, address(ctx, routenames.TagOrder), contextx.CSRFToken(ctx),
 			func(row webcomponents.TagRow) string { return address(ctx, routenames.TagEdit, row.ID) },

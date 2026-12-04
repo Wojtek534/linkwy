@@ -78,15 +78,17 @@ func withQuery(ctx echo.Context, name, value string) string {
 	return path + "?" + query.Encode()
 }
 
+// nounCount writes the number with the singular or plural library noun.
+func nounCount(count int, noun string) string {
+	if count != 1 {
+		noun += "s"
+	}
+	return strconv.Itoa(count) + " " + noun
+}
+
 // countWords writes a list's counts as its head shows them: "650 | 605 links | 45 notes".
 func countWords(counts domain.DocumentCounts) string {
-	plural := func(n int, one string) string {
-		if n == 1 {
-			return "1 " + one
-		}
-		return strconv.Itoa(n) + " " + one + "s"
-	}
-	return fmt.Sprintf("%d | %s | %s", counts.Total(), plural(counts.Links, "link"), plural(counts.Notes, "note"))
+	return fmt.Sprintf("%d | %s | %s", counts.Total(), nounCount(counts.Links, "link"), nounCount(counts.Notes, "note"))
 }
 
 // fillList reads the list a filter names for the request's user and puts it into a place's view: the counts
@@ -212,30 +214,38 @@ func bulkMenu(ctx echo.Context, csrf string) *webcomponents.Dropdown {
 // site and the day it was saved, and for a link the pane it opens in and the menu of what is done with it.
 func newRow(ctx echo.Context, record *ent.Document, csrf string) *webcomponents.Row {
 	saved := record.CreatedAt.Format(dateLayout)
-	if record.DocumentType == domain.DocumentTypeNote {
-		page := address(ctx, routenames.Note, record.UUID)
-		return webcomponents.NewRow(record.UUID.String(), webcomponents.ItemNote, named(record.Title, untitledNote), page).
-			WithDescription(record.Description).WithDate(saved).WithPane(address(ctx, routenames.NotePane, record.UUID)).
-			WithActions(webcomponents.NewDropdown(webcomponents.NewButton("Actions of "+named(record.Title, untitledNote)).AsSquare("ellipsis-horizontal"), webcomponents.NewMenu(csrf).AddLink("Edit", address(ctx, routenames.Note, record.UUID)+"?view=edit", "edit").AddLink("Add tags", address(ctx, routenames.DocumentTags, record.UUID), iconTag).AddLink("Add to catalog", address(ctx, routenames.DocumentCatalogs, record.UUID), iconCatalog).AddDanger("Delete note", address(ctx, routenames.NoteDelete, record.UUID), "trash")))
+	back := ctx.Request().URL.RequestURI()
+	menu := webcomponents.NewMenu(csrf)
+	isNote := record.DocumentType == domain.DocumentTypeNote
+	if isNote {
+		menu.AddLink(actionEdit, address(ctx, routenames.Note, record.UUID)+"?view=edit", "edit")
+	}
+	menu.AddLink("Add to catalog", withBack(address(ctx, routenames.DocumentCatalogs, record.UUID), back), iconCatalog).
+		AddLink("Add tags", withBack(address(ctx, routenames.DocumentTags, record.UUID), back), iconTag)
+	if isNote {
+		name := named(record.Title, untitledNote)
+		menu.AddDanger("Delete note", address(ctx, routenames.NoteDelete, record.UUID), "trash")
+		return webcomponents.NewRow(record.UUID.String(), webcomponents.ItemNote, name, address(ctx, routenames.Note, record.UUID)).
+			WithDescription(record.Description).WithDate(saved).
+			WithPane(withBack(address(ctx, routenames.NotePane, record.UUID), back)).
+			WithActions(webcomponents.NewDropdown(webcomponents.NewButton("Actions of "+name).AsSquare("ellipsis-horizontal"), menu))
 	}
 	page := address(ctx, routenames.Link, record.UUID)
 	name := named(record.Title, record.URL)
-	return webcomponents.NewRow(record.UUID.String(), webcomponents.ItemLink, name, page).
-		WithPane(address(ctx, routenames.LinkPane, record.UUID)).
-		WithDescription(record.Description).
-		WithSite(record.Domain, saved).
-		WithActions(webcomponents.NewDropdown(webcomponents.NewButton("Actions of "+name).AsSquare("ellipsis-horizontal"), linkMenu(ctx, record, csrf)).WithAlignEnd())
-}
-
-// linkMenu returns the menu of what is done with one link.
-func linkMenu(ctx echo.Context, record *ent.Document, csrf string) *webcomponents.Menu {
-	return webcomponents.NewMenu(csrf).
-		AddLink("Add tags", address(ctx, routenames.DocumentTags, record.UUID), iconTag).
-		AddLink(actionOpenPage, address(ctx, routenames.Link, record.UUID), "external").
+	menu.AddLink(actionOpenPage, page, "external").
 		AddLink(actionEdit, address(ctx, routenames.LinkEdit, record.UUID), "edit").
 		AddAction(actionRefetch, address(ctx, routenames.LinkRefetch, record.UUID), "refresh").
 		AddSeparator().
 		AddDanger(actionDelete, address(ctx, routenames.LinkDelete, record.UUID), "trash")
+	return webcomponents.NewRow(record.UUID.String(), webcomponents.ItemLink, name, page).
+		WithPane(withBack(address(ctx, routenames.LinkPane, record.UUID), back)).
+		WithDescription(record.Description).WithSite(record.Domain, saved).
+		WithActions(webcomponents.NewDropdown(webcomponents.NewButton("Actions of "+name).AsSquare("ellipsis-horizontal"), menu).WithAlignEnd())
+}
+
+// withBack carries a list address through a pane or picker request, including its filters and order.
+func withBack(path, back string) string {
+	return path + "?back=" + url.QueryEscape(back)
 }
 
 // day writes a time as the day it fell on, or as never where there is none.

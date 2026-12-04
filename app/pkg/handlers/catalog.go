@@ -51,8 +51,9 @@ func (h *Catalog) Routes() []Route {
 }
 
 type catalogForm struct {
+
 	Name  string `form:"name" label:"Name" validate:"required,max=100"`
-	Color string `form:"color" label:"Colour" kind:"select" validate:"required,oneof=gray lightgray darkgray black red green teal blue yellow orange purple pink brown"`
+	Color string `form:"color" label:"Colour" validate:"required,oneof=gray lightgray darkgray black red green teal blue yellow orange purple pink brown"`
 }
 
 type catalogParentForm struct {
@@ -84,16 +85,21 @@ func (h *Catalog) find(ctx echo.Context) (*ent.Catalog, error) {
 // New renders the catalog form, with a parent carried from the source catalog.
 func (h *Catalog) New(ctx echo.Context) error {
 	parent := ctx.QueryParam("parent")
+	var failed map[string]string
 	if parent != "" {
 		id, err := uuid.Parse(parent)
 		if err != nil {
 			return domain.NewNotFoundError("catalog")
 		}
-		if _, err := h.catalogs.GetCatalogByUUID(ctx.Request().Context(), contextx.User(ctx).ID, id); err != nil {
+		record, err := h.catalogs.GetCatalogByUUID(ctx.Request().Context(), contextx.User(ctx).ID, id)
+		if err != nil {
 			return catalogError(err)
 		}
+		if !domain.CatalogMoveFits(record.Level+1, 0) {
+			failed = map[string]string{"parent": "A catalog tree has at most five levels."}
+		}
 	}
-	return h.renderForm(ctx, nil, catalogForm{Color: string(domain.ColorGray)}, catalogParentForm{Parent: parent}, nil)
+	return h.renderForm(ctx, nil, catalogForm{Color: string(domain.ColorGray)}, catalogParentForm{Parent: parent}, failed)
 }
 
 // Create creates a catalog and opens its list, or returns field errors on its form.
@@ -168,11 +174,32 @@ func (h *Catalog) save(ctx echo.Context, record *ent.Catalog) error {
 	return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.LibraryCatalog, record.UUID))
 }
 
-func parentOptions(lib *places, omit int) []webcomponents.Option {
+// addColorPicker keeps a rejected colour linked to its radio group in the form's error summary.
+func addColorPicker(asked *webcomponents.Form, value, message string) {
+	picker := webcomponents.NewColorPicker("field-color", "color", "Colour", value)
+	asked.Add(webcomponents.KindColorPicker, picker)
+	if message != "" {
+		asked.Errors = append(asked.Errors, webcomponents.FormError{ID: picker.Options[0].ID, Message: message})
+	}
+}
+
+func parentOptions(lib *places, moving *ent.Catalog) []webcomponents.Option {
 	options := []webcomponents.Option{{Value: "", Label: "No parent"}}
 	labels := catalogLabels(lib.catalogs)
+	excluded := make(map[int]bool)
+	height := 0
+	if moving != nil {
+		excluded[moving.ID] = true
+		// ListCatalogs orders parents before children, so one pass finds the entire subtree.
+		for _, record := range lib.catalogs {
+			if record.ParentCatalogID != nil && excluded[*record.ParentCatalogID] {
+				excluded[record.ID] = true
+				height = max(height, record.Level-moving.Level)
+			}
+		}
+	}
 	for _, record := range lib.catalogs {
-		if record.ID == omit {
+		if excluded[record.ID] || !domain.CatalogMoveFits(record.Level+1, height) {
 			continue
 		}
 		options = append(options, webcomponents.Option{Value: record.UUID.String(), Label: labels[record.ID]})
@@ -197,22 +224,18 @@ func (h *Catalog) renderForm(ctx echo.Context, record *ent.Catalog, values catal
 	if record != nil {
 		title, action = "Edit catalog", address(ctx, routenames.CatalogUpdate, record.UUID)
 	}
-	colors := make([]webcomponents.Option, 0, len(domain.Colors))
-	for _, color := range domain.Colors {
-		colors = append(colors, webcomponents.Option{Value: string(color), Label: string(color)})
-	}
-	asked, err := webcomponents.NewForm(action, contextx.CSRFToken(ctx), "Save catalog").WithCancel("Cancel", address(ctx, routenames.Library)).From(values, failed, map[string][]webcomponents.Option{"color": colors})
-	if err != nil {
-		return domain.NewInternalError(err)
-	}
+	asked := webcomponents.NewForm(action, contextx.CSRFToken(ctx), "Save catalog").WithCancel("Cancel", address(ctx, routenames.Library))
+	asked.Add(webcomponents.KindField, webcomponents.NewField("name", "Name").WithValue(values.Name).WithError(failed["name"]))
+	addColorPicker(asked, values.Color, failed["color"])
+
 	if record == nil {
-		if _, err := asked.From(parent, failed, map[string][]webcomponents.Option{"parent": parentOptions(lib, 0)}); err != nil {
+		if _, err := asked.From(parent, failed, map[string][]webcomponents.Option{"parent": parentOptions(lib, nil)}); err != nil {
 			return domain.NewInternalError(err)
 		}
 	}
 	view := placeView{Heading: webcomponents.NewHeading(title), Body: []webcomponents.Part{{Kind: webcomponents.KindForm, Component: asked}}}
 	if record != nil {
-		move, err := webcomponents.NewForm(address(ctx, routenames.CatalogMove, record.UUID), contextx.CSRFToken(ctx), "Move catalog").From(parent, nil, map[string][]webcomponents.Option{"parent": parentOptions(lib, record.ID)})
+		move, err := webcomponents.NewForm(address(ctx, routenames.CatalogMove, record.UUID), contextx.CSRFToken(ctx), "Move catalog").From(parent, failed, map[string][]webcomponents.Option{"parent": parentOptions(lib, record)})
 		if err != nil {
 			return domain.NewInternalError(err)
 		}
@@ -253,6 +276,9 @@ func (h *Catalog) Move(ctx echo.Context) error {
 		return err
 	}
 	if err := h.catalogs.MoveCatalog(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID, parent); err != nil {
+		if failure, ok := errors.AsType[*domain.AppError](err); ok && failure.Code == domain.ErrorCodeValidation {
+			return h.renderForm(ctx, record, catalogForm{Name: record.Name, Color: string(record.Color)}, catalogParentForm{}, map[string]string{"parent": failure.Message})
+		}
 		return catalogError(err)
 	}
 	return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.LibraryCatalog, record.UUID))
