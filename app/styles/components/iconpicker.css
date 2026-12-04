@@ -1,5 +1,5 @@
 /*
- * styles/components/iconpicker.css — the icon picker: an object's icon from the pack in use, in its colour, the chosen one ringed.
+ * styles/components/iconpicker.css — the icon picker: an object's icon from the installed packs, in its colour, the chosen one ringed; folded, the chosen icon with the picker behind Change icon.
  * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 4.4, 4.5 and 4.16.
  * Read by: styles/app.css; cmd/styles.
  */
@@ -34,6 +34,154 @@
 .lw-iconpicker [data-part="option"][hidden],
 .lw-iconpicker [data-part="nomatch"][hidden] {
   display: none;
+}
+
+.lw-iconpicker [data-part="body"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* Folded: the icon the object carries, its name over its pack, and Change icon, which opens the picker under it. */
+.lw-iconpicker [data-part="fold"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.lw-iconpicker [data-part="now"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  list-style: none;
+  cursor: pointer;
+}
+
+.lw-iconpicker [data-part="now"]::-webkit-details-marker {
+  display: none;
+}
+
+.lw-iconpicker [data-part="now"]:focus-visible {
+  outline: none;
+}
+
+.lw-iconpicker [data-part="now"]:focus-visible [data-part="change"] {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.lw-iconpicker [data-part="now-icon"] {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  border: 1px solid var(--iconpicker-line);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-inset);
+  color: var(--object-color, var(--color-content-secondary));
+}
+
+.lw-iconpicker [data-part="now-words"] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--iconpicker-content);
+  font-size: var(--font-size-sm);
+}
+
+.lw-iconpicker [data-part="now-from"] {
+  color: var(--iconpicker-muted);
+  font-size: var(--font-size-xs);
+}
+
+.lw-iconpicker [data-part="fold"][open] [data-part="change"] {
+  background-color: var(--color-surface-active);
+}
+
+/* The recently used: a row of the icons last chosen, kept by the browser, over the grid. */
+.lw-iconpicker [data-part="recent"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.lw-iconpicker [data-part="recent"][hidden] {
+  display: none;
+}
+
+.lw-iconpicker [data-part="recent-title"] {
+  flex-shrink: 0;
+  color: var(--iconpicker-muted);
+  font-size: var(--font-size-xs);
+}
+
+.lw-iconpicker [data-part="recent-items"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.lw-iconpicker [data-part="recent-item"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--iconpicker-cell);
+  height: var(--iconpicker-cell);
+  border-radius: var(--radius-sm);
+  color: var(--object-color, var(--color-content-secondary));
+  cursor: pointer;
+}
+
+.lw-iconpicker [data-part="recent-item"]:hover {
+  background-color: var(--color-surface-hover);
+}
+
+.lw-iconpicker [data-part="recent-item"]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+/* One emoji in a drawing's place: a short field with its words beside it. */
+.lw-iconpicker [data-part="emoji"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--iconpicker-content);
+  font-size: var(--font-size-sm);
+}
+
+.lw-iconpicker [data-part="emoji"] input {
+  width: 4.5rem;
+  height: var(--control-height);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--iconpicker-field-line);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-inset);
+  color: var(--iconpicker-content);
+  caret-color: var(--color-accent);
+  text-align: center;
+  outline: none;
+}
+
+.lw-iconpicker [data-part="emoji"] input:hover {
+  border-color: var(--color-content-disabled);
+}
+
+.lw-iconpicker [data-part="emoji"] input:focus-visible {
+  border-color: var(--color-focus);
+  box-shadow: 0 0 0 1px var(--color-focus);
+}
+
+.lw-iconpicker [data-part="emoji"] [data-part="help"] {
+  color: var(--iconpicker-muted);
+  font-size: var(--font-size-xs);
 }
 
 .lw-iconpicker [data-part="filter"] label {
@@ -156,10 +304,6 @@
   color: var(--object-color, var(--iconpicker-muted));
 }
 
-.lw-iconpicker [data-part="preview-icon"] svg {
-  width: var(--icon-size-sm);
-  height: var(--icon-size-sm);
-}
 
 .lw-iconpicker [data-part="preview"] em {
   margin-left: auto;

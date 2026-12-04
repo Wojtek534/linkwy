@@ -1,10 +1,12 @@
 package webcomponents
 
+import "slices"
+
 // OpenTab is one place or note open in the tab bar.
 type OpenTab struct {
 	// Title names the tab, in the words of the page's heading.
 	Title string
-	// Icon is the name of the icon the page's heading carries; a page with none has none.
+	// Icon is the icon the page's heading carries — a drawing's name or one emoji; a page with none has none.
 	Icon string
 	// Color is the icon's colour, one of the categorical palette's names; empty leaves it in the text's.
 	Color string
@@ -28,7 +30,8 @@ type TabBar struct {
 	New *Link
 	// Current is the page that is open, as its tab shows it; the script reads its address from the window.
 	Current OpenTab
-	// Icons are the names of the icons a tab may carry: the bar holds one drawing of each for the script to copy.
+	// Icons are the names of the drawings a tab may carry: the bar holds one drawing of each for the script to
+	// copy — the kinds' icons, and the icons the user's objects were given. An emoji needs none.
 	Icons []string
 	// Items are tabs printed by the server; the app's bar has none.
 	Items []OpenTab
@@ -49,4 +52,25 @@ func (c *TabBar) WithNew(link *Link) *TabBar {
 func (c *TabBar) Add(tab OpenTab) *TabBar {
 	c.Items = append(c.Items, tab)
 	return c
+}
+
+// WithIcons adds drawings a tab may carry: the icons the user's objects were given.
+func (c *TabBar) WithIcons(icons ...string) *TabBar {
+	c.Icons = append(c.Icons, icons...)
+	return c
+}
+
+// Drawings returns the drawings the bar holds for its script, each once: the icons a tab may carry and the
+// open page's own. An emoji is left out: the script writes it as text.
+func (c *TabBar) Drawings() []string {
+	var drawings []string
+	seen := map[string]bool{}
+	for _, icon := range append(slices.Clone(c.Icons), c.Current.Icon) {
+		if icon == "" || seen[icon] || !isDrawingName(icon) {
+			continue
+		}
+		seen[icon] = true
+		drawings = append(drawings, icon)
+	}
+	return drawings
 }

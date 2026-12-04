@@ -150,6 +150,20 @@ edit = "signed"
 tier = "flagship"
 
 [[path]]
+match = "pkg/services/svg_clean*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg/services/icon_packs*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
 match = "pkg/handlers/appearance_files*.go"
 role = "code"
 writer = "hand"

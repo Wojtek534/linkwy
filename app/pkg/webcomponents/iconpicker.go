@@ -6,11 +6,16 @@ import "strings"
 // action rather than a thing.
 var iconsLeftOut = map[string]bool{"logo": true, "logo-reverse": true}
 
-// IconOption is one icon a picker offers, with the words a screen reader and the filter read.
+// builtInPack names the pack every drawing comes from that no other pack gives.
+const builtInPack = "Linkwy"
+
+// IconOption is one icon a picker offers, with the words a screen reader and the filter read and the pack
+// the drawing comes from.
 type IconOption struct {
 	ID      string
 	Value   string
 	Label   string
+	Pack    string
 	Checked bool
 }
 
@@ -37,20 +42,106 @@ type IconPicker struct {
 	None IconOption
 	// Options are the pack's icons, in the alphabet's order.
 	Options []IconOption
+	// Emoji is the emoji the object carries in a drawing's place; with one, no drawing is chosen.
+	Emoji string
+	// Folded shows the chosen icon alone, with the picker behind Change icon.
+	Folded bool
 }
 
 // NewIconPicker returns a picker over the pack's icons with the current one chosen; an icon the pack does not
 // have, or none, chooses None.
 func NewIconPicker(id, name, label string, icons []string, current string) *IconPicker {
-	picker := &IconPicker{ID: id, Name: name, Label: label, Pack: "Linkwy", None: IconOption{ID: id + "-none", Label: "None"}}
+	picker := &IconPicker{ID: id, Name: name, Label: label, Pack: builtInPack, None: IconOption{ID: id + "-none", Label: "None"}}
 	for _, icon := range icons {
 		if iconsLeftOut[icon] {
 			continue
 		}
-		picker.Options = append(picker.Options, IconOption{ID: id + "-icon-" + icon, Value: icon, Label: iconWords(icon), Checked: icon == current})
+		picker.Options = append(picker.Options, IconOption{ID: id + "-icon-" + icon, Value: icon, Label: iconWords(icon), Pack: builtInPack, Checked: icon == current})
 	}
 	picker.None.Checked = picker.Chosen() == ""
+	if picker.None.Checked && !isDrawingName(current) {
+		picker.Emoji = current
+	}
 	return picker
+}
+
+// WithPacks names the pack of each drawing that is not Linkwy's own, by the drawing's name.
+func (c *IconPicker) WithPacks(sources map[string]string) *IconPicker {
+	packs := map[string]bool{builtInPack: true}
+	for i, option := range c.Options {
+		if pack, ok := sources[option.Value]; ok {
+			c.Options[i].Pack = pack
+		}
+		packs[c.Options[i].Pack] = true
+	}
+	if len(packs) > 1 {
+		c.Pack = ""
+	}
+	return c
+}
+
+// AsFolded shows the chosen icon alone, by its name and pack, with the picker behind Change icon.
+func (c *IconPicker) AsFolded() *IconPicker {
+	c.Folded = true
+	return c
+}
+
+// EmojiName returns the name the emoji is sent under.
+func (c *IconPicker) EmojiName() string {
+	return c.Name + "_emoji"
+}
+
+// EmojiID returns the id of the emoji's field.
+func (c *IconPicker) EmojiID() string {
+	return c.ID + "-emoji"
+}
+
+// Packs returns how many packs the icons come from.
+func (c *IconPicker) Packs() int {
+	packs := map[string]bool{}
+	for _, option := range c.Options {
+		packs[option.Pack] = true
+	}
+	return len(packs)
+}
+
+// NowName returns the words for the icon the object carries: the drawing's, "Emoji", or "None".
+func (c *IconPicker) NowName() string {
+	for _, option := range c.Options {
+		if option.Checked {
+			return option.Label
+		}
+	}
+	if c.Emoji != "" {
+		return "Emoji"
+	}
+	return c.None.Label
+}
+
+// NowFrom returns where the icon the object carries comes from, as the fold says it.
+func (c *IconPicker) NowFrom() string {
+	for _, option := range c.Options {
+		if option.Checked {
+			return "From the " + option.Pack + " pack"
+		}
+	}
+	if c.Emoji != "" {
+		return "In a drawing's place"
+	}
+	if c.Fallback != "" {
+		return "The " + c.Fallback + " icon"
+	}
+	return "No icon"
+}
+
+// isDrawingName reports whether an icon is a drawing's name and no emoji: ASCII throughout.
+func isDrawingName(icon string) bool {
+	for i := range len(icon) {
+		if icon[i] >= 0x80 {
+			return false
+		}
+	}
+	return true
 }
 
 // WithColor draws the icons in the object's colour.
@@ -82,10 +173,13 @@ func (c *IconPicker) Chosen() string {
 	return ""
 }
 
-// PreviewIcon returns the icon the preview shows: the chosen one, or the fallback.
+// PreviewIcon returns the icon the preview shows: the chosen one, the emoji, or the fallback.
 func (c *IconPicker) PreviewIcon() string {
 	if chosen := c.Chosen(); chosen != "" {
 		return chosen
+	}
+	if c.Emoji != "" {
+		return c.Emoji
 	}
 	return c.Fallback
 }

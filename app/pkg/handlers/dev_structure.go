@@ -41,6 +41,9 @@ func newDevStructure(mode, csrf string) []devGroup {
 				Add(webcomponents.OpenTab{Title: "All items", Href: "#all-items"}).
 				Add(webcomponents.OpenTab{Title: "Reading", Icon: "tag", Color: "blue", Href: "#reading", Current: true}).
 				Add(webcomponents.OpenTab{Title: "Questions for the accountant", Icon: "note", Href: "#note"})},
+			{"A place whose icon is an emoji", webcomponents.NewTabBar(name("tabbar-emoji"), webcomponents.OpenTab{}, nil).
+				Add(webcomponents.OpenTab{Title: "Movies", Icon: "🎬", Href: "#movies", Current: true}).
+				Add(webcomponents.OpenTab{Title: "Reading", Icon: "tag", Color: "blue", Href: "#reading-again"})},
 		}},
 		{"Section", webcomponents.KindSection, []devSample{
 			{"A part of a page, set apart by space alone", webcomponents.NewSection(name("section-backup"), "Backup").

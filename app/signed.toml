@@ -876,3 +876,38 @@ sha256 = "69b267dfa9a923a9e818dc3f2a7cf3c50407e1091bad1c1137fac347aaebf2a0"
 date = "2026-12-04"
 by = "Claude Fable 5.2"
 why = "the swatches' test holds whichever themes ship: it reads its own themes' rules by colours no shipped theme has"
+
+[[signed]]
+path = "layout.toml"
+sha256 = "68061055cb334ffba600982f4e2ee2cdccf6b65bbfe3c6e060950a045bc90592"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "Appearance step 8: the SVG cleaner and the icon packs, as first written, and their signed rows"
+
+[[signed]]
+path = "pkg/services/svg_clean.go"
+sha256 = "980343772cedde634e817edb23ce89c05a26ed1f559e518e934f72f47128ad01"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "Appearance step 8: the SVG cleaner and the icon packs, as first written, and their signed rows"
+
+[[signed]]
+path = "pkg/services/svg_clean_test.go"
+sha256 = "356f03d73b3477542d7e3d452ccacbcc166a97bdbf5c76886a7ad8141da1f92a"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "Appearance step 8: the SVG cleaner and the icon packs, as first written, and their signed rows"
+
+[[signed]]
+path = "pkg/services/icon_packs.go"
+sha256 = "d28e4580015799eb64822d678169bea8f8a4476ea1ef05acfb6b47855b296cca"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "Appearance step 8: the SVG cleaner and the icon packs, as first written, and their signed rows"
+
+[[signed]]
+path = "pkg/services/icon_packs_test.go"
+sha256 = "6c59dd09261fe4da2738c2edafc3c28e19b791f31baef58fc2031739d470a650"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "Appearance step 8: the SVG cleaner and the icon packs, as first written, and their signed rows"

@@ -13,7 +13,7 @@
   {{- if not .Items }}
   <template data-part="template">{{ template "tabbar-tab" (dict "Title" "" "Href" "" "Icon" "" "Color" "" "Current" false) }}</template>
   <template data-part="icons">
-    {{- range .Icons }}<span data-part="icon" data-icon="{{ . }}">{{ icon . "sm" }}</span>{{ end -}}
+    {{- range .Drawings }}<span data-part="icon" data-icon="{{ . }}">{{ icon . "sm" }}</span>{{ end -}}
   </template>
   {{- end }}
 </nav>

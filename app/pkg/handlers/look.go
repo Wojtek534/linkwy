@@ -54,6 +54,7 @@ func (l *look) of(ctx echo.Context) page.Look {
 			logx.Ctx(ctx).Error("the appearance could not be read", logx.Err(err))
 		} else {
 			shown = l.build(ctx, owner, appearance)
+			contextx.SetIconPack(ctx, appearance.IconPack) // the renderer draws with it, and reads it here
 		}
 	}
 	ctx.Set(keyLook, shown)

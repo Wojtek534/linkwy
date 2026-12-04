@@ -47,19 +47,25 @@ func (r *Routes) Path(name string, params ...any) (string, error) {
 // template several named values at once.
 func New(icons Icons, static Static, routes *Routes) template.FuncMap {
 	return template.FuncMap{
-		"icon": func(name string, size ...string) (template.HTML, error) {
-			switch len(size) {
-			case 0:
-				return icons.Icon(name, "")
-			case 1:
-				return icons.Icon(name, size[0])
-			default:
-				return "", fmt.Errorf("the icon %q is given %d sizes", name, len(size))
-			}
-		},
+		"icon":   IconFunc(icons),
 		"route":  routes.Path,
 		"static": static.Path,
 		"dict":   dict,
+	}
+}
+
+// IconFunc returns the function a template calls as `icon "plus"` or `icon "plus" "sm"`, drawing from the
+// icons given: the renderer gives each icon pack in use a function of its own.
+func IconFunc(icons Icons) func(name string, size ...string) (template.HTML, error) {
+	return func(name string, size ...string) (template.HTML, error) {
+		switch len(size) {
+		case 0:
+			return icons.Icon(name, "")
+		case 1:
+			return icons.Icon(name, size[0])
+		default:
+			return "", fmt.Errorf("the icon %q is given %d sizes", name, len(size))
+		}
 	}
 }
 

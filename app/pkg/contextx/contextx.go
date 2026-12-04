@@ -14,6 +14,7 @@ const (
 	keyAccessKey = "linkwy.api_key"
 	keyRequestID = "linkwy.request_id"
 	keyNonce     = "linkwy.nonce"
+	keyIconPack  = "linkwy.icon_pack"
 )
 
 // SetUser records who the request comes from.
@@ -68,4 +69,16 @@ const CSRFKey = "linkwy.csrf"
 func CSRFToken(ctx echo.Context) string {
 	token, _ := ctx.Get(CSRFKey).(string)
 	return token
+}
+
+// SetIconPack records the name of the icon pack the request's user draws the interface with, once it was
+// read, so that a request reads it once.
+func SetIconPack(ctx echo.Context, pack string) {
+	ctx.Set(keyIconPack, pack)
+}
+
+// IconPack returns the name of the request's user's icon pack, and whether it was read yet.
+func IconPack(ctx echo.Context) (string, bool) {
+	pack, ok := ctx.Get(keyIconPack).(string)
+	return pack, ok
 }

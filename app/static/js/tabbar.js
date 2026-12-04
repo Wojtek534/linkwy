@@ -7,6 +7,7 @@ import { keep, kept } from "./storage.js";
 
 const TABS_KEY = "lw-tabs"; // the open tabs and the one in front, as JSON
 const NEW_KEY = "lw-tab-new"; // for this window's next page only: "true" where it opens in a new tab
+const DRAWING_NAME = /^[A-Za-z0-9._-]+$/; // what a drawing is named by: an icon that is anything else is an emoji
 const MOST = 20; // the most tabs kept; past it the one opened longest ago goes, unless it is in front
 
 /**
@@ -123,6 +124,40 @@ function place(state, page, asNew) {
 }
 
 /**
+ * a tab's icon: a copy of the bar's drawing of that name, or an emoji written as text; none where the bar holds no such drawing
+ * @param {HTMLElement} bar the tab bar
+ * @param {string} icon a drawing's name or an emoji
+ * @returns {HTMLElement | null}
+ */
+function drawIcon(bar, icon) {
+  if (icon === "") {
+    return null;
+  }
+  if (!DRAWING_NAME.test(icon)) {
+    const box = document.createElement("span");
+    box.dataset.part = "icon";
+    const emoji = document.createElement("span");
+    emoji.className = "lw-icon";
+    emoji.dataset.size = "sm";
+    emoji.dataset.emoji = "";
+    emoji.setAttribute("aria-hidden", "true");
+    emoji.textContent = icon;
+    box.append(emoji);
+    return box;
+  }
+  const icons = bar.querySelector('template[data-part="icons"]');
+  const drawing =
+    icons instanceof HTMLTemplateElement
+      ? icons.content.querySelector(`[data-part="icon"][data-icon="${CSS.escape(icon)}"]`)?.cloneNode(true)
+      : null;
+  if (!(drawing instanceof HTMLElement)) {
+    return null;
+  }
+  drawing.removeAttribute("data-icon");
+  return drawing;
+}
+
+/**
  * one tab drawn from the bar's template, with the icon copied from the bar's drawings
  * @param {HTMLElement} bar the tab bar
  * @param {Tab} tab the tab
@@ -149,13 +184,8 @@ function drawTab(bar, tab, index, front) {
   if (front) {
     link.setAttribute("aria-current", "page");
   }
-  const icons = bar.querySelector('template[data-part="icons"]');
-  const drawing =
-    tab.icon !== "" && icons instanceof HTMLTemplateElement
-      ? icons.content.querySelector(`[data-part="icon"][data-icon="${CSS.escape(tab.icon)}"]`)?.cloneNode(true)
-      : null;
-  if (drawing instanceof HTMLElement) {
-    drawing.removeAttribute("data-icon");
+  const drawing = drawIcon(bar, tab.icon);
+  if (drawing !== null) {
     if (tab.color !== "") {
       drawing.dataset.color = tab.color;
     }

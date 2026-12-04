@@ -90,6 +90,8 @@ type Container struct {
 	Appearance *AppearanceStore
 	// Icons is the icon pack the pages print from.
 	Icons *Icons
+	// IconPacks keeps the installed icon packs and gives each request the icons its account draws with.
+	IconPacks *IconPacks
 	// Static is the files a page loads, and the tag their addresses carry.
 	Static *Static
 	// Routes gives a template a route's address; the router fills it in.
@@ -160,6 +162,8 @@ func NewContainer(ctx context.Context, version string) (c *Container, err error)
 	if c.Renderer, err = NewRenderer(templates.Files, funcmap.New(c.Icons, c.Static, c.Routes)); err != nil {
 		return c, err
 	}
+	c.IconPacks = NewIconPacks(c.Appearance, c.Icons, c.Repository.AppearanceRepository)
+	c.Renderer.UsePacks(c.IconPacks.ForRequest)
 	logx.Info("linkwy is ready", "version", version, "edition", string(c.Config.Edition), "schema", c.Database.SchemaVersion)
 	return c, nil
 }

@@ -1,23 +1,51 @@
-{{- /* components/iconpicker — an object's icon from the pack in use: a filter over a grid of the pack's icons, None first, the chosen one ringed, all in the object's colour, and the object as the sidebar shows it. Printed from webcomponents.IconPicker; static/js/picker.js shows the filter and narrows the grid, static/js/iconpicker.js follows the colour and the choice. */ -}}
+{{- /* components/iconpicker — an object's icon from the installed packs: a filter over a grid of the icons, None first, the chosen one ringed, all in the object's colour; one emoji in a drawing's place; the object as the sidebar shows it. Folded, the chosen icon by name and pack, with the picker behind Change icon. Printed from webcomponents.IconPicker; static/js/picker.js shows the filter and narrows the grid, static/js/iconpicker.js follows the colour and the choice and keeps the recently used. */ -}}
 {{ define "iconpicker" -}}
-<fieldset class="lw-iconpicker" id="{{ .ID }}" data-picker data-iconpicker{{ if .Color }} data-color="{{ .Color }}"{{ end }}>
+<fieldset class="lw-iconpicker" id="{{ .ID }}" data-picker data-iconpicker{{ if .Color }} data-color="{{ .Color }}"{{ end }}{{ if .Folded }} data-folded{{ end }}>
   <legend data-part="legend">{{ .Label }}</legend>
+  {{- if .Folded }}
+  <details data-part="fold">
+    <summary data-part="now">
+      <span data-part="now-icon">{{ if .PreviewIcon }}{{ icon .PreviewIcon }}{{ end }}</span>
+      <span data-part="now-words"><span data-part="now-name">{{ .NowName }}</span><span data-part="now-from">{{ .NowFrom }}</span></span>
+      <span class="lw-button" data-variant="neutral" data-part="change"><span data-part="label">Change icon</span></span>
+    </summary>
+    {{ template "iconpicker-body" . }}
+  </details>
+  {{- else }}
+  {{ template "iconpicker-body" . }}
+  {{- end }}
+  {{- if .Preview }}
+  <p data-part="preview"{{ if .Color }} data-color="{{ .Color }}"{{ end }}>
+    <span data-part="preview-icon">{{ if .PreviewIcon }}{{ icon .PreviewIcon "sm" }}{{ end }}</span><span>{{ .Preview }}</span><em>As the sidebar shows it</em>
+  </p>
+  {{- end }}
+  {{- if .Fallback }}<template data-part="fallback">{{ icon .Fallback "sm" }}</template>{{ end }}
+</fieldset>
+{{- end }}
+
+{{- /* The picker itself: the filter, the recently used, the grid, the count and the emoji's field. */ -}}
+{{ define "iconpicker-body" -}}
+<div data-part="body">
   <div data-part="filter" hidden>
     <label for="{{ .FilterID }}">Find an icon</label>
     <span data-part="search">{{ icon "search" "sm" }}<input id="{{ .FilterID }}" type="search" autocomplete="off" aria-controls="{{ .GridID }}"></span>
   </div>
+  <div data-part="recent" hidden>
+    <span data-part="recent-title" id="{{ .ID }}-recent">Recently used</span>
+    <span data-part="recent-items" role="group" aria-labelledby="{{ .ID }}-recent"></span>
+  </div>
   <div data-part="grid" id="{{ .GridID }}">
     <span data-part="option"><input id="{{ .None.ID }}" type="radio" name="{{ .Name }}" value=""{{ if .None.Checked }} checked{{ end }}><label for="{{ .None.ID }}" title="None: the {{ .Fallback }} icon"><span data-part="none">None</span></label></span>
     {{- range .Options }}
-    <span data-part="option"><input id="{{ .ID }}" type="radio" name="{{ $.Name }}" value="{{ .Value }}"{{ if .Checked }} checked{{ end }}><label for="{{ .ID }}" title="{{ .Label }}">{{ icon .Value }}<span data-part="label">{{ .Label }}</span></label></span>
+    <span data-part="option"><input id="{{ .ID }}" type="radio" name="{{ $.Name }}" value="{{ .Value }}" data-pack="{{ .Pack }}"{{ if .Checked }} checked{{ end }}><label for="{{ .ID }}" title="{{ .Label }}">{{ icon .Value }}<span data-part="label">{{ .Label }}</span></label></span>
     {{- end }}
   </div>
   <p data-part="nomatch" role="status" hidden>No icon matches.</p>
-  <p data-part="count">{{ len .Options }} icons, from the {{ .Pack }} pack.</p>
-  {{- if .Preview }}
-  <p data-part="preview"{{ if .Color }} data-color="{{ .Color }}"{{ end }}>
-    <span data-part="preview-icon">{{ if .PreviewIcon }}{{ icon .PreviewIcon "sm" }}{{ end }}</span>{{ if .Fallback }}<template data-part="fallback">{{ icon .Fallback "sm" }}</template>{{ end }}<span>{{ .Preview }}</span><em>As the sidebar shows it</em>
-  </p>
-  {{- end }}
-</fieldset>
+  <p data-part="count">{{ len .Options }} icons, from {{ if .Pack }}the {{ .Pack }} pack{{ else }}{{ .Packs }} packs{{ end }}.</p>
+  <div data-part="emoji">
+    <label for="{{ .EmojiID }}">Or an emoji</label>
+    <input id="{{ .EmojiID }}" name="{{ .EmojiName }}" type="text" value="{{ .Emoji }}" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="{{ .EmojiID }}-help">
+    <span data-part="help" id="{{ .EmojiID }}-help">One emoji takes the drawing's place.</span>
+  </div>
+</div>
 {{- end }}
