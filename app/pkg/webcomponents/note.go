@@ -115,6 +115,8 @@ func (c *Note) WithActions(actions *Dropdown) *Note {
 
 // AsStylesheet makes the editing view a stylesheet's: the name stands as the page's heading, and the
 // element is marked for the script that saves it. Its editor names the language with WithLanguage.
+// Its form is sent as multipart/form-data, with a script or without one: a stylesheet of the size the
+// scanner accepts would not fit its route as a URL-encoded form, which writes most of its signs as three.
 func (c *Note) AsStylesheet() *Note {
 	c.Stylesheet = true
 	return c

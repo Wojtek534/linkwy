@@ -38,7 +38,7 @@
     {{- end }}
   </header>
   {{- if .Editing }}
-  <form id="{{ .ID }}-form" data-part="form" method="post" action="{{ if .Save }}{{ .Save }}{{ else }}{{ .Toggle }}{{ end }}"{{ if .Save }} data-note-save{{ end }}>
+  <form id="{{ .ID }}-form" data-part="form" method="post" action="{{ if .Save }}{{ .Save }}{{ else }}{{ .Toggle }}{{ end }}"{{ if .Save }} data-note-save{{ end }}{{ if .Stylesheet }} enctype="multipart/form-data"{{ end }}>
     {{- if .CSRF }}<input type="hidden" name="_csrf" value="{{ .CSRF }}">{{ end }}
     {{- if .TextError }}<p data-part="error" id="{{ .ID }}-text-error" role="alert">{{ icon "danger" "sm" }}<span>{{ .TextError }}</span></p>{{ end }}
     {{ template "editor" .Editor }}

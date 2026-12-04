@@ -1,8 +1,9 @@
-{{- /* components/editor — the frame a note's Markdown, or a stylesheet's CSS, is edited in: a text area with no script, which the editor takes over; it names its language where that is not Markdown, and says where it is only read. Printed from webcomponents.Editor. */ -}}
+{{- /* components/editor — the frame a note's Markdown, or a stylesheet's CSS, is edited in: a text area with no script, which the editor takes over; it names its language where that is not Markdown, and says where it is only read. The line break after the text area's opening tag is the one HTML drops there, so a source that opens on blank lines keeps every one of them. Printed from webcomponents.Editor. */ -}}
 {{ define "editor" -}}
 <div class="lw-editor" id="{{ .ID }}" data-editor{{ if .Language }} data-language="{{ .Language }}"{{ end }}{{ if .ReadOnly }} data-readonly{{ end }}>
   <label data-part="label" for="{{ .ID }}-source">{{ .Label }}</label>
-  <textarea data-part="source" id="{{ .ID }}-source" name="{{ .Name }}" spellcheck="{{ if .Language }}false{{ else }}true{{ end }}" rows="24"{{ if .ReadOnly }} readonly{{ end }}>{{ .Source }}</textarea>
+  <textarea data-part="source" id="{{ .ID }}-source" name="{{ .Name }}" spellcheck="{{ if .Language }}false{{ else }}true{{ end }}" rows="24"{{ if .ReadOnly }} readonly{{ end }}>
+{{ .Source }}</textarea>
   <input type="hidden" name="version" value="{{ .Version }}">
 </div>
 {{- end }}

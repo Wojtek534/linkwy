@@ -7,6 +7,7 @@ import (
 	"io"
 	"log/slog"
 	"maps"
+	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -92,6 +93,25 @@ func (r *Request) Post(form url.Values) *Request {
 	r.method = http.MethodPost
 	r.body = strings.NewReader(form.Encode())
 	r.header.Set("Content-Type", "application/x-www-form-urlencoded")
+	return r
+}
+
+// PostMultipart makes the request a POST of the form's values as a browser sends a form whose encoding is
+// multipart/form-data: each value a part, its line breaks sent as CR LF.
+func (r *Request) PostMultipart(form url.Values) *Request {
+	r.t.Helper()
+	var body bytes.Buffer
+	writer := multipart.NewWriter(&body)
+	for name, values := range form {
+		for _, value := range values {
+			value = strings.ReplaceAll(strings.ReplaceAll(value, "\r\n", "\n"), "\n", "\r\n")
+			require.NoError(r.t, writer.WriteField(name, value))
+		}
+	}
+	require.NoError(r.t, writer.Close())
+	r.method = http.MethodPost
+	r.body = &body
+	r.header.Set("Content-Type", writer.FormDataContentType())
 	return r
 }
 

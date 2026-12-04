@@ -35,6 +35,7 @@ type Appearance struct {
 	themes     *services.Themes
 	shared     *services.Themes
 	edition    domain.Edition
+	icons      *services.IconPacks
 }
 
 func init() { Register(new(Appearance)) }
@@ -47,6 +48,7 @@ func (h *Appearance) Init(c *services.Container) error {
 	h.themes = services.NewThemes(c.Appearance, false)
 	h.shared = services.NewThemes(c.Appearance, true)
 	h.edition = c.Config.Edition
+	h.icons = c.IconPacks
 	return nil
 }
 
@@ -62,7 +64,7 @@ func (h *Appearance) Routes() []Route {
 		{Method: http.MethodPost, Path: "/settings/appearance/themes", Name: routenames.SettingsAppearanceThemeCreate, Guard: GuardUser, Handler: h.Create},
 		{Method: http.MethodPost, Path: "/settings/appearance/themes/:name/remove", Name: routenames.SettingsAppearanceThemeRemove, Guard: GuardUser, Handler: h.Remove},
 		{Method: http.MethodGet, Path: "/settings/appearance/themes/:name/edit", Name: routenames.SettingsAppearanceThemeEdit, Guard: GuardUser, Handler: h.Edit},
-		{Method: http.MethodPost, Path: "/settings/appearance/themes/:name/save", Name: routenames.SettingsAppearanceThemeSave, Guard: GuardUser, Handler: h.Save},
+		{Method: http.MethodPost, Path: "/settings/appearance/themes/:name/save", Name: routenames.SettingsAppearanceThemeSave, Guard: GuardUser, Upload: true, Handler: h.Save},
 	}
 	if h.edition == domain.EditionServer {
 		routes = append(routes,
@@ -71,7 +73,8 @@ func (h *Appearance) Routes() []Route {
 			Route{Method: http.MethodPost, Path: "/admin/appearance/themes/:name/remove", Name: routenames.AdminAppearanceThemeRemove, Guard: GuardAdmin, Handler: h.Remove},
 		)
 	}
-	return routes
+	routes = append(routes, h.snippetRoutes()...)
+	return append(routes, h.iconRoutes()...)
 }
 
 // Show renders the account's mode, installed themes and five quick settings.
@@ -115,7 +118,15 @@ func (h *Appearance) renderAppearance(ctx echo.Context, sent *quickForm, failed 
 	mode := webcomponents.NewSection("appearance-mode", "Mode").Add(webcomponents.KindModeControl, webcomponents.NewModeControl("appearance-mode-choice", string(kept.Mode)).AsThumbnails().WithSave(address(ctx, routenames.SettingsAppearanceMode), contextx.CSRFToken(ctx)))
 	theme := webcomponents.NewSection("appearance-themes", "Theme").Add(webcomponents.KindThemeSelect, choice.WithManage("Manage themes", address(ctx, routenames.SettingsAppearanceThemes)))
 	quickSection := webcomponents.NewSection("appearance-quick", "Quick settings").WithText("Override the theme on this account. Empty values keep the theme's defaults.").Add(webcomponents.KindForm, quick).Add(webcomponents.KindForm, webcomponents.NewForm(address(ctx, routenames.SettingsAppearanceQuickReset), contextx.CSRFToken(ctx), "Reset to default"))
-	return h.shell.renderStatus(ctx, lib, placeView{Heading: webcomponents.NewHeading("Appearance"), Tabs: settingsTabs(ctx, routenames.SettingsAppearance), Swatches: len(themes) > 1, Body: []webcomponents.Part{{Kind: webcomponents.KindSection, Component: mode}, {Kind: webcomponents.KindSection, Component: theme}, {Kind: webcomponents.KindSection, Component: quickSection}}}, statusOf(failed))
+	snippets, err := h.snippetSection(ctx, failed)
+	if err != nil {
+		return err
+	}
+	icons, err := h.iconSection(ctx, failed)
+	if err != nil {
+		return err
+	}
+	return h.shell.renderStatus(ctx, lib, placeView{Heading: webcomponents.NewHeading("Appearance"), Tabs: settingsTabs(ctx, routenames.SettingsAppearance), Swatches: len(themes) > 1, Body: []webcomponents.Part{{Kind: webcomponents.KindSection, Component: mode}, {Kind: webcomponents.KindSection, Component: theme}, {Kind: webcomponents.KindSection, Component: quickSection}, {Kind: webcomponents.KindSection, Component: snippets}, {Kind: webcomponents.KindSection, Component: icons}}}, statusOf(failed))
 }
 
 // Choose finds a theme in this account's scopes before keeping its name.
@@ -126,7 +137,10 @@ func (h *Appearance) Choose(ctx echo.Context) error {
 			return domain.NewNotFoundError("theme")
 		}
 	}
-	if _, err := h.themes.Find(ctx.Request().Context(), contextx.User(ctx).UUID, name); err != nil {
+	if _, _, _, err := h.themes.Source(ctx.Request().Context(), contextx.User(ctx).UUID, name); err != nil {
+		if errors.Is(err, services.ErrAppearanceTooLarge) {
+			return domain.NewValidationError("The theme's stylesheet is too large to use. Remove it or reduce its size in an outside editor.")
+		}
 		return themeError(err)
 	}
 	if err := h.appearance.SetTheme(ctx.Request().Context(), contextx.User(ctx).ID, name); err != nil {
