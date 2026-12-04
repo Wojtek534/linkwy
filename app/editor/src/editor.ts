@@ -1,5 +1,6 @@
-// editor/src/editor.ts — mounts Markdown editors in shadow roots so styles use constructed stylesheets under the app's policy.
+// editor/src/editor.ts — mounts Markdown and CSS editors in shadow roots so styles use constructed stylesheets under the app's policy.
 
+import { css } from "@codemirror/lang-css";
 import { markdown } from "@codemirror/lang-markdown";
 import { basicSetup, EditorView } from "codemirror";
 
@@ -23,11 +24,35 @@ export function mountEditors(root: ParentNode = document): void {
         parent: shadow,
         extensions: [
           basicSetup,
-          markdown(),
+          frame.dataset.language === "css" ? css() : markdown(),
+          EditorView.editable.of(!frame.hasAttribute("data-readonly")),
+          EditorView.domEventHandlers({
+            beforeinput(event, view) {
+              if (
+                frame.dataset.language !== "css" ||
+                event.inputType !== "insertText" ||
+                event.data === null ||
+                event.isComposing ||
+                view.state.selection.main.empty
+              ) {
+                return false;
+              }
+              // Chromium otherwise preserves a selected syntax colour with a native inline style,
+              // which the app's policy refuses. A transaction keeps the edit and undo history in CodeMirror.
+              event.preventDefault();
+              view.dispatch({
+                ...view.state.replaceSelection(event.data),
+                userEvent: "input.type",
+                scrollIntoView: true,
+              });
+              return true;
+            },
+          }),
           EditorView.lineWrapping,
           EditorView.contentAttributes.of({
             "aria-label": frame.querySelector("label")?.textContent ?? "Markdown",
-            spellcheck: "true",
+            spellcheck: frame.dataset.language === "css" ? "false" : "true",
+            "aria-readonly": String(frame.hasAttribute("data-readonly")),
           }),
           EditorView.theme({
             "&": {

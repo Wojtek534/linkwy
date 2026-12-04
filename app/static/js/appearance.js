@@ -77,3 +77,10 @@ if (watch !== undefined) {
     void ask(watch);
   }, WATCH_MS);
 }
+
+/** refreshes the account's stylesheets after an in-app stylesheet save, on either edition
+ * @returns {Promise<void>}
+ */
+export async function refreshAppearance() {
+  await ask("/appearance/stamp");
+}

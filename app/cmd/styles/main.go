@@ -15,6 +15,7 @@ const (
 	stylesDir     = "styles"
 	entryFile     = "app.css"
 	referenceFile = "styles/reference.md"
+	templateFile  = "data/theme-template.css"
 	iconsDir      = "data/icons/linkwy"
 )
 
@@ -58,6 +59,13 @@ func writeReference() error {
 	if err := os.WriteFile(referenceFile, reference, 0o600); err != nil {
 		return fmt.Errorf("writing %s: %w", referenceFile, err)
 	}
+	template, err := buildThemeTemplate(os.DirFS("."))
+	if err != nil {
+		return err
+	}
+	if err := os.WriteFile(templateFile, template, 0o600); err != nil {
+		return fmt.Errorf("writing %s: %w", templateFile, err)
+	}
 	fmt.Println("styles: wrote", referenceFile)
 	return nil
 }
@@ -74,6 +82,17 @@ func checkReference() error {
 	}
 	if !bytes.Equal(current, reference) {
 		return fmt.Errorf("%s is stale: run `make theme-ref`", referenceFile)
+	}
+	template, err := buildThemeTemplate(os.DirFS("."))
+	if err != nil {
+		return err
+	}
+	kept, err := os.ReadFile(templateFile)
+	if err != nil {
+		return fmt.Errorf("reading %s: %w", templateFile, err)
+	}
+	if !bytes.Equal(kept, template) {
+		return fmt.Errorf("%s is stale: run `make theme-ref`", templateFile)
 	}
 	fmt.Println("styles: the reference is up to date")
 	return nil

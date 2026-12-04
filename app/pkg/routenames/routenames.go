@@ -220,3 +220,31 @@ const (
 	// NoteDelete confirms and deletes a note.
 	NoteDelete = "note.delete"
 )
+
+// Theme and quick-setting actions in Appearance.
+const (
+	// SettingsAppearanceTheme chooses the account's theme.
+	SettingsAppearanceTheme = "settings.appearance.theme"
+	// SettingsAppearanceQuick saves the five quick settings.
+	SettingsAppearanceQuick = "settings.appearance.quick"
+	// SettingsAppearanceQuickReset clears all quick settings.
+	SettingsAppearanceQuickReset = "settings.appearance.quick.reset"
+	// SettingsAppearanceThemes lists installed themes.
+	SettingsAppearanceThemes = "settings.appearance.themes"
+	// SettingsAppearanceThemeInstall installs an uploaded theme.
+	SettingsAppearanceThemeInstall = "settings.appearance.themes.install"
+	// SettingsAppearanceThemeCreate creates a theme from the reference values.
+	SettingsAppearanceThemeCreate = "settings.appearance.themes.create"
+	// SettingsAppearanceThemeRemove confirms and removes an owned theme.
+	SettingsAppearanceThemeRemove = "settings.appearance.themes.remove"
+	// SettingsAppearanceThemeEdit opens a theme's CSS.
+	SettingsAppearanceThemeEdit = "settings.appearance.themes.edit"
+	// SettingsAppearanceThemeSave saves a versioned stylesheet.
+	SettingsAppearanceThemeSave = "settings.appearance.themes.save"
+	// AdminAppearanceThemes lists shared themes.
+	AdminAppearanceThemes = "admin.appearance.themes"
+	// AdminAppearanceThemeInstall installs a theme for everyone.
+	AdminAppearanceThemeInstall = "admin.appearance.themes.install"
+	// AdminAppearanceThemeRemove confirms and removes a shared theme.
+	AdminAppearanceThemeRemove = "admin.appearance.themes.remove"
+)

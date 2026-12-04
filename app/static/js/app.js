@@ -9,6 +9,7 @@ import "./busy.js";
 import "./choice.js";
 import "./clipboard.js";
 import "./creator.js";
+import "./css-editor.js";
 import "./dialog.js";
 import "./drawer.js";
 import "./dropdown.js";

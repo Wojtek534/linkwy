@@ -1,0 +1,80 @@
+/* data/theme-template.css — the starting colours of a new theme.
+ * Written by: cmd/styles (make theme-ref) — never by hand.
+ * Read by: pkg/services/themes.go.
+ */
+
+.theme-light {
+  --color-surface: #fafafa;
+  --color-surface-subtle: #ebebec;
+  --color-surface-raised: #ebebec;
+  --color-surface-inset: #fafafa;
+  --color-surface-strong: #dcdcdd;
+  --color-surface-hover: #dfdfe0;
+  --color-surface-active: #cacaca;
+  --color-content: #242529;
+  --color-content-secondary: #242529;
+  --color-content-muted: #58585a;
+  --color-content-disabled: #696a70;
+  --color-on-accent: #ffffff;
+  --color-line-subtle: #dfdfe0;
+  --color-line: #c9c9ca;
+  --color-line-strong: #878789;
+  --color-accent: #3e5fdd;
+  --color-accent-hover: #2447ce;
+  --color-accent-subtle: #cdd5f3;
+  --color-success: #49713f;
+  --color-warning: #7e6813;
+  --color-danger: #b53e2e;
+  --color-info: #5f6198;
+  --color-success-subtle: #dfeadb;
+  --color-warning-subtle: #faf2e6;
+  --color-danger-subtle: #fbdfd9;
+  --color-info-subtle: #e2e2fa;
+  --color-focus: #3e5fdd;
+  --color-code-keyword: #a449ab;
+  --color-code-string: #49713f;
+  --color-code-function: #3e5fdd;
+  --color-code-number: #a06622;
+  --color-code-type: #3479ab;
+  --color-code-property: #b53e2e;
+  --color-code-constant: #7e6813;
+  --color-code-comment: #727378;
+}
+
+.theme-dark {
+  --color-surface: #282c33;
+  --color-surface-subtle: #2f343e;
+  --color-surface-raised: #2f343e;
+  --color-surface-inset: #282c33;
+  --color-surface-strong: #3b414d;
+  --color-surface-hover: #363c46;
+  --color-surface-active: #454a56;
+  --color-content: #dce0e5;
+  --color-content-secondary: #c8ccd4;
+  --color-content-muted: #a9afbc;
+  --color-content-disabled: #989ba7;
+  --color-on-accent: #282c33;
+  --color-line-subtle: #363c46;
+  --color-line: #464b57;
+  --color-line-strong: #757d90;
+  --color-accent: #74ade8;
+  --color-accent-hover: #85c1ff;
+  --color-accent-subtle: #3a4b5e;
+  --color-success: #a1c181;
+  --color-warning: #dec184;
+  --color-danger: #d7878b;
+  --color-info: #8c9db3;
+  --color-success-subtle: #343b3b;
+  --color-warning-subtle: #3a3b3b;
+  --color-danger-subtle: #39333a;
+  --color-info-subtle: #2d333c;
+  --color-focus: #74ade8;
+  --color-code-keyword: #b67cd1;
+  --color-code-string: #a1c181;
+  --color-code-function: #74ade8;
+  --color-code-number: #bf956a;
+  --color-code-type: #6eb4bf;
+  --color-code-property: #d7878b;
+  --color-code-constant: #dec184;
+  --color-code-comment: #8d939f;
+}

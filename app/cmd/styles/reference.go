@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"io/fs"
+	"maps"
 	"path"
 	"regexp"
 	"slices"
@@ -44,6 +45,19 @@ type sheet struct {
 
 // buildReference reads the stylesheet from its entry file and returns the reference of the theme API.
 func buildReference(files fs.FS) ([]byte, error) {
+	sheets, err := readSheets(files)
+	if err != nil {
+		return nil, err
+	}
+	icons, err := iconNames(files)
+	if err != nil {
+		return nil, err
+	}
+	return renderReference(sheets, icons), nil
+}
+
+// readSheets supplies both the reference and the stylesheet a new theme starts from.
+func readSheets(files fs.FS) ([]sheet, error) {
 	entry, err := fs.ReadFile(files, path.Join(stylesDir, entryFile))
 	if err != nil {
 		return nil, fmt.Errorf("reading the stylesheet's entry: %w", err)
@@ -56,11 +70,63 @@ func buildReference(files fs.FS) ([]byte, error) {
 		}
 		sheets = append(sheets, parseSheet(match[1], string(content)))
 	}
-	icons, err := iconNames(files)
+	return sheets, nil
+}
+
+// buildThemeTemplate writes the semantic colours alone, resolved to Linkwy's values in each mode.
+func buildThemeTemplate(files fs.FS) ([]byte, error) {
+	sheets, err := readSheets(files)
 	if err != nil {
 		return nil, err
 	}
-	return renderReference(sheets, icons), nil
+	light, dark := map[string]string{}, map[string]string{}
+	var semantic sheet
+	for _, s := range sheets {
+		if s.name == "tokens/semantic.css" {
+			semantic = s
+		}
+		for _, v := range s.variables {
+			if v.dark {
+				dark[v.name] = v.value
+			} else {
+				light[v.name] = v.value
+			}
+		}
+	}
+	var css strings.Builder
+	css.WriteString("/* data/theme-template.css — the starting colours of a new theme.\n * Written by: cmd/styles (make theme-ref) — never by hand.\n * Read by: pkg/services/themes.go.\n */\n")
+	for _, mode := range []struct {
+		selector string
+		dark     bool
+	}{{".theme-light", false}, {".theme-dark", true}} {
+		values := make(map[string]string, len(light))
+		maps.Copy(values, light)
+		if mode.dark {
+			maps.Copy(values, dark)
+		}
+		css.WriteString("\n" + mode.selector + " {\n")
+		for _, v := range semantic.variables {
+			// Scrollbars and the scrim are outside the palette's published semantic roles.
+			if v.dark || strings.HasPrefix(v.name, "--color-scroll-") || v.name == "--color-scrim" {
+				continue
+			}
+			value := values[v.name]
+			for range len(values) {
+				match := cssVarUse.FindStringSubmatch(value)
+				if match == nil {
+					break
+				}
+				next, ok := values[match[1]]
+				if !ok {
+					break
+				}
+				value = next
+			}
+			fmt.Fprintf(&css, "  %s: %s;\n", v.name, value)
+		}
+		css.WriteString("}\n")
+	}
+	return []byte(css.String()), nil
 }
 
 // parseSheet reads one file: every variable with the scope it is set in, and every hook with its attributes.

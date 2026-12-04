@@ -144,7 +144,7 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 		{path: "/workpod/" + s.onBoard.UUID.String(), wantTitle: "Release", wantCurrent: "Release", wantTrail: []string{"All workpods", "Release"}, wantWords: "No items in this workpod yet"},
 		{path: "/workpod/" + s.loose.UUID.String(), wantTitle: "Untitled workpod", wantTrail: []string{"All workpods", "Untitled workpod"}, wantWords: "No items in this workpod yet"},
 		{path: "/settings/account", wantTitle: "Account", wantCurrent: "Settings", wantTab: "Account", wantWords: "Nothing to set here yet"},
-		{path: "/settings/appearance", wantTitle: "Appearance", wantCurrent: "Settings", wantTab: "Appearance", wantWords: "Nothing to choose here yet"},
+		{path: "/settings/appearance", wantTitle: "Appearance", wantCurrent: "Settings", wantTab: "Appearance"},
 		{path: "/settings/tags", wantTitle: "Tags", wantCurrent: "Settings", wantTab: "Tags"},
 		{path: "/settings/rules", wantTitle: "Rules", wantCurrent: "Settings", wantTab: "Rules", wantWords: "No rules yet"},
 		{path: "/settings/import-export", wantTitle: "Import & export", wantCurrent: "Settings", wantTab: "Import & export", wantWords: "Nothing to export yet"},

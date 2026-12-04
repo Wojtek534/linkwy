@@ -73,7 +73,7 @@ func (h *Settings) Routes() []Route {
 		{Method: http.MethodGet, Path: "/settings", Name: routenames.Settings, Guard: GuardUser, Handler: h.First},
 	}
 	for _, p := range settingsPages {
-		if p.name == routenames.SettingsServices || p.name == routenames.SettingsTags || p.name == routenames.SettingsRules {
+		if p.name == routenames.SettingsAppearance || p.name == routenames.SettingsServices || p.name == routenames.SettingsTags || p.name == routenames.SettingsRules {
 			continue // the Services page has a handler of its own
 		}
 		routes = append(routes, Route{Method: http.MethodGet, Path: p.path, Name: p.name, Guard: GuardUser, Handler: h.page(p)})

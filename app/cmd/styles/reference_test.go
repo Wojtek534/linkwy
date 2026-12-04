@@ -73,3 +73,17 @@ func TestBuildReference_FailsOnAFileTheEntryImportsAndNobodyWrote(t *testing.T) 
 	_, err := buildReference(files)
 	require.ErrorContains(t, err, "tokens/semantic.css")
 }
+
+func TestBuildThemeTemplate_ResolvesBothModesWithoutChangingPrimitives(t *testing.T) {
+	files := styleFiles()
+	source, err := buildThemeTemplate(files)
+	require.NoError(t, err)
+	assert.Contains(t, string(source), ".theme-light {\n  --color-surface: #fefefe;")
+	assert.Contains(t, string(source), ".theme-dark {\n  --color-surface: #030712;")
+	assert.NotContains(t, string(source), "var(")
+	assert.NotContains(t, string(source), "--color-neutral-50:")
+	files["styles/tokens/primitives.css"] = &fstest.MapFile{Data: []byte(`:root { --color-neutral-50: #ffffff; --color-neutral-950: #030712; }`)}
+	after, err := buildThemeTemplate(files)
+	require.NoError(t, err)
+	assert.NotEqual(t, string(source), string(after), "the starter must move when Linkwy's colours change")
+}
