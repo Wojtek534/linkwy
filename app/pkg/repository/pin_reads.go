@@ -43,6 +43,28 @@ func (r *PinRepository) PinStates(ctx context.Context, userID int) (map[domain.P
 	return states, nil
 }
 
+// pinnedIDs reads the IDs a pin query lists, in its order, and gives its rows back before it returns, so the
+// caller's next read finds the connection free.
+func (r *PinRepository) pinnedIDs(ctx context.Context, query string, args ...any) ([]int, error) {
+	rows, err := r.orm.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil, fmt.Errorf("listing pinned document IDs: %w", err)
+	}
+	defer rows.Close()
+	var ids []int
+	for rows.Next() {
+		var id int
+		if err := rows.Scan(&id); err != nil {
+			return nil, fmt.Errorf("reading pinned ID: %w", err)
+		}
+		ids = append(ids, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("reading pinned IDs: %w", err)
+	}
+	return ids, nil
+}
+
 // PinnedDocuments loads only the first n live documents in pin order for a visible Dashboard panel.
 func (r *PinRepository) PinnedDocuments(ctx context.Context, userID int, kind domain.PinType, n int) ([]*ent.Document, error) {
 	if kind != domain.PinTypeLink && kind != domain.PinTypeNote {
@@ -52,23 +74,9 @@ func (r *PinRepository) PinnedDocuments(ctx context.Context, userID int, kind do
 		return nil, nil
 	}
 	const query = `SELECT d.id FROM pins p JOIN documents d ON d.id=p.object_id AND d.user_id=p.user_id AND d.document_type=p.pin_type AND d.document_state<>'deleted' WHERE p.user_id=? AND p.pin_type=? AND p.pin_target='dashboard' ORDER BY p.created_at,p.id LIMIT ?`
-	rows, err := r.orm.QueryContext(ctx, query, userID, kind, n)
+	ids, err := r.pinnedIDs(ctx, query, userID, kind, n)
 	if err != nil {
-		return nil, fmt.Errorf("listing pinned document IDs: %w", err)
-	}
-	var ids []int
-	for rows.Next() {
-		var id int
-		if err := rows.Scan(&id); err != nil {
-			rows.Close()
-			return nil, fmt.Errorf("reading pinned ID: %w", err)
-		}
-		ids = append(ids, id)
-	}
-	err = rows.Err()
-	rows.Close()
-	if err != nil {
-		return nil, fmt.Errorf("reading pinned IDs: %w", err)
+		return nil, err
 	}
 	if len(ids) == 0 {
 		return nil, nil
