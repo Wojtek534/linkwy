@@ -138,6 +138,25 @@ func (d *Database) backup(ctx context.Context, path string) error {
 	return nil
 }
 
+// Copy writes a whole, consistent copy of the database to path while the program runs: what a backup of
+// a server's database is, and what stands aside before a library is replaced. It fails where a file is
+// already at path, so no copy is ever written over, and the copy is its user's alone. The encryption key
+// is no part of the database and so of no copy.
+func (d *Database) Copy(ctx context.Context, path string) error {
+	if _, err := os.Lstat(path); err == nil {
+		return fmt.Errorf("copying the database to %s: a file is already there", path)
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		return fmt.Errorf("copying the database to %s: %w", path, err)
+	}
+	if _, err := d.DB.ExecContext(ctx, `VACUUM INTO ?`, path); err != nil {
+		return fmt.Errorf("copying the database to %s: %w", path, err)
+	}
+	if err := os.Chmod(path, dataFileMode); err != nil {
+		return fmt.Errorf("closing the copy %s to other users: %w", path, err)
+	}
+	return nil
+}
+
 // apply runs one migration and records it, in one transaction on one connection. Foreign keys are switched off
 // around it and checked before it commits, as SQLite asks of a migration that rebuilds a table: the switch does
 // nothing inside a transaction, so the migration's own lines for it cannot be relied on.

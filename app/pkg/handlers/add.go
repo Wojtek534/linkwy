@@ -31,13 +31,13 @@ var addPages = []addPage{
 }
 
 // addMenu builds the menu of the things to make under its button: a link, a note, a catalog, a workpod, a
-// workspace, then Import, which is a page of Settings.
+// workspace, then Import, which opens the file form.
 func addMenu(ctx echo.Context, trigger *webcomponents.Button) *webcomponents.Dropdown {
 	menu := webcomponents.NewMenu(contextx.CSRFToken(ctx))
 	for _, p := range addPages {
 		menu.AddLink(p.label, address(ctx, p.name), p.icon)
 	}
-	menu.AddSeparator().AddLink("Import", address(ctx, routenames.SettingsImportExport), "import")
+	menu.AddSeparator().AddLink("Import", address(ctx, routenames.Import), "import")
 	return webcomponents.NewDropdown(trigger, menu)
 }
 

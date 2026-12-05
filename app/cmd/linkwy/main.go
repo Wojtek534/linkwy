@@ -15,14 +15,16 @@ import (
 
 	"github.com/wojtek534/linkwy/app/cmd/internal/server"
 	"github.com/wojtek534/linkwy/app/config"
+	"github.com/wojtek534/linkwy/app/ent/migrate/migrations"
 	"github.com/wojtek534/linkwy/app/pkg/handlers"
+	"github.com/wojtek534/linkwy/app/pkg/services"
 )
 
 // version is the build's version: a release build sets it through the linker, any other build keeps "dev".
 var version = "dev"
 
 const (
-	usage = "usage: linkwy [serve | health | version]"
+	usage = "usage: linkwy [serve | health | version | backup {file} | restore {file}]"
 
 	healthTimeout = 3 * time.Second // how long health waits for the running program's answer
 )
@@ -31,28 +33,83 @@ func main() {
 	os.Exit(run(context.Background(), os.Args[1:]))
 }
 
+// command is one of the program's commands: how many words it takes after its name, and what it does.
+type command struct {
+	arguments int
+	run       func(ctx context.Context, arguments []string) error
+}
+
 // run carries out the command the arguments name and returns the program's exit code: 0 when it went well,
-// 1 when the program could not start, stopped on an error or does not answer, 2 when the arguments name no command.
+// 1 when the program could not start, stopped on an error or does not answer, 2 when the arguments name no
+// command or give one more or fewer words than it takes.
 func run(ctx context.Context, args []string) int {
-	commands := map[string]func(context.Context) error{
-		"serve":   serve,
-		"health":  health,
-		"version": printVersion,
+	commands := map[string]command{
+		"serve":   {run: func(ctx context.Context, _ []string) error { return serve(ctx) }},
+		"health":  {run: func(ctx context.Context, _ []string) error { return health(ctx) }},
+		"version": {run: func(ctx context.Context, _ []string) error { return printVersion(ctx) }},
+		"backup":  {arguments: 1, run: func(ctx context.Context, arguments []string) error { return backup(ctx, arguments[0]) }},
+		"restore": {arguments: 1, run: func(ctx context.Context, arguments []string) error { return restore(ctx, arguments[0]) }},
 	}
-	name := "serve"
-	if len(args) == 1 {
-		name = args[0]
+	name, rest := "serve", args
+	if len(args) > 0 {
+		name, rest = args[0], args[1:]
 	}
-	command, known := commands[name]
-	if len(args) > 1 || !known {
+	chosen, known := commands[name]
+	if !known || len(rest) != chosen.arguments {
 		fmt.Fprintln(os.Stderr, usage)
 		return 2
 	}
-	if err := command(ctx); err != nil {
+	if err := chosen.run(ctx, rest); err != nil {
 		fmt.Fprintln(os.Stderr, "linkwy:", err)
 		return 1
 	}
 	return 0
+}
+
+// backup copies the whole database to the file named, while the server may be running: every account's
+// library as one moment had it. The encryption key is no part of the copy.
+func backup(ctx context.Context, path string) error {
+	c, err := config.Load()
+	if err != nil {
+		return err
+	}
+	dir, err := c.DataDir()
+	if err != nil {
+		return err
+	}
+	if err := services.CopyDatabase(ctx, dir, path); err != nil {
+		return err
+	}
+	fmt.Println("linkwy: the database is copied to", path)
+	fmt.Println("linkwy: the encryption key, linkwy.key, is not in the copy. Keep a copy of it too, apart from this one: without it the keys Linkwy stores cannot be read.")
+	return nil
+}
+
+// restore puts the file named in the database's place. It refuses while a Linkwy answers on the port the
+// settings name, a file that is no Linkwy database and one a newer Linkwy wrote; the database that stood
+// is set aside beside it, never removed.
+func restore(ctx context.Context, path string) error {
+	c, err := config.Load()
+	if err != nil {
+		return err
+	}
+	if health(ctx) == nil {
+		return fmt.Errorf("a Linkwy answers on port %d: stop it, then restore", c.Port())
+	}
+	dir, err := c.DataDir()
+	if err != nil {
+		return err
+	}
+	aside, err := services.RestoreDatabase(ctx, dir, path, migrations.Files, time.Now())
+	if err != nil {
+		return err
+	}
+	fmt.Println("linkwy: the database is restored from", path)
+	if aside != "" {
+		fmt.Println("linkwy: the database that stood is set aside as", aside)
+	}
+	fmt.Println("linkwy: what was sealed with another linkwy.key than this folder's cannot be read: put that key back too.")
+	return nil
 }
 
 // printVersion prints the build's version.

@@ -79,6 +79,7 @@ func (h *Workpod) find(ctx echo.Context) (*ent.Workpod, error) {
 
 func workpodMenu(ctx echo.Context, record *ent.Workpod) *webcomponents.Dropdown {
 	menu := webcomponents.NewMenu(contextx.CSRFToken(ctx)).AddLink("Edit", address(ctx, routenames.WorkpodEdit, record.UUID), "edit").AddLink("Tags", address(ctx, routenames.WorkpodTags, record.UUID), iconTag)
+	menu.AddLink("Export", address(ctx, routenames.ExportWorkpod, record.UUID), "download")
 	addPinMenu(ctx, menu, domain.PinTypeWorkpod, record.UUID)
 	menu.AddSeparator().AddDanger("Delete workpod", address(ctx, routenames.WorkpodDelete, record.UUID), "trash")
 	return webcomponents.NewDropdown(webcomponents.NewButton("Actions of "+record.Name).AsSquare("ellipsis-horizontal"), menu).WithAlignEnd()

@@ -355,3 +355,27 @@ const (
 	// StartSave names its form submission.
 	StartSave = "start.save"
 )
+
+// Portable content transfer routes.
+const (
+	Import          = "import"
+	ImportUpload    = "import.upload"
+	ImportPreview   = "import.preview"
+	ImportConfirm   = "import.confirm"
+	ImportCancel    = "import.cancel"
+	ExportLinksCSV  = "export.links.csv"
+	ExportLinksHTML = "export.links.html"
+	ExportLinksJSON = "export.links.json"
+	ExportNotesCSV  = "export.notes.csv"
+	ExportNotesHTML = "export.notes.html"
+	ExportNotesJSON = "export.notes.json"
+	ExportNotesZIP  = "export.notes.zip"
+	ExportCatalogs  = "export.catalogs"
+	ExportWorkpod   = "export.workpod"
+	// ExportArchive downloads the account's whole library as one Linkwy archive.
+	ExportArchive = "export.archive"
+	// ImportReplace asks whether an archive is to stand in place of the library, and ImportReplaceConfirm
+	// puts it there.
+	ImportReplace        = "import.replace"
+	ImportReplaceConfirm = "import.replace.confirm"
+)

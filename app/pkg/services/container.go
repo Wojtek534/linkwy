@@ -97,6 +97,10 @@ type Container struct {
 	Links *Links
 	// LinkSecurity checks addresses before links to them are saved: one, or a file's worth at once.
 	LinkSecurity *LinkSecurity
+	// Archives writes an account's whole library as one archive and reads one back.
+	Archives *Archives
+	// Transfer previews and imports portable content.
+	Transfer *Transfer
 	// Uploads keeps a file a user sent between its preview and what is done with it.
 	Uploads *Uploads
 	// Development says this is no release: a build that carries no version of its own. Only then does the
@@ -197,6 +201,7 @@ func NewContainer(ctx context.Context, version string) (c *Container, err error)
 	}
 	c.IconPacks = NewIconPacks(c.Appearance, c.Icons, c.Repository.AppearanceRepository)
 	c.Renderer.UsePacks(c.IconPacks.ForRequest)
+	c.Archives = NewArchives(c)
 	logx.Info("linkwy is ready", "version", version, "edition", string(c.Config.Edition), "schema", c.Database.SchemaVersion)
 	return c, nil
 }
@@ -224,6 +229,8 @@ func (c *Container) initLinks() error {
 	if c.LinkSecurity, err = NewLinkSecurity(data.Files, c.Repository.SiteRepository, c.Repository.UserSettingRepository, c.Secrets, c.Fetcher, c.Version); err != nil {
 		return err
 	}
+	RegisterSiteIconTask(c.Tasks, NewSiteIcons(c.Repository.SiteRepository, c.Fetcher), c.Repository.UserSettingRepository)
+	c.Transfer = NewTransfer(c)
 	c.Rules = NewRules(c.Repository.RuleRepository, c.Repository.DocumentRepository, c.Repository.CatalogRepository, c.Repository.TagRepository, c.Tasks)
 	c.Links = NewLinks(c.Repository.DocumentRepository, c.Repository.UserSettingRepository, c.LinkSecurity,
 		NewMetadata(c.Fetcher), NewSiteIcons(c.Repository.SiteRepository, c.Fetcher), c.Tasks, c.Database.DB)
