@@ -119,7 +119,7 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 		wantSource  string   // the source of the list of links and notes; empty where the page lists none
 		wantRows    []string // the names of the rows of that list, in its order; nil where it is empty
 	}{
-		{path: "/dashboard", wantTitle: "Dashboard", wantCurrent: "Dashboard", wantWords: "Nothing pinned or used yet"},
+		{path: "/dashboard", wantTitle: "Dashboard", wantCurrent: "Dashboard"},
 		{path: "/library", wantTitle: "All items", wantCurrent: "All items", wantRows: []string{"Ideas", "The Go Blog"}, wantSource: "all"},
 		{path: "/library?type=link", wantTitle: "Links", wantCurrent: "Links", wantRows: []string{"The Go Blog"}, wantSource: "links"},
 		{path: "/library?type=note", wantTitle: "Notes", wantCurrent: "Notes", wantRows: []string{"Ideas"}, wantSource: "notes"},
@@ -137,12 +137,12 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 		{path: "/link/new", wantTitle: "New link"},
 		{path: "/note/new", wantTitle: "New note"},
 		{path: "/catalog/new", wantTitle: "New catalog"},
-		{path: "/workpod/new", wantTitle: "New workpod", wantWords: "Nothing to fill in yet"},
-		{path: "/workspace/new", wantTitle: "New workspace", wantWords: "Nothing to fill in yet"},
-		{path: "/workspace/" + s.workspace.UUID.String(), wantTitle: "Work", wantCurrent: "Work", wantWords: "No workpods on this board yet"},
-		{path: "/workpod", wantTitle: "All workpods", wantCurrent: "All workpods", wantWords: "No workpods yet"},
-		{path: "/workpod/" + s.onBoard.UUID.String(), wantTitle: "Release", wantCurrent: "Release", wantTrail: []string{"All workpods", "Release"}, wantWords: "No items in this workpod yet"},
-		{path: "/workpod/" + s.loose.UUID.String(), wantTitle: "Untitled workpod", wantTrail: []string{"All workpods", "Untitled workpod"}, wantWords: "No items in this workpod yet"},
+		{path: "/workpod/new", wantTitle: "New workpod"},
+		{path: "/workspace/new", wantTitle: "New workspace"},
+		{path: "/workspace/" + s.workspace.UUID.String(), wantTitle: "Work", wantCurrent: "Work"},
+		{path: "/workpod", wantTitle: "All workpods", wantCurrent: "All workpods"},
+		{path: "/workpod/" + s.onBoard.UUID.String(), wantTitle: "Release", wantCurrent: "Release", wantTrail: []string{"All workpods", "Release"}, wantWords: "No items in this workpod yet", wantSource: "workpod-" + s.onBoard.UUID.String()},
+		{path: "/workpod/" + s.loose.UUID.String(), wantTitle: "Untitled workpod", wantTrail: []string{"All workpods", "Untitled workpod"}, wantWords: "No items in this workpod yet", wantSource: "workpod-" + s.loose.UUID.String()},
 		{path: "/settings/account", wantTitle: "Account", wantCurrent: "Settings", wantTab: "Account", wantWords: "Nothing to set here yet"},
 		{path: "/settings/appearance", wantTitle: "Appearance", wantCurrent: "Settings", wantTab: "Appearance"},
 		{path: "/settings/tags", wantTitle: "Tags", wantCurrent: "Settings", wantTab: "Tags"},
@@ -196,6 +196,10 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 				assert.Equal(t, "/library", open.Prev().Find(`a[data-part="new"][aria-label="New tab"]`).AttrOr("href", ""))
 				assert.Zero(t, open.Prev().Find(`ul[data-part="tabs"] > li`).Length(), "the server prints no tab")
 				assert.Equal(t, 1, phone.Length())
+			}
+			if tt.path == "/dashboard" {
+				assert.Equal(t, 4, document.Find("main .lw-panel").Length())
+				return
 			}
 			if tt.wantWords == "" {
 				assert.Zero(t, document.Find("main .lw-emptystate").Length())
@@ -396,7 +400,7 @@ func TestShell_AddressesThatAreNoPage(t *testing.T) {
 // page anybody's to index.
 func TestShell_OnAServer(t *testing.T) {
 	router, c, _ := newRouter(t, domain.EditionServer)
-	member, err := c.ORM.User.Create().SetEmail("member@example.com").Save(t.Context())
+	member, err := c.ORM.User.Create().SetEmail("member@example.com").SetIsFirstLogin(false).Save(t.Context())
 	require.NoError(t, err)
 	admin, err := c.ORM.User.Create().SetEmail("admin@example.com").SetUserRole(domain.UserRoleAdmin).Save(t.Context())
 	require.NoError(t, err)

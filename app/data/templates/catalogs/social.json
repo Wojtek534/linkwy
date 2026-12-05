@@ -1,0 +1,55 @@
+{
+  "name": "Social & Communication",
+  "description": "Social networks, and community platforms",
+  "kind": "catalog",
+  "color": "gray",
+  "icon": "users",
+  "items": [
+    {
+      "name": "Social Media",
+      "color": "gray",
+      "icon": "users",
+      "rules": [
+        "facebook.com",
+        "instagram.com",
+        "twitter.com",
+        "x.com",
+        "reddit.com",
+        "tiktok.com",
+        "discord.com"
+      ]
+    },
+    {
+      "name": "Q&A & Forums",
+      "color": "gray",
+      "icon": "users",
+      "rules": [
+        "quora.com",
+        "producthunt.com",
+        "hackernews.com"
+      ]
+    },
+    {
+      "name": "Photo & Creative Communities",
+      "color": "gray",
+      "icon": "users",
+      "rules": [
+        "unsplash.com",
+        "flickr.com",
+        "500px.com",
+        "deviantart.com",
+        "pinterest.com",
+        "tumblr.com"
+      ]
+    },
+    {
+      "name": "Review & Ratings",
+      "color": "gray",
+      "icon": "users",
+      "rules": [
+        "trustpilot.com",
+        "g2.com"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+/* data/themes/Peak Warden/theme.css — Peak Warden’s Classic palette mapped to Linkwy’s semantic roles.
+ * Written by: hand, from the palette and the mapping recorded in data/themes/sources.json.
+ * Read by: pkg/services/appearance_store.go and the appearance stylesheet routes.
+ */
+
+.theme-light {
+  --color-surface: #fefefe;
+  --color-surface-subtle: #fcfcfe;
+  --color-surface-raised: #fafafd;
+  --color-surface-inset: #fdfdfe;
+  --color-surface-strong: #fcfcfe;
+  --color-surface-hover: #edeef7;
+  --color-surface-active: #e7e8f4;
+  --color-content: #111827;
+  --color-content-secondary: #1f2937;
+  --color-content-muted: #475569;
+  --color-content-disabled: #64748b;
+  --color-on-accent: #ffffff;
+  --color-line-subtle: #e7e8f4;
+  --color-line: #e7e8f4;
+  --color-line-strong: #64748b;
+  --color-accent: #147187;
+  --color-accent-hover: #0e5a6a;
+  --color-accent-subtle: #e7e8f4;
+  --color-focus: #4b4b4b;
+  --color-success: #006400;
+  --color-warning: #964b00;
+  --color-danger: #c41e3a;
+  --color-info: #14387f;
+  --color-success-subtle: #f4f5fa;
+  --color-warning-subtle: #f4f5fa;
+  --color-danger-subtle: #f4f5fa;
+  --color-info-subtle: #f4f5fa;
+  --color-code-keyword: #702963;
+  --color-code-string: #006400;
+  --color-code-function: #147187;
+  --color-code-number: #964b00;
+  --color-code-type: #14387f;
+  --color-code-property: #c41e3a;
+  --color-code-constant: #be185d;
+  --color-code-comment: #64748b;
+}
+
+.theme-dark {
+  --color-surface: #030712;
+  --color-surface-subtle: #040813;
+  --color-surface-raised: #060c17;
+  --color-surface-inset: #111927;
+  --color-surface-strong: #040813;
+  --color-surface-hover: #0b111f;
+  --color-surface-active: #111927;
+  --color-content: #fdfdfe;
+  --color-content-secondary: #e2e8f0;
+  --color-content-muted: #cbd5e1;
+  --color-content-disabled: #94a3b8;
+  --color-on-accent: #030712;
+  --color-line-subtle: #131b29;
+  --color-line: #131b29;
+  --color-line-strong: #64748b;
+  --color-accent: #1a8da8;
+  --color-accent-hover: #4da6a6;
+  --color-accent-subtle: #111927;
+  --color-focus: #c5c5c5;
+  --color-success: #50c878;
+  --color-warning: #e49b0f;
+  --color-danger: #ff6b6b;
+  --color-info: #1a8da8;
+  --color-success-subtle: #0b111f;
+  --color-warning-subtle: #0b111f;
+  --color-danger-subtle: #0b111f;
+  --color-info-subtle: #0b111f;
+  --color-code-keyword: #f9a8d4;
+  --color-code-string: #50c878;
+  --color-code-function: #1a8da8;
+  --color-code-number: #ffb347;
+  --color-code-type: #4da6a6;
+  --color-code-property: #ff6b6b;
+  --color-code-constant: #e49b0f;
+  --color-code-comment: #94a3b8;
+}

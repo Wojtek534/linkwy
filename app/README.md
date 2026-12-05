@@ -14,7 +14,7 @@ The Go program behind Linkwy: one code base that builds the desktop app and the 
 
 | Command | Does |
 |---|---|
-| `make run` | Runs the program at `http://127.0.0.1:8455`, on the development data in `.data/` |
+| `make run` | Runs the program at `http://127.0.0.1:8456`, on the development data in `.data/` |
 | `make watch` | Runs it under Air, rebuilt on every change; a build an earlier watch left running is stopped first |
 | `make sample` | Puts a small sample library into the development data, once: catalogs, tags, a workspace with its workpods, a link and a note |
 | `make ent-gen` | Generates Ent's code from `ent/schema/` |
@@ -79,7 +79,7 @@ The Icons section selects the account's interface pack, installs `.zip` packs an
 
 Icon validation uses the Unicode 17.0 emoji property ranges without a runtime dependency. Joined emoji, flag pairs, modifiers and keycaps count as one choice; adjacent emoji are refused. Drawing names follow the icon core's syntax and the schema's 100-byte limit. The Unicode notice is in `NOTICE`.
 
-The shipped themes contain 13 variants from seven MIT-licensed families. Their source URLs, read date, original colours, role mappings and licence review are recorded in `data/themes/sources.json`; the full attribution and notices are in the repository’s `NOTICE`. Each theme changes one mode only, and the other keeps Linkwy’s defaults. The palette test in `make check` verifies every declaration against its published source colours and checks text, accent, status, code, focus and control-border contrast.
+The shipped themes contain 13 variants from seven MIT-licensed families, and Peak Warden, the studio’s own Classic palette. Their source URLs, read date, original colours, role mappings and licence review are recorded in `data/themes/sources.json`; the full attribution and notices of the seven families are in the repository’s `NOTICE`. Each of the 13 changes one mode only, and the other keeps Linkwy’s defaults; Peak Warden styles both, one mapping each. The palette test in `make check` verifies every declaration against its published source colours and checks text, accent, status, code, focus and control-border contrast.
 
 | Family | Licence | Kept variants | Dropped variants |
 |---|---|---|---|
@@ -103,6 +103,20 @@ A site on the built-in list of trusted sites (`data/trusted/sites.txt`) is not c
 
 A list shows 50 rows a page in the order its address names (`?sort=`), with its counts beside the heading. *Selected* acts on the ticked rows — fetch again, or delete, which asks first — through `static/js/bulk.js`; opening a link from its page or its pane is recorded through `static/js/used.js`.
 
+## Workpods
+
+Workpods are ordered collections of links, notes and private headers. `/workpod` lists them with counts; `/workpod/new` and each workpod’s `/edit` form ask for its name and colour. Links and notes can join several workpods through their panes, row menus or Selected → Add to workpod. Each workpod uses the three library display modes and detail pane, with a folded drag order and Move up/Move down controls. Removing an item preserves it in the library; removing a header confirms permanent deletion. Open all links opens the listed link addresses in separate tabs and reports blocked tabs; its button stays hidden without scripts. Workpod deletion keeps its documents and memberships for restoration from the Trash.
+
+## Workspaces, pins and the first run
+
+Workspaces put reusable workpods on an ordered board. Cards have six widths, their own colour and line limit, and a link to the remaining lines. Arrange supports drag and keyboard moves. Workspace forms also order the sidebar’s boards; removing a card keeps its workpod.
+
+All five object kinds can be pinned. Pinned places follow Unsorted in the sidebar, six shown initially. The Dashboard has bounded pinned-link, pinned-note, recently-used and recently-added panels plus visible pinned place groups. Customize orders and hides groups. Pins of deleted targets stay hidden until restoration.
+
+The Trash lists deleted objects and their expiry dates. Single deletion offers Undo for six seconds, held while hovered or focused. Restore preserves memberships; permanent deletion asks first and clears orphan-prone headers, pins and catalog rules. Each day at 03:00 the scheduler permanently removes objects deleted at least 30 calendar days earlier.
+
+A fresh library opens on standalone `/start`: welcome, folded catalog choices, then tags, with its own progress and reachable phone actions. Embedded templates are validated at startup and applied with their rules in one transaction. Starting empty clears the first-run flag without creating anything. The creator stays reachable from Import & export; repeated applications reuse matching objects and rules.
+
 ## Pages
 
 A page of the app stands in `templates/layouts/app.gohtml`: the sidebar beside it, and under it the line that links linkwy.com's pages. A handler reads once what the sidebar lists of its user — the catalogs, the workspaces with their workpods, the tags — builds the page's head and body, and prints both through the `shell` of `pkg/handlers/shell.go`, which marks the open page's place. The admin area's pages take the same layout with the area's own sidebar, and stand behind the admin's guard. `/` leads to All items, `/settings` and `/admin` to their first pages.
@@ -119,7 +133,7 @@ On its first start the program makes a key, `linkwy.key`, beside the database; i
 
 `cmd/desktop` is the program with a window: it starts the same server on `127.0.0.1:8455`, opens a window of the system's web view on it — WebKit on macOS, WebView2 on Windows — and adds a tray icon with *Open* and *Quit*. Closing the window hides it and leaves the server running; *Quit* stops both. It is always the desktop edition, whatever `LW_EDITION` says. It is bare: the window, the tray icon and nothing else of the finished app.
 
-The window is [Wails](https://wails.io) 3, pinned in `go.mod`. The macOS app is built for macOS 13 or later, the oldest the Go release builds for; the Makefile tells the system's compiler the same. `make desktop` builds with Wails's `production` tag, which leaves out the web view's inspector; `make desktop-run` builds without it. The port is the one a browser extension looks for, so the desktop app does not start beside a `make run` or `make watch` on the same port: give the development run another with `LW_HTTP_PORT`.
+The window is [Wails](https://wails.io) 3, pinned in `go.mod`. The macOS app is built for macOS 13 or later, the oldest the Go release builds for; the Makefile tells the system's compiler the same. `make desktop` builds with Wails's `production` tag, which leaves out the web view's inspector; `make desktop-run` builds without it. The port is the one a browser extension looks for; `make run` and `make watch` listen on 8456, so the web app and `make desktop-run` run side by side. `LW_HTTP_PORT` overrides either.
 
 `make webview-probe` opens a small window on a loopback address, sets one cookie of each kind and prints which of them the web view sent back, for `127.0.0.1` and for `localhost`. Web views differ in whether they keep a `Secure` cookie from a plain `http://127.0.0.1`, and the answer decides the attributes the desktop's cookies carry.
 
@@ -135,7 +149,7 @@ Every colour, size and radius is a CSS variable, in three tiers on the Peak Ward
 
 The stylesheet is in layers — `tokens`, `base`, `components`, `utilities` — so a user's theme, loaded after it and outside any layer, wins with no `!important`. Tailwind places and never paints: its reset and its utilities for layout are taken; its palette and scales are not, and the only colour utilities are the semantic ones, as `bg-surface`. A component is one class, `lw-…`, with its variant, size and parts as `data-` attributes, and its states are the platform's own: `:hover`, `:disabled`, `aria-busy`, `aria-invalid`.
 
-A component is three files of one name: `templates/components/button.gohtml` defines the markup, `pkg/webcomponents/button.go` the Go type it is printed from, and `styles/components/button.css` its look. A page prints one with `{{ template "button" .Data.Save }}`. `http://127.0.0.1:8455/dev/components`, in a development build only, shows every component in every state, in Linkwy Light and Linkwy Dark. Written so far, the controls and the forms: the button, the link, the field, the text area, the select, the combobox, the autocomplete, the file upload, the checkbox, the switch and the form. And what opens over the page or reports to it: the dropdown and its menu, the dialog, the confirm, the message and the toast. And what gives a page its structure: the heading with its trail, the tabs, the section, the panel, the card, the fold, the badge, the key and value, the table, the pagination, the empty state and the loading state. And the lists: the item list and its rows in Headlines, List and Cards, the detail pane, the picker, the drag order, the tag row and the rules list. And the shell's parts: the sidebar, in its app and admin variants, the bottom bar, the search palette, the mode control, the clipboard and the colour picker. And the workpods: the workpod card, on a workspace's board or as a row of All workpods, and the board that holds the cards, arranged as a drag order on demand. And what the four drawings chosen on 29 November ask: the icon picker, the note in its reading and editing views with its Markdown view and the editor's frame, and the creator of the first run. Linkwy's mark is printed by `templates/components/mark.gohtml`, its light file or its reverse one by the mode of the part of the page it stands in.
+A component is three files of one name: `templates/components/button.gohtml` defines the markup, `pkg/webcomponents/button.go` the Go type it is printed from, and `styles/components/button.css` its look. A page prints one with `{{ template "button" .Data.Save }}`. `http://127.0.0.1:8456/dev/components`, in a development build only, shows every component in every state, in Linkwy Light and Linkwy Dark. Written so far, the controls and the forms: the button, the link, the field, the text area, the select, the combobox, the autocomplete, the file upload, the checkbox, the switch and the form. And what opens over the page or reports to it: the dropdown and its menu, the dialog, the confirm, the message and the toast. And what gives a page its structure: the heading with its trail, the tabs, the section, the panel, the card, the fold, the badge, the key and value, the table, the pagination, the empty state and the loading state. And the lists: the item list and its rows in Headlines, List and Cards, the detail pane, the picker, the drag order, the tag row and the rules list. And the shell's parts: the sidebar, in its app and admin variants, the bottom bar, the search palette, the mode control, the clipboard and the colour picker. And the workpods: the workpod card, on a workspace's board or as a row of All workpods, and the board that holds the cards, arranged as a drag order on demand. And what the four drawings chosen on 29 November ask: the icon picker, the note in its reading and editing views with its Markdown view and the editor's frame, and the creator of the first run. Linkwy's mark is printed by `templates/components/mark.gohtml`, its light file or its reverse one by the mode of the part of the page it stands in.
 
 A form is declared as a struct. Its tags say what each field is — `form` its name, `label` its words, `validate` its rules, `kind` its control — `form.Submit` reads and checks what was sent, and `webcomponents.NewForm(…).From(…)` builds the form from the same struct, with each error beside its field, all of them listed at the top and the first in focus. A form's action is never disabled.
 
@@ -171,7 +185,7 @@ The scripts in `static/vendor/` are other projects' own builds, never edited by 
 | `alpine-anchor.min.js` | `@alpinejs/anchor` | 3.17.5 | MIT |
 | `alpine-intersect.min.js` | `@alpinejs/intersect` | 3.17.5 | MIT |
 
-Every script runs by the response's nonce and nothing is evaluated: htmx has its evaluation switched off, and Alpine is its build for a strict content policy, so a component's logic stands in a module of `static/js/` and the markup only names it. A plugin and a module of the app stand before Alpine in the page, since each waits for Alpine's start. `http://127.0.0.1:8455/dev/scripts`, in a development build only, sets every script to work under the page's policy and says whether each did.
+Every script runs by the response's nonce and nothing is evaluated: htmx has its evaluation switched off, and Alpine is its build for a strict content policy, so a component's logic stands in a module of `static/js/` and the markup only names it. A plugin and a module of the app stand before Alpine in the page, since each waits for Alpine's start. `http://127.0.0.1:8456/dev/scripts`, in a development build only, sets every script to work under the page's policy and says whether each did.
 
 ## Tailwind
 

@@ -49,13 +49,13 @@ func TestLibrary_RowMenusAndPickerReturns(t *testing.T) {
 		id   uuid.UUID
 		menu []string
 	}{
-		{link.UUID, []string{"Add to catalog", "Add tags", "Open its page", "Edit", "Fetch the page again", "Delete"}},
-		{note.UUID, []string{"Edit", "Add to catalog", "Add tags", "Delete note"}},
+		{link.UUID, []string{"Pin", "Add to workpod", "Add to catalog", "Add tags", "Open its page", "Edit", "Fetch the page again", "Delete"}},
+		{note.UUID, []string{"Pin", "Edit", "Add to workpod", "Add to catalog", "Add tags", "Delete note"}},
 	} {
 		row := list.Find("[data-row][data-id='" + test.id.String() + "']")
 		require.Equal(t, test.menu, texts(row.Find("[role=menuitem] > span")))
 		pane := tests.NewRequest(t, router, row.AttrOr("data-pane", "")).Do().Document()
-		for _, kind := range []string{"catalogs", "tags"} {
+		for _, kind := range []string{"catalogs", "tags", "workpods"} {
 			path := "/document/" + test.id.String() + "/" + kind
 			href := row.Find("a[href^='"+path+"?']").AttrOr("href", "")
 			require.NotEmpty(t, href)

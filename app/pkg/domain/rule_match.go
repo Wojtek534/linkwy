@@ -81,3 +81,12 @@ func MatchesAddress(pattern, address string) bool {
 	}
 	return previous[len(address)]
 }
+
+// ValidatePattern normalizes and checks the effective pattern used by rule creation and template loading.
+func ValidatePattern(raw string) (string, error) {
+	pattern := NormalizePattern(raw)
+	if pattern == "" || len(pattern) > 500 || strings.ContainsAny(pattern, " \t\r\n\\#") {
+		return "", NewValidationError("Enter a site or address pattern, at most 500 characters, without spaces or a fragment.")
+	}
+	return pattern, nil
+}

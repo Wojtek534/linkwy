@@ -51,3 +51,16 @@ func (s WorkspaceSource) IsValid() bool {
 func (WorkspaceSource) Values() []string {
 	return Values(WorkspaceSources)
 }
+
+// WorkspaceParams names a board and its categorical colour.
+type WorkspaceParams struct {
+	Name  string `validate:"required,max=150"`
+	Color Color  `validate:"required"`
+}
+
+// CardParams controls one workpod's appearance on one board.
+type CardParams struct {
+	Size  WorkpodSize          `validate:"required"`
+	Limit WorkpodDocumentLimit `validate:"required"`
+	Color Color                `validate:"required"`
+}

@@ -55,3 +55,18 @@ func (t PinTarget) IsValid() bool {
 func (PinTarget) Values() []string {
 	return Values(PinTargets)
 }
+
+// DashboardGroup is one pinned kind's order and visibility in the user's dashboard and sidebar.
+type DashboardGroup struct {
+	Kind    PinType
+	Visible bool
+}
+
+// DashboardDefaults returns a fresh configuration in the default order, all groups visible.
+func DashboardDefaults() []DashboardGroup {
+	groups := make([]DashboardGroup, 0, len(PinTypes))
+	for _, kind := range PinTypes {
+		groups = append(groups, DashboardGroup{Kind: kind, Visible: true})
+	}
+	return groups
+}

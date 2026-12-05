@@ -278,3 +278,80 @@ const (
 	AdminAppearanceIconInstall    = "admin.appearance.icons.install"
 	AdminAppearanceIconRemove     = "admin.appearance.icons.remove"
 )
+
+const (
+	// WorkpodCreate names the workpod feature route.
+	WorkpodCreate = "workpod-create"
+	// WorkpodEdit names the workpod feature route.
+	WorkpodEdit = "workpod-edit"
+	// WorkpodUpdate names the workpod feature route.
+	WorkpodUpdate = "workpod-update"
+	// WorkpodHeaderNew names the workpod feature route.
+	WorkpodHeaderNew = "workpod-header-new"
+	// WorkpodHeaderCreate names the workpod feature route.
+	WorkpodHeaderCreate = "workpod-header-create"
+	// WorkpodHeaderEdit names the workpod feature route.
+	WorkpodHeaderEdit = "workpod-header-edit"
+	// WorkpodHeaderUpdate names the workpod feature route.
+	WorkpodHeaderUpdate = "workpod-header-update"
+	// WorkpodOrder names the workpod feature route.
+	WorkpodOrder = "workpod-order"
+	// WorkpodLineRemove names the workpod feature route.
+	WorkpodLineRemove = "workpod-line-remove"
+	// WorkpodDelete names the workpod feature route.
+	WorkpodDelete = "workpod-delete"
+	// DocumentWorkpods names the workpod feature route.
+	DocumentWorkpods = "document-workpods"
+	// DocumentWorkpodsSave names the workpod feature route.
+	DocumentWorkpodsSave = "document-workpods-save"
+	// WorkpodTags names the workpod feature route.
+	WorkpodTags = "workpod-tags"
+	// WorkpodTagsSave names the workpod feature route.
+	WorkpodTagsSave = "workpod-tags-save"
+)
+
+const (
+	// WorkspaceCreate names the workspace route.
+	WorkspaceCreate = "workspace-create"
+	// WorkspaceEdit names the workspace route.
+	WorkspaceEdit = "workspace-edit"
+	// WorkspaceUpdate names the workspace route.
+	WorkspaceUpdate = "workspace-update"
+	// WorkspaceOrder names the workspace route.
+	WorkspaceOrder = "workspace-order"
+	// WorkspaceCardAdd names the workspace route.
+	WorkspaceCardAdd = "workspace-card-add"
+	// WorkspaceCardUpdate names the workspace route.
+	WorkspaceCardUpdate = "workspace-card-update"
+	// WorkspaceCardRemove names the workspace route.
+	WorkspaceCardRemove = "workspace-card-remove"
+	// WorkspaceCardsOrder names the workspace route.
+	WorkspaceCardsOrder = "workspace-cards-order"
+	// WorkspaceDelete names the workspace route.
+	WorkspaceDelete = "workspace-delete"
+)
+
+const (
+	// Pin names the pin action.
+	Pin = "pin"
+	// PinRemove names the unpin action.
+	PinRemove = "pin.remove"
+	// DashboardCustomize names the group preference action.
+	DashboardCustomize = "dashboard.customize"
+)
+
+const (
+	// TrashRestore names owned restore.
+	TrashRestore = "trash.restore"
+	// TrashDelete names permanent deletion.
+	TrashDelete = "trash.delete"
+	// TrashEmpty names owned emptying.
+	TrashEmpty = "trash.empty"
+)
+
+const (
+	// Start names the first-run creator.
+	Start = "start"
+	// StartSave names its form submission.
+	StartSave = "start.save"
+)

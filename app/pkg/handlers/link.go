@@ -47,6 +47,7 @@ type Link struct {
 	documents adapter.DocumentRepository
 	links     *services.Links
 	catalogs  adapter.CatalogRepository
+	workpods  adapter.WorkpodRepository
 	tags      adapter.TagRepository
 }
 
@@ -60,6 +61,7 @@ func (h *Link) Init(c *services.Container) error {
 	h.documents = c.Repository.DocumentRepository
 	h.links = c.Links
 	h.catalogs = c.Repository.CatalogRepository
+	h.workpods = c.Repository.WorkpodRepository
 	h.tags = c.Repository.TagRepository
 	return nil
 }
@@ -174,6 +176,9 @@ func (h *Link) Page(ctx echo.Context) error {
 	}
 	csrf := contextx.CSRFToken(ctx)
 	heading := h.heading(ctx, record, named(record.Title, record.URL))
+	if err := h.shell.addPagePin(ctx, heading, domain.PinTypeLink, record.UUID); err != nil {
+		return err
+	}
 	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink("Add to catalog", address(ctx, routenames.DocumentCatalogs, record.UUID)).AsButton())
 	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink(actionEdit, address(ctx, routenames.LinkEdit, record.UUID)).AsButton())
 	heading.AddAction(webcomponents.KindDropdown, webcomponents.NewDropdown(webcomponents.NewButton("More actions").AsSquare("ellipsis-horizontal"),
@@ -244,7 +249,13 @@ func (h *Link) Pane(ctx echo.Context) error {
 	for _, catalog := range lib.catalogs {
 		picker.Add(catalog.UUID.String(), labels[catalog.ID], string(catalog.Color), 0, checked[catalog.ID])
 	}
+	if err := h.shell.addPanePin(ctx, pane, domain.PinTypeLink, record.UUID); err != nil {
+		return err
+	}
 	pane.AddRelation("Catalogs", chips, webcomponents.NewPickerDropdown(webcomponents.NewButton("Add to…"), picker))
+	if err := addWorkpodRelation(ctx, h.workpods, pane, record.UUID); err != nil {
+		return err
+	}
 	tags, err := h.tags.ListTagsOfDocument(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID)
 	if err != nil {
 		return tagError(err)
@@ -356,5 +367,5 @@ func (h *Link) Delete(ctx echo.Context) error {
 	if _, err := h.documents.MarkDeleted(ctx.Request().Context(), contextx.User(ctx).ID, []uuid.UUID{record.UUID}); err != nil {
 		return domain.NewDatabaseError(err)
 	}
-	return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Library))
+	return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Library)+"?deleted="+string(domain.PinTypeLink)+"."+record.UUID.String())
 }

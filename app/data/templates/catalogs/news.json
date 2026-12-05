@@ -1,0 +1,50 @@
+{
+  "name": "News & Media",
+  "description": "News outlets, blogs, and media sources",
+  "kind": "catalog",
+  "color": "gray",
+  "icon": "document",
+  "items": [
+    {
+      "name": "Major News",
+      "color": "gray",
+      "icon": "document",
+      "rules": [
+        "bbc.*",
+        "reuters.com",
+        "apnews.com",
+        "cnn.com",
+        "nytimes.com",
+        "washingtonpost.com",
+        "theguardian.com",
+        "foxnews.com"
+      ]
+    },
+    {
+      "name": "Financial & Business",
+      "color": "gray",
+      "icon": "document",
+      "rules": [
+        "bloomberg.com",
+        "cnbc.com",
+        "marketwatch.com",
+        "ft.com",
+        "wsj.com",
+        "investopedia.com"
+      ]
+    },
+    {
+      "name": "Technology",
+      "color": "gray",
+      "icon": "document",
+      "rules": [
+        "medium.com",
+        "techcrunch.com",
+        "theverge.com",
+        "wired.com",
+        "arstechnica.com",
+        "technologyreview.com"
+      ]
+    }
+  ]
+}

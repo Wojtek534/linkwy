@@ -61,7 +61,7 @@ func (h *Add) Init(c *services.Container) error {
 func (h *Add) Routes() []Route {
 	routes := make([]Route, 0, len(addPages))
 	for _, p := range addPages {
-		if p.name == routenames.LinkNew || p.name == routenames.CatalogNew || p.name == routenames.NoteNew {
+		if p.name == routenames.LinkNew || p.name == routenames.CatalogNew || p.name == routenames.NoteNew || p.name == routenames.WorkpodNew || p.name == routenames.WorkspaceNew {
 			continue // a link's own handler serves the page it is saved on
 		}
 		routes = append(routes, Route{Method: http.MethodGet, Path: p.path, Name: p.name, Guard: GuardUser, Handler: h.page(p)})

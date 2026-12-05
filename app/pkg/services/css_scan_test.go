@@ -60,6 +60,12 @@ func TestScanCSS_RefusesWhatReachesOut(t *testing.T) {
 		{name: "an attribute read as an address", source: `.a { background: image-set(attr(href url) 1x); }`, wantLine: 1},
 		{name: "an attribute typed as an address", source: `.a { background: attr(data-src type(<url>)); }`, wantLine: 1},
 		{name: "a namespace by url()", source: `@namespace url(http://www.w3.org/1999/xhtml);`, wantLine: 1},
+		{name: "after a string a carriage return ends, in double quotes", source: "a{color:\"\r}html{background:url(http://example.com/a.png)}b{content:\"}", wantLine: 2},
+		{name: "after a string a carriage return ends, in single quotes", source: "a{color:'\r}html{background:url(//example.com/a.png)}b{content:'}", wantLine: 2},
+		{name: "after a string a form feed ends, in double quotes", source: "a{color:\"\f}html{background:url(http://example.com/a.png)}b{content:\"}", wantLine: 2},
+		{name: "after a string a form feed ends, in single quotes", source: "a{color:'\f}@import 'a.css';b{content:'}", wantLine: 2},
+		{name: "after a string continued over a Windows line break, in double quotes", source: "a{content:\"x\\\r\ny\"}html{background:url(http://example.com/a.png)}b{content:\"z\"}", wantLine: 2},
+		{name: "after a string continued over a Windows line break, in single quotes", source: "a{content:'x\\\r\ny'}html{background:url(http://example.com/a.png)}b{content:'z'}", wantLine: 2},
 		{name: "a NUL character", source: ".a { color: red; }\x00", wantLine: 0},
 		{name: "text that is not UTF-8", source: ".a { color: red; }\xff", wantLine: 0},
 		{name: "more than the limit", source: strings.Repeat("a", CSSMaxBytes+1), wantLine: 0},
@@ -81,6 +87,7 @@ func TestScanCSS_LetsThroughWhatStaysHome(t *testing.T) {
 		source string
 	}{
 		{name: "nothing", source: ""},
+		{name: "a theme saved with Windows line breaks", source: ".theme-dark {\r\n  --color-surface: #0f0f11;\r\n  background: url(\"paper.png\");\r\n}\r\n"},
 		{name: "a theme's variables", source: ".theme-dark {\n  --color-surface: #0f0f11;\n  --color-accent: #3e8fb0;\n  --radius-md: 10px;\n}\n"},
 		{name: "a file beside the stylesheet", source: `@font-face { font-family: Mine; src: url(mine.woff2) format("woff2"); }`},
 		{name: "a file beside it, with ./ and quotes", source: `.a { background: url("./paper texture.png"); }`},

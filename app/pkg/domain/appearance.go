@@ -47,6 +47,11 @@ const (
 	AppearanceNameMax = 150
 	// AppearanceSnippetsMax bounds how many stylesheets an account may load.
 	AppearanceSnippetsMax = 50
+	// AppearanceThemesMax, AppearancePacksMax and AppearanceSnippetFilesMax bound how many themes, icon packs
+	// and snippets one folder keeps — an account's own, or the installation's — so no account fills the disk.
+	AppearanceThemesMax       = 50
+	AppearancePacksMax        = 20
+	AppearanceSnippetFilesMax = 200
 	// FontSizeMin and FontSizeMax are the base sizes, in pixels, a user may set.
 	FontSizeMin = 12
 	FontSizeMax = 24

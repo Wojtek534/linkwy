@@ -128,6 +128,9 @@ func (s *Snippets) Create(ctx context.Context, userID int, name string) (string,
 	} else if !errors.Is(err, fs.ErrNotExist) {
 		return "", err
 	}
+	if err := s.store.Room(own, AppearanceSnippets); err != nil {
+		return "", err
+	}
 	kept, err := s.appearance.GetAppearance(ctx, userID)
 	if err != nil {
 		return "", fmt.Errorf("reading the snippet order: %w", err)

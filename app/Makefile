@@ -17,8 +17,10 @@ VERSION ?= dev
 # never opens the library of an installed Linkwy. A value of LW_DATA_DIR already set is left as it is.
 DEV_DATA_DIR := .data
 
-# The port a development run listens on: the desktop's own, which the browser extension looks for.
-DEV_PORT := 8455
+# The port `make run` and `make watch` listen on: one beside the desktop's, so the web app and the desktop app
+# run side by side. The desktop's own, which the browser extension looks for, is DESKTOP_PORT.
+DEV_PORT := 8456
+DESKTOP_PORT := 8455
 
 # The oldest macOS the desktop app runs on: the one Go itself builds for. The system's compiler is told as
 # well, or it compiles the window's part for the newest macOS and the linker warns at every build and test.
@@ -156,10 +158,11 @@ desktop: css
 	@test -n "$(filter darwin windows,$(DESKTOP_GOOS))" || { echo "make desktop: the desktop app is built for macOS and Windows, not for $(DESKTOP_GOOS)" >&2; exit 1; }
 	GOOS=$(DESKTOP_GOOS) GOARCH=$(DESKTOP_GOARCH) CGO_ENABLED=$(DESKTOP_CGO) go build -trimpath -tags production -ldflags "$(DESKTOP_LDFLAGS)" -o $(DESKTOP_OUT) ./cmd/desktop
 
-# Run the desktop app as a development build, with the web view's inspector, on the development data.
+# Run the desktop app as a development build, with the web view's inspector, on the development data,
+# at http://127.0.0.1:$(DESKTOP_PORT): the port the browser extension looks for.
 .PHONY: desktop-run
 desktop-run: css
-	LW_DATA_DIR="$${LW_DATA_DIR:-$(DEV_DATA_DIR)}" LW_HTTP_PORT="$${LW_HTTP_PORT:-$(DEV_PORT)}" go run ./cmd/desktop
+	LW_DATA_DIR="$${LW_DATA_DIR:-$(DEV_DATA_DIR)}" LW_HTTP_PORT="$${LW_HTTP_PORT:-$(DESKTOP_PORT)}" go run ./cmd/desktop
 
 # Ask this computer's web view which cookies it keeps on a plain loopback address, and print its answer.
 .PHONY: webview-probe

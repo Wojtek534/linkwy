@@ -35,6 +35,16 @@ const (
 
 // Repository holds the stores, each behind the interface handlers and services see it by.
 type Repository struct {
+	// UserRepository manages the persisted first-run flag.
+	UserRepository adapter.UserRepository
+	// TrashRepository manages deleted objects and retention.
+	TrashRepository adapter.TrashRepository
+	// PinRepository manages pins and Dashboard preferences.
+	PinRepository adapter.PinRepository
+	// WorkspaceRepository manages boards and their cards.
+	WorkspaceRepository adapter.WorkspaceRepository
+	// WorkpodRepository manages ordered workpods and their memberships.
+	WorkpodRepository adapter.WorkpodRepository
 	// SearchRepository searches live objects in the user’s library.
 	SearchRepository adapter.SearchRepository
 	// RuleRepository manages rules on catalogs and tags.
@@ -57,6 +67,8 @@ type Repository struct {
 
 // Container holds everything the program builds once at its start and shares from then on.
 type Container struct {
+	// Templates are the validated first-run catalog and tag choices.
+	Templates *Templates
 	// Version is the build's version.
 	Version string
 	// Config is the settings the program started with.
@@ -127,6 +139,11 @@ func NewContainer(ctx context.Context, version string) (c *Container, err error)
 		return c, err
 	}
 	c.ORM = ent.NewClient(ent.Driver(entsql.OpenDB(dialect.SQLite, c.Database.DB)))
+	c.Repository.UserRepository = repository.NewUserRepository(c.ORM)
+	c.Repository.TrashRepository = repository.NewTrashRepository(c.ORM)
+	c.Repository.PinRepository = repository.NewPinRepository(c.ORM)
+	c.Repository.WorkspaceRepository = repository.NewWorkspaceRepository(c.ORM)
+	c.Repository.WorkpodRepository = repository.NewWorkpodRepository(c.ORM)
 	c.Repository.SearchRepository = repository.NewSearchRepository(c.ORM)
 	c.Repository.RuleRepository = repository.NewRuleRepository(c.ORM)
 	c.Repository.TagRepository = repository.NewTagRepository(c.ORM)
@@ -136,7 +153,13 @@ func NewContainer(ctx context.Context, version string) (c *Container, err error)
 	c.Repository.UserSettingRepository = repository.NewUserSettingRepository(c.ORM)
 	c.Repository.SiteRepository = repository.NewSiteRepository(c.ORM)
 	c.Repository.AppearanceRepository = repository.NewAppearanceRepository(c.ORM)
+	if c.Templates, err = NewTemplates(data.Files, c.Database.DB); err != nil {
+		return c, err
+	}
 	if c.Tasks, err = tasks.New(c.Database.DB, logx.With("part", "tasks")); err != nil {
+		return c, err
+	}
+	if err = tasks.RegisterTrashEmpty(c.Tasks, c.Repository.TrashRepository); err != nil { //nolint:contextcheck // Every scheduled execution owns its bounded context, independent of startup.
 		return c, err
 	}
 	if c.EncryptionKey, err = LoadEncryptionKey(c.DataDir); err != nil {

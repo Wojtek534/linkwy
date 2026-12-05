@@ -171,8 +171,9 @@ func (h *Appearance) InstallIconPack(ctx echo.Context) error {
 	}
 	defer file.Close()
 	entries, err := services.ReadZip(file, header.Size, services.InstallLimits)
+	var manifest services.Manifest
 	if err == nil {
-		_, err = h.icons.Install(contextx.User(ctx).UUID, h.iconScope(ctx), entries)
+		manifest, err = h.icons.Install(contextx.User(ctx).UUID, h.iconScope(ctx), entries)
 	}
 	if err != nil {
 		if themeInputError(err) || errors.Is(err, services.ErrIconPack) {
@@ -180,6 +181,7 @@ func (h *Appearance) InstallIconPack(ctx echo.Context) error {
 		}
 		return domain.NewInternalError(err)
 	}
+	sharedChange(ctx, "an icon pack was installed for everyone", manifest.Name)
 	return ctx.Redirect(http.StatusSeeOther, address(ctx, iconListRoute(ctx)))
 }
 
@@ -193,6 +195,19 @@ func (h *Appearance) RemoveIconPack(ctx echo.Context) error {
 	if ctx.FormValue(fieldConfirmed) == confirmedYes {
 		if err := h.icons.Remove(scope, name); err != nil {
 			return iconPackError(err)
+		}
+		sharedChange(ctx, "an icon pack was removed for everyone", name)
+		// The account that removed the pack no longer names it: a pack of that name installed later is in
+		// use only once it is chosen. Another account that named a shared pack draws with Linkwy's own.
+		owner := contextx.User(ctx)
+		kept, err := h.appearance.GetAppearance(ctx.Request().Context(), owner.ID)
+		if err != nil {
+			return domain.NewDatabaseError(err)
+		}
+		if kept.IconPack == name {
+			if err := h.appearance.SetIconPack(ctx.Request().Context(), owner.ID, domain.DefaultIconPack); err != nil {
+				return domain.NewDatabaseError(err)
+			}
 		}
 		return ctx.Redirect(http.StatusSeeOther, address(ctx, iconListRoute(ctx)))
 	}

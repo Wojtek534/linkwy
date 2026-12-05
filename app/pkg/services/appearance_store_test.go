@@ -1,6 +1,7 @@
 package services
 
 import (
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -15,7 +16,7 @@ import (
 	"github.com/wojtek534/linkwy/app/pkg/domain"
 )
 
-func TestCheckAppearanceName(t *testing.T) {
+func TestCheckAppearanceName_TakesOnePathElementAlone(t *testing.T) {
 	tests := []struct {
 		name    string
 		value   string
@@ -219,7 +220,7 @@ func TestAppearanceStore_KeepsEachUsersOwn(t *testing.T) {
 	assert.Equal(t, desktop.Shared(), desktop.Own(first), "the desktop's one user owns the installation's files")
 }
 
-func TestParseManifest(t *testing.T) {
+func TestParseManifest_ChecksEveryValueAndTheFoldersName(t *testing.T) {
 	tests := []struct {
 		name    string
 		content string
@@ -251,7 +252,7 @@ func TestParseManifest(t *testing.T) {
 	}
 }
 
-func TestInstallManifest(t *testing.T) {
+func TestInstallManifest_ReadsAnArchivesManifestWithNoFolder(t *testing.T) {
 	sheet := ZipEntry{Name: ThemeStylesheet, Data: []byte(".theme-dark{}")}
 	tests := []struct {
 		name     string
@@ -286,7 +287,7 @@ func TestInstallManifest(t *testing.T) {
 	}
 }
 
-func TestAppearanceContentType(t *testing.T) {
+func TestAppearanceContentType_KnowsTheSevenKindsServed(t *testing.T) {
 	for file, want := range map[string]string{
 		"theme.css": ContentTypeCSS, "Font.WOFF2": "font/woff2", "paper.png": "image/png", "photo.jpg": "image/jpeg",
 		"a.webp": "image/webp", "a.gif": "image/gif", "mark.svg": ContentTypeSVG,
@@ -299,4 +300,53 @@ func TestAppearanceContentType(t *testing.T) {
 		_, known := AppearanceContentType(file)
 		assert.False(t, known, file)
 	}
+}
+
+func TestCheckAppearanceContent_HoldsAFileToItsEnding(t *testing.T) {
+	drawing := `<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0h1"></path></svg>`
+	page := "<html><script>alert(1)</script></html>"
+	tests := []struct {
+		name    string
+		file    string
+		content string
+		wantErr bool
+	}{
+		{name: "a stylesheet, which the scanner reads", file: "theme.css", content: page},
+		{name: "a PNG", file: "paper.png", content: "\x89PNG\r\n\x1a\n...."},
+		{name: "a JPEG", file: "photo.JPG", content: "\xff\xd8\xff\xe0...."},
+		{name: "a GIF", file: "a.gif", content: "GIF89a...."},
+		{name: "a WebP", file: "a.webp", content: "RIFF\x10\x00\x00\x00WEBPVP8 "},
+		{name: "a font", file: "Lilex.woff2", content: "wOF2\x00\x01"},
+		{name: "a drawing", file: "mark.svg", content: drawing},
+		{name: "a page named as a PNG", file: "logo.png", content: page, wantErr: true},
+		{name: "a page named as a font", file: "font.woff2", content: page, wantErr: true},
+		{name: "a page named as a drawing", file: "mark.svg", content: page, wantErr: true},
+		{name: "a GIF named as a JPEG", file: "a.jpg", content: "GIF89a....", wantErr: true},
+		{name: "a RIFF file that is no WebP", file: "a.webp", content: "RIFF\x10\x00\x00\x00WAVEfmt ", wantErr: true},
+		{name: "an empty picture", file: "a.png", content: "", wantErr: true},
+		{name: "a kind that is not served", file: "run.js", content: "alert(1)", wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := CheckAppearanceContent(tt.file, []byte(tt.content))
+			if tt.wantErr {
+				require.ErrorIs(t, err, ErrAppearanceContent)
+				return
+			}
+			require.NoError(t, err)
+		})
+	}
+}
+
+func TestAppearanceStore_Room_CountsWhatAFolderKeeps(t *testing.T) {
+	store, err := NewAppearanceStore(t.TempDir(), domain.EditionServer, nil)
+	require.NoError(t, err)
+	own, other := store.Own(uuid.New()), store.Own(uuid.New())
+	for i := range domain.AppearanceSnippetFilesMax {
+		require.NoError(t, store.Room(own, AppearanceSnippets))
+		require.NoError(t, store.WriteFile(own, AppearanceSnippets, nil, fmt.Sprintf("snippet-%d.css", i)))
+	}
+	require.ErrorIs(t, store.Room(own, AppearanceSnippets), ErrAppearanceFull)
+	require.NoError(t, store.Room(other, AppearanceSnippets), "another user's folder has its own room")
+	require.NoError(t, store.Room(own, AppearanceThemes), "a kind's count is its own")
 }

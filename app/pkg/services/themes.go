@@ -135,6 +135,9 @@ func (s *Themes) Install(ctx context.Context, userID uuid.UUID, entries []ZipEnt
 		if !known {
 			return "", fmt.Errorf("%w: %s is not a supported file", ErrThemeInstall, entry.Name)
 		}
+		if err := CheckAppearanceContent(entry.Name, entry.Data); err != nil {
+			return "", fmt.Errorf("%w: %w", ErrThemeInstall, err)
+		}
 		if strings.HasPrefix(contentType, "text/css") {
 			if err := ScanCSS(string(entry.Data)); err != nil {
 				return "", fmt.Errorf("%s: %w", entry.Name, err)
@@ -181,6 +184,9 @@ func (s *Themes) available(userID uuid.UUID, name string) error {
 	// Admin installs must also refuse a partial folder in the shared scope.
 	if _, err := s.store.Stamp(s.own(userID), AppearanceThemes, name); err == nil {
 		return ErrThemeExists
+	}
+	if err := s.store.Room(s.own(userID), AppearanceThemes); err != nil {
+		return fmt.Errorf("%w: %w", ErrThemeInstall, err)
 	}
 	return nil
 }

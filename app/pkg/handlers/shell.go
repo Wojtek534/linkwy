@@ -47,6 +47,8 @@ var footerPages = []struct{ label, path string }{
 // shell builds what every page of the app stands in — the sidebar with its user's places, the line under the
 // page — and prints a place in it.
 type shell struct {
+	trash    adapter.TrashRepository
+	pins     adapter.PinRepository
 	renderer *services.Renderer
 	places   adapter.PlaceRepository
 	edition  domain.Edition
@@ -56,6 +58,8 @@ type shell struct {
 
 // places is what one request reads of its user's library: what the sidebar lists.
 type places struct {
+	dashboard  []domain.DashboardGroup
+	pinned     []adapter.PinnedObject
 	catalogs   []*ent.Catalog
 	workspaces []*ent.Workspace
 	tags       []*ent.Tag
@@ -64,7 +68,9 @@ type places struct {
 // placeView is what the page of a place prints: the head that names it, the tabs of its views where it has
 // more than one, and its body. A place that lists links and notes has the detail pane's column beside it.
 type placeView struct {
-	Search *sourceSearch
+	Creator *webcomponents.Creator
+	Toasts  []*webcomponents.Toast
+	Search  *sourceSearch
 	// Note is the Note component on its dedicated page, which supplies its own H1.
 	Note    *webcomponents.Note
 	Heading *webcomponents.Heading
@@ -80,7 +86,7 @@ type placeView struct {
 
 // newShell returns the shell on what the container holds.
 func newShell(c *services.Container) *shell {
-	return &shell{renderer: c.Renderer, places: c.Repository.PlaceRepository, edition: c.Config.Edition, look: newLook(c), icons: c.IconPacks}
+	return &shell{trash: c.Repository.TrashRepository, pins: c.Repository.PinRepository, renderer: c.Renderer, places: c.Repository.PlaceRepository, edition: c.Config.Edition, look: newLook(c), icons: c.IconPacks}
 }
 
 // newEmptyPlace returns a place under its head whose body says what belongs here.
@@ -138,6 +144,28 @@ func (s *shell) load(ctx echo.Context) (*places, error) {
 	if lib.tags, err = s.places.ListTags(ctx.Request().Context(), owner.ID); err != nil {
 		return nil, domain.NewDatabaseError(err)
 	}
+	groups, err := s.pins.GetDashboard(ctx.Request().Context(), owner.ID)
+	if err != nil {
+		return nil, workpodError(err)
+	}
+
+	lib.dashboard = groups
+	states, err := s.pins.PinStates(ctx.Request().Context(), owner.ID)
+	if err != nil {
+		return nil, workpodError(err)
+	}
+	for _, g := range groups {
+		if !g.Visible || g.Kind == domain.PinTypeLink || g.Kind == domain.PinTypeNote {
+			continue
+		}
+		objects, err := s.pins.ListPinned(ctx.Request().Context(), owner.ID, g.Kind)
+		if err != nil {
+			return nil, workpodError(err)
+		}
+		lib.pinned = append(lib.pinned, objects...)
+	}
+	ctx.Set(requestPins, states)
+
 	return &lib, nil
 }
 
@@ -185,6 +213,15 @@ func (s *shell) print(ctx echo.Context, view placeView, sidebar *webcomponents.S
 	p.Title = view.Heading.Title
 	p.Data = view
 	p.Look = s.look.of(ctx)
+	p.Toasts = append(p.Toasts, view.Toasts...)
+	toast, err := s.deletionToast(ctx)
+	if err != nil {
+		return err
+	}
+	if toast != nil {
+		p.Toasts = append(p.Toasts, toast)
+	}
+
 	if view.Swatches {
 		p.Look.Extra = append(p.Look.Extra, s.look.swatchesAddress(ctx))
 	}
@@ -225,4 +262,24 @@ func currentAddress(ctx echo.Context) string {
 // inSettings reports whether the request is for a page of Settings.
 func inSettings(ctx echo.Context) bool {
 	return strings.HasPrefix(ctx.Request().URL.Path, address(ctx, routenames.Settings)+"/")
+}
+
+func (s *shell) deletionToast(ctx echo.Context) (*webcomponents.Toast, error) {
+	parts := strings.SplitN(ctx.QueryParam("deleted"), ".", 2)
+	if len(parts) != 2 {
+		return nil, nil
+	}
+	kind := domain.PinType(parts[0])
+	id, err := uuid.Parse(parts[1])
+	if err != nil || !kind.IsValid() {
+		return nil, nil
+	}
+	_, err = s.trash.GetDeleted(ctx.Request().Context(), contextx.User(ctx).ID, kind, id)
+	if ent.IsNotFound(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, domain.NewDatabaseError(err)
+	}
+	return webcomponents.NewToast("Deleted").WithVariant(webcomponents.ToastInfo).WithAction("Undo", address(ctx, routenames.TrashRestore, string(kind), id)), nil
 }

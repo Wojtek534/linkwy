@@ -3,7 +3,6 @@ package repository
 import (
 	"context"
 	"fmt"
-	"strings"
 
 	"github.com/google/uuid"
 
@@ -66,14 +65,6 @@ func (r *RuleRepository) TargetOf(ctx context.Context, userID int, record *ent.R
 	return target, nil
 }
 
-func validPattern(raw string) (string, error) {
-	pattern := domain.NormalizePattern(raw)
-	if pattern == "" || len(pattern) > 500 || strings.ContainsAny(pattern, " \t\r\n\\#") {
-		return "", domain.NewValidationError("Enter a site or address pattern, at most 500 characters, without spaces or a fragment.")
-	}
-	return pattern, nil
-}
-
 // CreateRule checks its target, normalizes the pattern and refuses a duplicate, in one transaction.
 func (r *RuleRepository) CreateRule(ctx context.Context, userID int, params domain.RuleParams) (*ent.Rule, error) {
 	var created *ent.Rule
@@ -82,7 +73,7 @@ func (r *RuleRepository) CreateRule(ctx context.Context, userID int, params doma
 		if err != nil {
 			return err
 		}
-		pattern, err := validPattern(params.Pattern)
+		pattern, err := domain.ValidatePattern(params.Pattern)
 		if err != nil {
 			return err
 		}
@@ -126,7 +117,7 @@ func (r *RuleRepository) UpdateRule(ctx context.Context, userID int, id uuid.UUI
 		if err != nil {
 			return err
 		}
-		pattern, err := validPattern(raw)
+		pattern, err := domain.ValidatePattern(raw)
 		if err != nil {
 			return err
 		}

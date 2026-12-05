@@ -74,7 +74,7 @@ func TestSearch_AnotherUsersWordsStayPrivate(t *testing.T) {
 	router, c, _ := newRouter(t, domain.EditionServer)
 	owner, err := c.ORM.User.Create().SetEmail("owner@example.com").Save(t.Context())
 	require.NoError(t, err)
-	other, err := c.ORM.User.Create().SetEmail("other@example.com").Save(t.Context())
+	other, err := c.ORM.User.Create().SetEmail("other@example.com").SetIsFirstLogin(false).Save(t.Context())
 	require.NoError(t, err)
 	newLink(t, c, owner, "Privateword link", "https://private.invalid/")
 	_, err = c.Repository.DocumentRepository.CreateNote(t.Context(), owner.ID, domain.NoteParams{Title: "Privateword note"})

@@ -939,3 +939,59 @@ sha256 = "e0c9ac51499424d0abf98890f9412e90a49e3ce222325de9e12bbd590382183f"
 date = "2026-12-04"
 by = "Claude Fable 5.2"
 why = "Appearance decision 3, as changed: a route that saves a stylesheet takes 1,032 KiB, its own cap"
+
+[[signed]]
+path = "pkg/services/css_scan.go"
+sha256 = "90dc86191e436d5aff5e134e60241cdbbdae5784c3de176dd7a5dc928343d5cc"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "Appearance verification P1: a carriage return and a form feed are the line breaks a browser makes of them, before the first token"
+
+[[signed]]
+path = "pkg/services/css_scan_test.go"
+sha256 = "14ddfa592f023f4fe0be170258026cebb4c345c689f9387fba6b5001dea5fcbb"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "Appearance verification P1: a carriage return and a form feed are the line breaks a browser makes of them, before the first token"
+
+[[signed]]
+path = "pkg/services/theme_swatch.go"
+sha256 = "bf8ad334c2a331c7bf1af3ea5d0f0c0905e549daade9e72f00b1180f3c23586d"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "Appearance verification P1: a carriage return and a form feed are the line breaks a browser makes of them, before the first token"
+
+[[signed]]
+path = "pkg/services/theme_swatch_test.go"
+sha256 = "65cda88bdb32015c8a5a2e409b87d14004aed6c5a541b5abfaf11a06f0c18f0f"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "Appearance verification P1: a carriage return and a form feed are the line breaks a browser makes of them, before the first token"
+
+[[signed]]
+path = "pkg/services/appearance_store.go"
+sha256 = "aff877b011706a927eef2c597f247d6ed38158760012d83da412615a76a9096d"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "Appearance verification P4, P5 and P7: a theme's font or picture held to its ending by its bytes, a folder's most of themes, packs and snippets, tests named with what they prove"
+
+[[signed]]
+path = "pkg/services/appearance_store_test.go"
+sha256 = "4d87bfccb935179f1d3cd207e3350787dcedf57d9db46060bd83a57754745c86"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "Appearance verification P4, P5 and P7: a theme's font or picture held to its ending by its bytes, a folder's most of themes, packs and snippets, tests named with what they prove"
+
+[[signed]]
+path = "pkg/services/icon_packs.go"
+sha256 = "6f11790cbde97473e9b392872b755c367f98ba8ac49ed235a107de6916e70a33"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "Appearance verification P5 and P7: a folder keeps twenty packs at most, and the icon choice's test named with what it proves"
+
+[[signed]]
+path = "pkg/services/icon_packs_test.go"
+sha256 = "af33efccc011b9bff0d71d80addb56fe3868dcc9ffebb98f33f8d7061097ea15"
+date = "2026-12-04"
+by = "Claude Fable 5.2"
+why = "Appearance verification P5 and P7: a folder keeps twenty packs at most, and the icon choice's test named with what it proves"

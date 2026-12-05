@@ -71,6 +71,8 @@ func (h *Library) Bulk(ctx echo.Context) error {
 	}
 	owner := contextx.User(ctx).ID
 	switch ctx.QueryParam(queryAction) {
+	case bulkAddWorkpod:
+		return h.bulkWorkpod(ctx, ids, back)
 	case bulkAddTag, bulkRemoveTag:
 		return h.bulkTag(ctx, ids, back)
 	case bulkAddCatalog, bulkRemoveCatalog:

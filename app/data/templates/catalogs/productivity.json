@@ -1,0 +1,76 @@
+{
+  "name": "Productivity & Work",
+  "description": "Office tools, project management, and collaboration",
+  "kind": "catalog",
+  "color": "gray",
+  "icon": "workspace",
+  "items": [
+    {
+      "name": "Cloud Storage",
+      "color": "gray",
+      "icon": "workspace",
+      "rules": [
+        "dropbox.com",
+        "onedrive.live.com",
+        "icloud.com",
+        "box.com"
+      ]
+    },
+    {
+      "name": "Office & Documents",
+      "color": "gray",
+      "icon": "workspace",
+      "rules": [
+        "office.com",
+        "office365.com",
+        "sheets.google.com",
+        "docs.google.com"
+      ]
+    },
+    {
+      "name": "Project Management",
+      "color": "gray",
+      "icon": "workspace",
+      "rules": [
+        "asana.com",
+        "monday.com",
+        "trello.com",
+        "notion.so",
+        "clickup.com",
+        "jira.atlassian.com"
+      ]
+    },
+    {
+      "name": "Communication & Meetings",
+      "color": "gray",
+      "icon": "workspace",
+      "rules": [
+        "slack.com",
+        "zoom.us",
+        "meet.google.com",
+        "teams.microsoft.com",
+        "loom.com"
+      ]
+    },
+    {
+      "name": "Design & Content",
+      "color": "gray",
+      "icon": "workspace",
+      "rules": [
+        "figma.com",
+        "adobe.com",
+        "canva.com"
+      ]
+    },
+    {
+      "name": "Job Boards",
+      "color": "gray",
+      "icon": "workspace",
+      "rules": [
+        "linkedin.com",
+        "indeed.com",
+        "glassdoor.com"
+      ]
+    }
+  ]
+}

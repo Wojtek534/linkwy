@@ -1,0 +1,41 @@
+{
+  "name": "Education & Learning",
+  "description": "Online courses, tutorials, and educational resources",
+  "kind": "catalog",
+  "color": "gray",
+  "icon": "book",
+  "items": [
+    {
+      "name": "Online Courses",
+      "color": "gray",
+      "icon": "book",
+      "rules": [
+        "coursera.org",
+        "udemy.com",
+        "edx.org",
+        "masterclass.com",
+        "skillshare.com"
+      ]
+    },
+    {
+      "name": "Reference & Documentation",
+      "color": "gray",
+      "icon": "book",
+      "rules": [
+        "wikipedia.*",
+        "w3schools.com",
+        "developer.mozilla.org",
+        "quizlet.com"
+      ]
+    },
+    {
+      "name": "Languages",
+      "color": "gray",
+      "icon": "book",
+      "rules": [
+        "duolingo.com",
+        "babbel.com"
+      ]
+    }
+  ]
+}

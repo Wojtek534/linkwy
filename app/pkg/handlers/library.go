@@ -95,11 +95,13 @@ func filterOf(query url.Values) (libraryFilter, bool) {
 // note's own page, and takes what is done with the rows ticked in a list. A list holds its user's links and
 // notes; the Trash and a note's page answer as their frames until their packages fill them.
 type Library struct {
+	users     adapter.UserRepository
 	shell     *shell
 	documents adapter.DocumentRepository
 	sites     adapter.SiteRepository
 	links     *services.Links
 	catalogs  adapter.CatalogRepository
+	workpods  adapter.WorkpodRepository
 	tags      adapter.TagRepository
 	rules     adapter.RuleRepository
 }
@@ -111,10 +113,12 @@ func init() {
 // Init takes what the handler needs from the container.
 func (h *Library) Init(c *services.Container) error {
 	h.shell = newShell(c)
+	h.users = c.Repository.UserRepository
 	h.documents = c.Repository.DocumentRepository
 	h.sites = c.Repository.SiteRepository
 	h.links = c.Links
 	h.catalogs = c.Repository.CatalogRepository
+	h.workpods = c.Repository.WorkpodRepository
 	h.tags = c.Repository.TagRepository
 	h.rules = c.Repository.RuleRepository
 	return nil
@@ -125,7 +129,7 @@ func (h *Library) Routes() []Route {
 	return []Route{
 		{Method: http.MethodGet, Path: "/library", Name: routenames.Library, Guard: GuardUser, Handler: h.Items},
 		{Method: http.MethodGet, Path: "/library/unsorted", Name: routenames.LibraryUnsorted, Guard: GuardUser, Handler: h.Unsorted},
-		{Method: http.MethodGet, Path: "/library/trash", Name: routenames.LibraryTrash, Guard: GuardUser, Handler: h.Trash},
+
 		{Method: http.MethodGet, Path: "/library/catalog/:" + paramUUID, Name: routenames.LibraryCatalog, Guard: GuardUser, Handler: h.Catalog},
 		{Method: http.MethodGet, Path: "/library/tag/:" + paramUUID, Name: routenames.LibraryTag, Guard: GuardUser, Handler: h.Tag},
 		{Method: http.MethodPost, Path: "/library/bulk", Name: routenames.LibraryBulk, Guard: GuardUser, Handler: h.Bulk},
@@ -141,6 +145,19 @@ func (h *Library) Items(ctx echo.Context) error {
 	lib, err := h.shell.load(ctx)
 	if err != nil {
 		return err
+	}
+	if len(lib.catalogs) == 0 && len(lib.tags) == 0 {
+		first, err := h.users.NeedsFirstRun(ctx.Request().Context(), contextx.User(ctx).ID)
+		if err != nil {
+			return workpodError(err)
+		}
+		toast, err := h.shell.deletionToast(ctx)
+		if err != nil {
+			return err
+		}
+		if first && toast == nil {
+			return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Start))
+		}
 	}
 	listed := domain.DocumentFilter{WithoutTags: filter.id == filterWithoutTags.id}
 	switch filter.id {
@@ -168,16 +185,6 @@ func (h *Library) Unsorted(ctx echo.Context) error {
 		return err
 	}
 	return h.shell.render(ctx, lib, view)
-}
-
-// Trash renders what was deleted and still waits.
-func (h *Library) Trash(ctx echo.Context) error {
-	lib, err := h.shell.load(ctx)
-	if err != nil {
-		return err
-	}
-	return h.shell.render(ctx, lib, newEmptyPlace(webcomponents.NewHeading("Trash"),
-		"The Trash is empty", "What you delete waits here for 30 days, then goes for good."))
 }
 
 // Catalog renders one catalog under the trail of the catalogs above it: its items, or with tab=rules its
@@ -213,6 +220,9 @@ func (h *Library) Catalog(ctx echo.Context) error {
 	}
 	self := address(ctx, routenames.LibraryCatalog, catalog.UUID)
 	heading := webcomponents.NewHeading(catalog.Name).WithIcon(h.shell.icons.Object(ctx, catalog.Icon, iconCatalog), string(catalog.Color)).WithTrail(trail.Add(catalog.Name, self))
+	if err := h.shell.addPagePin(ctx, heading, domain.PinTypeCatalog, catalog.UUID); err != nil {
+		return err
+	}
 	view, err := h.sourcePlace(ctx, heading, self, "catalog-"+catalog.UUID.String(), domain.DocumentFilter{CatalogID: catalog.ID},
 		[2]string{"No items in this catalog yet", "Links and notes filed in this catalog show here. A rule files every link it matches in this catalog."},
 		[2]string{"No rules yet", "A rule files every link it matches in this catalog."})

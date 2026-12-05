@@ -12,6 +12,8 @@ import (
 // DocumentRepository is what handlers and services may ask of the store of links and notes. Every method takes
 // the user, and none reaches another user's document or one that waits in the Trash.
 type DocumentRepository interface {
+	// RecentDocuments returns bounded live recent additions or used links.
+	RecentDocuments(context.Context, int, domain.DocumentSort, int) ([]*ent.Document, error)
 	// ListLinkIDs snapshots eligible link identities for mutation-safe bulk work.
 	ListLinkIDs(context.Context, int) ([]uuid.UUID, error)
 	// CreateNote saves a note with version one.

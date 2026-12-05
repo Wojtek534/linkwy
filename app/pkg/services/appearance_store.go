@@ -66,6 +66,10 @@ var (
 	ErrAppearanceTooLarge = errors.New("the file holds more than is allowed")
 	// ErrManifest says a manifest is not what a theme's or a pack's must be.
 	ErrManifest = errors.New("the manifest is refused")
+	// ErrAppearanceContent says a file holds something other than its ending says.
+	ErrAppearanceContent = errors.New("the file is not what its ending says")
+	// ErrAppearanceFull says a folder keeps as many themes, packs or snippets as it may.
+	ErrAppearanceFull = errors.New("no more can be kept: remove one first")
 )
 
 // The types of the two kinds of file the program looks into before it serves them.
@@ -95,6 +99,77 @@ var appearanceTypes = map[string]string{
 func AppearanceContentType(file string) (string, bool) {
 	contentType, known := appearanceTypes[strings.ToLower(path.Ext(file))]
 	return contentType, known
+}
+
+// appearanceMarks are the bytes a font or a picture of a theme opens on, by its ending. A stylesheet has
+// none — the scanner reads it — and a drawing is read by the cleaner.
+var appearanceMarks = map[string][]string{
+	".woff2": {"wOF2"},
+	".png":   {"\x89PNG\r\n\x1a\n"},
+	".jpg":   {"\xff\xd8\xff"},
+	".gif":   {"GIF87a", "GIF89a"},
+}
+
+const (
+	webpEnding = ".webp"
+	webpOpens  = "RIFF"
+	webpNamed  = "WEBP" // after the four bytes of its length
+	webpHead   = 12
+)
+
+// CheckAppearanceContent reports why a file of a theme may not be kept under its name: its ending is none
+// the program serves, or its bytes are not what the ending says — a font or a picture by the bytes its kind
+// opens on, a drawing by the cleaner reading it as one. A stylesheet passes here and is the scanner's. So a
+// page or a script named as a picture is never kept, whatever a browser would have made of it.
+func CheckAppearanceContent(file string, content []byte) error {
+	ending := strings.ToLower(path.Ext(file))
+	contentType, known := appearanceTypes[ending]
+	switch {
+	case !known:
+		return fmt.Errorf("%w: %s is of no kind a theme may hold", ErrAppearanceContent, file)
+	case contentType == ContentTypeCSS:
+		return nil
+	case contentType == ContentTypeSVG:
+		if _, err := CleanSVG(content, ""); err != nil {
+			return fmt.Errorf("%w: %s: %w", ErrAppearanceContent, file, err)
+		}
+		return nil
+	case ending == webpEnding:
+		if len(content) >= webpHead && string(content[:len(webpOpens)]) == webpOpens && string(content[webpHead-len(webpNamed):webpHead]) == webpNamed {
+			return nil
+		}
+	default:
+		for _, mark := range appearanceMarks[ending] {
+			if strings.HasPrefix(string(content[:min(len(content), len(mark))]), mark) {
+				return nil
+			}
+		}
+	}
+	return fmt.Errorf("%w: %s", ErrAppearanceContent, file)
+}
+
+// Room reports ErrAppearanceFull where a kind's folder in a scope already keeps the most it may: its themes
+// or its packs by their folders, its snippets by their files.
+func (s *AppearanceStore) Room(scope AppearanceScope, kind AppearanceKind) error {
+	limit := map[AppearanceKind]int{
+		AppearanceThemes:   domain.AppearanceThemesMax,
+		AppearanceIcons:    domain.AppearancePacksMax,
+		AppearanceSnippets: domain.AppearanceSnippetFilesMax,
+	}[kind]
+	entries, err := s.List(scope, kind)
+	if err != nil {
+		return err
+	}
+	kept := 0
+	for _, entry := range entries {
+		if entry.Folder == (kind != AppearanceSnippets) {
+			kept++
+		}
+	}
+	if kept >= limit {
+		return fmt.Errorf("%w: this folder keeps %d %s at most", ErrAppearanceFull, limit, kind)
+	}
+	return nil
 }
 
 // reservedNames are the file names Windows keeps for its devices, whatever follows their dot.

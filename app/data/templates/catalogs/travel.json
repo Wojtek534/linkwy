@@ -1,0 +1,52 @@
+{
+  "name": "Travel & Maps",
+  "description": "Travel booking, maps, and tourism resources",
+  "kind": "catalog",
+  "color": "gray",
+  "icon": "globe",
+  "items": [
+    {
+      "name": "Booking Platforms",
+      "color": "gray",
+      "icon": "globe",
+      "rules": [
+        "airbnb.*",
+        "booking.*",
+        "expedia.*",
+        "hostelworld.com"
+      ]
+    },
+    {
+      "name": "Airlines",
+      "color": "gray",
+      "icon": "globe",
+      "rules": [
+        "skyscanner.net",
+        "kayak.*",
+        "southwest.com",
+        "delta.com",
+        "united.com"
+      ]
+    },
+    {
+      "name": "Maps & Navigation",
+      "color": "gray",
+      "icon": "globe",
+      "rules": [
+        "maps.google.com",
+        "openstreetmap.org",
+        "maps.apple.com",
+        "rome2rio.com"
+      ]
+    },
+    {
+      "name": "Travel Guides",
+      "color": "gray",
+      "icon": "globe",
+      "rules": [
+        "lonelyplanet.com",
+        "tripadvisor.*"
+      ]
+    }
+  ]
+}

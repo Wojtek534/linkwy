@@ -33,6 +33,7 @@ const (
 
 // The bulk actions' names, as their forms send them.
 const (
+	bulkAddWorkpod    = "add-workpod"
 	bulkRefetch       = "refetch"
 	bulkDelete        = "delete"
 	bulkAddCatalog    = "add-catalog"
@@ -200,6 +201,7 @@ func sortMenu(ctx echo.Context, current domain.DocumentSort, csrf string) *webco
 func bulkMenu(ctx echo.Context, csrf string) *webcomponents.Dropdown {
 	bulk := address(ctx, routenames.LibraryBulk)
 	menu := webcomponents.NewMenu(csrf).
+		AddBulk("Add to workpod", bulk+"?action="+bulkAddWorkpod, iconWorkpod, false).
 		AddBulk("Add to catalog", bulk+"?action="+bulkAddCatalog, iconCatalog, false).
 		AddBulk("Remove from catalog", bulk+"?action="+bulkRemoveCatalog, iconCatalog, false).
 		AddBulk("Add tag", bulk+"?action="+bulkAddTag, iconTag, false).
@@ -216,19 +218,21 @@ func newRow(ctx echo.Context, record *ent.Document, csrf string) *webcomponents.
 	saved := record.CreatedAt.Format(dateLayout)
 	back := ctx.Request().URL.RequestURI()
 	menu := webcomponents.NewMenu(csrf)
+	addPinMenu(ctx, menu, domain.PinType(record.DocumentType), record.UUID)
 	isNote := record.DocumentType == domain.DocumentTypeNote
 	if isNote {
 		menu.AddLink(actionEdit, address(ctx, routenames.Note, record.UUID)+"?view=edit", "edit")
 	}
-	menu.AddLink("Add to catalog", withBack(address(ctx, routenames.DocumentCatalogs, record.UUID), back), iconCatalog).
+	menu.AddLink("Add to workpod", withBack(address(ctx, routenames.DocumentWorkpods, record.UUID), back), iconWorkpod).
+		AddLink("Add to catalog", withBack(address(ctx, routenames.DocumentCatalogs, record.UUID), back), iconCatalog).
 		AddLink("Add tags", withBack(address(ctx, routenames.DocumentTags, record.UUID), back), iconTag)
 	if isNote {
 		name := named(record.Title, untitledNote)
 		menu.AddDanger("Delete note", address(ctx, routenames.NoteDelete, record.UUID), "trash")
-		return webcomponents.NewRow(record.UUID.String(), webcomponents.ItemNote, name, address(ctx, routenames.Note, record.UUID)).
+		return markRowPin(webcomponents.NewRow(record.UUID.String(), webcomponents.ItemNote, name, address(ctx, routenames.Note, record.UUID)).
 			WithDescription(record.Description).WithDate(saved).
 			WithPane(withBack(address(ctx, routenames.NotePane, record.UUID), back)).
-			WithActions(webcomponents.NewDropdown(webcomponents.NewButton("Actions of "+name).AsSquare("ellipsis-horizontal"), menu))
+			WithActions(webcomponents.NewDropdown(webcomponents.NewButton("Actions of "+name).AsSquare("ellipsis-horizontal"), menu)), pinState(ctx, domain.PinTypeNote, record.UUID))
 	}
 	page := address(ctx, routenames.Link, record.UUID)
 	name := named(record.Title, record.URL)
@@ -237,10 +241,10 @@ func newRow(ctx echo.Context, record *ent.Document, csrf string) *webcomponents.
 		AddAction(actionRefetch, address(ctx, routenames.LinkRefetch, record.UUID), "refresh").
 		AddSeparator().
 		AddDanger(actionDelete, address(ctx, routenames.LinkDelete, record.UUID), "trash")
-	return webcomponents.NewRow(record.UUID.String(), webcomponents.ItemLink, name, page).
+	return markRowPin(webcomponents.NewRow(record.UUID.String(), webcomponents.ItemLink, name, page).
 		WithPane(withBack(address(ctx, routenames.LinkPane, record.UUID), back)).
 		WithDescription(record.Description).WithSite(record.Domain, saved).
-		WithActions(webcomponents.NewDropdown(webcomponents.NewButton("Actions of "+name).AsSquare("ellipsis-horizontal"), menu).WithAlignEnd())
+		WithActions(webcomponents.NewDropdown(webcomponents.NewButton("Actions of "+name).AsSquare("ellipsis-horizontal"), menu).WithAlignEnd()), pinState(ctx, domain.PinTypeLink, record.UUID))
 }
 
 // withBack carries a list address through a pane or picker request, including its filters and order.

@@ -50,7 +50,7 @@ func ReadSwatch(source string) ThemeSwatch {
 	if len(source) > CSSMaxBytes {
 		return swatch
 	}
-	text := stripCSSComments(source)
+	text := stripCSSComments(cssLineBreaks(source))
 	for len(text) > 0 {
 		open := strings.IndexByte(text, '{')
 		if open < 0 {

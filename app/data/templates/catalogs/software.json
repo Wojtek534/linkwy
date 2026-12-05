@@ -1,0 +1,45 @@
+{
+  "name": "Software Development",
+  "description": "Developer tools, code repositories, and programming resources",
+  "kind": "catalog",
+  "color": "gray",
+  "icon": "development",
+  "items": [
+    {
+      "name": "Code Repositories",
+      "color": "gray",
+      "icon": "development",
+      "rules": [
+        "github.com",
+        "gitlab.com",
+        "bitbucket.org"
+      ]
+    },
+    {
+      "name": "Developer Resources",
+      "color": "gray",
+      "icon": "development",
+      "rules": [
+        "stackoverflow.com",
+        "freecodecamp.org",
+        "css-tricks.com",
+        "dev.to",
+        "codepen.io",
+        "jsfiddle.net",
+        "replit.com"
+      ]
+    },
+    {
+      "name": "Cloud Hosting",
+      "color": "gray",
+      "icon": "development",
+      "rules": [
+        "vercel.com",
+        "heroku.com",
+        "digitalocean.com",
+        "aws.amazon.com",
+        "azure.microsoft.com"
+      ]
+    }
+  ]
+}

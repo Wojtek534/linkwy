@@ -81,6 +81,9 @@ func (p *IconPacks) Install(user uuid.UUID, scope AppearanceScope, entries []Zip
 	if _, found := p.store.Find(user, AppearanceIcons, manifest.Name); found {
 		return Manifest{}, fmt.Errorf("%w: a pack named %q is installed: remove it first", ErrIconPack, manifest.Name)
 	}
+	if err := p.store.Room(scope, AppearanceIcons); err != nil {
+		return Manifest{}, fmt.Errorf("%w: %w", ErrIconPack, err)
+	}
 	cleaned := make(map[string]string, len(entries))
 	for _, entry := range entries {
 		if entry.Name == ThemeManifest {

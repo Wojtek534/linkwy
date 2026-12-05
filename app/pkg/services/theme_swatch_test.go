@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func TestReadSwatch(t *testing.T) {
+func TestReadSwatch_ReadsPlainColoursOfTheTopLevelAlone(t *testing.T) {
 	tests := []struct {
 		name   string
 		source string
@@ -25,6 +25,8 @@ func TestReadSwatch(t *testing.T) {
 		{name: "the later of two stands", source: ".theme-dark { --color-surface: #111; }\n.theme-dark { --color-surface: #222; --color-surface: #333; }",
 			want: ThemeSwatch{Dark: Swatch{Surface: "#333"}}},
 		{name: "a comment, a string and a statement before the rule", source: "@charset \"utf-8\";\n/* .theme-dark { --color-surface: #bad; } */\n.theme-dark::after { content: \"} --color-surface: #bad;\"; --color-surface: #123456; }",
+			want: ThemeSwatch{Dark: Swatch{Surface: "#123456"}}},
+		{name: "a rule after a string a carriage return ends", source: ".a{content:\"\r}.theme-dark{--color-surface:#123456}.b{content:\"}",
 			want: ThemeSwatch{Dark: Swatch{Surface: "#123456"}}},
 		{name: "a value that is no plain colour", source: ".theme-dark { --color-surface: var(--x); --color-content: rgb(0 0 0); --color-accent: red; }", want: ThemeSwatch{}},
 		{name: "a rule closed with no semicolon, and what follows it", source: ".theme-dark { --color-surface: #000} body{display:none; --color-accent: #111 }", want: ThemeSwatch{Dark: Swatch{Surface: "#000"}}},

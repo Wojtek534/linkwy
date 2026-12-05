@@ -1,5 +1,8 @@
 {{- /* pages/place — a place of the app as its frame alone: the head that names it, the tabs of its views where it has more than one, and what its body holds — until its own package builds it, the words that say what belongs here. Printed with a handlers' placeView. */ -}}
 {{ define "content" -}}
+{{- if .Data.Creator }}
+{{ template "creator" .Data.Creator }}
+{{- else }}
 {{ template "heading" .Data.Heading }}
 {{- if .Data.Tabs }}
 {{ template "tabs" .Data.Tabs }}
@@ -13,5 +16,6 @@
 {{- end }}
 {{- range .Data.Body }}
 {{ template "part" . }}
+{{- end }}
 {{- end }}
 {{- end }}

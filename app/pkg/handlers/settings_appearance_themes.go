@@ -128,8 +128,9 @@ func (h *Appearance) Install(ctx echo.Context) error {
 	}
 	defer file.Close()
 	entries, err := services.ReadZip(file, header.Size, services.InstallLimits)
+	var installed string
 	if err == nil {
-		_, err = h.themeService(ctx).Install(ctx.Request().Context(), contextx.User(ctx).UUID, entries)
+		installed, err = h.themeService(ctx).Install(ctx.Request().Context(), contextx.User(ctx).UUID, entries)
 	}
 	if err != nil {
 		if themeInputError(err) {
@@ -137,7 +138,17 @@ func (h *Appearance) Install(ctx echo.Context) error {
 		}
 		return themeError(err)
 	}
+	sharedChange(ctx, "a theme was installed for everyone", installed)
 	return ctx.Redirect(http.StatusSeeOther, address(ctx, themeListRoute(ctx)))
+}
+
+// sharedChange writes the line of an admin's change to what every account may load: what was done, to
+// which theme or pack, and by whom. A change to an account's own files writes none.
+func sharedChange(ctx echo.Context, done, name string) {
+	if !adminThemes(ctx) {
+		return
+	}
+	logx.Ctx(ctx).Info(done, "name", name, "admin", contextx.User(ctx).UUID.String())
 }
 
 func themeInputError(err error) bool {
@@ -188,6 +199,7 @@ func (h *Appearance) Remove(ctx echo.Context) error {
 		if err := service.Remove(ctx.Request().Context(), owner.UUID, name); err != nil {
 			return themeError(err)
 		}
+		sharedChange(ctx, "a theme was removed for everyone", name)
 		if !adminThemes(ctx) {
 			kept, err := h.appearance.GetAppearance(ctx.Request().Context(), owner.ID)
 			if err != nil {

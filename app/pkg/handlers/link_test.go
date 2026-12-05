@@ -159,7 +159,7 @@ func TestLink_PageAndWhatIsDoneWithIt(t *testing.T) {
 
 		done := post(t, router, own+"/delete", url.Values{"confirmed": {"1"}})
 		require.Equal(t, http.StatusSeeOther, done.Code)
-		assert.Equal(t, "/library", done.Header().Get("Location"))
+		assert.Equal(t, "/library?deleted=link."+link.UUID.String(), done.Header().Get("Location"))
 		assert.Equal(t, http.StatusNotFound, tests.NewRequest(t, router, own).Do().Code, "a deleted link has no page")
 	})
 }
@@ -191,7 +191,7 @@ func TestLibrary_ListsSortsPagesAndActsOnRows(t *testing.T) {
 	bulk := page.Find(`main .lw-heading form[data-bulk][method="post"]`).Map(func(_ int, form *goquery.Selection) string {
 		return form.AttrOr("action", "")
 	})
-	assert.Equal(t, []string{"/library/bulk?action=add-catalog", "/library/bulk?action=remove-catalog", "/library/bulk?action=add-tag", "/library/bulk?action=remove-tag", "/library/bulk?action=refetch", "/library/bulk?action=delete"}, bulk)
+	assert.Equal(t, []string{"/library/bulk?action=add-workpod", "/library/bulk?action=add-catalog", "/library/bulk?action=remove-catalog", "/library/bulk?action=add-tag", "/library/bulk?action=remove-tag", "/library/bulk?action=refetch", "/library/bulk?action=delete"}, bulk)
 
 	t.Run("a page at a time", func(t *testing.T) {
 		for i := range domain.DocumentPageSize {

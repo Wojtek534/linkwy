@@ -4,7 +4,7 @@
 // Read by: static/js/app.js; templates/components/toast.gohtml names its hooks.
 
 const SHOWN_MS = 6000; // how long a toast stays
-const SHOWN_WITH_ACTION_MS = 10000; // how long one with an action stays: there is something to decide
+const SHOWN_WITH_ACTION_MS = 6000; // how long one with an action stays: there is something to decide
 const VARIANTS = ["info", "success"]; // the kinds a toast can be: none is a failure, which is said in its place
 
 /**
@@ -32,19 +32,35 @@ function schedule(toast) {
   let timer = setTimeout(() => {
     toast.remove();
   }, shown);
-  const hold = () => {
+  let pointerHeld = false;
+  let focusHeld = false;
+  const update = () => {
     clearTimeout(timer);
+    if (!pointerHeld && !focusHeld) {
+      timer = setTimeout(() => {
+        toast.remove();
+      }, shown);
+    }
   };
-  const release = () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      toast.remove();
-    }, shown);
-  };
-  toast.addEventListener("pointerenter", hold);
-  toast.addEventListener("focusin", hold);
-  toast.addEventListener("pointerleave", release);
-  toast.addEventListener("focusout", release);
+  toast.addEventListener("pointerenter", () => {
+    pointerHeld = true;
+    update();
+  });
+  toast.addEventListener("pointerleave", () => {
+    pointerHeld = false;
+    update();
+  });
+  toast.addEventListener("focusin", () => {
+    focusHeld = true;
+    update();
+  });
+  toast.addEventListener("focusout", (event) => {
+    if (event.relatedTarget instanceof Node && toast.contains(event.relatedTarget)) {
+      return;
+    }
+    focusHeld = false;
+    update();
+  });
   const close = toast.querySelector('[data-part="close"]');
   if (close instanceof HTMLElement) {
     close.addEventListener("click", () => {

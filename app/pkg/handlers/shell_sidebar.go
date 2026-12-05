@@ -49,6 +49,14 @@ func (s *shell) sidebar(ctx echo.Context, lib *places) *webcomponents.Sidebar {
 		AddPlace(place("place-library", filterAll.title, libraryAddress, "")).
 		AddPlace(place("place-unsorted", "Unsorted", address(ctx, routenames.LibraryUnsorted), "stream"))
 
+	if len(lib.pinned) > 0 {
+		section := webcomponents.SidebarSection{ID: sidebarID + "-pinned", Title: "Pinned", Shown: 6}
+		for _, object := range lib.pinned {
+			href := pinObjectAddress(ctx, object.Kind, object.UUID)
+			section.Items = append(section.Items, webcomponents.SidebarItem{ID: "pinned-" + string(object.Kind) + "-" + object.UUID.String(), Label: named(object.Name, "Untitled "+string(object.Kind)), Href: href, Icon: s.icons.Object(ctx, object.Icon, string(object.Kind)), Color: object.Color})
+		}
+		sidebar.AddSection(section)
+	}
 	if catalogs := s.catalogItems(ctx, lib.catalogs, here); len(catalogs) > 0 {
 		sidebar.AddSection(webcomponents.SidebarSection{ID: sidebarCatalogs, Title: "Catalogs", Tree: true, Items: catalogs})
 	}

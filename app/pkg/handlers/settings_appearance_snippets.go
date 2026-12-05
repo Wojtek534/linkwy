@@ -103,7 +103,7 @@ func (h *Appearance) SnippetCreate(ctx echo.Context) error {
 	}
 	name, err := h.snippets(ctx).Create(ctx.Request().Context(), contextx.User(ctx).ID, values.Name)
 	if err != nil {
-		if errors.Is(err, services.ErrAppearanceName) || errors.Is(err, services.ErrSnippetExists) {
+		if errors.Is(err, services.ErrAppearanceName) || errors.Is(err, services.ErrSnippetExists) || errors.Is(err, services.ErrAppearanceFull) {
 			return h.renderAppearance(ctx, nil, map[string]string{"name": err.Error()})
 		}
 		return themeError(err)

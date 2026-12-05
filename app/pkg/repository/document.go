@@ -154,27 +154,34 @@ func (r *DocumentRepository) UpdateLink(ctx context.Context, userID int, id uuid
 	return updated, nil
 }
 
-// SetFetched ends a link's wait for its page. What the page said is kept, cut to what a link holds, unless the
-// user has written the link's words: then only the first heading, which is never the user's, is taken.
+// SetFetched keeps fetched metadata only while the owned link is live. The write checks the current
+// edit flag, so a user's title and description survive even an edit made after the initial read.
 func (r *DocumentRepository) SetFetched(ctx context.Context, userID int, id uuid.UUID, facts domain.LinkFacts) error {
 	record, err := r.GetDocumentByUUID(ctx, userID, id, domain.DocumentTypeLink)
 	if err != nil {
 		return err
 	}
-	update := r.orm.Document.UpdateOne(record).SetDocumentState(domain.DocumentStateActive)
+	update := r.orm.Document.Update().
+		Where(document.ID(record.ID), document.UUID(id), document.UserID(userID), document.DocumentTypeEQ(domain.DocumentTypeLink), document.DocumentStateNEQ(domain.DocumentStateDeleted)).
+		SetDocumentState(domain.DocumentStateActive)
 	if facts.Heading != "" {
 		update.SetHeader(domain.Clip(facts.Heading, domain.LinkTitleMax))
 	}
-	if !record.HasDocumentChanged {
+	// CASE evaluates the stored edit flag in the same statement as the live-state predicate.
+	update.Modify(func(u *sql.UpdateBuilder) {
 		if facts.Title != "" {
-			update.SetTitle(domain.Clip(facts.Title, domain.LinkTitleMax))
+			u.Set(document.FieldTitle, sql.Expr("CASE WHEN has_document_changed = FALSE THEN ? ELSE title END", domain.Clip(facts.Title, domain.LinkTitleMax)))
 		}
 		if facts.Description != "" {
-			update.SetDescription(domain.Clip(facts.Description, domain.LinkDescriptionMax))
+			u.Set(document.FieldDescription, sql.Expr("CASE WHEN has_document_changed = FALSE THEN ? ELSE description END", domain.Clip(facts.Description, domain.LinkDescriptionMax)))
 		}
-	}
-	if err := update.Exec(ctx); err != nil {
+	})
+	n, err := update.Save(ctx)
+	if err != nil {
 		return fmt.Errorf("keeping what the page of link %s said: %w", id, err)
+	}
+	if n != 1 {
+		return &ent.NotFoundError{}
 	}
 	return nil
 }
@@ -381,4 +388,25 @@ func (r *DocumentRepository) ListLinkIDs(ctx context.Context, userID int) ([]uui
 		ids = append(ids, record.UUID)
 	}
 	return ids, nil
+}
+
+// RecentDocuments returns up to n live documents, newest first or links actually used, most recently first.
+func (r *DocumentRepository) RecentDocuments(ctx context.Context, userID int, sort domain.DocumentSort, n int) ([]*ent.Document, error) {
+	if n < 1 || n > domain.DocumentPageSize {
+		return nil, domain.NewValidationError("Choose a recent-item limit from 1 to 50.")
+	}
+	q := r.orm.Document.Query().Where(document.UserID(userID), document.DocumentTypeIn(domain.DocumentTypeLink, domain.DocumentTypeNote), document.DocumentStateNEQ(domain.DocumentStateDeleted))
+	switch sort {
+	case domain.DocumentSortUsed:
+		q.Where(document.DocumentTypeEQ(domain.DocumentTypeLink), document.LastUsedAtNotNil()).Order(ent.Desc(document.FieldLastUsedAt), ent.Desc(document.FieldID))
+	case domain.DocumentSortNewest:
+		q.Order(ent.Desc(document.FieldCreatedAt), ent.Desc(document.FieldID))
+	default:
+		return nil, domain.NewValidationError("Choose Recently used or Recently added.")
+	}
+	records, err := q.Limit(n).All(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("listing recent documents: %w", err)
+	}
+	return records, nil
 }

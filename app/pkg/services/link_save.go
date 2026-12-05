@@ -16,7 +16,7 @@ import (
 )
 
 // linkSaveDriver lets the existing repositories join this operation's transaction. Their local commits and
-// rollbacks are no-ops; saveLink alone owns the SQL transaction and rolls the entire operation back on error.
+// rollbacks are no-ops; saveLink or template application owns the SQL transaction and rolls it back on error.
 // This client owns neither a connection nor a pool and must never close the shared database.
 type linkSaveDriver struct{ *entsql.Driver }
 

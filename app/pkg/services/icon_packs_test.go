@@ -2,6 +2,7 @@ package services
 
 import (
 	"errors"
+	"fmt"
 	"testing"
 
 	"github.com/google/uuid"
@@ -112,6 +113,24 @@ func TestIconPacks_InstallRefuses(t *testing.T) {
 	}
 }
 
+// It writes into a temporary folder: a user's folder keeps so many packs and no more, and another's has its own room.
+func TestIconPacks_AFolderKeepsOnlySoManyPacks(t *testing.T) {
+	packs, store, _ := newPacks(t)
+	user, other := uuid.New(), uuid.New()
+	named := func(name string) []ZipEntry {
+		return pack(`{"name":"`+name+`","version":"1.0.0"}`, map[string]string{"catalog.svg": packCatalog})
+	}
+	for i := range domain.AppearancePacksMax {
+		_, err := packs.Install(user, store.Own(user), named(fmt.Sprintf("Pack %d", i)))
+		require.NoError(t, err)
+	}
+	_, err := packs.Install(user, store.Own(user), named("One more"))
+	require.ErrorIs(t, err, ErrAppearanceFull)
+	require.ErrorIs(t, err, ErrIconPack)
+	_, err = packs.Install(other, store.Own(other), named("One more"))
+	require.NoError(t, err)
+}
+
 // It writes into a temporary folder: a pack is one user's, laid over Linkwy's own; a second of its name is
 // refused; a pack removed falls back to Linkwy's at the next asking.
 func TestIconPacks_APackIsItsUsersOverLinkwys(t *testing.T) {
@@ -160,7 +179,7 @@ func TestIconPacks_APackIsItsUsersOverLinkwys(t *testing.T) {
 	assert.Empty(t, packs.List(first))
 }
 
-func TestIconChoice(t *testing.T) {
+func TestIconChoice_TakesADrawingOrOneEmoji(t *testing.T) {
 	tests := []struct {
 		name    string
 		drawing string

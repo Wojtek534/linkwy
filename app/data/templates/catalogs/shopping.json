@@ -1,0 +1,52 @@
+{
+  "name": "Shopping",
+  "description": "Online shopping and marketplace platforms",
+  "kind": "catalog",
+  "color": "gray",
+  "icon": "catalog",
+  "items": [
+    {
+      "name": "General Retail",
+      "color": "gray",
+      "icon": "catalog",
+      "rules": [
+        "amazon.*",
+        "ebay.*",
+        "walmart.com",
+        "target.*",
+        "bestbuy.com",
+        "homedepot.*",
+        "lowes.com",
+        "wayfair.com",
+        "ikea.*",
+        "costco.com",
+        "zalando.*",
+        "tesco.com",
+        "etsy.com",
+        "vinted.com"
+      ]
+    },
+    {
+      "name": "Fashion & Beauty",
+      "color": "gray",
+      "icon": "catalog",
+      "rules": [
+        "asos.com",
+        "shein.com",
+        "zara.com",
+        "sephora.com",
+        "ulta.com",
+        "zalando.*"
+      ]
+    },
+    {
+      "name": "Marketplace",
+      "color": "gray",
+      "icon": "catalog",
+      "rules": [
+        "gumtree.*",
+        "olx.*"
+      ]
+    }
+  ]
+}

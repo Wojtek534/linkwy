@@ -36,6 +36,11 @@ func NewContainer(t *testing.T, edition domain.Edition) (*services.Container, *b
 	t.Setenv("LW_LOG_LEVEL", "debug")
 	c, err := services.NewContainer(t.Context(), "test")
 	require.NoError(t, err)
+	// Ordinary feature fixtures start after onboarding; first-run tests explicitly set the flag again.
+	if c.LocalUser != nil {
+		require.NoError(t, c.Repository.UserRepository.EndFirstRun(t.Context(), c.LocalUser.ID))
+		c.LocalUser.IsFirstLogin = false
+	}
 	t.Cleanup(func() { require.NoError(t, c.Shutdown(t.Context())) })
 
 	log := new(bytes.Buffer)

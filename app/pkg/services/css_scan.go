@@ -64,8 +64,19 @@ func ScanCSS(source string) error {
 	case strings.ContainsRune(source, 0):
 		return &CSSError{Reason: "it holds a NUL character"}
 	}
-	s := &cssScanner{source: source, line: 1}
+	s := &cssScanner{source: cssLineBreaks(source), line: 1}
 	return s.scan()
+}
+
+// cssBreaks makes every line break a stylesheet may hold into the one the scanner reads.
+var cssBreaks = strings.NewReplacer("\r\n", "\n", "\r", "\n", "\f", "\n")
+
+// cssLineBreaks returns the text as a browser reads it before its first token: a carriage return with its
+// line feed, a carriage return alone and a form feed are each one line feed. A string a browser ends at a
+// carriage return must end there for the scanner too, or what follows it is read as the string's and not as
+// the rule it is. A line a refusal names stays the author's: a pair counts once.
+func cssLineBreaks(source string) string {
+	return cssBreaks.Replace(source)
 }
 
 // cssScanner walks a stylesheet once, a token at a time.

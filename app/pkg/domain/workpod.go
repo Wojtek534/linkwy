@@ -133,3 +133,15 @@ func (l WorkpodDocumentLimit) IsValid() bool {
 func (WorkpodDocumentLimit) Values() []string {
 	return Values(WorkpodDocumentLimits)
 }
+
+// WorkpodParams is the workpod's name and categorical colour.
+type WorkpodParams struct {
+	Name  string `validate:"required,max=150"`
+	Color Color  `validate:"required"`
+}
+
+// HeaderParams is a header's title and single line of description.
+type HeaderParams struct {
+	Title       string `validate:"required,max=250"`
+	Description string `validate:"max=2000"`
+}

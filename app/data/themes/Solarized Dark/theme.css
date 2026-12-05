@@ -9,10 +9,10 @@
   --color-surface-raised: #002b36;
   --color-surface-inset: #002b36;
   --color-surface-strong: #002b36;
-  --color-surface-hover: #002b36;
-  --color-surface-active: #002b36;
-  --color-content: #839496;
-  --color-content-secondary: #839496;
+  --color-surface-hover: #073642;
+  --color-surface-active: #073642;
+  --color-content: #93a1a1;
+  --color-content-secondary: #93a1a1;
   --color-content-muted: #93a1a1;
   --color-content-disabled: #93a1a1;
   --color-on-accent: #002b36;
@@ -21,7 +21,7 @@
   --color-line-strong: #93a1a1;
   --color-accent: #2aa198;
   --color-accent-hover: #2aa198;
-  --color-accent-subtle: #002b36;
+  --color-accent-subtle: #073642;
   --color-focus: #2aa198;
   --color-success: #859900;
   --color-success-subtle: #002b36;

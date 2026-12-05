@@ -2,6 +2,7 @@ package services
 
 import (
 	"encoding/json"
+	"fmt"
 	"io/fs"
 	"strings"
 	"testing"
@@ -106,8 +107,14 @@ func TestThemes_RefusedInstallsWriteNothing(t *testing.T) {
 			return append(entries, ZipEntry{Name: "extra.css", Data: []byte("a{background:url(//example.com/a)}")})
 		}, want: ErrCSS},
 		{name: "a failed write rolls back earlier files", change: func(entries []ZipEntry) []ZipEntry {
-			return append(entries, ZipEntry{Name: "zz.png", Data: []byte(strings.Repeat("x", AppearanceFileMax+1))})
+			return append(entries, ZipEntry{Name: "zz.png", Data: []byte("\x89PNG\r\n\x1a\n" + strings.Repeat("x", AppearanceFileMax))})
 		}, want: ErrAppearanceTooLarge},
+		{name: "a page named as a picture", change: func(entries []ZipEntry) []ZipEntry {
+			return append(entries, ZipEntry{Name: "logo.png", Data: []byte("<html><script>alert(1)</script></html>")})
+		}, want: ErrAppearanceContent},
+		{name: "a drawing that is none", change: func(entries []ZipEntry) []ZipEntry {
+			return append(entries, ZipEntry{Name: "mark.svg", Data: []byte("<html></html>")})
+		}, want: ErrAppearanceContent},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -138,4 +145,21 @@ func TestThemes_DuplicateNamesNeverReplaceAccessibleThemes(t *testing.T) {
 		_, err = service.Create(t.Context(), owner, name)
 		require.ErrorIs(t, err, ErrThemeExists)
 	}
+}
+
+func TestThemes_AFolderKeepsOnlySoManyThemes(t *testing.T) {
+	store, err := NewAppearanceStore(t.TempDir(), domain.EditionServer, nil)
+	require.NoError(t, err)
+	owner, other := uuid.New(), uuid.New()
+	service := NewThemes(store, false)
+	for i := range domain.AppearanceThemesMax {
+		_, err := service.Create(t.Context(), owner, fmt.Sprintf("Theme %d", i))
+		require.NoError(t, err)
+	}
+	_, err = service.Create(t.Context(), owner, "One more")
+	require.ErrorIs(t, err, ErrAppearanceFull)
+	_, err = service.Install(t.Context(), owner, themeEntries(t, "Installed", ".theme-light {}"))
+	require.ErrorIs(t, err, ErrAppearanceFull)
+	_, err = service.Create(t.Context(), other, "One more")
+	require.NoError(t, err, "another account's folder has its own room")
 }

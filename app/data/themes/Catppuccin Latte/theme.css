@@ -9,8 +9,8 @@
   --color-surface-raised: #eff1f5;
   --color-surface-inset: #eff1f5;
   --color-surface-strong: #eff1f5;
-  --color-surface-hover: #eff1f5;
-  --color-surface-active: #eff1f5;
+  --color-surface-hover: #e6e9ef;
+  --color-surface-active: #dce0e8;
   --color-content: #4c4f69;
   --color-content-secondary: #4c4f69;
   --color-content-muted: #5c5f77;
@@ -21,7 +21,7 @@
   --color-line-strong: #6c6f85;
   --color-accent: #8839ef;
   --color-accent-hover: #8839ef;
-  --color-accent-subtle: #eff1f5;
+  --color-accent-subtle: #dce0e8;
   --color-focus: #8839ef;
   --color-success: #4c4f69;
   --color-success-subtle: #eff1f5;

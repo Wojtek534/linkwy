@@ -1,0 +1,52 @@
+{
+  "name": "Entertainment",
+  "description": "Streaming services, gaming, and entertainment platforms",
+  "kind": "catalog",
+  "color": "gray",
+  "icon": "video",
+  "items": [
+    {
+      "name": "Streaming Services",
+      "color": "gray",
+      "icon": "video",
+      "rules": [
+        "netflix.com",
+        "disneyplus.com",
+        "primevideo.com",
+        "hbomax.com",
+        "appletv.com",
+        "paramountplus.com"
+      ]
+    },
+    {
+      "name": "Video Platforms",
+      "color": "gray",
+      "icon": "video",
+      "rules": [
+        "youtube.com",
+        "youtu.be",
+        "twitch.tv"
+      ]
+    },
+    {
+      "name": "Gaming Platforms",
+      "color": "gray",
+      "icon": "video",
+      "rules": [
+        "steam.com",
+        "epicgames.com"
+      ]
+    },
+    {
+      "name": "Movies",
+      "color": "gray",
+      "icon": "video",
+      "rules": [
+        "imdb.com",
+        "rottentomatoes.com",
+        "justwatch.com",
+        "mubi.com"
+      ]
+    }
+  ]
+}

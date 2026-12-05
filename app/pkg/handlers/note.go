@@ -27,6 +27,7 @@ type Note struct {
 	shell     *shell
 	documents adapter.DocumentRepository
 	catalogs  adapter.CatalogRepository
+	workpods  adapter.WorkpodRepository
 	tags      adapter.TagRepository
 }
 
@@ -37,6 +38,7 @@ func (h *Note) Init(c *services.Container) error {
 	h.shell = newShell(c)
 	h.documents = c.Repository.DocumentRepository
 	h.catalogs = c.Repository.CatalogRepository
+	h.workpods = c.Repository.WorkpodRepository
 	h.tags = c.Repository.TagRepository
 	return nil
 }
@@ -145,7 +147,9 @@ func (h *Note) render(ctx echo.Context, record *ent.Document, editing bool, fail
 	page := address(ctx, routenames.Note, record.UUID)
 	trail := webcomponents.NewTrail().Add(filterAll.title, address(ctx, routenames.Library)).Add(title, page)
 	note := webcomponents.NewNote("note", record.Title).WithTrail(trail)
-	menu := webcomponents.NewMenu(contextx.CSRFToken(ctx)).AddLink("Add to catalog", address(ctx, routenames.DocumentCatalogs, record.UUID), iconCatalog).AddLink("Add tags", address(ctx, routenames.DocumentTags, record.UUID), iconTag).AddSeparator().AddDanger("Delete note", address(ctx, routenames.NoteDelete, record.UUID), "trash")
+	menu := webcomponents.NewMenu(contextx.CSRFToken(ctx)).AddLink("Add to catalog", address(ctx, routenames.DocumentCatalogs, record.UUID), iconCatalog).AddLink("Add tags", address(ctx, routenames.DocumentTags, record.UUID), iconTag)
+	addPinMenu(ctx, menu, domain.PinTypeNote, record.UUID)
+	menu.AddSeparator().AddDanger("Delete note", address(ctx, routenames.NoteDelete, record.UUID), "trash")
 	note.WithActions(webcomponents.NewDropdown(webcomponents.NewButton("More actions").AsSquare("ellipsis-horizontal"), menu))
 	if editing {
 		note.AsEditing(webcomponents.NewEditor("note-editor", "content", "The note's Markdown", record.Content, strconv.Itoa(record.Version))).WithToggle(page).WithSave(address(ctx, routenames.NoteSave, record.UUID), contextx.CSRFToken(ctx)).WithErrors(failed["title"], failed["content"])
@@ -249,7 +253,13 @@ func (h *Note) Pane(ctx echo.Context) error {
 	for _, catalog := range lib.catalogs {
 		picker.Add(catalog.UUID.String(), labels[catalog.ID], string(catalog.Color), 0, checked[catalog.ID])
 	}
+	if err := h.shell.addPanePin(ctx, pane, domain.PinTypeNote, record.UUID); err != nil {
+		return err
+	}
 	pane.AddRelation("Catalogs", chips, webcomponents.NewPickerDropdown(webcomponents.NewButton("Add to…"), picker))
+	if err := addWorkpodRelation(ctx, h.workpods, pane, record.UUID); err != nil {
+		return err
+	}
 	tags, err := h.tags.ListTagsOfDocument(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID)
 	if err != nil {
 		return tagError(err)
@@ -275,7 +285,7 @@ func (h *Note) Delete(ctx echo.Context) error {
 		if _, err := h.documents.MarkDeleted(ctx.Request().Context(), contextx.User(ctx).ID, []uuid.UUID{record.UUID}); err != nil {
 			return tagError(err)
 		}
-		return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Library))
+		return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Library)+"?deleted="+string(domain.PinTypeNote)+"."+record.UUID.String())
 	}
 	lib, err := h.shell.load(ctx)
 	if err != nil {

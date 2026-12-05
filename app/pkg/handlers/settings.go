@@ -94,6 +94,9 @@ func (h *Settings) page(open settingsPage) echo.HandlerFunc {
 			return err
 		}
 		view := newEmptyPlace(webcomponents.NewHeading(open.label), open.emptyTitle, open.emptyText)
+		if open.name == routenames.SettingsImportExport {
+			view.Body = append(view.Body, webcomponents.Part{Kind: webcomponents.KindLink, Component: webcomponents.NewLink("Choose catalog and tag templates", address(ctx, routenames.Start)).AsButton()})
+		}
 		view.Tabs = settingsTabs(ctx, open.name)
 		return h.shell.render(ctx, lib, view)
 	}
