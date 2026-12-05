@@ -6,6 +6,12 @@
 # It is the repository's first commit, so the check holds the whole app.
 GO_BASELINE := cc4c685
 
+# The versions of staticcheck and gosec `make lint` runs: the pipeline's own, read from its workflow, so a
+# machine and the pipeline hold the code to the same tools. The pipeline sets both in its environment.
+WORKFLOW := ../.github/workflows/check.yml
+STATICCHECK_VERSION ?= $(shell sed -n 's/^  STATICCHECK_VERSION: *\([^ ]*\).*/\1/p' $(WORKFLOW))
+GOSEC_VERSION ?= $(shell sed -n 's/^  GOSEC_VERSION: *\([^ ]*\).*/\1/p' $(WORKFLOW))
+
 # This machine's own settings, in a file git ignores. On the maintainer's machine it sets STUDIO_TOOLS,
 # the folder of the studio's checks, which are not part of this repository.
 -include local.mk
@@ -120,9 +126,18 @@ theme-ref:
 test: css
 	go test -count=1 ./...
 
+# Hold the Go code to go vet, staticcheck and gosec, at the versions the pipeline names. The first run on a
+# machine fetches the two tools.
+.PHONY: lint
+lint:
+	go vet ./...
+	go run "honnef.co/go/tools/cmd/staticcheck@$(STATICCHECK_VERSION)" ./...
+	go run "github.com/securego/gosec/v2/cmd/gosec@$(GOSEC_VERSION)" -quiet ./...
+
 # Check that the theme API's reference is what styles/ gives and that no template writes a colour outside the
 # tokens; run the studio's checks, where this machine has them — the briefing, the Go code, the scripts and
-# the layout of the whole repository, from its root — then the tests.
+# the layout of the whole repository, from its root — then the tests, then `make lint`: what passes here
+# passes the pipeline's own job.
 .PHONY: check
 check: css
 	@go run ./cmd/styles reference --check
@@ -136,6 +151,7 @@ else
 	@echo "make check: the studio's checks are not on this machine; the tests run alone"
 endif
 	@$(MAKE) --no-print-directory test
+	@$(MAKE) --no-print-directory lint
 
 # Build the program into build/, which git ignores.
 .PHONY: build

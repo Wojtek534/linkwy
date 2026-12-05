@@ -39,7 +39,7 @@ func (h *Workpod) documentWorkpods(ctx echo.Context, save bool) error {
 		}
 		return ctx.Redirect(http.StatusSeeOther, backOf(ctx))
 	}
-	all, err := h.workpods.ListWorkpods(ctx.Request().Context(), contextx.User(ctx).ID)
+	all, err := h.workpods.WorkpodChoices(ctx.Request().Context(), contextx.User(ctx).ID)
 	if err != nil {
 		return workpodError(err)
 	}
@@ -68,7 +68,7 @@ func addWorkpodRelation(ctx echo.Context, repo adapter.WorkpodRepository, pane *
 	if err != nil {
 		return workpodError(err)
 	}
-	all, err := repo.ListWorkpods(ctx.Request().Context(), contextx.User(ctx).ID)
+	all, err := repo.WorkpodChoices(ctx.Request().Context(), contextx.User(ctx).ID)
 	if err != nil {
 		return workpodError(err)
 	}
@@ -97,7 +97,7 @@ func (h *Library) bulkWorkpod(ctx echo.Context, ids []uuid.UUID, back string) er
 		}
 		return ctx.Redirect(http.StatusSeeOther, back)
 	}
-	all, err := h.workpods.ListWorkpods(ctx.Request().Context(), owner)
+	all, err := h.workpods.WorkpodChoices(ctx.Request().Context(), owner)
 	if err != nil {
 		return workpodError(err)
 	}

@@ -38,6 +38,7 @@ func TestEnums_HoldDistinctValues(t *testing.T) {
 		{name: "rule types", values: Values(RuleTypes), want: 2},
 		{name: "rule match types", values: Values(RuleMatchTypes), want: 2},
 		{name: "pin types", values: Values(PinTypes), want: 5},
+		{name: "trash kinds", values: Values(TrashKinds), want: 5},
 		{name: "pin targets", values: Values(PinTargets), want: 1},
 		{name: "attachment types", values: Values(AttachmentTypes), want: 1},
 		{name: "trusted domain sources", values: Values(TrustedDomainSources), want: 3},

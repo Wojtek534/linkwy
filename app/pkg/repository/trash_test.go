@@ -37,9 +37,9 @@ func TestTrash_Lifecycle(t *testing.T) {
 	require.NoError(t, c.Repository.CatalogRepository.AddDocuments(ctx, owner.ID, child.UUID, []uuid.UUID{link.UUID}))
 	require.NoError(t, c.Repository.WorkpodRepository.AddDocuments(ctx, owner.ID, pod.UUID, []uuid.UUID{link.UUID, note.UUID}))
 	require.NoError(t, c.Repository.WorkspaceRepository.AddCard(ctx, owner.ID, board.UUID, pod.UUID))
-	targets := map[domain.PinType]uuid.UUID{domain.PinTypeLink: link.UUID, domain.PinTypeNote: note.UUID, domain.PinTypeCatalog: root.UUID, domain.PinTypeWorkpod: pod.UUID, domain.PinTypeWorkspace: board.UUID}
+	targets := map[domain.TrashKind]uuid.UUID{domain.TrashKindLink: link.UUID, domain.TrashKindNote: note.UUID, domain.TrashKindCatalog: root.UUID, domain.TrashKindWorkpod: pod.UUID, domain.TrashKindWorkspace: board.UUID}
 	for kind, id := range targets {
-		require.NoError(t, c.Repository.PinRepository.Pin(ctx, owner.ID, kind, id))
+		require.NoError(t, c.Repository.PinRepository.Pin(ctx, owner.ID, kind.Pin(), id))
 	}
 	_, err = c.Repository.DocumentRepository.MarkDeleted(ctx, owner.ID, []uuid.UUID{link.UUID, note.UUID})
 	require.NoError(t, err)
@@ -53,25 +53,25 @@ func TestTrash_Lifecycle(t *testing.T) {
 	require.NoError(t, err)
 	assert.Zero(t, theirs.Total)
 	for kind, id := range targets {
-		items, err := c.Repository.PinRepository.ListPinned(ctx, owner.ID, kind)
+		items, err := c.Repository.PinRepository.ListPinned(ctx, owner.ID, kind.Pin())
 		require.NoError(t, err)
 		assert.Empty(t, items)
 		assert.True(t, ent.IsNotFound(r.Restore(ctx, other.ID, kind, id)))
 		assert.True(t, ent.IsNotFound(r.DeleteForever(ctx, other.ID, kind, id)))
 	}
 	// An item restores while its catalog stays deleted; the retained association reappears with the catalog.
-	require.NoError(t, r.Restore(ctx, owner.ID, domain.PinTypeLink, link.UUID))
+	require.NoError(t, r.Restore(ctx, owner.ID, domain.TrashKindLink, link.UUID))
 	cats, err := c.Repository.CatalogRepository.ListCatalogsOfDocument(ctx, owner.ID, link.UUID)
 	require.NoError(t, err)
 	assert.Empty(t, cats)
-	require.NoError(t, r.Restore(ctx, owner.ID, domain.PinTypeCatalog, root.UUID))
+	require.NoError(t, r.Restore(ctx, owner.ID, domain.TrashKindCatalog, root.UUID))
 	_, err = c.Repository.CatalogRepository.GetCatalogByUUID(ctx, owner.ID, grand.UUID)
 	require.NoError(t, err)
 	cats, err = c.Repository.CatalogRepository.ListCatalogsOfDocument(ctx, owner.ID, link.UUID)
 	require.NoError(t, err)
 	require.Len(t, cats, 1)
 	assert.Equal(t, child.UUID, cats[0].UUID)
-	for _, kind := range []domain.PinType{domain.PinTypeNote, domain.PinTypeWorkpod, domain.PinTypeWorkspace} {
+	for _, kind := range []domain.TrashKind{domain.TrashKindNote, domain.TrashKindWorkpod, domain.TrashKindWorkspace} {
 		require.NoError(t, r.Restore(ctx, owner.ID, kind, targets[kind]))
 		assert.True(t, ent.IsNotFound(r.Restore(ctx, owner.ID, kind, targets[kind])))
 	}
@@ -79,12 +79,12 @@ func TestTrash_Lifecycle(t *testing.T) {
 	require.NoError(t, err)
 	assert.Len(t, lines, 3)
 	for kind := range targets {
-		items, err := c.Repository.PinRepository.ListPinned(ctx, owner.ID, kind)
+		items, err := c.Repository.PinRepository.ListPinned(ctx, owner.ID, kind.Pin())
 		require.NoError(t, err)
 		assert.Len(t, items, 1)
 	}
 	require.NoError(t, c.Repository.WorkpodRepository.MarkWorkpodDeleted(ctx, owner.ID, pod.UUID))
-	require.NoError(t, r.DeleteForever(ctx, owner.ID, domain.PinTypeWorkpod, pod.UUID))
+	require.NoError(t, r.DeleteForever(ctx, owner.ID, domain.TrashKindWorkpod, pod.UUID))
 	assert.False(t, c.ORM.Document.Query().Where(document.ID(header.ID)).ExistX(ctx))
 	assert.Equal(t, 4, c.ORM.Pin.Query().CountX(ctx))
 	assert.True(t, c.ORM.Document.Query().Where(document.ID(link.ID)).ExistX(ctx))
@@ -108,8 +108,8 @@ func TestTrash_RetentionAndRace(t *testing.T) {
 		var wg sync.WaitGroup
 		results := make(chan error, 2)
 		wg.Add(2)
-		go func() { defer wg.Done(); results <- r.Restore(ctx, owner.ID, domain.PinTypeNote, record.UUID) }()
-		go func() { defer wg.Done(); results <- r.DeleteForever(ctx, owner.ID, domain.PinTypeNote, record.UUID) }()
+		go func() { defer wg.Done(); results <- r.Restore(ctx, owner.ID, domain.TrashKindNote, record.UUID) }()
+		go func() { defer wg.Done(); results <- r.DeleteForever(ctx, owner.ID, domain.TrashKindNote, record.UUID) }()
 		wg.Wait()
 		close(results)
 		wins := 0
@@ -136,12 +136,12 @@ func TestTrash_CatalogRestoresAtRoot(t *testing.T) {
 	require.NoError(t, err)
 	require.NoError(t, catalogs.MarkCatalogDeleted(ctx, owner.ID, child.UUID))
 	require.NoError(t, catalogs.MarkCatalogDeleted(ctx, owner.ID, root.UUID))
-	require.NoError(t, trash.Restore(ctx, owner.ID, domain.PinTypeCatalog, child.UUID))
+	require.NoError(t, trash.Restore(ctx, owner.ID, domain.TrashKindCatalog, child.UUID))
 	restored, err := catalogs.GetCatalogByUUID(ctx, owner.ID, child.UUID)
 	require.NoError(t, err)
 	assert.Nil(t, restored.ParentCatalogID)
 	assert.Zero(t, restored.Level)
-	require.NoError(t, trash.DeleteForever(ctx, owner.ID, domain.PinTypeCatalog, root.UUID))
+	require.NoError(t, trash.DeleteForever(ctx, owner.ID, domain.TrashKindCatalog, root.UUID))
 	_, err = catalogs.GetCatalogByUUID(ctx, owner.ID, child.UUID)
 	require.NoError(t, err)
 }
@@ -155,7 +155,7 @@ func TestTrash_RestoreResavedLinkKeepsOriginalDeleted(t *testing.T) {
 	require.NoError(t, err)
 	replacement, err := c.Repository.DocumentRepository.CreateLink(ctx, owner.ID, domain.LinkCreateParams{Address: original.URL})
 	require.NoError(t, err)
-	err = c.Repository.TrashRepository.Restore(ctx, owner.ID, domain.PinTypeLink, original.UUID)
+	err = c.Repository.TrashRepository.Restore(ctx, owner.ID, domain.TrashKindLink, original.UUID)
 	require.ErrorIs(t, err, domain.ErrLinkExists)
 	assert.Equal(t, domain.DocumentStateDeleted, c.ORM.Document.GetX(ctx, original.ID).DocumentState)
 	assert.NotEqual(t, original.ID, replacement.ID)

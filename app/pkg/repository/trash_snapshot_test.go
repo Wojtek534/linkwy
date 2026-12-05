@@ -44,7 +44,7 @@ func TestTrash_CountAndPageUseOneSnapshot(t *testing.T) {
 	restored := false
 	driver := &trashPageDriver{Driver: entsql.OpenDB(dialect.SQLite, c.Database.DB), beforeRows: func() {
 		item := c.ORM.Document.GetX(ctx, restoreID)
-		require.NoError(t, c.Repository.TrashRepository.Restore(ctx, owner.ID, domain.PinTypeNote, item.UUID))
+		require.NoError(t, c.Repository.TrashRepository.Restore(ctx, owner.ID, domain.TrashKindNote, item.UUID))
 		restored = true
 	}}
 	r := repository.NewTrashRepository(ent.NewClient(ent.Driver(driver)))

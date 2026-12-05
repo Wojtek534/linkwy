@@ -41,7 +41,7 @@ func TestTrash_RetentionRechecksResoftDeletedCandidate(t *testing.T) {
 	expired, err := c.ORM.Document.Create().SetUserID(owner.ID).SetDocumentType(domain.DocumentTypeNote).SetDocumentState(domain.DocumentStateDeleted).SetDeletedAt(cutoff.Add(-time.Hour)).Save(ctx)
 	require.NoError(t, err)
 	driver := &beforeTransactionDriver{Driver: entsql.OpenDB(dialect.SQLite, c.Database.DB), before: func() {
-		require.NoError(t, c.Repository.TrashRepository.Restore(ctx, owner.ID, domain.PinTypeNote, stale.UUID))
+		require.NoError(t, c.Repository.TrashRepository.Restore(ctx, owner.ID, domain.TrashKindNote, stale.UUID))
 		_, err := c.Repository.DocumentRepository.MarkDeleted(ctx, owner.ID, []uuid.UUID{stale.UUID})
 		require.NoError(t, err)
 	}}
@@ -59,7 +59,7 @@ func TestPin_LiveTargetIsCheckedInsideInsertTransaction(t *testing.T) {
 	driver := &beforeTransactionDriver{Driver: entsql.OpenDB(dialect.SQLite, c.Database.DB), before: func() {
 		_, err := c.Repository.DocumentRepository.MarkDeleted(ctx, owner.ID, []uuid.UUID{note.UUID})
 		require.NoError(t, err)
-		require.NoError(t, c.Repository.TrashRepository.DeleteForever(ctx, owner.ID, domain.PinTypeNote, note.UUID))
+		require.NoError(t, c.Repository.TrashRepository.DeleteForever(ctx, owner.ID, domain.TrashKindNote, note.UUID))
 	}}
 	r := repository.NewPinRepository(ent.NewClient(ent.Driver(driver)))
 	assert.True(t, ent.IsNotFound(r.Pin(ctx, owner.ID, domain.PinTypeNote, note.UUID)))
@@ -83,9 +83,9 @@ func TestTrash_RetentionGuardPrecedesPlaceCleanup(t *testing.T) {
 	require.NoError(t, err)
 	board, err := c.Repository.WorkspaceRepository.CreateWorkspace(ctx, owner.ID, domain.WorkspaceParams{Name: "Retained", Color: domain.ColorBlue})
 	require.NoError(t, err)
-	targets := map[domain.PinType]uuid.UUID{domain.PinTypeLink: link.UUID, domain.PinTypeNote: note.UUID, domain.PinTypeCatalog: cat.UUID, domain.PinTypeWorkpod: pod.UUID, domain.PinTypeWorkspace: board.UUID}
+	targets := map[domain.TrashKind]uuid.UUID{domain.TrashKindLink: link.UUID, domain.TrashKindNote: note.UUID, domain.TrashKindCatalog: cat.UUID, domain.TrashKindWorkpod: pod.UUID, domain.TrashKindWorkspace: board.UUID}
 	for kind, id := range targets {
-		require.NoError(t, c.Repository.PinRepository.Pin(ctx, owner.ID, kind, id))
+		require.NoError(t, c.Repository.PinRepository.Pin(ctx, owner.ID, kind.Pin(), id))
 	}
 	softDelete := func() {
 		_, err := c.Repository.DocumentRepository.MarkDeleted(ctx, owner.ID, []uuid.UUID{link.UUID, note.UUID})

@@ -57,17 +57,10 @@ jobs:
       - name: Build the CSS
         run: make css
 
-      - name: Run the checks and the tests
+      # make check ends on make lint — go vet, staticcheck and gosec at the versions above — so a machine
+      # that runs it sees what this job sees.
+      - name: Run the checks, the tests and the lint
         run: make check
-
-      - name: Run go vet
-        run: go vet ./...
-
-      - name: Run staticcheck
-        run: go run "honnef.co/go/tools/cmd/staticcheck@${STATICCHECK_VERSION}" ./...
-
-      - name: Run gosec
-        run: go run "github.com/securego/gosec/v2/cmd/gosec@${GOSEC_VERSION}" ./...
 
       - name: Run govulncheck
         run: go run "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}" ./...

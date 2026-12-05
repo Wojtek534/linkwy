@@ -21,17 +21,17 @@ import (
 )
 
 // GetDeleted returns one owned deleted target, for validating confirmation and Undo addresses.
-func (r *TrashRepository) GetDeleted(ctx context.Context, userID int, kind domain.PinType, id uuid.UUID) (adapter.TrashItem, error) {
+func (r *TrashRepository) GetDeleted(ctx context.Context, userID int, kind domain.TrashKind, id uuid.UUID) (adapter.TrashItem, error) {
 	record, err := trashIn(ctx, r.orm, userID, kind, id)
 	return record.TrashItem, err
 }
 
 // DeleteForever conditionally removes a deleted owned target, its orphan-prone data and retained pins.
-func (r *TrashRepository) DeleteForever(ctx context.Context, userID int, kind domain.PinType, id uuid.UUID) error {
+func (r *TrashRepository) DeleteForever(ctx context.Context, userID int, kind domain.TrashKind, id uuid.UUID) error {
 	return r.deleteForever(ctx, userID, kind, id, nil)
 }
 
-func (r *TrashRepository) deleteForever(ctx context.Context, userID int, kind domain.PinType, id uuid.UUID, cutoff *time.Time) error {
+func (r *TrashRepository) deleteForever(ctx context.Context, userID int, kind domain.TrashKind, id uuid.UUID, cutoff *time.Time) error {
 	return NewWorkspaceRepository(r.orm).change(ctx, func(orm *ent.Client) error {
 		record, err := trashIn(ctx, orm, userID, kind, id)
 		if err != nil {
@@ -43,16 +43,16 @@ func (r *TrashRepository) deleteForever(ctx context.Context, userID int, kind do
 		n := 0
 		objectIDs := []int{record.ID}
 		switch kind {
-		case domain.PinTypeLink, domain.PinTypeNote:
+		case domain.TrashKindLink, domain.TrashKindNote:
 			n, err = orm.Document.Delete().Where(document.UserID(userID), document.ID(record.ID), document.DocumentTypeEQ(domain.DocumentType(kind)), document.DocumentStateEQ(domain.DocumentStateDeleted)).Exec(ctx)
-		case domain.PinTypeWorkpod:
+		case domain.TrashKindWorkpod:
 			if _, err := orm.Document.Delete().Where(document.UserID(userID), document.DocumentTypeEQ(domain.DocumentTypeHeader), document.HasWorkpodLinksWith(documenttoworkpod.WorkpodID(record.ID))).Exec(ctx); err != nil {
 				return fmt.Errorf("removing workpod headers: %w", err)
 			}
 			n, err = orm.Workpod.Delete().Where(workpod.UserID(userID), workpod.ID(record.ID), workpod.WorkpodStateEQ(domain.WorkpodStateDeleted)).Exec(ctx)
-		case domain.PinTypeWorkspace:
+		case domain.TrashKindWorkspace:
 			n, err = orm.Workspace.Delete().Where(workspace.UserID(userID), workspace.ID(record.ID), workspace.WorkspaceStateEQ(domain.WorkspaceStateDeleted)).Exec(ctx)
-		case domain.PinTypeCatalog:
+		case domain.TrashKindCatalog:
 			tree, treeErr := deletedCatalogTree(ctx, orm, userID, record)
 			if treeErr != nil {
 				return treeErr
@@ -85,7 +85,7 @@ func (r *TrashRepository) deleteForever(ctx context.Context, userID int, kind do
 		if n != 1 {
 			return &ent.NotFoundError{}
 		}
-		if _, err := orm.Pin.Delete().Where(pin.UserID(userID), pin.PinTypeEQ(kind), pin.ObjectIDIn(objectIDs...)).Exec(ctx); err != nil {
+		if _, err := orm.Pin.Delete().Where(pin.UserID(userID), pin.PinTypeEQ(kind.Pin()), pin.ObjectIDIn(objectIDs...)).Exec(ctx); err != nil {
 			return fmt.Errorf("removing deleted object pins: %w", err)
 		}
 		return nil
@@ -135,7 +135,7 @@ func (r *TrashRepository) EmptyOlderThan(ctx context.Context, cutoff time.Time) 
 
 type expiredTarget struct {
 	userID, id int
-	kind       domain.PinType
+	kind       domain.TrashKind
 	uuid       uuid.UUID
 }
 

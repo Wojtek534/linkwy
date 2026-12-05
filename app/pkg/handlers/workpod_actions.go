@@ -78,7 +78,7 @@ func (h *Workpod) Delete(ctx echo.Context) error {
 		if err := h.workpods.MarkWorkpodDeleted(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID); err != nil {
 			return workpodError(err)
 		}
-		return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Workpods)+"?deleted="+string(domain.PinTypeWorkpod)+"."+record.UUID.String())
+		return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Workpods)+"?deleted="+string(domain.TrashKindWorkpod)+"."+record.UUID.String())
 	}
 	return h.confirmRemoval(ctx, "Delete workpod", "Delete “"+record.Name+"”?", "Its links and notes stay in your library.", address(ctx, routenames.WorkpodDelete, record.UUID), address(ctx, routenames.Workpod, record.UUID))
 }

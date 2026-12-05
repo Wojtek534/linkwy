@@ -35,9 +35,11 @@ function openAll(button) {
     tab.location.replace(target.href);
   }
   if (blocked) {
-    document.body.dispatchEvent(new CustomEvent("toast", {
-      detail: { text: button.dataset.hookMessage ?? "", variant: "info" },
-    }));
+    document.body.dispatchEvent(
+      new CustomEvent("toast", {
+        detail: { text: button.dataset.hookMessage ?? "", variant: "info" },
+      }),
+    );
   }
 }
 

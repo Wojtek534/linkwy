@@ -367,5 +367,5 @@ func (h *Link) Delete(ctx echo.Context) error {
 	if _, err := h.documents.MarkDeleted(ctx.Request().Context(), contextx.User(ctx).ID, []uuid.UUID{record.UUID}); err != nil {
 		return domain.NewDatabaseError(err)
 	}
-	return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Library)+"?deleted="+string(domain.PinTypeLink)+"."+record.UUID.String())
+	return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Library)+"?deleted="+string(domain.TrashKindLink)+"."+record.UUID.String())
 }

@@ -41,7 +41,7 @@ func (r *TrashRepository) ListTrash(ctx context.Context, userID, page int) (adap
 			return result, fmt.Errorf("reading trash row: %w", err)
 		}
 		if id.Valid {
-			result.Items = append(result.Items, adapter.TrashItem{UUID: id.UUID, Kind: domain.PinType(kind.String), Name: name.String, DeletedAt: deleted.Time})
+			result.Items = append(result.Items, adapter.TrashItem{UUID: id.UUID, Kind: domain.TrashKind(kind.String), Name: name.String, DeletedAt: deleted.Time})
 		}
 	}
 	if err := rows.Err(); err != nil {

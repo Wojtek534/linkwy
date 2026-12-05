@@ -92,7 +92,7 @@ func (h *Catalog) Delete(ctx echo.Context) error {
 		if err := h.catalogs.MarkCatalogDeleted(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID); err != nil {
 			return catalogError(err)
 		}
-		return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Library)+"?deleted="+string(domain.PinTypeCatalog)+"."+record.UUID.String())
+		return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Library)+"?deleted="+string(domain.TrashKindCatalog)+"."+record.UUID.String())
 	}
 	lib, err := h.shell.load(ctx)
 	if err != nil {

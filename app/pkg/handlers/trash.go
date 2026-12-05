@@ -82,7 +82,7 @@ func (h *Trash) Restore(ctx echo.Context) error {
 	if err != nil {
 		return err
 	}
-	if err := h.trash.Restore(ctx.Request().Context(), contextx.User(ctx).ID, domain.PinType(ctx.Param("kind")), id); err != nil {
+	if err := h.trash.Restore(ctx.Request().Context(), contextx.User(ctx).ID, domain.TrashKind(ctx.Param("kind")), id); err != nil {
 		if errors.Is(err, domain.ErrLinkExists) {
 			return domain.NewValidationError("A live link already has this address. The original remains in the Trash.")
 		}
@@ -97,7 +97,7 @@ func (h *Trash) Delete(ctx echo.Context) error {
 	if err != nil {
 		return err
 	}
-	kind := domain.PinType(ctx.Param("kind"))
+	kind := domain.TrashKind(ctx.Param("kind"))
 	item, err := h.trash.GetDeleted(ctx.Request().Context(), contextx.User(ctx).ID, kind, id)
 	if err != nil {
 		return workpodError(err)

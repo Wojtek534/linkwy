@@ -128,8 +128,10 @@ func TestWorkspace_PreviewQueriesAreBounded(t *testing.T) {
 	loaded = 0
 	_, err = c.Repository.WorkspaceRepository.ListCards(ctx, owner.ID, board.UUID)
 	require.NoError(t, err)
-	_, err = c.Repository.WorkpodRepository.WorkpodChoices(ctx, owner.ID)
+	choices, err := c.Repository.WorkpodRepository.WorkpodChoices(ctx, owner.ID)
 	require.NoError(t, err)
+	require.Len(t, choices, 1)
+	assert.Equal(t, [2]string{pod.Name, string(pod.Color)}, [2]string{choices[0].Name, string(choices[0].Color)}, "a picker's choice carries its name and colour")
 	require.NoError(t, c.Repository.WorkspaceRepository.OrderCards(ctx, owner.ID, board.UUID, []uuid.UUID{pod.UUID}))
 	assert.Zero(t, loaded, "settings, order and picker reads must not fetch previews")
 }

@@ -50,3 +50,10 @@ sha256 = "51648cc11a843f61526e938bede3cd38eec49c3cd56461afe2ba819d5043a050"
 date = "2026-12-03"
 by = "Claude Fable 5.2"
 why = "Foundation Verification, P7: the workflow also runs once a week on main"
+
+[[signed]]
+path = ".github/workflows/check.yml"
+sha256 = "1bcb570afb11ed5d0fc234fe0f9f6c8ec8f50373cc4e5f9d6eb0fdea1108ff41"
+date = "2026-12-05"
+by = "Claude Fable 5.2"
+why = "Workspaces verification P2: go vet, staticcheck and gosec run from make lint, which make check ends on, so a machine sees what the job sees"

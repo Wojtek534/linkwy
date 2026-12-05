@@ -28,28 +28,28 @@ type trashRecord struct {
 	Catalog *ent.Catalog
 }
 
-func trashIn(ctx context.Context, orm *ent.Client, userID int, kind domain.PinType, id uuid.UUID) (trashRecord, error) {
+func trashIn(ctx context.Context, orm *ent.Client, userID int, kind domain.TrashKind, id uuid.UUID) (trashRecord, error) {
 	var record trashRecord
 	switch kind {
-	case domain.PinTypeLink, domain.PinTypeNote:
+	case domain.TrashKindLink, domain.TrashKindNote:
 		item, err := orm.Document.Query().Where(document.UserID(userID), document.UUID(id), document.DocumentTypeEQ(domain.DocumentType(kind)), document.DocumentStateEQ(domain.DocumentStateDeleted), document.DeletedAtNotNil()).Select(document.FieldID, document.FieldUUID, document.FieldDocumentType, document.FieldTitle, document.FieldURL, document.FieldDeletedAt).Only(ctx)
 		if err != nil {
 			return record, fmt.Errorf("getting deleted document: %w", err)
 		}
 		record = trashRecord{TrashItem: adapter.TrashItem{UUID: id, Kind: kind, Name: deletedDocumentName(item), DeletedAt: *item.DeletedAt}, ID: item.ID, Address: item.URL}
-	case domain.PinTypeCatalog:
+	case domain.TrashKindCatalog:
 		item, err := orm.Catalog.Query().Where(catalog.UserID(userID), catalog.UUID(id), catalog.CatalogStateEQ(domain.CatalogStateDeleted), catalog.DeletedAtNotNil()).Only(ctx)
 		if err != nil {
 			return record, fmt.Errorf("getting deleted catalog: %w", err)
 		}
 		record = trashRecord{TrashItem: adapter.TrashItem{UUID: id, Kind: kind, Name: item.Name, DeletedAt: *item.DeletedAt}, ID: item.ID, Catalog: item}
-	case domain.PinTypeWorkpod:
+	case domain.TrashKindWorkpod:
 		item, err := orm.Workpod.Query().Where(workpod.UserID(userID), workpod.UUID(id), workpod.WorkpodStateEQ(domain.WorkpodStateDeleted), workpod.DeletedAtNotNil()).Only(ctx)
 		if err != nil {
 			return record, fmt.Errorf("getting deleted workpod: %w", err)
 		}
 		record = trashRecord{TrashItem: adapter.TrashItem{UUID: id, Kind: kind, Name: item.Name, DeletedAt: *item.DeletedAt}, ID: item.ID}
-	case domain.PinTypeWorkspace:
+	case domain.TrashKindWorkspace:
 		item, err := orm.Workspace.Query().Where(workspace.UserID(userID), workspace.UUID(id), workspace.WorkspaceStateEQ(domain.WorkspaceStateDeleted), workspace.DeletedAtNotNil()).Only(ctx)
 		if err != nil {
 			return record, fmt.Errorf("getting deleted workspace: %w", err)
@@ -62,7 +62,7 @@ func trashIn(ctx context.Context, orm *ent.Client, userID int, kind domain.PinTy
 }
 
 // Restore atomically transitions a deleted object; a losing repeated or raced request changes nothing.
-func (r *TrashRepository) Restore(ctx context.Context, userID int, kind domain.PinType, id uuid.UUID) error {
+func (r *TrashRepository) Restore(ctx context.Context, userID int, kind domain.TrashKind, id uuid.UUID) error {
 	return NewWorkspaceRepository(r.orm).change(ctx, func(orm *ent.Client) error {
 		record, err := trashIn(ctx, orm, userID, kind, id)
 		if err != nil {
@@ -70,8 +70,8 @@ func (r *TrashRepository) Restore(ctx context.Context, userID int, kind domain.P
 		}
 		n := 0
 		switch kind {
-		case domain.PinTypeLink, domain.PinTypeNote:
-			if kind == domain.PinTypeLink {
+		case domain.TrashKindLink, domain.TrashKindNote:
+			if kind == domain.TrashKindLink {
 
 				exists, readErr := orm.Document.Query().Where(document.UserID(userID), document.DocumentTypeEQ(domain.DocumentTypeLink), document.URL(record.Address), document.DocumentStateNEQ(domain.DocumentStateDeleted)).Exist(ctx)
 				if readErr != nil {
@@ -82,11 +82,11 @@ func (r *TrashRepository) Restore(ctx context.Context, userID int, kind domain.P
 				}
 			}
 			n, err = orm.Document.Update().Where(document.UserID(userID), document.ID(record.ID), document.DocumentStateEQ(domain.DocumentStateDeleted)).SetDocumentState(domain.DocumentStateActive).ClearDeletedAt().Save(ctx)
-		case domain.PinTypeWorkpod:
+		case domain.TrashKindWorkpod:
 			n, err = orm.Workpod.Update().Where(workpod.UserID(userID), workpod.ID(record.ID), workpod.WorkpodStateEQ(domain.WorkpodStateDeleted)).SetWorkpodState(domain.WorkpodStateActive).ClearDeletedAt().Save(ctx)
-		case domain.PinTypeWorkspace:
+		case domain.TrashKindWorkspace:
 			n, err = orm.Workspace.Update().Where(workspace.UserID(userID), workspace.ID(record.ID), workspace.WorkspaceStateEQ(domain.WorkspaceStateDeleted)).SetWorkspaceState(domain.WorkspaceStateActive).ClearDeletedAt().Save(ctx)
-		case domain.PinTypeCatalog:
+		case domain.TrashKindCatalog:
 			return restoreCatalog(ctx, orm, userID, record)
 		}
 		if err != nil {

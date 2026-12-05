@@ -269,7 +269,7 @@ func (s *shell) deletionToast(ctx echo.Context) (*webcomponents.Toast, error) {
 	if len(parts) != 2 {
 		return nil, nil
 	}
-	kind := domain.PinType(parts[0])
+	kind := domain.TrashKind(parts[0])
 	id, err := uuid.Parse(parts[1])
 	if err != nil || !kind.IsValid() {
 		return nil, nil

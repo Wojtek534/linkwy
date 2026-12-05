@@ -12,7 +12,7 @@ import (
 // TrashItem is one owned deleted object and its deletion day; headers never appear here.
 type TrashItem struct {
 	UUID      uuid.UUID
-	Kind      domain.PinType
+	Kind      domain.TrashKind
 	Name      string
 	DeletedAt time.Time
 }
@@ -26,10 +26,10 @@ type TrashPage struct {
 
 // TrashRepository restores and permanently removes only deleted owned objects.
 type TrashRepository interface {
-	GetDeleted(context.Context, int, domain.PinType, uuid.UUID) (TrashItem, error)
+	GetDeleted(context.Context, int, domain.TrashKind, uuid.UUID) (TrashItem, error)
 	ListTrash(context.Context, int, int) (TrashPage, error)
-	Restore(context.Context, int, domain.PinType, uuid.UUID) error
-	DeleteForever(context.Context, int, domain.PinType, uuid.UUID) error
+	Restore(context.Context, int, domain.TrashKind, uuid.UUID) error
+	DeleteForever(context.Context, int, domain.TrashKind, uuid.UUID) error
 	EmptyTrash(context.Context, int) error
 	EmptyOlderThan(context.Context, time.Time) error
 }

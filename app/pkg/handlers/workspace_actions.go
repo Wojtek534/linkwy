@@ -122,7 +122,7 @@ func (h *Workspace) Delete(ctx echo.Context) error {
 		if err := h.workspaces.MarkWorkspaceDeleted(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID); err != nil {
 			return workpodError(err)
 		}
-		return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Workpods)+"?deleted="+string(domain.PinTypeWorkspace)+"."+record.UUID.String())
+		return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Workpods)+"?deleted="+string(domain.TrashKindWorkspace)+"."+record.UUID.String())
 	}
 	lib, err := h.shell.load(ctx)
 	if err != nil {

@@ -114,9 +114,9 @@ func touchWorkpod(ctx context.Context, orm *ent.Client, userID, id int) error {
 	return nil
 }
 
-// WorkpodChoices returns only IDs and names for the board's add picker, without loading lines.
+// WorkpodChoices returns only IDs, names and colours for a picker of workpods, without loading lines.
 func (r *WorkpodRepository) WorkpodChoices(ctx context.Context, userID int) ([]*ent.Workpod, error) {
-	records, err := r.orm.Workpod.Query().Where(workpod.UserID(userID), workpod.WorkpodStateEQ(domain.WorkpodStateActive)).Select(workpod.FieldID, workpod.FieldUUID, workpod.FieldName).Order(workpod.ByName(), workpod.ByID()).All(ctx)
+	records, err := r.orm.Workpod.Query().Where(workpod.UserID(userID), workpod.WorkpodStateEQ(domain.WorkpodStateActive)).Select(workpod.FieldID, workpod.FieldUUID, workpod.FieldName, workpod.FieldColor).Order(workpod.ByName(), workpod.ByID()).All(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("listing workpod choices: %w", err)
 	}

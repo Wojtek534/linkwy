@@ -82,7 +82,7 @@ func TestTrash_ForeignTargets(t *testing.T) {
 	board, err := c.ORM.Workspace.Create().SetUserID(owner.ID).SetWorkspaceState(domain.WorkspaceStateDeleted).SetDeletedAt(now).Save(ctx)
 	require.NoError(t, err)
 	cookie := signIn(t, c, other)
-	for kind, id := range map[domain.PinType]uuid.UUID{domain.PinTypeLink: link.UUID, domain.PinTypeNote: note.UUID, domain.PinTypeCatalog: cat.UUID, domain.PinTypeWorkpod: pod.UUID, domain.PinTypeWorkspace: board.UUID} {
+	for kind, id := range map[domain.TrashKind]uuid.UUID{domain.TrashKindLink: link.UUID, domain.TrashKindNote: note.UUID, domain.TrashKindCatalog: cat.UUID, domain.TrashKindWorkpod: pod.UUID, domain.TrashKindWorkspace: board.UUID} {
 		for _, suffix := range []string{"restore", "delete"} {
 			response := tests.NewRequest(t, router, "/trash/"+string(kind)+"/"+id.String()+"/"+suffix).Host(serverHost).Cookie(cookie).Header("Sec-Fetch-Site", sameOrigin).Post(url.Values{"confirmed": {"1"}}).Do()
 			assert.Equal(t, http.StatusNotFound, response.Code)

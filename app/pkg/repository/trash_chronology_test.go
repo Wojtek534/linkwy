@@ -81,23 +81,23 @@ func TestTrash_RetentionAcrossOffsetsForEveryKind(t *testing.T) {
 	ctx := t.Context()
 	cutoff := time.Date(2026, 10, 25, 3, 0, 0, 123456789, time.FixedZone("winter", 60*60))
 	old := cutoff.Add(-time.Nanosecond).In(time.FixedZone("summer", 2*60*60))
-	targets := map[domain.PinType]uuid.UUID{}
-	for _, kind := range domain.PinTypes {
+	targets := map[domain.TrashKind]uuid.UUID{}
+	for _, kind := range domain.TrashKinds {
 		var id uuid.UUID
 		switch kind {
-		case domain.PinTypeLink, domain.PinTypeNote:
+		case domain.TrashKindLink, domain.TrashKindNote:
 			item, err := c.ORM.Document.Create().SetUserID(owner.ID).SetDocumentType(domain.DocumentType(kind)).SetDocumentState(domain.DocumentStateDeleted).SetDeletedAt(old).Save(ctx)
 			require.NoError(t, err)
 			id = item.UUID
-		case domain.PinTypeCatalog:
+		case domain.TrashKindCatalog:
 			item, err := c.ORM.Catalog.Create().SetUserID(owner.ID).SetName("Expired").SetCatalogState(domain.CatalogStateDeleted).SetDeletedAt(old).Save(ctx)
 			require.NoError(t, err)
 			id = item.UUID
-		case domain.PinTypeWorkpod:
+		case domain.TrashKindWorkpod:
 			item, err := c.ORM.Workpod.Create().SetUserID(owner.ID).SetWorkpodState(domain.WorkpodStateDeleted).SetDeletedAt(old).Save(ctx)
 			require.NoError(t, err)
 			id = item.UUID
-		case domain.PinTypeWorkspace:
+		case domain.TrashKindWorkspace:
 			item, err := c.ORM.Workspace.Create().SetUserID(owner.ID).SetWorkspaceState(domain.WorkspaceStateDeleted).SetDeletedAt(old).Save(ctx)
 			require.NoError(t, err)
 			id = item.UUID
