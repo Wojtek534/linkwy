@@ -40,9 +40,12 @@ func NewRouter(c *services.Container, extra ...Route) (*echo.Echo, error) {
 			bodies[route.Method+" "+route.Path] = middleware.BodyFile
 		case route.Stylesheet:
 			bodies[route.Method+" "+route.Path] = middleware.BodyStylesheet
+		case route.Import:
+			bodies[route.Method+" "+route.Path] = middleware.BodyImport
 		}
 	}
-	e.Use(middleware.RateLimit(), middleware.BodyLimit(func(method, path string) middleware.BodyKind { return bodies[method+" "+path] }))
+	limits := middleware.BodyLimits{File: c.Config.Upload.AppearanceBytes(), Import: c.Config.Upload.ImportBytes()}
+	e.Use(middleware.RateLimit(), middleware.BodyLimit(limits, func(method, path string) middleware.BodyKind { return bodies[method+" "+path] }))
 
 	// Each route is given the chain of its guard. A route that takes a cookie reads the session's user and is
 	// checked for forgery; the API's takes a key alone, and an open one nothing at all. An address in no row has
@@ -87,8 +90,10 @@ func routeTable(c *services.Container, extra []Route) ([]Route, error) {
 			return nil, fmt.Errorf("the route %s takes a file: it must be a POST behind a guard that names its user", place)
 		case route.Stylesheet && (route.Method != http.MethodPost || route.Guard == GuardPublic || route.Guard == GuardOpen):
 			return nil, fmt.Errorf("the route %s takes a stylesheet: it must be a POST behind a guard that names its user", place)
-		case route.Stylesheet && route.Upload:
-			return nil, fmt.Errorf("the route %s takes a file and a stylesheet: a route has one size", place)
+		case route.Import && (route.Method != http.MethodPost || route.Guard == GuardPublic || route.Guard == GuardOpen):
+			return nil, fmt.Errorf("the route %s takes an import: it must be a POST behind a guard that names its user", place)
+		case route.sizes() > 1:
+			return nil, fmt.Errorf("the route %s names more than one of a file, a stylesheet and an import: a route has one size", place)
 		case names[route.Name]:
 			return nil, fmt.Errorf("the route name %q stands twice", route.Name)
 		case places[place]:

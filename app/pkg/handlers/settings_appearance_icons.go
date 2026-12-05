@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"errors"
+	"fmt"
 	"io/fs"
 	"net/http"
 	"net/url"
@@ -106,7 +107,7 @@ func (h *Appearance) iconSection(ctx echo.Context, failed map[string]string) (*w
 	if err != nil {
 		return nil, domain.NewInternalError(err)
 	}
-	upload := webcomponents.NewForm(address(ctx, iconInstallRoute(ctx)), contextx.CSRFToken(ctx), "Install icon pack").Add(webcomponents.KindFileUpload, webcomponents.NewFileUpload(webcomponents.NewField("archive", "Icon pack archive").WithHelp("A .zip with manifest.json and SVG drawings; 5 MB at most.").WithError(failed["icon_archive"]), ".zip"))
+	upload := webcomponents.NewForm(address(ctx, iconInstallRoute(ctx)), contextx.CSRFToken(ctx), "Install icon pack").Add(webcomponents.KindFileUpload, webcomponents.NewFileUpload(webcomponents.NewField("archive", "Icon pack archive").WithHelp(fmt.Sprintf("A .zip with manifest.json and SVG drawings; %d MB at most.", h.installMB)).WithError(failed["icon_archive"]), ".zip"))
 	section := webcomponents.NewSection("appearance-icons", "Icons").WithText("The pack in use draws the interface. An object can use a drawing from any installed pack.").Add(webcomponents.KindForm, choose)
 	if len(packs) > 0 {
 		section.Add(webcomponents.KindTable, table)
@@ -170,7 +171,7 @@ func (h *Appearance) InstallIconPack(ctx echo.Context) error {
 		return domain.NewInternalError(err)
 	}
 	defer file.Close()
-	entries, err := services.ReadZip(file, header.Size, services.InstallLimits)
+	entries, err := services.ReadZip(file, header.Size, h.install)
 	var manifest services.Manifest
 	if err == nil {
 		manifest, err = h.icons.Install(contextx.User(ctx).UUID, h.iconScope(ctx), entries)

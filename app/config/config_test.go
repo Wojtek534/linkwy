@@ -11,6 +11,7 @@ import (
 )
 
 func TestLoad_ReadsDefaultsUnderVariables(t *testing.T) {
+	uploads := UploadConfig{ImportMB: 50, AppearanceMB: 5}
 	tests := []struct {
 		name    string
 		env     map[string]string
@@ -19,17 +20,32 @@ func TestLoad_ReadsDefaultsUnderVariables(t *testing.T) {
 	}{
 		{
 			name: "the built-in defaults",
-			want: Config{Edition: domain.EditionDesktop, Log: LogConfig{Level: "info"}},
+			want: Config{Edition: domain.EditionDesktop, Log: LogConfig{Level: "info"}, Upload: uploads},
 		},
 		{
 			name: "a variable over a default",
 			env:  map[string]string{"LW_EDITION": "server"},
-			want: Config{Edition: domain.EditionServer, Log: LogConfig{Level: "info"}},
+			want: Config{Edition: domain.EditionServer, Log: LogConfig{Level: "info"}, Upload: uploads},
 		},
 		{
 			name: "a variable for a nested key",
 			env:  map[string]string{"LW_DATA_DIR": "/srv/linkwy", "LW_HTTP_PORT": "9000", "LW_LOG_LEVEL": "debug"},
-			want: Config{Edition: domain.EditionDesktop, Data: DataConfig{Dir: "/srv/linkwy"}, HTTP: HTTPConfig{Port: 9000}, Log: LogConfig{Level: "debug"}},
+			want: Config{Edition: domain.EditionDesktop, Data: DataConfig{Dir: "/srv/linkwy"}, HTTP: HTTPConfig{Port: 9000}, Log: LogConfig{Level: "debug"}, Upload: uploads},
+		},
+		{
+			name: "a server that takes larger files",
+			env:  map[string]string{"LW_UPLOAD_IMPORT_MB": "60", "LW_UPLOAD_APPEARANCE_MB": "8"},
+			want: Config{Edition: domain.EditionDesktop, Log: LogConfig{Level: "info"}, Upload: UploadConfig{ImportMB: 60, AppearanceMB: 8}},
+		},
+		{
+			name:    "an import with no size",
+			env:     map[string]string{"LW_UPLOAD_IMPORT_MB": "0"},
+			wantErr: "upload.import_mb 0 is not between 1 and 2048",
+		},
+		{
+			name:    "an archive too large to hold in memory",
+			env:     map[string]string{"LW_UPLOAD_APPEARANCE_MB": "65"},
+			wantErr: "upload.appearance_mb 65 is not between 1 and 64",
 		},
 		{
 			name:    "a level the log does not have",
@@ -49,7 +65,7 @@ func TestLoad_ReadsDefaultsUnderVariables(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			for _, key := range []string{"LW_EDITION", "LW_DATA_DIR", "LW_HTTP_HOST", "LW_HTTP_PORT", "LW_LOG_LEVEL"} {
+			for _, key := range []string{"LW_EDITION", "LW_DATA_DIR", "LW_HTTP_HOST", "LW_HTTP_PORT", "LW_LOG_LEVEL", "LW_UPLOAD_IMPORT_MB", "LW_UPLOAD_APPEARANCE_MB"} {
 				t.Setenv(key, "")
 			}
 			for key, value := range tt.env {

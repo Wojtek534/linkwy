@@ -26,9 +26,17 @@ type ZipLimits struct {
 	Ratio int64
 }
 
-// InstallLimits are the limits of a theme or an icon pack installed from a .zip: 5 MB packed and unpacked,
-// 200 entries, 100 to 1.
-var InstallLimits = ZipLimits{Packed: 5 << 20, Entries: 200, Unpacked: 5 << 20, Ratio: 100}
+const (
+	installEntries = 200
+	installRatio   = 100
+)
+
+// InstallLimits returns the limits of a theme or an icon pack installed from a .zip: size bytes packed and
+// as many unpacked — the settings' cap for such an archive, 5 MB unless a server sets another — 200
+// entries, 100 to 1.
+func InstallLimits(size int64) ZipLimits {
+	return ZipLimits{Packed: size, Entries: installEntries, Unpacked: size, Ratio: installRatio}
+}
 
 // ZipEntry is one file of an archive: its name, with no folder, and what it holds.
 type ZipEntry struct {

@@ -16,6 +16,7 @@ const (
 	KindCheckbox       = "checkbox"
 	KindClipboard      = "clipboard"
 	KindColorPicker    = "colorpicker"
+	KindColumns        = "columns"
 	KindCombobox       = "combobox"
 	KindDropdown       = "dropdown"
 	KindEmptyState     = "emptystate"

@@ -50,6 +50,7 @@ func newDevStructure(mode, csrf string) []devGroup {
 				WithText("Linkwy writes a copy of your library to a folder of your choice, once a day.").
 				Add(webcomponents.KindKeyValue, webcomponents.NewKeyValue().AddMono("Folder", "~/Documents/Linkwy backups").Add("Last backup", "27 November 2026, 09:14"))},
 		}},
+		{"Columns", webcomponents.KindColumns, newDevColumns(name)},
 		{"Panel", webcomponents.KindPanel, []devSample{
 			{"A panel whose list is on its way", webcomponents.NewPanel(name("panel-pinned"), "Pinned links").WithIcon("pin").WithCount("19").
 				WithMore("All 19 pinned links", "#").Add(webcomponents.KindLoading, webcomponents.NewLoading("Loading pinned links", 3))},
@@ -96,6 +97,24 @@ func newDevStructure(mode, csrf string) []devGroup {
 		{"Loading", webcomponents.KindLoading, []devSample{
 			{"A skeleton of the rows the block will hold", webcomponents.NewLoading("Loading links", 4)},
 		}},
+	}
+}
+
+// newDevColumns builds the samples of the pair of columns: two halves, and two parts to three.
+func newDevColumns(name func(id string) string) []devSample {
+	return []devSample{
+		{"Two halves from 1024 px, the second under the first below it: what comes in beside what goes out", webcomponents.NewColumns(name("columns-halves")).
+			AddStart(webcomponents.KindSection, webcomponents.NewSection(name("columns-in"), "Into Linkwy").
+				WithText("A file from a browser, another tool or Linkwy.").
+				Add(webcomponents.KindKeyValue, webcomponents.NewKeyValue().Add("Takes", "HTML, CSV, JSON or .zip").Add("At most", "50 MB and 10,000 items"))).
+			AddEnd(webcomponents.KindSection, webcomponents.NewSection(name("columns-out"), "Out of Linkwy").
+				WithText("A copy for you or another tool.").
+				Add(webcomponents.KindKeyValue, webcomponents.NewKeyValue().Add("The archive", "Everything, as one file").AddMono("Backup folder", "~/Documents/Linkwy backups")))},
+		{"Two parts to three: what a file makes beside its rows, which narrow and never widen the pair", webcomponents.NewColumns(name("columns-wide-end")).AsWideEnd().
+			AddStart(webcomponents.KindSection, webcomponents.NewSection(name("columns-makes"), "What it makes").
+				Add(webcomponents.KindKeyValue, webcomponents.NewKeyValue().Add("New links", "198").Add("Already saved", "12").Add("Refused", "4"))).
+			AddEnd(webcomponents.KindSection, webcomponents.NewSection(name("columns-rows"), "The first 2 of 214 rows").
+				Add(webcomponents.KindKeyValue, webcomponents.NewKeyValue().AddMono("Go by Example", "gobyexample.com").AddMono("The Go Programming Language Specification", "go.dev/ref/spec")))},
 	}
 }
 

@@ -1,0 +1,15 @@
+{{- /* components/columns — a pair of columns: two parts of a page side by side from 1024 px, the second under the first below it; two halves, or two parts to three. It places and never paints. Printed from webcomponents.Columns. */ -}}
+{{ define "columns" -}}
+<div class="lw-columns" id="{{ .ID }}"{{ if .WideEnd }} data-variant="wide-end"{{ end }}>
+  <div data-part="start">
+    {{- range .Start }}
+    {{ template "part" . }}
+    {{- end }}
+  </div>
+  <div data-part="end">
+    {{- range .End }}
+    {{ template "part" . }}
+    {{- end }}
+  </div>
+</div>
+{{- end }}

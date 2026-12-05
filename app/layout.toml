@@ -136,6 +136,27 @@ edit = "signed"
 tier = "flagship"
 
 [[path]]
+match = "pkg/services/uploads*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg/services/archive_read*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg/repository/archive*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
 match = "pkg/services/zip_read*.go"
 role = "code"
 writer = "hand"

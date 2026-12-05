@@ -154,6 +154,9 @@ func TestNewRouter_RefusesARouteThatIsNotWhole(t *testing.T) {
 		{name: "a stylesheet taken by a GET", routes: []Route{{Method: http.MethodGet, Path: "/save", Name: "save", Guard: GuardUser, Handler: ok, Stylesheet: true}}, wantErr: "takes a stylesheet"},
 		{name: "a stylesheet taken from anybody", routes: []Route{{Method: http.MethodPost, Path: "/save", Name: "save", Guard: GuardOpen, Handler: ok, Stylesheet: true}}, wantErr: "takes a stylesheet"},
 		{name: "a route of two sizes", routes: []Route{{Method: http.MethodPost, Path: "/save", Name: "save", Guard: GuardUser, Handler: ok, Upload: true, Stylesheet: true}}, wantErr: "one size"},
+		{name: "an import taken by a GET", routes: []Route{{Method: http.MethodGet, Path: "/import-probe", Name: "import probe", Guard: GuardUser, Handler: ok, Import: true}}, wantErr: "takes an import"},
+		{name: "an import taken from anybody", routes: []Route{{Method: http.MethodPost, Path: "/import-probe", Name: "import probe", Guard: GuardPublic, Handler: ok, Import: true}}, wantErr: "takes an import"},
+		{name: "an import that is a file too", routes: []Route{{Method: http.MethodPost, Path: "/import-probe", Name: "import probe", Guard: GuardUser, Handler: ok, Import: true, Upload: true}}, wantErr: "one size"},
 		{name: "an address that stands twice", routes: []Route{{Method: http.MethodGet, Path: "/", Name: "second home", Guard: GuardPublic, Handler: ok}}, wantErr: "the route GET / stands twice"},
 	}
 	for _, tt := range cases {

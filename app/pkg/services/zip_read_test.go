@@ -11,6 +11,9 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// installLimits are the limits of an install at the settings' own cap, 5 MB.
+var installLimits = InstallLimits(5 << 20)
+
 // zipped is one entry of an archive a test builds.
 type zipped struct {
 	name    string
@@ -53,7 +56,7 @@ func TestReadZip_ReturnsTheFilesOfATheme(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			archive := newZip(t, tt.entries...)
-			entries, err := ReadZip(archive, archive.Size(), InstallLimits)
+			entries, err := ReadZip(archive, archive.Size(), installLimits)
 			require.NoError(t, err)
 			require.Len(t, entries, 2)
 			assert.Equal(t, ZipEntry{Name: "manifest.json", Data: []byte("{}")}, entries[0], "by name, the folder left out")
@@ -63,8 +66,8 @@ func TestReadZip_ReturnsTheFilesOfATheme(t *testing.T) {
 }
 
 func TestReadZip_RefusesWhatItMustNotUnpack(t *testing.T) {
-	many := make([]zipped, 0, InstallLimits.Entries+1)
-	for i := range InstallLimits.Entries + 1 {
+	many := make([]zipped, 0, installLimits.Entries+1)
+	for i := range installLimits.Entries + 1 {
 		many = append(many, zipped{name: "icon-" + strings.Repeat("i", i%7) + string(rune('a'+i%26)) + string(rune('a'+i/26)) + ".svg", content: "x"})
 	}
 	small := ZipLimits{Packed: 1 << 20, Entries: 10, Unpacked: 1000, Ratio: 100}
@@ -73,23 +76,23 @@ func TestReadZip_RefusesWhatItMustNotUnpack(t *testing.T) {
 		entries []zipped
 		limits  ZipLimits
 	}{
-		{name: "a path that climbs out", entries: []zipped{{name: "../../linkwy.key", content: "x"}}, limits: InstallLimits},
-		{name: "a climb inside a folder", entries: []zipped{{name: "Night/../theme.css", content: "x"}}, limits: InstallLimits},
-		{name: "an absolute path", entries: []zipped{{name: "/etc/passwd", content: "x"}}, limits: InstallLimits},
-		{name: "a backslash for a slash", entries: []zipped{{name: `..\..\linkwy.key`, content: "x"}}, limits: InstallLimits},
-		{name: "a drive", entries: []zipped{{name: "C:theme.css", content: "x"}}, limits: InstallLimits},
-		{name: "a hidden file", entries: []zipped{{name: ".htaccess", content: "x"}}, limits: InstallLimits},
-		{name: "a folder inside a folder", entries: []zipped{{name: "Night/fonts/a.woff2", content: "x"}}, limits: InstallLimits},
-		{name: "two folders", entries: []zipped{{name: "Night/theme.css", content: "x"}, {name: "Day/theme.css", content: "x"}}, limits: InstallLimits},
-		{name: "a file beside the folder", entries: []zipped{{name: "Night/theme.css", content: "x"}, {name: "manifest.json", content: "x"}}, limits: InstallLimits},
-		{name: "a link", entries: []zipped{{name: "theme.css", content: "/data/linkwy.key", mode: fs.ModeSymlink | 0o777}}, limits: InstallLimits},
-		{name: "a device", entries: []zipped{{name: "theme.css", content: "x", mode: fs.ModeDevice | 0o666}}, limits: InstallLimits},
-		{name: "two files of one name", entries: []zipped{{name: "theme.css", content: "x"}, {name: "Theme.CSS", content: "y"}}, limits: InstallLimits},
-		{name: "a 201st entry", entries: many, limits: InstallLimits},
-		{name: "a bomb", entries: []zipped{{name: "theme.css", content: strings.Repeat("a", 6<<20)}}, limits: InstallLimits},
+		{name: "a path that climbs out", entries: []zipped{{name: "../../linkwy.key", content: "x"}}, limits: installLimits},
+		{name: "a climb inside a folder", entries: []zipped{{name: "Night/../theme.css", content: "x"}}, limits: installLimits},
+		{name: "an absolute path", entries: []zipped{{name: "/etc/passwd", content: "x"}}, limits: installLimits},
+		{name: "a backslash for a slash", entries: []zipped{{name: `..\..\linkwy.key`, content: "x"}}, limits: installLimits},
+		{name: "a drive", entries: []zipped{{name: "C:theme.css", content: "x"}}, limits: installLimits},
+		{name: "a hidden file", entries: []zipped{{name: ".htaccess", content: "x"}}, limits: installLimits},
+		{name: "a folder inside a folder", entries: []zipped{{name: "Night/fonts/a.woff2", content: "x"}}, limits: installLimits},
+		{name: "two folders", entries: []zipped{{name: "Night/theme.css", content: "x"}, {name: "Day/theme.css", content: "x"}}, limits: installLimits},
+		{name: "a file beside the folder", entries: []zipped{{name: "Night/theme.css", content: "x"}, {name: "manifest.json", content: "x"}}, limits: installLimits},
+		{name: "a link", entries: []zipped{{name: "theme.css", content: "/data/linkwy.key", mode: fs.ModeSymlink | 0o777}}, limits: installLimits},
+		{name: "a device", entries: []zipped{{name: "theme.css", content: "x", mode: fs.ModeDevice | 0o666}}, limits: installLimits},
+		{name: "two files of one name", entries: []zipped{{name: "theme.css", content: "x"}, {name: "Theme.CSS", content: "y"}}, limits: installLimits},
+		{name: "a 201st entry", entries: many, limits: installLimits},
+		{name: "a bomb", entries: []zipped{{name: "theme.css", content: strings.Repeat("a", 6<<20)}}, limits: installLimits},
 		{name: "more unpacked than the limit, in several files", entries: []zipped{{name: "a.css", content: strings.Repeat("a", 600), stored: true}, {name: "b.css", content: strings.Repeat("b", 600), stored: true}}, limits: small},
 		{name: "more than a hundred to one", entries: []zipped{{name: "a.css", content: strings.Repeat("a", 900)}}, limits: ZipLimits{Packed: 1 << 20, Entries: 10, Unpacked: 1 << 20, Ratio: 2}},
-		{name: "only a folder", entries: []zipped{{name: "Night/", mode: fs.ModeDir | 0o755}}, limits: InstallLimits},
+		{name: "only a folder", entries: []zipped{{name: "Night/", mode: fs.ModeDir | 0o755}}, limits: installLimits},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -101,12 +104,12 @@ func TestReadZip_RefusesWhatItMustNotUnpack(t *testing.T) {
 	}
 
 	t.Run("what is no archive", func(t *testing.T) {
-		_, err := ReadZip(strings.NewReader("not a zip at all"), 16, InstallLimits)
+		_, err := ReadZip(strings.NewReader("not a zip at all"), 16, installLimits)
 		require.ErrorIs(t, err, ErrZip)
 	})
 	t.Run("an archive larger than the limit", func(t *testing.T) {
 		archive := newZip(t, zipped{name: "theme.css", content: "x"})
-		_, err := ReadZip(archive, InstallLimits.Packed+1, InstallLimits)
+		_, err := ReadZip(archive, installLimits.Packed+1, installLimits)
 		require.ErrorIs(t, err, ErrZip)
 	})
 	t.Run("a file that declares less than it holds", func(t *testing.T) {

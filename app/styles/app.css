@@ -45,6 +45,7 @@
 @import "./components/trail.css" layer(components);
 @import "./components/heading.css" layer(components);
 @import "./components/section.css" layer(components);
+@import "./components/columns.css" layer(components);
 @import "./components/panel.css" layer(components);
 @import "./components/card.css" layer(components);
 @import "./components/fold.css" layer(components);

@@ -89,6 +89,16 @@ func TestHeading_KeepsItsActionsInReadingOrder(t *testing.T) {
 	assert.Nil(t, NewHeading("Dashboard").Trail, "a page with no parent shows a trail")
 }
 
+func TestColumns_KeepEachColumnsPartsInTheirOrder(t *testing.T) {
+	in, backups, out := NewSection("in", "Into Linkwy"), NewTable("Backups"), NewSection("out", "Out of Linkwy")
+	halves := NewColumns("transfer").AddStart(KindSection, in).AddStart(KindTable, backups).AddEnd(KindSection, out)
+	assert.Equal(t, "transfer", halves.ID)
+	assert.Equal(t, []Part{{Kind: KindSection, Component: in}, {Kind: KindTable, Component: backups}}, halves.Start)
+	assert.Equal(t, []Part{{Kind: KindSection, Component: out}}, halves.End)
+	assert.False(t, halves.WideEnd, "a pair of columns is two halves unless it is made two parts to three")
+	assert.True(t, NewColumns("preview").AsWideEnd().WideEnd)
+}
+
 func TestBoxes_NameTheirTitleAndKeepTheirBody(t *testing.T) {
 	facts := NewKeyValue().Add("Edition", "Desktop")
 	section := NewSection("backup", "Backup").WithText("Once a day.").Add(KindKeyValue, facts)

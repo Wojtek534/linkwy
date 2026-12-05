@@ -20,3 +20,9 @@ http:
 log:
   # The lowest level that is written: debug, info, warn or error.
   level: info
+
+upload:
+  # The most megabytes a file to import may hold — a bookmarks file, a CSV, a Linkwy archive: 1 to 2048.
+  import_mb: 50
+  # The most megabytes the archive of a theme or an icon pack may hold: 1 to 64.
+  appearance_mb: 5

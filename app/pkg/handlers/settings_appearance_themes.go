@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"errors"
+	"fmt"
 	"io/fs"
 	"net/http"
 	"net/url"
@@ -74,7 +75,7 @@ func (h *Appearance) renderManage(ctx echo.Context, name string, failed map[stri
 		}
 		table.AddRow(webcomponents.PartCell(webcomponents.KindSwatch, webcomponents.NewSwatch(theme.Name)), webcomponents.TextCell(theme.Name), webcomponents.TextCell(theme.Version), webcomponents.TextCell(theme.Author), webcomponents.MutedCell(source), webcomponents.PartCell(webcomponents.KindDropdown, webcomponents.NewDropdown(webcomponents.NewButton("Actions for "+theme.Name).AsSquare("ellipsis-horizontal"), menu)))
 	}
-	upload := webcomponents.NewForm(address(ctx, themeInstallRoute(ctx)), contextx.CSRFToken(ctx), "Install theme").Add(webcomponents.KindFileUpload, webcomponents.NewFileUpload(webcomponents.NewField("archive", "Theme archive").WithHelp("A .zip with manifest.json and theme.css; 5 MB at most.").WithError(failed["archive"]), ".zip"))
+	upload := webcomponents.NewForm(address(ctx, themeInstallRoute(ctx)), contextx.CSRFToken(ctx), "Install theme").Add(webcomponents.KindFileUpload, webcomponents.NewFileUpload(webcomponents.NewField("archive", "Theme archive").WithHelp(fmt.Sprintf("A .zip with manifest.json and theme.css; %d MB at most.", h.installMB)).WithError(failed["archive"]), ".zip"))
 	scope := h.store.Own(owner.UUID)
 	if adminThemes(ctx) {
 		scope = h.store.Shared()
@@ -127,7 +128,7 @@ func (h *Appearance) Install(ctx echo.Context) error {
 		return domain.NewInternalError(err)
 	}
 	defer file.Close()
-	entries, err := services.ReadZip(file, header.Size, services.InstallLimits)
+	entries, err := services.ReadZip(file, header.Size, h.install)
 	var installed string
 	if err == nil {
 		installed, err = h.themeService(ctx).Install(ctx.Request().Context(), contextx.User(ctx).UUID, entries)

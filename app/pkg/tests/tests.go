@@ -128,6 +128,23 @@ func (r *Request) PostMultipart(form url.Values) *Request {
 	return r
 }
 
+// PostFile makes the request a POST of a form in parts that carries one file, in the field given, under
+// the name its sender gave it: what a form with a file upload sends.
+func (r *Request) PostFile(field, name string, content []byte) *Request {
+	r.t.Helper()
+	var body bytes.Buffer
+	writer := multipart.NewWriter(&body)
+	part, err := writer.CreateFormFile(field, name)
+	require.NoError(r.t, err)
+	_, err = part.Write(content)
+	require.NoError(r.t, err)
+	require.NoError(r.t, writer.Close())
+	r.method = http.MethodPost
+	r.body = &body
+	r.header.Set("Content-Type", writer.FormDataContentType())
+	return r
+}
+
 // Do sends the request and returns the answer.
 func (r *Request) Do() *Response {
 	r.t.Helper()

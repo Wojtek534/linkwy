@@ -6,10 +6,13 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/wojtek534/linkwy/app/pkg/adapter"
+	"github.com/wojtek534/linkwy/app/pkg/domain"
 )
 
 const (
@@ -17,6 +20,10 @@ const (
 	// safeBrowsingLookup is Google's Safe Browsing lookup, asked only with the user's own key.
 	safeBrowsingLookup = "https://safebrowsing.googleapis.com/v4/threatMatches:find"
 	safeBrowsingClient = "linkwy"
+	// safeBrowsingBatch is the most addresses one request to the lookup may ask.
+	safeBrowsingBatch = 500
+	// trustBatch is how many site names one query for the changes to the trusted list carries.
+	trustBatch = 500
 )
 
 // ErrLinkBlocked reports an address the user's Safe Browsing check names as harmful.
@@ -26,6 +33,14 @@ var ErrLinkBlocked = errors.New("the address is reported as harmful")
 type LinkVerdict struct {
 	// Trusted says the address's site is on the list of trusted sites.
 	Trusted bool
+}
+
+// LinkCheck is what the check says of one address among the many of a file.
+type LinkCheck struct {
+	// Trusted says the address's site is on the list of trusted sites.
+	Trusted bool
+	// Reported says the user's Safe Browsing check names the address as harmful: it is not to be saved.
+	Reported bool
 }
 
 // LinkSecurity checks an address before a link to it is saved: whether its site is a trusted one — by the
@@ -96,6 +111,93 @@ func (s *LinkSecurity) Check(ctx context.Context, userID int, address, site stri
 	return verdict, nil
 }
 
+// CheckMany checks the addresses of a file at once, each put in order as a save puts it, and returns
+// what it says of each. The trusted mark is read with one query for every 500 site names; where the user
+// has set a Safe Browsing key the addresses are asked 500 a request, the most the lookup takes, and a user
+// who has set none is asked of nobody. A check that cannot be made fails, as Check does, with the marks
+// made until then: every trusted mark, and the reports of the requests that were answered. Its caller
+// decides what an import does then. A report is never dropped: see markReported.
+func (s *LinkSecurity) CheckMany(ctx context.Context, userID int, addresses []string) (map[string]LinkCheck, error) {
+	checks := make(map[string]LinkCheck, len(addresses))
+	asked := make([]string, 0, len(addresses))
+	sites := map[string][]string{} // a site's own name and those above it, by the site
+	var names []string
+	for _, address := range addresses {
+		if _, seen := checks[address]; seen {
+			continue
+		}
+		checks[address] = LinkCheck{}
+		asked = append(asked, address)
+		site := domain.SiteOf(address)
+		if _, known := sites[site]; !known {
+			sites[site] = siteAndAbove(site)
+			names = append(names, sites[site]...)
+		}
+	}
+	slices.Sort(names)
+	changes := map[string]bool{}
+	for batch := range slices.Chunk(slices.Compact(names), trustBatch) {
+		found, err := s.sites.TrustChanges(ctx, batch)
+		if err != nil {
+			return nil, err
+		}
+		maps.Copy(changes, found)
+	}
+	for _, address := range asked {
+		checks[address] = LinkCheck{Trusted: s.trustedBy(sites[domain.SiteOf(address)], changes)}
+	}
+
+	setting, err := s.settings.GetUserSetting(ctx, userID)
+	if err != nil {
+		return checks, err
+	}
+	if len(setting.SafeBrowsingKey) == 0 {
+		return checks, nil
+	}
+	key, err := s.box.Open(setting.SafeBrowsingKey)
+	if err != nil {
+		return checks, fmt.Errorf("opening the Safe Browsing key of user %d: %w", userID, err)
+	}
+	for batch := range slices.Chunk(asked, safeBrowsingBatch) {
+		reported, err := s.reportedAmong(ctx, key, batch)
+		if err != nil {
+			return checks, err
+		}
+		for _, address := range reported {
+			if err := markReported(checks, batch, address); err != nil {
+				return checks, err
+			}
+		}
+	}
+	return checks, nil
+}
+
+// markReported marks the address a report names. A report whose address is none of those asked, to the
+// letter — the service wrote it its own way — marks every address asked of the same site, so that a
+// harmful one is refused with its neighbours sooner than saved; one that names no site asked is an error.
+func markReported(checks map[string]LinkCheck, batch []string, reported string) error {
+	mark := func(address string) {
+		check := checks[address]
+		check.Reported = true
+		checks[address] = check
+	}
+	if _, asked := checks[reported]; asked {
+		mark(reported)
+		return nil
+	}
+	site, found := domain.SiteOf(reported), false
+	for _, address := range batch {
+		if site != "" && domain.SiteOf(address) == site {
+			mark(address)
+			found = true
+		}
+	}
+	if !found {
+		return errors.New("asking Safe Browsing: it reports an address of a site that was not asked")
+	}
+	return nil
+}
+
 // trusted reports whether a site, or a site above it, is on the list: news.example.com is trusted where
 // example.com is. A change made on this installation for the nearest of them decides before the built-in list.
 func (s *LinkSecurity) trusted(ctx context.Context, site string) (bool, error) {
@@ -104,15 +206,21 @@ func (s *LinkSecurity) trusted(ctx context.Context, site string) (bool, error) {
 	if err != nil {
 		return false, err
 	}
+	return s.trustedBy(names, changes), nil
+}
+
+// trustedBy reports whether the nearest of a site's names that a change or the built-in list knows is a
+// trusted one.
+func (s *LinkSecurity) trustedBy(names []string, changes map[string]bool) bool {
 	for _, name := range names {
 		if added, changed := changes[name]; changed {
-			return added, nil
+			return added
 		}
 		if _, listed := s.builtIn[name]; listed {
-			return true, nil
+			return true
 		}
 	}
-	return false, nil
+	return false
 }
 
 // siteAndAbove returns a site and every site above it that has a dot in its name: for a.b.example.com, itself,
@@ -126,11 +234,22 @@ func siteAndAbove(site string) []string {
 	return names
 }
 
-// reported asks Safe Browsing whether an address is on one of its lists. The key travels in a header, never in
-// the address asked.
+// reported asks Safe Browsing whether an address is on one of its lists.
 func (s *LinkSecurity) reported(ctx context.Context, key, address string) (bool, error) {
+	matches, err := s.reportedAmong(ctx, key, []string{address})
+	return len(matches) > 0, err
+}
+
+// reportedAmong asks Safe Browsing, in one request, which of the addresses are on one of its lists, and
+// returns one entry for each report: the address it names. The key travels in a header, never in an
+// address asked.
+func (s *LinkSecurity) reportedAmong(ctx context.Context, key string, addresses []string) ([]string, error) {
 	type entry struct {
 		URL string `json:"url"`
+	}
+	entries := make([]entry, 0, len(addresses))
+	for _, address := range addresses {
+		entries = append(entries, entry{URL: address})
 	}
 	request := map[string]any{
 		"client": map[string]string{"clientId": safeBrowsingClient, "clientVersion": s.version},
@@ -138,16 +257,21 @@ func (s *LinkSecurity) reported(ctx context.Context, key, address string) (bool,
 			"threatTypes":      []string{"MALWARE", "SOCIAL_ENGINEERING", "UNWANTED_SOFTWARE", "POTENTIALLY_HARMFUL_APPLICATION"},
 			"platformTypes":    []string{"ANY_PLATFORM"},
 			"threatEntryTypes": []string{"URL"},
-			"threatEntries":    []entry{{URL: address}},
+			"threatEntries":    entries,
 		},
 	}
 	var answer struct {
 		Matches []struct {
 			ThreatType string `json:"threatType"`
+			Threat     entry  `json:"threat"`
 		} `json:"matches"`
 	}
 	if err := s.fetcher.PostJSON(ctx, s.lookup, http.Header{"X-Goog-Api-Key": {key}}, request, &answer); err != nil {
-		return false, fmt.Errorf("asking Safe Browsing: %w", err)
+		return nil, fmt.Errorf("asking Safe Browsing: %w", err)
 	}
-	return len(answer.Matches) > 0, nil
+	reported := make([]string, 0, len(answer.Matches))
+	for _, match := range answer.Matches {
+		reported = append(reported, match.Threat.URL)
+	}
+	return reported, nil
 }

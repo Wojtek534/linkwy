@@ -57,6 +57,21 @@ type Route struct {
 	// Stylesheet says the route saves a stylesheet — a theme's or a snippet's, from its editor — so its body
 	// may hold the largest one as a browser sends it, and no more: far less than a file's.
 	Stylesheet bool
+	// Import says the route takes a file to import — a bookmarks file, a CSV, a Linkwy archive — so its body
+	// may hold the import's size, which the settings give, and has ten minutes to arrive where every other
+	// route's has the server's own time.
+	Import bool
+}
+
+// sizes returns how many of the three sizes a route's row names: a route has one, or a form's.
+func (r Route) sizes() int {
+	named := 0
+	for _, is := range []bool{r.Upload, r.Stylesheet, r.Import} {
+		if is {
+			named++
+		}
+	}
+	return named
 }
 
 // Handler is a group of routes that belong together.

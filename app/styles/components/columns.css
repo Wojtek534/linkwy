@@ -1,0 +1,43 @@
+/*
+ * styles/components/columns.css — the columns: two parts of a page side by side from 1024 px, one under the other below it.
+ * Written by: hand, on Peak Warden — Monastic Aesthetic, its part 5.1 and 5.3.
+ * Read by: styles/app.css; cmd/styles.
+ */
+
+.lw-columns {
+  /* The space between the two columns: the space between two groups of a page (Monastic, Table 5.1). */
+  --columns-gap: var(--space-8);
+  /* The space between the parts one column holds: a page's own between the parts of its body, one step
+     less, so that a column reads as one group. */
+  --columns-part-gap: var(--space-6);
+  /* The share of the width each column takes where they stand side by side. */
+  --columns-start: 1fr;
+  --columns-end: 1fr;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--columns-gap);
+}
+
+/* Two parts to three: the second column holds the wider thing. */
+.lw-columns[data-variant="wide-end"] {
+  --columns-start: 2fr;
+  --columns-end: 3fr;
+}
+
+/* A column is free to narrow under what it holds, which wraps or scrolls inside it and never widens the pair. */
+.lw-columns > [data-part="start"],
+.lw-columns > [data-part="end"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--columns-part-gap);
+  min-width: 0;
+}
+
+/* Side by side from 1024 px (Monastic, part 5.3); under it the second column follows the first. */
+@media (width >= 64rem) {
+  .lw-columns {
+    grid-template-columns: minmax(0, var(--columns-start)) minmax(0, var(--columns-end));
+  }
+}

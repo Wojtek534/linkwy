@@ -95,6 +95,10 @@ type Container struct {
 	Rules *Rules
 	// Links saves a link from its address and fetches its page.
 	Links *Links
+	// LinkSecurity checks addresses before links to them are saved: one, or a file's worth at once.
+	LinkSecurity *LinkSecurity
+	// Uploads keeps a file a user sent between its preview and what is done with it.
+	Uploads *Uploads
 	// Development says this is no release: a build that carries no version of its own. Only then does the
 	// program answer on its development pages.
 	Development bool
@@ -162,6 +166,12 @@ func NewContainer(ctx context.Context, version string) (c *Container, err error)
 	if err = tasks.RegisterTrashEmpty(c.Tasks, c.Repository.TrashRepository); err != nil { //nolint:contextcheck // Every scheduled execution owns its bounded context, independent of startup.
 		return c, err
 	}
+	if c.Uploads, err = NewUploads(c.DataDir); err != nil {
+		return c, err
+	}
+	if err = tasks.RegisterUploadsSweep(c.Tasks, c.Uploads); err != nil { //nolint:contextcheck // Every scheduled execution owns its bounded context, independent of startup.
+		return c, err
+	}
 	if c.EncryptionKey, err = LoadEncryptionKey(c.DataDir); err != nil {
 		return c, err
 	}
@@ -211,12 +221,11 @@ func (c *Container) initLinks() error {
 		return err
 	}
 	c.Fetcher = NewFetcher(c.Config.Edition, c.Config.Port())
-	security, err := NewLinkSecurity(data.Files, c.Repository.SiteRepository, c.Repository.UserSettingRepository, c.Secrets, c.Fetcher, c.Version)
-	if err != nil {
+	if c.LinkSecurity, err = NewLinkSecurity(data.Files, c.Repository.SiteRepository, c.Repository.UserSettingRepository, c.Secrets, c.Fetcher, c.Version); err != nil {
 		return err
 	}
 	c.Rules = NewRules(c.Repository.RuleRepository, c.Repository.DocumentRepository, c.Repository.CatalogRepository, c.Repository.TagRepository, c.Tasks)
-	c.Links = NewLinks(c.Repository.DocumentRepository, c.Repository.UserSettingRepository, security,
+	c.Links = NewLinks(c.Repository.DocumentRepository, c.Repository.UserSettingRepository, c.LinkSecurity,
 		NewMetadata(c.Fetcher), NewSiteIcons(c.Repository.SiteRepository, c.Fetcher), c.Tasks, c.Database.DB)
 	return nil
 }
@@ -253,6 +262,9 @@ func (c *Container) Shutdown(ctx context.Context) error {
 		}
 	} else if c.Database != nil {
 		err = errors.Join(err, c.Database.Close())
+	}
+	if c.Uploads != nil {
+		err = errors.Join(err, c.Uploads.Close())
 	}
 	if c.logFile != nil {
 		err = errors.Join(err, c.logFile.Close())

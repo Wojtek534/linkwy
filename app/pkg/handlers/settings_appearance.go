@@ -37,6 +37,9 @@ type Appearance struct {
 	shared     *services.Themes
 	edition    domain.Edition
 	icons      *services.IconPacks
+	// install bounds an installed archive, and installMB is its cap as the forms say it.
+	install   services.ZipLimits
+	installMB int
 }
 
 func init() { Register(new(Appearance)) }
@@ -50,6 +53,8 @@ func (h *Appearance) Init(c *services.Container) error {
 	h.shared = services.NewThemes(c.Appearance, true)
 	h.edition = c.Config.Edition
 	h.icons = c.IconPacks
+	h.install = services.InstallLimits(c.Config.Upload.AppearanceBytes())
+	h.installMB = c.Config.Upload.AppearanceMB
 	return nil
 }
 

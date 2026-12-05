@@ -8,6 +8,7 @@
 {{- else if eq .Kind "checkbox" }}{{ template "checkbox" .Component }}
 {{- else if eq .Kind "clipboard" }}{{ template "clipboard" .Component }}
 {{- else if eq .Kind "colorpicker" }}{{ template "colorpicker" .Component }}
+{{- else if eq .Kind "columns" }}{{ template "columns" .Component }}
 {{- else if eq .Kind "combobox" }}{{ template "combobox" .Component }}
 {{- else if eq .Kind "creator" }}{{ template "creator" .Component }}
 {{- else if eq .Kind "dropdown" }}{{ template "dropdown" .Component }}

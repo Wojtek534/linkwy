@@ -29,6 +29,12 @@ const (
 	desktopPort   = 8455 // the port the browser extension looks for the desktop app on
 	serverPort    = 8080
 	maxPort       = 65535
+
+	megabyte = 1 << 20
+	// An import is stored on disk as it arrives, so its cap is the disk's to bear: up to 2 GB.
+	maxImportMB = 2048
+	// A theme's or an icon pack's archive is held in memory as it is read: 64 MB at most.
+	maxAppearanceMB = 64
 )
 
 // Config is every setting Linkwy starts with.
@@ -37,6 +43,25 @@ type Config struct {
 	Data    DataConfig     `mapstructure:"data"`
 	HTTP    HTTPConfig     `mapstructure:"http"`
 	Log     LogConfig      `mapstructure:"log"`
+	Upload  UploadConfig   `mapstructure:"upload"`
+}
+
+// UploadConfig says how large a file Linkwy takes.
+type UploadConfig struct {
+	// ImportMB is the most megabytes a file to import may hold: a bookmarks file, a CSV, a Linkwy archive.
+	ImportMB int `mapstructure:"import_mb"`
+	// AppearanceMB is the most megabytes the archive of a theme or an icon pack may hold.
+	AppearanceMB int `mapstructure:"appearance_mb"`
+}
+
+// ImportBytes returns the most bytes a file to import may hold.
+func (c UploadConfig) ImportBytes() int64 {
+	return int64(c.ImportMB) * megabyte
+}
+
+// AppearanceBytes returns the most bytes the archive of a theme or an icon pack may hold.
+func (c UploadConfig) AppearanceBytes() int64 {
+	return int64(c.AppearanceMB) * megabyte
 }
 
 // HTTPConfig says where Linkwy listens.
@@ -83,6 +108,12 @@ func Load() (Config, error) {
 	}
 	if _, err := c.LogLevel(); err != nil {
 		return Config{}, err
+	}
+	if c.Upload.ImportMB < 1 || c.Upload.ImportMB > maxImportMB {
+		return Config{}, fmt.Errorf("upload.import_mb %d is not between 1 and %d", c.Upload.ImportMB, maxImportMB)
+	}
+	if c.Upload.AppearanceMB < 1 || c.Upload.AppearanceMB > maxAppearanceMB {
+		return Config{}, fmt.Errorf("upload.appearance_mb %d is not between 1 and %d", c.Upload.AppearanceMB, maxAppearanceMB)
 	}
 	return c, nil
 }
