@@ -92,8 +92,8 @@ func TestShippedThemes_OriginalColoursOnlyAndAccessibleSemanticPairs(t *testing.
 		} `json:"families"`
 	}
 	require.NoError(t, json.Unmarshal(bytes, &source))
-	require.Len(t, source.Variants, 16, "every candidate variant is kept or explicitly dropped")
-	require.Len(t, source.Families, 8)
+	require.Len(t, source.Variants, 25, "every candidate variant is kept or explicitly dropped")
+	require.Len(t, source.Families, 17)
 	notice, err := os.ReadFile("../../../NOTICE")
 	require.NoError(t, err)
 	licences := map[string]string{}

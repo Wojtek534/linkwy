@@ -912,7 +912,7 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-mode` | `data-mode`: `light`, `dark`, `system`; `data-part`: `legend`, `label`, `option`, `name`, `check`, `note`, `thumb`; `data-size`: `compact`, `thumbnails` | `styles/components/mode.css` |
 | `.lw-swatch` | — | `styles/components/swatch.css` |
 | `.lw-dropdown` | `data-part`: `panel` | `styles/components/themeselect.css` |
-| `.lw-themeselect` | `data-part`: `label`, `help`, `row`, `current`, `panel` | `styles/components/themeselect.css` |
+| `.lw-themeselect` | `data-part`: `label`, `help`, `row`, `current`, `panel`, `new` | `styles/components/themeselect.css` |
 | `.lw-clipboard` | `data-part`: `value`, `done` | `styles/components/clipboard.css` |
 | `.lw-colorpicker` | `data-part`: `legend`, `swatches`, `label`, `swatch`, `mark` | `styles/components/colorpicker.css` |
 | `.lw-icon` | `data-part`: `mark` | `styles/components/colorpicker.css` |

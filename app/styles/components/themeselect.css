@@ -49,9 +49,17 @@
   min-width: 0;
 }
 
-/* A list longer than the panel scrolls in it: seventeen themes ship. */
+/* A list longer than the panel scrolls in it. */
 .lw-themeselect .lw-dropdown > [data-part="panel"] {
   width: var(--themeselect-width);
   max-height: var(--themeselect-height);
   overflow-y: auto;
+}
+
+.lw-themeselect [data-part="new"] {
+  flex-shrink: 0;
+  width: var(--space-1);
+  height: var(--space-1);
+  border-radius: 50%;
+  background-color: var(--color-object-yellow);
 }

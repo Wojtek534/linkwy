@@ -6,6 +6,8 @@ type ThemeOption struct {
 	Name string
 	// Current says the theme is the one in use.
 	Current bool
+	// New marks a recently added theme in the dropdown.
+	New bool
 }
 
 // ThemeSelect chooses the account's theme from the installed ones: a button that shows the theme in use

@@ -1,0 +1,41 @@
+/* Winter is Coming palette mapped to Linkwy semantic roles.
+ * Source and licence recorded in data/themes/sources.json.
+ */
+
+.theme-dark {
+  --color-surface: #011627;
+  --color-surface-subtle: #011627;
+  --color-surface-raised: #011627;
+  --color-surface-inset: #011627;
+  --color-surface-strong: #011627;
+  --color-surface-hover: #2c3043;
+  --color-surface-active: #2c3043;
+  --color-content: #a7dbf7;
+  --color-content-secondary: #a7dbf7;
+  --color-content-muted: #999999;
+  --color-content-disabled: #999999;
+  --color-on-accent: #011627;
+  --color-line-subtle: #697098;
+  --color-line: #697098;
+  --color-line-strong: #697098;
+  --color-accent: #82aaff;
+  --color-accent-hover: #82aaff;
+  --color-accent-subtle: #2c3043;
+  --color-focus: #82aaff;
+  --color-success: #addb67;
+  --color-success-subtle: #011627;
+  --color-warning: #ffcb6b;
+  --color-warning-subtle: #011627;
+  --color-danger: #f97583;
+  --color-danger-subtle: #011627;
+  --color-info: #6dbdfa;
+  --color-info-subtle: #011627;
+  --color-code-keyword: #c792ea;
+  --color-code-string: #addb67;
+  --color-code-function: #6dbdfa;
+  --color-code-number: #ef9a9a;
+  --color-code-type: #5abeb0;
+  --color-code-property: #f97583;
+  --color-code-constant: #ef9a9a;
+  --color-code-comment: #999999;
+}

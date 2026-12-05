@@ -4,6 +4,7 @@ import (
 	"errors"
 	"io/fs"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -101,8 +102,15 @@ func (h *Appearance) renderAppearance(ctx echo.Context, sent *quickForm, failed 
 		}
 	}
 	choice := webcomponents.NewThemeSelect("appearance-theme", "Theme", address(ctx, routenames.SettingsAppearanceTheme), "theme", contextx.CSRFToken(ctx)).WithHelp("Themes change the colours of Linkwy. Quick settings apply over them.")
+	newThemes := []string{
+		"C Plus Plus Themes", "GitHub Theme", "One Dark Pro", "Atom One Dark Theme",
+		"Material Theme", "Ayu", "Winter is Coming", "Night Owl", "Linkwy PD",
+	}
 	for _, theme := range themes {
-		choice.Add(theme.Name, theme.Name == selected)
+		choice.Options = append(choice.Options, webcomponents.ThemeOption{
+			Name: theme.Name, Current: theme.Name == selected,
+			New: theme.Scope.Shipped() && slices.Contains(newThemes, theme.Name),
+		})
 	}
 	values := quickForm{AccentColor: kept.AccentColor, FontInterface: kept.FontInterface, FontText: kept.FontText, FontMonospace: kept.FontMonospace}
 	if kept.FontSize != nil {

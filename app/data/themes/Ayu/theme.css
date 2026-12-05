@@ -1,0 +1,41 @@
+/* Ayu palette mapped to Linkwy semantic roles.
+ * Source and licence recorded in data/themes/sources.json.
+ */
+
+.theme-dark {
+  --color-surface: #10141c;
+  --color-surface-subtle: #10141c;
+  --color-surface-raised: #10141c;
+  --color-surface-inset: #10141c;
+  --color-surface-strong: #10141c;
+  --color-surface-hover: #4c4126;
+  --color-surface-active: #4c4126;
+  --color-content: #fcf8ec;
+  --color-content-secondary: #fcf8ec;
+  --color-content-muted: #70bf56;
+  --color-content-disabled: #70bf56;
+  --color-on-accent: #10141c;
+  --color-line-subtle: #5a6673;
+  --color-line: #5a6673;
+  --color-line-strong: #5a6673;
+  --color-accent: #59c2ff;
+  --color-accent-hover: #59c2ff;
+  --color-accent-subtle: #4c4126;
+  --color-focus: #59c2ff;
+  --color-success: #aad94c;
+  --color-success-subtle: #10141c;
+  --color-warning: #e6c08a;
+  --color-warning-subtle: #10141c;
+  --color-danger: #f07178;
+  --color-danger-subtle: #10141c;
+  --color-info: #73b8ff;
+  --color-info-subtle: #10141c;
+  --color-code-keyword: #d2a6ff;
+  --color-code-string: #aad94c;
+  --color-code-function: #73b8ff;
+  --color-code-number: #f29668;
+  --color-code-type: #39bae6;
+  --color-code-property: #f07178;
+  --color-code-constant: #f29668;
+  --color-code-comment: #70bf56;
+}

@@ -1,0 +1,41 @@
+/* Night Owl palette mapped to Linkwy semantic roles.
+ * Source and licence recorded in data/themes/sources.json.
+ */
+
+.theme-dark {
+  --color-surface: #011627;
+  --color-surface-subtle: #011627;
+  --color-surface-raised: #011627;
+  --color-surface-inset: #011627;
+  --color-surface-strong: #011627;
+  --color-surface-hover: #2c3043;
+  --color-surface-active: #2c3043;
+  --color-content: #d6deeb;
+  --color-content-secondary: #d6deeb;
+  --color-content-muted: #829d9d;
+  --color-content-disabled: #829d9d;
+  --color-on-accent: #011627;
+  --color-line-subtle: #697098;
+  --color-line: #697098;
+  --color-line-strong: #697098;
+  --color-accent: #82aaff;
+  --color-accent-hover: #82aaff;
+  --color-accent-subtle: #2c3043;
+  --color-focus: #82aaff;
+  --color-success: #9ccc65;
+  --color-success-subtle: #011627;
+  --color-warning: #ecc48d;
+  --color-warning-subtle: #011627;
+  --color-danger: #ec5f67;
+  --color-danger-subtle: #011627;
+  --color-info: #64b5f6;
+  --color-info-subtle: #011627;
+  --color-code-keyword: #c789d6;
+  --color-code-string: #9ccc65;
+  --color-code-function: #64b5f6;
+  --color-code-number: #b39554;
+  --color-code-type: #5ca7e4;
+  --color-code-property: #ec5f67;
+  --color-code-constant: #b39554;
+  --color-code-comment: #829d9d;
+}

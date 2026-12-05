@@ -1,0 +1,42 @@
+/* data/themes/Linkwy PD/theme.css — darker Linkwy surfaces with Peak Warden teal.
+ * Written by: hand, from the mapping recorded in data/themes/sources.json.
+ * Read by: pkg/services/appearance_store.go and the appearance stylesheet routes.
+ */
+
+.theme-dark {
+  --color-surface: #24282e;
+  --color-surface-subtle: #2a2f38;
+  --color-surface-raised: #2a2f38;
+  --color-surface-inset: #24282e;
+  --color-surface-strong: #2a2f38;
+  --color-surface-hover: #31363f;
+  --color-surface-active: #3e434d;
+  --color-content: #dce0e5;
+  --color-content-secondary: #c8ccd4;
+  --color-content-muted: #a9afbc;
+  --color-content-disabled: #989ba7;
+  --color-on-accent: #24282e;
+  --color-line-subtle: #31363f;
+  --color-line: #3f444e;
+  --color-line-strong: #757d90;
+  --color-accent: #4da6a6;
+  --color-accent-hover: #4da6a6;
+  --color-accent-subtle: #263c40;
+  --color-success: #a1c181;
+  --color-warning: #dec184;
+  --color-danger: #d7878b;
+  --color-info: #8c9db3;
+  --color-success-subtle: #2f3535;
+  --color-warning-subtle: #343535;
+  --color-danger-subtle: #332e34;
+  --color-info-subtle: #282e36;
+  --color-focus: #4da6a6;
+  --color-code-keyword: #b67cd1;
+  --color-code-string: #a1c181;
+  --color-code-function: #4da6a6;
+  --color-code-number: #bf956a;
+  --color-code-type: #6eb4bf;
+  --color-code-property: #d7878b;
+  --color-code-constant: #dec184;
+  --color-code-comment: #8d939f;
+}

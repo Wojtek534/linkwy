@@ -995,3 +995,10 @@ sha256 = "af33efccc011b9bff0d71d80addb56fe3868dcc9ffebb98f33f8d7061097ea15"
 date = "2026-12-04"
 by = "Claude Fable 5.2"
 why = "Appearance verification P5 and P7: a folder keeps twenty packs at most, and the icon choice's test named with what it proves"
+
+[[signed]]
+path = "pkg/handlers/appearance_files_test.go"
+sha256 = "8991d5f4ed672be0b23b9cc7a768fc483ef1fd78244ef1590690102fac429487"
+date = "2026-12-05"
+by = "GPT-6.1 Sol"
+why = "Rename the private theme fixture because Night Owl now ships with the app. Appearance tests pass."

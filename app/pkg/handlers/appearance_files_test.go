@@ -42,25 +42,25 @@ func TestAppearanceFiles_ServeAUsersOwnAndTheSharedAlone(t *testing.T) {
 		"remote.css":             ".a { background: url(https://example.com/a.png); }",
 		"import.css":             `@import "https://example.com/a.css";`,
 	} {
-		require.NoError(t, store.WriteFile(own, services.AppearanceThemes, []byte(content), "Night Owl", name))
+		require.NoError(t, store.WriteFile(own, services.AppearanceThemes, []byte(content), "Private Theme", name))
 	}
 	require.NoError(t, store.WriteFile(store.Shared(), services.AppearanceThemes, []byte(".theme-light {}"), "Office", services.ThemeStylesheet))
 	require.NoError(t, store.WriteFile(own, services.AppearanceSnippets, []byte(".lw-row { height: 2rem; }"), "wide.css"))
 	require.NoError(t, store.WriteFile(own, services.AppearanceSnippets, []byte("plain"), "notes.txt"))
 	require.NoError(t, store.WriteFile(store.Shared(), services.AppearanceSnippets, []byte(".a {}"), "admin.css"))
 
-	sheet := get("/appearance/theme/Night%20Owl/theme.css", ownerCookie)
+	sheet := get("/appearance/theme/Private%20Theme/theme.css", ownerCookie)
 	require.Equal(t, http.StatusOK, sheet.Code)
 	assert.Equal(t, typeCSS, sheet.Header().Get("Content-Type"))
 	assert.Equal(t, "nosniff", sheet.Header().Get("X-Content-Type-Options"))
 	assert.Equal(t, cacheUnstamped, sheet.Header().Get("Cache-Control"))
 	assert.Contains(t, sheet.Body.String(), "--color-surface")
-	assert.Equal(t, cacheStamped, get("/appearance/theme/Night%20Owl/theme.css?v=abc", ownerCookie).Header().Get("Cache-Control"), "an address with its stamp may be kept")
+	assert.Equal(t, cacheStamped, get("/appearance/theme/Private%20Theme/theme.css?v=abc", ownerCookie).Header().Get("Cache-Control"), "an address with its stamp may be kept")
 
-	image := get("/appearance/theme/Night%20Owl/paper.png", ownerCookie)
+	image := get("/appearance/theme/Private%20Theme/paper.png", ownerCookie)
 	require.Equal(t, http.StatusOK, image.Code)
 	assert.Equal(t, "image/png", image.Header().Get("Content-Type"))
-	drawing := get("/appearance/theme/Night%20Owl/mark.svg", ownerCookie)
+	drawing := get("/appearance/theme/Private%20Theme/mark.svg", ownerCookie)
 	require.Equal(t, http.StatusOK, drawing.Code)
 	assert.Equal(t, typeSVG, drawing.Header().Get("Content-Type"))
 	assert.Equal(t, policyIcon, drawing.Header().Get("Content-Security-Policy"), "an SVG is sent so that it can run nothing")
@@ -75,20 +75,20 @@ func TestAppearanceFiles_ServeAUsersOwnAndTheSharedAlone(t *testing.T) {
 		path   string
 		cookie *http.Cookie
 	}{
-		{name: "another user's theme", path: "/appearance/theme/Night%20Owl/theme.css", cookie: otherCookie},
-		{name: "another user's image", path: "/appearance/theme/Night%20Owl/paper.png", cookie: otherCookie},
+		{name: "another user's theme", path: "/appearance/theme/Private%20Theme/theme.css", cookie: otherCookie},
+		{name: "another user's image", path: "/appearance/theme/Private%20Theme/paper.png", cookie: otherCookie},
 		{name: "another user's snippet", path: "/appearance/snippet/wide.css", cookie: otherCookie},
 		{name: "a snippet of the installation's folder", path: "/appearance/snippet/admin.css", cookie: otherCookie},
-		{name: "a page in a theme's folder", path: "/appearance/theme/Night%20Owl/page.html", cookie: ownerCookie},
-		{name: "a script in a theme's folder", path: "/appearance/theme/Night%20Owl/run.js", cookie: ownerCookie},
-		{name: "a manifest, which no page loads", path: "/appearance/theme/Night%20Owl/manifest.json", cookie: ownerCookie},
-		{name: "a stylesheet that reaches another host", path: "/appearance/theme/Night%20Owl/remote.css", cookie: ownerCookie},
-		{name: "a stylesheet that imports", path: "/appearance/theme/Night%20Owl/import.css", cookie: ownerCookie},
-		{name: "a file that is not there", path: "/appearance/theme/Night%20Owl/none.css", cookie: ownerCookie},
+		{name: "a page in a theme's folder", path: "/appearance/theme/Private%20Theme/page.html", cookie: ownerCookie},
+		{name: "a script in a theme's folder", path: "/appearance/theme/Private%20Theme/run.js", cookie: ownerCookie},
+		{name: "a manifest, which no page loads", path: "/appearance/theme/Private%20Theme/manifest.json", cookie: ownerCookie},
+		{name: "a stylesheet that reaches another host", path: "/appearance/theme/Private%20Theme/remote.css", cookie: ownerCookie},
+		{name: "a stylesheet that imports", path: "/appearance/theme/Private%20Theme/import.css", cookie: ownerCookie},
+		{name: "a file that is not there", path: "/appearance/theme/Private%20Theme/none.css", cookie: ownerCookie},
 		{name: "a theme that is not there", path: "/appearance/theme/Nobody/theme.css", cookie: ownerCookie},
 		{name: "a snippet that is no stylesheet", path: "/appearance/snippet/notes.txt", cookie: ownerCookie},
 		{name: "a theme's name that climbs out", path: "/appearance/theme/..%2F..%2Fthemes%2FOffice/theme.css", cookie: ownerCookie},
-		{name: "a file's name that climbs out", path: "/appearance/theme/Night%20Owl/..%2F..%2F..%2Flinkwy.key.css", cookie: ownerCookie},
+		{name: "a file's name that climbs out", path: "/appearance/theme/Private%20Theme/..%2F..%2F..%2Flinkwy.key.css", cookie: ownerCookie},
 		{name: "a snippet's name that climbs out", path: "/appearance/snippet/..%2F..%2Fsnippets%2Fadmin.css", cookie: ownerCookie},
 		{name: "a name written in code twice", path: "/appearance/snippet/%252e%252e%252fadmin.css", cookie: ownerCookie},
 	}
@@ -126,13 +126,13 @@ func TestAppearance_APageCarriesItsUsersLook(t *testing.T) {
 		return tests.NewRequest(t, router, path).Host(serverHost).Cookie(cookie).Do()
 	}
 	store, own := c.Appearance, c.Appearance.Own(owner.UUID)
-	require.NoError(t, store.WriteFile(own, services.AppearanceThemes, []byte(".theme-dark {}"), "Night Owl", services.ThemeStylesheet))
+	require.NoError(t, store.WriteFile(own, services.AppearanceThemes, []byte(".theme-dark {}"), "Private Theme", services.ThemeStylesheet))
 	for _, name := range []string{"wide.css", "compact.css", "off.css"} {
 		require.NoError(t, store.WriteFile(own, services.AppearanceSnippets, []byte(".a {}"), name))
 	}
 	appearance := c.Repository.AppearanceRepository
 	require.NoError(t, appearance.SetMode(t.Context(), owner.ID, domain.AppearanceModeDark))
-	require.NoError(t, appearance.SetTheme(t.Context(), owner.ID, "Night Owl"))
+	require.NoError(t, appearance.SetTheme(t.Context(), owner.ID, "Private Theme"))
 	require.NoError(t, appearance.SetQuick(t.Context(), owner.ID, domain.AppearanceParams{AccentColor: "#3e5fdd", FontSize: 18}))
 	require.NoError(t, appearance.SetSnippets(t.Context(), owner.ID, []string{"wide.css", "gone.css", "compact.css", "notes.txt"}))
 
@@ -146,7 +146,7 @@ func TestAppearance_APageCarriesItsUsersLook(t *testing.T) {
 	require.Equal(t, http.StatusOK, page.Code)
 	links := linksOf(page)
 	require.Len(t, links, 4, "the theme, the quick settings and the two snippets that stand")
-	assert.Regexp(t, `^/appearance/theme/Night%20Owl/theme\.css\?v=.+`, links[0])
+	assert.Regexp(t, `^/appearance/theme/Private%20Theme/theme\.css\?v=.+`, links[0])
 	assert.Regexp(t, `^/appearance/quick\.css\?v=[0-9a-f]{12}$`, links[1])
 	assert.Regexp(t, `^/appearance/snippet/wide\.css\?v=.+`, links[2])
 	assert.Regexp(t, `^/appearance/snippet/compact\.css\?v=.+`, links[3])
@@ -226,7 +226,7 @@ func TestAppearanceFiles_SwatchesAreOfTheUsersOwnThemes(t *testing.T) {
 	}
 	store, own := c.Appearance, c.Appearance.Own(owner.UUID)
 	// The colours are ones no shipped theme has, so the test holds whichever themes the program ships.
-	require.NoError(t, store.WriteFile(own, services.AppearanceThemes, []byte(".theme-dark { --color-surface: #0a0b0c; --color-accent: var(--x); }"), "Night Owl", services.ThemeStylesheet))
+	require.NoError(t, store.WriteFile(own, services.AppearanceThemes, []byte(".theme-dark { --color-surface: #0a0b0c; --color-accent: var(--x); }"), "Private Theme", services.ThemeStylesheet))
 	require.NoError(t, store.WriteFile(own, services.AppearanceThemes, []byte(".theme-dark { --color-surface: #bad000; background: url(//example.com/a.png); }"), "Remote", services.ThemeStylesheet))
 	require.NoError(t, store.WriteFile(store.Shared(), services.AppearanceThemes, []byte(".theme-light { --color-surface: #fedcba; }"), "Office", services.ThemeStylesheet))
 	// The owner's own theme of the installation's name stands before the installation's.
@@ -235,7 +235,7 @@ func TestAppearanceFiles_SwatchesAreOfTheUsersOwnThemes(t *testing.T) {
 	mine := get("/appearance/swatches.css", signIn(t, c, owner))
 	require.Equal(t, http.StatusOK, mine.Code)
 	assert.Equal(t, typeCSS, mine.Header().Get("Content-Type"))
-	assert.Contains(t, mine.Body.String(), ".theme-dark .lw-swatch[data-theme=\"Night Owl\"] {\n  --swatch-surface: #0a0b0c;\n}\n", "a value that is no plain colour is left out")
+	assert.Contains(t, mine.Body.String(), ".theme-dark .lw-swatch[data-theme=\"Private Theme\"] {\n  --swatch-surface: #0a0b0c;\n}\n", "a value that is no plain colour is left out")
 	assert.Contains(t, mine.Body.String(), ".theme-light .lw-swatch[data-theme=\"Office\"] {\n  --swatch-surface: #abcdef;\n}\n")
 	assert.NotContains(t, mine.Body.String(), "#fedcba", "the installation's theme of the same name stands behind the user's own")
 	assert.NotContains(t, mine.Body.String(), "Remote", "a theme the scanner refuses gives no swatch")
@@ -245,7 +245,7 @@ func TestAppearanceFiles_SwatchesAreOfTheUsersOwnThemes(t *testing.T) {
 	theirs := get("/appearance/swatches.css", signIn(t, c, other))
 	require.Equal(t, http.StatusOK, theirs.Code)
 	assert.Contains(t, theirs.Body.String(), ".theme-light .lw-swatch[data-theme=\"Office\"] {\n  --swatch-surface: #fedcba;\n}\n")
-	assert.NotContains(t, theirs.Body.String(), "Night Owl", "another user's theme gives this one no swatch")
+	assert.NotContains(t, theirs.Body.String(), "Private Theme", "another user's theme gives this one no swatch")
 	assert.NotContains(t, theirs.Body.String(), "#abcdef")
 	assert.Equal(t, http.StatusUnauthorized, tests.NewRequest(t, router, "/appearance/swatches.css").Host(serverHost).Do().Code)
 }

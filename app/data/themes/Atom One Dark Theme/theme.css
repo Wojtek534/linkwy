@@ -1,0 +1,41 @@
+/* Atom One Dark Theme palette mapped to Linkwy semantic roles.
+ * Source and licence recorded in data/themes/sources.json.
+ */
+
+.theme-dark {
+  --color-surface: #282c34;
+  --color-surface-subtle: #282c34;
+  --color-surface-raised: #282c34;
+  --color-surface-inset: #282c34;
+  --color-surface-strong: #282c34;
+  --color-surface-hover: #353b45;
+  --color-surface-active: #353b45;
+  --color-content: #abb2bf;
+  --color-content-secondary: #abb2bf;
+  --color-content-muted: #9da5b4;
+  --color-content-disabled: #9da5b4;
+  --color-on-accent: #282c34;
+  --color-line-subtle: #828997;
+  --color-line: #828997;
+  --color-line-strong: #828997;
+  --color-accent: #61afef;
+  --color-accent-hover: #61afef;
+  --color-accent-subtle: #353b45;
+  --color-focus: #61afef;
+  --color-success: #98c379;
+  --color-success-subtle: #282c34;
+  --color-warning: #e5c07b;
+  --color-warning-subtle: #282c34;
+  --color-danger: #d19a66;
+  --color-danger-subtle: #282c34;
+  --color-info: #61afef;
+  --color-info-subtle: #282c34;
+  --color-code-keyword: #c678dd;
+  --color-code-string: #98c379;
+  --color-code-function: #61afef;
+  --color-code-number: #d19a66;
+  --color-code-type: #56b6c2;
+  --color-code-property: #d19a66;
+  --color-code-constant: #d19a66;
+  --color-code-comment: #9da5b4;
+}

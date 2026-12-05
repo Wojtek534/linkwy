@@ -1,0 +1,41 @@
+/* C Plus Plus Themes palette mapped to Linkwy semantic roles.
+ * Source and licence recorded in data/themes/sources.json.
+ */
+
+.theme-dark {
+  --color-surface: #1e1e1e;
+  --color-surface-subtle: #1e1e1e;
+  --color-surface-raised: #1e1e1e;
+  --color-surface-inset: #1e1e1e;
+  --color-surface-strong: #1e1e1e;
+  --color-surface-hover: #3a3d41;
+  --color-surface-active: #3a3d41;
+  --color-content: #dadada;
+  --color-content-secondary: #dadada;
+  --color-content-muted: #9a9a9a;
+  --color-content-disabled: #9a9a9a;
+  --color-on-accent: #1e1e1e;
+  --color-line-subtle: #808080;
+  --color-line: #808080;
+  --color-line-strong: #808080;
+  --color-accent: #569cd6;
+  --color-accent-hover: #569cd6;
+  --color-accent-subtle: #3a3d41;
+  --color-focus: #569cd6;
+  --color-success: #9a9a9a;
+  --color-success-subtle: #1e1e1e;
+  --color-warning: #d7ba7d;
+  --color-warning-subtle: #1e1e1e;
+  --color-danger: #d16969;
+  --color-danger-subtle: #1e1e1e;
+  --color-info: #6796e6;
+  --color-info-subtle: #1e1e1e;
+  --color-code-keyword: #c586c0;
+  --color-code-string: #9a9a9a;
+  --color-code-function: #6796e6;
+  --color-code-number: #ce9178;
+  --color-code-type: #4ec9b0;
+  --color-code-property: #d16969;
+  --color-code-constant: #ce9178;
+  --color-code-comment: #9a9a9a;
+}

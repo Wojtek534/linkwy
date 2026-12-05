@@ -17,6 +17,7 @@
             <input type="hidden" name="{{ $.Name }}" value="{{ .Name }}">
             <button data-part="item" role="menuitem" type="submit"{{ if .Current }} aria-current="true"{{ end }}>
               {{- template "swatch" (dict "Theme" .Name) }}<span>{{ .Name }}</span>
+              {{- if .New }}<span data-part="new" role="img" aria-label="New theme" title="New theme"></span>{{ end }}
               {{- if .Current }}<span data-part="check">{{ icon "check" "sm" }}</span>{{ end }}</button>
           </form>
         </li>
