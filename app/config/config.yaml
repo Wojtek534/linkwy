@@ -26,3 +26,7 @@ upload:
   import_mb: 50
   # The most megabytes the archive of a theme or an icon pack may hold: 1 to 64.
   appearance_mb: 5
+
+backup:
+  # Server only: one account folder per UUID. Empty disables daily backups.
+  dir: ""

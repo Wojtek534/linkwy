@@ -147,7 +147,7 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 		{path: "/settings/appearance", wantTitle: "Appearance", wantCurrent: "Settings", wantTab: "Appearance"},
 		{path: "/settings/tags", wantTitle: "Tags", wantCurrent: "Settings", wantTab: "Tags"},
 		{path: "/settings/rules", wantTitle: "Rules", wantCurrent: "Settings", wantTab: "Rules", wantWords: "No rules yet"},
-		{path: "/settings/import-export", wantTitle: "Import & export", wantCurrent: "Settings", wantTab: "Import & export"},
+		{path: "/settings/import-export", wantTitle: "Import & export", wantWords: "No backups yet", wantCurrent: "Settings", wantTab: "Import & export"},
 		{path: "/settings/services", wantTitle: "Services", wantCurrent: "Settings", wantTab: "Services"},
 		{path: "/settings/api-keys", wantTitle: "API keys", wantCurrent: "Settings", wantTab: "API keys", wantWords: "No API keys yet"},
 		{path: "/admin/trusted-domain", wantTitle: "Trusted domains", wantCurrent: "Trusted domains", wantWords: "No changes to the trusted sites"},

@@ -43,7 +43,13 @@ type Config struct {
 	Data    DataConfig     `mapstructure:"data"`
 	HTTP    HTTPConfig     `mapstructure:"http"`
 	Log     LogConfig      `mapstructure:"log"`
+	Backup  BackupConfig   `mapstructure:"backup"`
 	Upload  UploadConfig   `mapstructure:"upload"`
+}
+
+// BackupConfig holds the administrator’s server backup folder.
+type BackupConfig struct {
+	Dir string `mapstructure:"dir"`
 }
 
 // UploadConfig says how large a file Linkwy takes.

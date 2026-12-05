@@ -44,7 +44,15 @@ func (r *TransferRepository) exportDocuments(ctx context.Context, userID int, ki
 }
 
 func transferDocument(doc *ent.Document) domain.TransferDocument {
-	return domain.TransferDocument{Type: doc.DocumentType, URL: doc.URL, Domain: doc.Domain, Title: doc.Title, Description: doc.Description, Content: doc.Content, CreatedAt: doc.CreatedAt, UpdatedAt: doc.UpdatedAt}
+	row := domain.TransferDocument{Type: doc.DocumentType, Title: doc.Title, Description: doc.Description, CreatedAt: doc.CreatedAt, UpdatedAt: doc.UpdatedAt}
+	// Older imports may have stored fields belonging to another kind. Portable exports follow the kind.
+	switch doc.DocumentType {
+	case domain.DocumentTypeLink:
+		row.URL, row.Domain = doc.URL, doc.Domain
+	case domain.DocumentTypeNote:
+		row.Content = doc.Content
+	}
+	return row
 }
 
 // ExportLinks returns live links and their tag names.
@@ -82,6 +90,7 @@ func (r *TransferRepository) ExportCatalogs(ctx context.Context, userID int) (do
 	if err != nil {
 		return domain.CatalogsFile{}, fmt.Errorf("reading exported catalogs: %w", err)
 	}
+	notes := map[int]domain.TransferDocument{}
 	children := map[int][]*ent.Catalog{}
 	for _, row := range rows {
 		parent := 0
@@ -120,13 +129,21 @@ func (r *TransferRepository) ExportCatalogs(ctx context.Context, userID int) (do
 				if doc.UserID != userID || doc.DocumentState == domain.DocumentStateDeleted {
 					continue
 				}
-				itemDoc := transferDocument(doc)
-				tags, err := NewTagRepository(r.orm).ListTagsOfDocument(ctx, userID, doc.UUID)
-				if err != nil {
-					return nil, err
-				}
-				for _, tag := range tags {
-					itemDoc.Tags = append(itemDoc.Tags, tag.Name)
+				itemDoc, captured := notes[doc.ID]
+				if !captured {
+					itemDoc = transferDocument(doc)
+					tags, err := NewTagRepository(r.orm).ListTagsOfDocument(ctx, userID, doc.UUID)
+					if err != nil {
+						return nil, err
+					}
+					for _, tag := range tags {
+						itemDoc.Tags = append(itemDoc.Tags, tag.Name)
+					}
+					if doc.DocumentType == domain.DocumentTypeNote {
+						itemDoc.NoteID = fmt.Sprintf("note-%d", len(notes)+1)
+						// Each later membership uses the complete first representation, including its tags.
+						notes[doc.ID] = itemDoc
+					}
 				}
 				item.Documents = append(item.Documents, itemDoc)
 			}

@@ -84,3 +84,20 @@ func TestTransfer_SettingsDownloadsAndWorkpodMenu(t *testing.T) {
 	require.NoError(t, json.Unmarshal(response.Body.Bytes(), &file))
 	assert.Equal(t, "My work", file.Name)
 }
+
+func TestTransfer_EmptyMarkdownExplainsMissingDownload(t *testing.T) {
+	router, _, _ := newRouter(t, domain.EditionDesktop)
+	response := tests.NewRequest(t, router, "/export/notes.zip").Do()
+	assert.Equal(t, http.StatusBadRequest, response.Code, response.Body.String())
+	assert.Contains(t, response.Body.String(), "There are no live notes")
+	assert.Empty(t, response.Header().Get("Content-Disposition"))
+}
+
+func TestTransfer_NullNoteIsRejectedBeforePreview(t *testing.T) {
+	router, c, _ := newRouter(t, domain.EditionDesktop)
+	response := tests.NewRequest(t, router, "/import").Header("Sec-Fetch-Site", sameOrigin).PostFile("file", "notes.json", []byte(`{"notes":[null]}`)).Do()
+	assert.Equal(t, http.StatusUnprocessableEntity, response.Code, response.Body.String())
+	assert.Contains(t, response.Body.String(), "a document must be a JSON object")
+	assert.Empty(t, response.Header().Get("Location"))
+	assert.Zero(t, c.ORM.Document.Query().CountX(t.Context()))
+}

@@ -59,3 +59,15 @@ func (r *UserSettingRepository) SetSafeBrowsingKey(ctx context.Context, userID i
 	}
 	return nil
 }
+
+// SetBackupDir keeps the desktop's checked backup folder; empty disables backups.
+func (r *UserSettingRepository) SetBackupDir(ctx context.Context, userID int, dir string) error {
+	setting, err := r.GetUserSetting(ctx, userID)
+	if err != nil {
+		return err
+	}
+	if err := r.orm.UserSetting.UpdateOne(setting).SetBackupDir(dir).Exec(ctx); err != nil {
+		return fmt.Errorf("setting the backup folder of user %d: %w", userID, err)
+	}
+	return nil
+}

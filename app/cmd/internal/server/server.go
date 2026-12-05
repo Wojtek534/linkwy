@@ -28,14 +28,20 @@ const (
 
 // Server is Linkwy as it runs: the container, and the HTTP server that answers on its address.
 type Server struct {
-	container *services.Container
-	http      *http.Server
-	failed    chan error
+	container    *services.Container
+	http         *http.Server
+	failed       chan error
+	backupCancel context.CancelFunc
+	backupDone   chan struct{}
 }
 
 // Start builds the container, takes the address and begins to answer requests and to run the tasks. It fails
 // when the program cannot start or the address is taken, and then leaves nothing open.
-func Start(ctx context.Context, version string) (s *Server, err error) {
+func Start(ctx context.Context, version string) (*Server, error) {
+	return start(ctx, version, func(ctx context.Context, c *services.Container, now time.Time) error { return c.Backups.Run(ctx, now) })
+}
+
+func start(ctx context.Context, version string, backup func(context.Context, *services.Container, time.Time) error) (s *Server, err error) {
 	c, err := services.NewContainer(ctx, version)
 	if err != nil {
 		return nil, err
@@ -74,7 +80,21 @@ func Start(ctx context.Context, version string) (s *Server, err error) {
 		}
 	}()
 	logx.Info("linkwy is listening", "address", address)
+	s.startBackup(context.WithoutCancel(ctx), func(ctx context.Context, now time.Time) error { return backup(ctx, c, now) })
 	return s, nil
+}
+
+// startBackup owns the startup catch-up until Stop cancels it and waits for it to finish.
+func (s *Server) startBackup(ctx context.Context, run func(context.Context, time.Time) error) {
+	backupCtx, cancel := context.WithTimeout(ctx, 30*time.Minute)
+	s.backupCancel, s.backupDone = cancel, make(chan struct{})
+	go func() {
+		defer close(s.backupDone)
+		defer cancel()
+		if err := run(backupCtx, time.Now()); err != nil && !errors.Is(err, context.Canceled) {
+			logx.Warn("the startup backup failed", "error", err)
+		}
+	}()
 }
 
 // URL returns the address a program on this computer reaches Linkwy at: the loopback address and the port.
@@ -96,6 +116,10 @@ func (s *Server) Failed() <-chan error {
 // end even when ctx is already cancelled, as it is after the signal that asked for the stop.
 func (s *Server) Stop(ctx context.Context) error {
 	logx.Info("linkwy is stopping")
+	if s.backupCancel != nil {
+		s.backupCancel()
+		<-s.backupDone
+	}
 	stopping, cancel := context.WithTimeout(context.WithoutCancel(ctx), shutdownTimeout)
 	defer cancel()
 	var err error

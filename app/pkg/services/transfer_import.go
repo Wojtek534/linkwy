@@ -87,11 +87,12 @@ type importLibrary struct {
 	catalogs  map[string]uuid.UUID
 	tags      map[string]uuid.UUID
 	addresses map[string]uuid.UUID
+	notes     map[string]uuid.UUID
 	rules     map[string]bool
 }
 
 func readImportLibrary(ctx context.Context, orm *ent.Client, userID int, records importRecords) (importLibrary, error) {
-	library := importLibrary{catalogs: map[string]uuid.UUID{}, tags: map[string]uuid.UUID{}, rules: map[string]bool{}}
+	library := importLibrary{notes: map[string]uuid.UUID{}, catalogs: map[string]uuid.UUID{}, tags: map[string]uuid.UUID{}, rules: map[string]bool{}}
 	catalogs, err := orm.Catalog.Query().Where(catalog.UserID(userID), catalog.CatalogStateEQ(domain.CatalogStateActive)).Order(ent.Asc(catalog.FieldLevel), ent.Asc(catalog.FieldID)).All(ctx)
 	if err != nil {
 		return library, fmt.Errorf("reading import catalogs: %w", err)
@@ -188,10 +189,16 @@ func planImport(file domain.ImportFile, records importRecords, library importLib
 					plan.New++
 					library.addresses[row.URL] = uuid.Nil
 				}
+			} else if row.Type == domain.DocumentTypeNote && row.NoteID != "" && hasImportedNote(library.notes, row.NoteID) {
+				plan.Existing++
+				status = "Already in this file"
 			} else {
 				plan.New++
 				if row.Type == domain.DocumentTypeNote {
 					plan.Notes++
+					if row.NoteID != "" {
+						library.notes[row.NoteID] = uuid.Nil
+					}
 				}
 			}
 			for _, tag := range row.Tags {
@@ -205,6 +212,11 @@ func planImport(file domain.ImportFile, records importRecords, library importLib
 		addImportRow(&plan, domain.ImportRow{Title: title, Status: status, Reason: reason})
 	}
 	return plan
+}
+
+func hasImportedNote(notes map[string]uuid.UUID, id string) bool {
+	_, exists := notes[id]
+	return exists
 }
 
 func planTag(plan *domain.ImportPlan, tags map[string]uuid.UUID, name string) {
@@ -268,7 +280,7 @@ func (s *Transfer) Import(ctx context.Context, userID int, file domain.ImportFil
 		return result, err
 	}
 	result.ImportPlan = planImport(file, records, counting)
-	run := importRun{orm: orm, userID: userID, library: library, checks: checks, tx: tx, queue: s.queue, sites: map[string]bool{}}
+	run := importRun{orm: orm, userID: userID, library: library, checks: checks, tx: tx, queue: s.queue, sites: map[string]bool{}, placed: map[int]bool{}}
 	if err = run.catalogs(ctx, records.catalogs); err != nil {
 		return result, err
 	}
@@ -303,6 +315,7 @@ type importRun struct {
 	queue   *backlite.Client
 	pod     uuid.UUID
 	sites   map[string]bool
+	placed  map[int]bool
 }
 
 func (r *importRun) tags(ctx context.Context, names []string) ([]uuid.UUID, error) {
@@ -404,6 +417,11 @@ func (r *importRun) document(ctx context.Context, entry importDocument) error {
 		if err != nil {
 			return err
 		}
+	} else if row.Type == domain.DocumentTypeNote && row.NoteID != "" && hasImportedNote(r.library.notes, row.NoteID) {
+		doc, err = repository.NewDocumentRepository(r.orm).GetDocumentByUUID(ctx, r.userID, r.library.notes[row.NoteID], domain.DocumentTypeNote)
+		if err != nil {
+			return err
+		}
 	} else if row.Type == domain.DocumentTypeHeader {
 		_, err = repository.NewWorkpodRepository(r.orm).AddHeader(ctx, r.userID, r.pod, domain.HeaderParams{Title: row.Title, Description: row.Description})
 		return err
@@ -425,6 +443,9 @@ func (r *importRun) document(ctx context.Context, entry importDocument) error {
 		if err != nil {
 			return fmt.Errorf("creating imported document: %w", err)
 		}
+		if row.Type == domain.DocumentTypeNote && row.NoteID != "" {
+			r.library.notes[row.NoteID] = doc.UUID
+		}
 		if row.Type == domain.DocumentTypeLink {
 			r.library.addresses[row.URL] = doc.UUID
 			rules := &Rules{rules: repository.NewRuleRepository(r.orm), documents: repository.NewDocumentRepository(r.orm), catalogs: repository.NewCatalogRepository(r.orm), tags: repository.NewTagRepository(r.orm)}
@@ -444,6 +465,23 @@ func (r *importRun) document(ctx context.Context, entry importDocument) error {
 			}
 		}
 	}
+	if err = r.memberships(ctx, doc, row, entry.path); err != nil {
+		return err
+	}
+	if entry.workpod {
+		// Repeated addresses in a file reuse one document and occupy its first position in a workpod.
+		if !r.placed[doc.ID] {
+			if err := repository.NewWorkpodRepository(r.orm).AddDocuments(ctx, r.userID, r.pod, []uuid.UUID{doc.UUID}); err != nil {
+				return err
+			}
+			r.placed[doc.ID] = true
+		}
+	}
+	return nil
+}
+
+// memberships adds the file's tags and catalog without dropping any existing memberships.
+func (r *importRun) memberships(ctx context.Context, doc *ent.Document, row domain.TransferDocument, path []string) error {
 	tags, err := r.tags(ctx, row.Tags)
 	if err != nil {
 		return err
@@ -462,25 +500,9 @@ func (r *importRun) document(ctx context.Context, entry importDocument) error {
 			return err
 		}
 	}
-	if len(entry.path) > 0 {
-		if err = repository.NewCatalogRepository(r.orm).AddDocuments(ctx, r.userID, r.library.catalogs[importPath(entry.path)], []uuid.UUID{doc.UUID}); err != nil {
+	if len(path) > 0 {
+		if err = repository.NewCatalogRepository(r.orm).AddDocuments(ctx, r.userID, r.library.catalogs[importPath(path)], []uuid.UUID{doc.UUID}); err != nil {
 			return err
-		}
-	}
-	if entry.workpod {
-		// Repeated addresses in a file reuse one document and occupy its first position in a workpod.
-		lines, err := repository.NewWorkpodRepository(r.orm).ListLines(ctx, r.userID, r.pod)
-		if err != nil {
-			return err
-		}
-		present := false
-		for _, line := range lines {
-			if line.DocumentID == doc.ID {
-				present = true
-			}
-		}
-		if !present {
-			return repository.NewWorkpodRepository(r.orm).AddDocuments(ctx, r.userID, r.pod, []uuid.UUID{doc.UUID})
 		}
 	}
 	return nil

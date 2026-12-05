@@ -23,6 +23,8 @@ const (
 
 // TransferDocument is a portable link, Markdown note or workpod header.
 type TransferDocument struct {
+	// NoteID identifies repeated copies of one note within this file, never a stored UUID.
+	NoteID      string       `json:"note_id,omitempty" yaml:"-"`
 	Type        DocumentType `json:"type,omitempty"`
 	URL         string       `json:"url,omitempty"`
 	Domain      string       `json:"domain,omitempty"`
@@ -116,9 +118,9 @@ type ImportResult struct {
 	Unchecked bool
 }
 
-// CSVCell prevents spreadsheet formula execution when a CSV is opened.
+// CSVCell escapes formula starts and doubles leading apostrophes for a marked Linkwy CSV.
 func CSVCell(text string) string {
-	if text != "" && strings.ContainsRune("=+-@\t\r", rune(text[0])) {
+	if text != "" && strings.ContainsRune("'=+-@\t\r", rune(text[0])) {
 		return "'" + text
 	}
 	return text

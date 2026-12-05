@@ -79,6 +79,9 @@ func readTransferJSON(reader io.Reader) (domain.ImportFile, error) {
 	if err != nil {
 		return domain.ImportFile{}, fmt.Errorf("reading JSON: %w", err)
 	}
+	if err := validateTransferJSONKeys(json.NewDecoder(bytes.NewReader(bytes.TrimPrefix(data, []byte{0xef, 0xbb, 0xbf}))), 0); err != nil {
+		return domain.ImportFile{}, err
+	}
 	var keys map[string]json.RawMessage
 	if err = strictTransferJSON(bytes.TrimPrefix(data, []byte{0xef, 0xbb, 0xbf}), &keys); err != nil {
 		return domain.ImportFile{}, fmt.Errorf("reading JSON keys: %w", err)
@@ -131,6 +134,9 @@ func readTransferJSON(reader io.Reader) (domain.ImportFile, error) {
 		file.Kind = domain.ImportWorkpod
 		file.Workpod = &shape
 	}
+	if err == nil {
+		err = validateTransferJSONDocuments(keys, file.Kind)
+	}
 	return file, err
 }
 
@@ -155,7 +161,14 @@ func readTransferCSV(reader io.Reader) (domain.ImportFile, error) {
 	value := func(row []string, names ...string) string {
 		for _, name := range names {
 			if i, ok := columns[name]; ok {
-				return row[i]
+				text := row[i]
+				if encoding, marked := columns[strings.ToLower(transferCSVEncodingColumn)]; marked && row[encoding] == transferCSVEncoding {
+					// Marked exports escape both formula prefixes and literal apostrophes.
+					if len(text) > 1 && text[0] == '\'' && strings.ContainsRune("'=+-@\t\r", rune(text[1])) {
+						text = text[1:]
+					}
+				}
+				return text
 			}
 		}
 		return ""
@@ -190,6 +203,11 @@ func readTransferCSV(reader io.Reader) (domain.ImportFile, error) {
 			return file, errors.New("a file may hold at most 10,000 items")
 		}
 		item := domain.TransferDocument{Type: docType, URL: value(row, "url", "link", "href", "address"), Title: value(row, "title", "name"), Description: value(row, "description", "excerpt", "note"), Content: value(row, "content"), Tags: transferTags(value(row, "tags"))}
+		if value(row, strings.ToLower(transferTagsEncodingColumn)) == transferTagsEncoding {
+			if err := json.Unmarshal([]byte(value(row, "tags")), &item.Tags); err != nil {
+				return file, fmt.Errorf("reading Linkwy tags: %w", err)
+			}
+		}
 		item.CreatedAt = transferDate(value(row, "created at", "created_at"))
 		if path := value(row, "folder", "catalog"); path != "" {
 			item.CatalogPath = strings.Split(path, "/")
@@ -221,6 +239,7 @@ func readBookmarks(reader io.Reader) (domain.ImportFile, error) {
 	}
 	file := domain.ImportFile{Kind: domain.ImportLinks}
 	// Browser HTML omits DT end tags. Walk tokens in document order instead of relying on repaired ancestry.
+	var tagErr error
 	var walk func(*html.Node, []string)
 	browserRoots := []string{"bookmarks bar", "bookmarks menu", "bookmarks toolbar", "other bookmarks", "mobile bookmarks", "unfiled bookmarks", "favorites"}
 	walk = func(node *html.Node, path []string) {
@@ -239,6 +258,11 @@ func readBookmarks(reader io.Reader) (domain.ImportFile, error) {
 				}
 			case "a":
 				item := domain.TransferDocument{Type: domain.DocumentTypeLink, URL: selection.AttrOr("href", ""), Title: selection.Text(), Tags: transferTags(selection.AttrOr("tags", "")), CatalogPath: slices.Clone(path)}
+				if raw, marked := selection.Attr("data-linkwy-tags"); marked {
+					if err := json.Unmarshal([]byte(raw), &item.Tags); err != nil {
+						tagErr = fmt.Errorf("reading Linkwy bookmark tags: %w", err)
+					}
+				}
 				if stamp, e := strconv.ParseInt(selection.AttrOr("add_date", ""), 10, 64); e == nil {
 					item.CreatedAt = time.Unix(stamp, 0).UTC()
 				}
@@ -256,7 +280,7 @@ func readBookmarks(reader io.Reader) (domain.ImportFile, error) {
 		}
 	}
 	walk(doc.Nodes[0], nil)
-	return file, nil
+	return file, tagErr
 }
 
 func readNotesZip(reader io.ReaderAt, size int64) (domain.ImportFile, error) {
@@ -326,9 +350,7 @@ func prepareTransferDocument(item *domain.TransferDocument) {
 	for i, tag := range item.Tags {
 		item.Tags[i] = transferClip(strings.TrimSpace(tag), 25, &item.Truncated)
 	}
-	if len(item.CatalogPath) > 5 {
-		item.CatalogPath = foldCatalogPath(item.CatalogPath)
-	}
+	item.CatalogPath = foldCatalogPath(item.CatalogPath)
 	for i, name := range item.CatalogPath {
 		item.CatalogPath[i] = transferClip(strings.TrimSpace(name), 100, &item.Truncated)
 	}
@@ -365,6 +387,7 @@ func prepareTransferDocument(item *domain.TransferDocument) {
 
 func prepareImport(file *domain.ImportFile) error {
 	count := len(file.Documents) + len(file.CatalogPaths)
+	var noteIDs transferNoteIDs
 	for i, path := range file.CatalogPaths {
 		file.CatalogPaths[i] = foldCatalogPath(path)
 		for j, name := range file.CatalogPaths[i] {
@@ -373,7 +396,9 @@ func prepareImport(file *domain.ImportFile) error {
 		}
 	}
 	for i := range file.Documents {
-		prepareTransferDocument(&file.Documents[i])
+		if err := noteIDs.prepare(&file.Documents[i], false); err != nil {
+			return err
+		}
 	}
 	var catalogs func([]domain.TransferCatalog, int) error
 	catalogs = func(items []domain.TransferCatalog, level int) error {
@@ -413,7 +438,9 @@ func prepareImport(file *domain.ImportFile) error {
 			}
 			item.Truncated += cut
 			for j := range item.Documents {
-				prepareTransferDocument(&item.Documents[j])
+				if err := noteIDs.prepare(&item.Documents[j], file.Kind == domain.ImportCatalogs); err != nil {
+					return err
+				}
 			}
 			if err := catalogs(item.Subcatalogs, level+1); err != nil {
 				return err
@@ -444,7 +471,9 @@ func prepareImport(file *domain.ImportFile) error {
 		count += len(file.Workpod.Documents)
 		slices.SortStableFunc(file.Workpod.Documents, func(a, b domain.TransferDocument) int { return a.Order - b.Order })
 		for i := range file.Workpod.Documents {
-			prepareTransferDocument(&file.Workpod.Documents[i])
+			if err := noteIDs.prepare(&file.Workpod.Documents[i], false); err != nil {
+				return err
+			}
 		}
 	}
 	if count > domain.ImportMaxItems {
@@ -477,8 +506,204 @@ func preserveCSVLines(data []byte) []byte {
 }
 
 func foldCatalogPath(path []string) []string {
-	if len(path) <= 5 {
-		return slices.Clone(path)
+	clean := make([]string, 0, len(path))
+	for _, name := range path {
+		if name = strings.TrimSpace(name); name != "" {
+			clean = append(clean, name)
+		}
 	}
-	return append(slices.Clone(path[:4]), path[len(path)-1])
+	if len(clean) <= 5 {
+		return clean
+	}
+	return append(clean[:4], clean[len(clean)-1])
+}
+
+// transferNoteIDs captures catalog note identities only when a document actually declares one.
+type transferNoteIDs struct {
+	seen map[string]domain.TransferDocument
+}
+
+func (ids *transferNoteIDs) prepare(row *domain.TransferDocument, allowed bool) error {
+	if row.NoteID != "" && !allowed {
+		return errors.New("note_id is only allowed in catalog documents")
+	}
+	prepareTransferDocument(row)
+	if row.NoteID == "" {
+		return nil
+	}
+	if ids.seen == nil {
+		ids.seen = make(map[string]domain.TransferDocument)
+	}
+	return validateTransferNoteID(*row, ids.seen)
+}
+
+// validateTransferNoteID rejects conflicting records within the catalog traversal.
+func validateTransferNoteID(row domain.TransferDocument, seen map[string]domain.TransferDocument) error {
+	if row.Type != domain.DocumentTypeNote || len(row.NoteID) > 100 || !utf8.ValidString(row.NoteID) {
+		return errors.New("a file-local note identity must belong to a note and be at most 100 bytes")
+	}
+	if previous, exists := seen[row.NoteID]; exists {
+		if previous.Title != row.Title || previous.Description != row.Description || previous.Content != row.Content ||
+			!previous.CreatedAt.Equal(row.CreatedAt) || !previous.UpdatedAt.Equal(row.UpdatedAt) || !slices.Equal(previous.Tags, row.Tags) {
+			return fmt.Errorf("note identity %q describes different notes", row.NoteID)
+		}
+	} else {
+		seen[row.NoteID] = row
+	}
+	return nil
+}
+
+// validateTransferJSONDocuments keeps document fields and kinds within their enclosing format.
+// The union remains available to writers, including metadata emitted by earlier builds.
+func validateTransferJSONDocuments(keys map[string]json.RawMessage, kind domain.ImportKind) error {
+	var rows []map[string]json.RawMessage
+	key := string(kind)
+	if kind == domain.ImportWorkpod {
+		key = "documents"
+	}
+	if kind == domain.ImportCatalogs {
+		var catalogs []map[string]json.RawMessage
+		if err := json.Unmarshal(keys["catalogs"], &catalogs); err != nil {
+			return err
+		}
+		return validateCatalogJSONDocuments(catalogs, 0)
+	}
+	if err := json.Unmarshal(keys[key], &rows); err != nil {
+		return err
+	}
+	for _, row := range rows {
+		if err := validateTransferJSONDocument(row, kind); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func validateCatalogJSONDocuments(catalogs []map[string]json.RawMessage, level int) error {
+	if level > 4 && len(catalogs) > 0 {
+		return errors.New("a catalog tree has at most five levels")
+	}
+	for _, catalog := range catalogs {
+		if catalog == nil {
+			return errors.New("a catalog must be a JSON object")
+		}
+		var rows []map[string]json.RawMessage
+		if raw := catalog["documents"]; raw != nil {
+			if err := json.Unmarshal(raw, &rows); err != nil {
+				return err
+			}
+		}
+		for _, row := range rows {
+			if err := validateTransferJSONDocument(row, domain.ImportCatalogs); err != nil {
+				return err
+			}
+		}
+		if raw := catalog["subcatalogs"]; raw != nil {
+			var children []map[string]json.RawMessage
+			if err := json.Unmarshal(raw, &children); err != nil {
+				return err
+			}
+			if err := validateCatalogJSONDocuments(children, level+1); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func validateTransferJSONDocument(row map[string]json.RawMessage, kind domain.ImportKind) error {
+	if row == nil {
+		return errors.New("a document must be a JSON object")
+	}
+	var docType domain.DocumentType
+	if raw, exists := row["type"]; exists {
+		if err := json.Unmarshal(raw, &docType); err != nil {
+			return err
+		}
+	} else {
+		switch kind {
+		case domain.ImportLinks:
+			docType = domain.DocumentTypeLink
+		case domain.ImportNotes:
+			docType = domain.DocumentTypeNote
+		}
+	}
+	if (kind == domain.ImportLinks && docType != domain.DocumentTypeLink) ||
+		(kind == domain.ImportNotes && docType != domain.DocumentTypeNote) ||
+		(docType != domain.DocumentTypeLink && docType != domain.DocumentTypeNote && (kind != domain.ImportWorkpod || docType != domain.DocumentTypeHeader)) {
+		return fmt.Errorf("document type %q is not allowed in %s", docType, kind)
+	}
+	allowed := map[string]bool{"type": true, "title": true, "description": true, "created_at": true, "updated_at": true}
+	if kind == domain.ImportWorkpod {
+		allowed["order"] = true
+	}
+	if docType != domain.DocumentTypeHeader {
+		allowed["tags"] = true
+	}
+	switch docType {
+	case domain.DocumentTypeLink:
+		allowed["url"], allowed["domain"] = true, true
+	case domain.DocumentTypeNote:
+		allowed["content"] = true
+		if kind == domain.ImportCatalogs {
+			allowed["note_id"] = true
+		}
+	}
+	for field := range row {
+		if !allowed[field] {
+			if field == "note_id" {
+				return errors.New("note_id is only allowed in catalog documents")
+			}
+			return fmt.Errorf("field %q is not allowed for %s in %s", field, docType, kind)
+		}
+	}
+	return nil
+}
+
+// validateTransferJSONKeys enforces the writer's exact field spelling before either decode pass.
+// encoding/json's case-insensitive struct matching must not bypass the raw validation walk.
+func validateTransferJSONKeys(decoder *json.Decoder, depth int) error {
+	if depth > 32 {
+		return errors.New("the JSON is nested too deeply")
+	}
+	token, err := decoder.Token()
+	if err != nil {
+		return fmt.Errorf("reading JSON fields: %w", err)
+	}
+	delimiter, container := token.(json.Delim)
+	if !container {
+		return nil
+	}
+	var fields map[string]bool
+	if delimiter == '{' {
+		fields = make(map[string]bool)
+	}
+	for decoder.More() {
+		if delimiter == '{' {
+			token, err := decoder.Token()
+			if err != nil {
+				return fmt.Errorf("reading JSON field name: %w", err)
+			}
+			name, ok := token.(string)
+			if !ok {
+				return errors.New("a JSON field needs a name")
+			}
+			if fields[name] {
+				return fmt.Errorf("JSON field %q is repeated", name)
+			}
+			fields[name] = true
+			for _, char := range name {
+				if (char < 'a' || char > 'z') && char != '_' {
+					return fmt.Errorf("JSON field %q must use its lowercase spelling", name)
+				}
+			}
+		}
+		if err := validateTransferJSONKeys(decoder, depth+1); err != nil {
+			return err
+		}
+	}
+	if _, err := decoder.Token(); err != nil {
+		return fmt.Errorf("closing JSON fields: %w", err)
+	}
+	return nil
 }

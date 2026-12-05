@@ -379,3 +379,12 @@ const (
 	ImportReplace        = "import.replace"
 	ImportReplaceConfirm = "import.replace.confirm"
 )
+
+// Backup routes name folder settings, archive creation, download and confirmed restore.
+const (
+	BackupFolder         = "backup.folder"
+	BackupNow            = "backup.now"
+	BackupDownload       = "backup.download"
+	BackupRestore        = "backup.restore"
+	BackupRestoreConfirm = "backup.restore.confirm"
+)

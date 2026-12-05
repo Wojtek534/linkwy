@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"encoding/csv"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"html/template"
 	"io"
@@ -23,9 +24,9 @@ func WriteLinks(w io.Writer, format string, file domain.LinksFile) error {
 			return fmt.Errorf("writing links JSON: %w", err)
 		}
 	case "csv":
-		rows := [][]string{{"URL", "Title", "Description", "Site", "Tags", "Created at"}}
+		rows := [][]string{{"URL", "Title", "Description", "Site", "Tags", "Created at", transferTagsEncodingColumn}}
 		for _, item := range file.Links {
-			rows = append(rows, []string{item.URL, item.Title, item.Description, item.Domain, strings.Join(item.Tags, ", "), item.CreatedAt.Format(time.RFC3339)})
+			rows = append(rows, []string{item.URL, item.Title, item.Description, item.Domain, transferTagsJSON(item.Tags), item.CreatedAt.Format(time.RFC3339), transferTagsEncoding})
 		}
 		return writeTransferCSV(w, rows)
 	case "html":
@@ -33,7 +34,7 @@ func WriteLinks(w io.Writer, format string, file domain.LinksFile) error {
 <META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">
 <TITLE>Bookmarks</TITLE><H1>Bookmarks</H1>
 <DL><p><DT><H3>Linkwy</H3><DL><p>
-{{range .Links}}<DT><A HREF="{{.URL}}" ADD_DATE="{{.CreatedAt.Unix}}" TAGS="{{join .Tags}}">{{.Title}}</A>
+{{range .Links}}<DT><A HREF="{{.URL}}" ADD_DATE="{{.CreatedAt.Unix}}" TAGS="{{join .Tags}}" DATA-LINKWY-TAGS="{{tagsJSON .Tags}}">{{.Title}}</A>
 <DD>{{.Description}}
 {{end}}</DL><p></DL><p>`, file)
 	default:
@@ -50,9 +51,9 @@ func WriteNotes(w io.Writer, format string, file domain.NotesFile) error {
 			return fmt.Errorf("writing notes JSON: %w", err)
 		}
 	case "csv":
-		rows := [][]string{{"Title", "Content", "Tags", "Created at"}}
+		rows := [][]string{{"Title", "Content", "Tags", "Created at", transferTagsEncodingColumn}}
 		for _, item := range file.Notes {
-			rows = append(rows, []string{item.Title, item.Content, strings.Join(item.Tags, ", "), item.CreatedAt.Format(time.RFC3339)})
+			rows = append(rows, []string{item.Title, item.Content, transferTagsJSON(item.Tags), item.CreatedAt.Format(time.RFC3339), transferTagsEncoding})
 		}
 		return writeTransferCSV(w, rows)
 	case "html":
@@ -65,6 +66,10 @@ func WriteNotes(w io.Writer, format string, file domain.NotesFile) error {
 	return nil
 }
 
+// This column distinguishes reversible Linkwy quoting from ordinary external CSV data.
+const transferCSVEncodingColumn = "Linkwy CSV encoding"
+const transferCSVEncoding = "apostrophe-v1"
+
 func writeTransferCSV(w io.Writer, rows [][]string) error {
 	writer := csv.NewWriter(w)
 	for i, row := range rows {
@@ -72,6 +77,11 @@ func writeTransferCSV(w io.Writer, rows [][]string) error {
 			for j, text := range row {
 				row[j] = domain.CSVCell(text)
 			}
+		}
+		if i == 0 {
+			row = append(row, transferCSVEncodingColumn)
+		} else {
+			row = append(row, transferCSVEncoding)
 		}
 		if err := writer.Write(row); err != nil {
 			return fmt.Errorf("writing CSV: %w", err)
@@ -85,7 +95,7 @@ func writeTransferCSV(w io.Writer, rows [][]string) error {
 }
 
 func executeTransferHTML(w io.Writer, source string, file any) error {
-	page, err := template.New("export").Funcs(template.FuncMap{"join": func(tags []string) string { return strings.Join(tags, ", ") }, "markdown": func(source string) (template.HTML, error) {
+	page, err := template.New("export").Funcs(template.FuncMap{"join": func(tags []string) string { return strings.Join(tags, ", ") }, "tagsJSON": transferTagsJSON, "markdown": func(source string) (template.HTML, error) {
 		rendered, err := RenderMarkdown(source)
 		if err != nil {
 			return "", err
@@ -101,7 +111,13 @@ func executeTransferHTML(w io.Writer, source string, file any) error {
 	return nil
 }
 
+// ErrNoMarkdownNotes explains why an empty Markdown download is withheld.
+var ErrNoMarkdownNotes = errors.New("there are no live notes to export as Markdown")
+
 func writeNotesZip(w io.Writer, file domain.NotesFile) (err error) {
+	if len(file.Notes) == 0 {
+		return ErrNoMarkdownNotes
+	}
 	archive := zip.NewWriter(w)
 	defer func() {
 		if closeErr := archive.Close(); err == nil && closeErr != nil {
@@ -145,4 +161,17 @@ func WriteWorkpod(w io.Writer, file domain.WorkpodFile) error {
 		return fmt.Errorf("writing workpod JSON: %w", err)
 	}
 	return nil
+}
+
+// A separate marker preserves the legacy comma-list interpretation for external CSVs.
+const transferTagsEncodingColumn = "Linkwy tags encoding"
+const transferTagsEncoding = "json-v1"
+
+func transferTagsJSON(tags []string) string {
+	if len(tags) == 0 {
+		return "[]"
+	}
+	// A slice of strings is always JSON encodable.
+	data, _ := json.Marshal(tags)
+	return string(data)
 }

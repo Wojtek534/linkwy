@@ -25,11 +25,13 @@ import (
 
 // Transfer serves portable import, its preview and result, and downloads of live content.
 type Transfer struct {
-	shell       *shell
-	uploads     *services.Uploads
-	importer    *services.Transfer
-	exports     adapter.TransferRepository
-	importBytes int64
+	backups        *services.Backups
+	backupSettings adapter.UserSettingRepository
+	shell          *shell
+	uploads        *services.Uploads
+	importer       *services.Transfer
+	exports        adapter.TransferRepository
+	importBytes    int64
 	// archives reads and writes the Linkwy archive; database copies the library aside before the desktop
 	// replaces it, into dataDir.
 	archives *services.Archives
@@ -42,6 +44,7 @@ func init() { Register(new(Transfer)) }
 
 // Init takes the transfer services and the account-scoped export reader.
 func (h *Transfer) Init(c *services.Container) error {
+	h.backups, h.backupSettings = c.Backups, c.Repository.UserSettingRepository
 	h.shell = newShell(c)
 	h.uploads = c.Uploads
 	h.importer = c.Transfer
@@ -79,7 +82,7 @@ func (h *Transfer) fileForm(ctx echo.Context, message string) *webcomponents.For
 	return webcomponents.NewForm(address(ctx, routenames.ImportUpload), contextx.CSRFToken(ctx), "Preview import").Add(webcomponents.KindFileUpload, webcomponents.NewFileUpload(field, ".html,.csv,.json,.zip"))
 }
 
-// Settings renders the selected In and out direction, leaving the archive and backup sections for their packages.
+// Settings renders the selected In and out direction with imports, exports and daily backups.
 func (h *Transfer) Settings(ctx echo.Context) error {
 	into := webcomponents.NewSection("into-linkwy", "Into Linkwy").WithText("See what a file holds before adding it to your library.").Add(webcomponents.KindForm, h.fileForm(ctx, "")).Add(webcomponents.KindLink, webcomponents.NewLink("Choose catalog and tag templates", address(ctx, routenames.Start)))
 	out := webcomponents.NewSection("out-of-linkwy", "Out of Linkwy").WithText("Download live items. Items in the Trash stay behind.")
@@ -102,6 +105,9 @@ func (h *Transfer) Settings(ctx echo.Context) error {
 	out.Add(webcomponents.KindTable, exports)
 	out.Add(webcomponents.KindKeyValue, webcomponents.NewKeyValue().Add("Workpods", "Export a workpod from its page's Actions menu."))
 
+	if err := h.backupParts(ctx, into, out); err != nil {
+		return err
+	}
 	columns := webcomponents.NewColumns("transfer").AddStart(webcomponents.KindSection, into).AddEnd(webcomponents.KindSection, out)
 	return h.render(ctx, placeView{Heading: webcomponents.NewHeading("Import & export"), Tabs: settingsTabs(ctx, routenames.SettingsImportExport), Body: []webcomponents.Part{{Kind: webcomponents.KindColumns, Component: columns}}}, http.StatusOK)
 }
@@ -287,6 +293,9 @@ func (h *Transfer) export(kind, format string) echo.HandlerFunc {
 			if err == nil {
 				err = services.WriteCatalogs(&output, file)
 			}
+		}
+		if errors.Is(err, services.ErrNoMarkdownNotes) {
+			return domain.NewValidationError("There are no live notes to export as Markdown.")
 		}
 		if err != nil {
 			return domain.NewInternalError(err)

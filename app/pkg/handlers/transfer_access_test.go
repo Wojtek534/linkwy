@@ -44,7 +44,11 @@ func TestTransfer_Access(t *testing.T) {
 	require.NoError(t, kept.Close())
 	for _, path := range []string{"/import", "/settings/import-export", "/export/links.csv", "/export/links.html", "/export/links.json", "/export/notes.csv", "/export/notes.html", "/export/notes.json", "/export/notes.zip", "/export/catalogs.json"} {
 		response := get(path)
-		assert.Equal(t, http.StatusOK, response.Code, path)
+		expected := http.StatusOK
+		if path == "/export/notes.zip" {
+			expected = http.StatusBadRequest
+		}
+		assert.Equal(t, expected, response.Code, path)
 		assert.NotContains(t, response.Body.String(), "Private title")
 		assert.NotContains(t, response.Body.String(), "private.example.com")
 	}

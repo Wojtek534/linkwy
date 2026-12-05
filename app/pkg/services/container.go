@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"time"
 
 	"entgo.io/ent/dialect"
 	entsql "entgo.io/ent/dialect/sql"
@@ -97,6 +98,8 @@ type Container struct {
 	Links *Links
 	// LinkSecurity checks addresses before links to them are saved: one, or a file's worth at once.
 	LinkSecurity *LinkSecurity
+	// Backups keeps and restores the daily archives.
+	Backups *Backups
 	// Archives writes an account's whole library as one archive and reads one back.
 	Archives *Archives
 	// Transfer previews and imports portable content.
@@ -202,6 +205,13 @@ func NewContainer(ctx context.Context, version string) (c *Container, err error)
 	c.IconPacks = NewIconPacks(c.Appearance, c.Icons, c.Repository.AppearanceRepository)
 	c.Renderer.UsePacks(c.IconPacks.ForRequest)
 	c.Archives = NewArchives(c)
+	c.Backups = NewBackups(c)
+	if cleanupErr := c.Backups.SweepPreviews(time.Now()); cleanupErr != nil {
+		logx.Warn("backup preview cleanup will be retried", "error", cleanupErr)
+	}
+	if err = tasks.RegisterBackupDaily(c.Tasks, c.Backups); err != nil { //nolint:contextcheck // Each scheduled execution owns its bounded context.
+		return c, err
+	}
 	logx.Info("linkwy is ready", "version", version, "edition", string(c.Config.Edition), "schema", c.Database.SchemaVersion)
 	return c, nil
 }

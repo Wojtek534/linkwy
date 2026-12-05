@@ -130,3 +130,10 @@ func TestConfig_Address(t *testing.T) {
 		})
 	}
 }
+
+func TestLoad_BackupFolderFromEnvironment(t *testing.T) {
+	t.Setenv("LW_BACKUP_DIR", "/tmp/server-backups")
+	c, err := Load()
+	require.NoError(t, err)
+	assert.Equal(t, "/tmp/server-backups", c.Backup.Dir)
+}

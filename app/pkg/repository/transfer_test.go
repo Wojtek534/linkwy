@@ -1,6 +1,8 @@
 package repository_test
 
 import (
+	"bytes"
+	"context"
 	"testing"
 
 	"github.com/google/uuid"
@@ -10,6 +12,7 @@ import (
 	"github.com/wojtek534/linkwy/app/ent"
 	"github.com/wojtek534/linkwy/app/pkg/domain"
 	"github.com/wojtek534/linkwy/app/pkg/repository"
+	"github.com/wojtek534/linkwy/app/pkg/services"
 )
 
 func TestTransfer_ExportsLiveOwnedContent(t *testing.T) {
@@ -54,4 +57,52 @@ func TestTransfer_ExportsLiveOwnedContent(t *testing.T) {
 	require.NoError(t, c.Repository.WorkpodRepository.MarkWorkpodDeleted(ctx, owner.ID, pod.UUID))
 	_, err = r.ExportWorkpod(ctx, owner.ID, pod.UUID)
 	assert.True(t, ent.IsNotFound(err))
+}
+
+func TestTransfer_CatalogExportCapturesSharedNoteOnce(t *testing.T) {
+	c, owner, _ := twoUsers(t)
+	ctx := t.Context()
+	note, err := c.Repository.DocumentRepository.CreateNote(ctx, owner.ID, domain.NoteParams{Title: "Shared", Content: "First edition"})
+	require.NoError(t, err)
+	first, err := c.Repository.TagRepository.CreateTag(ctx, owner.ID, domain.TagParams{Name: "First", Color: domain.ColorBlue})
+	require.NoError(t, err)
+	second, err := c.Repository.TagRepository.CreateTag(ctx, owner.ID, domain.TagParams{Name: "Second", Color: domain.ColorRed})
+	require.NoError(t, err)
+	require.NoError(t, c.Repository.TagRepository.SetDocumentTags(ctx, owner.ID, note.UUID, []uuid.UUID{first.UUID}))
+	for _, name := range []string{"One", "Two"} {
+		catalog, err := c.Repository.CatalogRepository.CreateCatalog(ctx, owner.ID, domain.CatalogParams{Name: name, Color: domain.ColorBlue})
+		require.NoError(t, err)
+		require.NoError(t, c.Repository.CatalogRepository.AddDocuments(ctx, owner.ID, catalog.UUID, []uuid.UUID{note.UUID}))
+	}
+	changed := false
+	updating := false
+	tagReads := 0
+	c.ORM.Tag.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
+		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
+			value, err := next.Query(ctx, q)
+			if _, ok := value.([]*ent.Tag); ok && err == nil && !updating {
+				tagReads++
+				if !changed {
+					changed = true
+					require.NoError(t, c.ORM.Document.UpdateOne(note).SetContent("Second edition").Exec(ctx))
+					updating = true
+					require.NoError(t, c.Repository.TagRepository.SetDocumentTags(ctx, owner.ID, note.UUID, []uuid.UUID{second.UUID}))
+					updating = false
+				}
+			}
+			return value, err
+		})
+	}))
+	file, err := repository.NewTransferRepository(c.ORM).ExportCatalogs(ctx, owner.ID)
+	require.NoError(t, err)
+	require.True(t, changed)
+	require.Len(t, file.Catalogs, 2)
+	assert.Equal(t, file.Catalogs[0].Documents, file.Catalogs[1].Documents)
+	assert.Equal(t, "First edition", file.Catalogs[0].Documents[0].Content)
+	assert.Equal(t, []string{"First"}, file.Catalogs[0].Documents[0].Tags)
+	assert.Equal(t, 1, tagReads, "a shared note's tags are read only once")
+	var output bytes.Buffer
+	require.NoError(t, services.WriteCatalogs(&output, file))
+	_, err = services.ReadImport("json", bytes.NewReader(output.Bytes()), int64(output.Len()))
+	require.NoError(t, err, "a successful export remains readable after an edit during export")
 }
