@@ -445,6 +445,17 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 | `--section-content` | `var(--color-content)` — `#242529` |
 | `--section-text` | `var(--color-content-muted)` — `#58585a` |
 
+## Variables of `styles/components/columns.css`
+
+| Variable | Value |
+|---|---|
+| `--columns-gap` | `var(--space-8)` — `2rem` |
+| `--columns-part-gap` | `var(--space-6)` — `1.5rem` |
+| `--columns-start` | `1fr` |
+| `--columns-end` | `1fr` |
+| `--columns-start` | `2fr` |
+| `--columns-end` | `3fr` |
+
 ## Variables of `styles/components/panel.css`
 
 | Variable | Value |
@@ -866,6 +877,7 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-heading` | `data-part`: `row`, `title`, `icon`, `count`, `actions`; `data-variant`: `segmented` | `styles/components/heading.css` |
 | `.lw-tabs` | `data-part`: `actions`; `data-variant`: `segmented` | `styles/components/heading.css` |
 | `.lw-section` | `data-part`: `title`, `text`, `body` | `styles/components/section.css` |
+| `.lw-columns` | `data-part`: `start`, `end`; `data-variant`: `wide-end` | `styles/components/columns.css` |
 | `.lw-panel` | `data-part`: `head`, `title`, `icon`, `count`, `more`, `body` | `styles/components/panel.css` |
 | `.lw-card` | `data-part`: `head`, `title`, `text`, `body` | `styles/components/card.css` |
 | `.lw-keyvalue` | `data-part`: `body` | `styles/components/card.css` |
