@@ -209,6 +209,9 @@ jobs:
         with:
           go-version-file: tools/legacy/go.mod
           cache-dependency-path: tools/legacy/go.sum
+      # The tests read an archive back through the app's services, which embed the app's built CSS.
+      - name: Build the app's CSS
+        run: make -C app css
       - name: Check the exporter against the disposable service
         env:
           LEGACY_TEST_DATABASE_URL: postgres://postgres:invented-fixture@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/postgres?sslmode=disable
