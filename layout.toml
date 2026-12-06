@@ -7,6 +7,7 @@ kind = "repository"
 strict = true
 adopted = "2026-11-28"
 public = true
+tools = "tools"
 parts = ["app", "docs", "extension"]
 
 # --- the rules themselves -------------------------------------------------------------------------
@@ -36,4 +37,20 @@ tier = "flagship"
 [[path]]
 match = ".github"
 role = "config"
+writer = "hand"
+
+[[path]]
+match = "tools/legacy/build"
+role = "generated"
+writer = "tools/legacy/Makefile"
+edit = "generated"
+
+[[path]]
+match = "tools/legacy/testdata"
+role = "fixture"
+writer = "hand"
+
+[[path]]
+match = "tools/legacy"
+role = "tool"
 writer = "hand"

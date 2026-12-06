@@ -57,3 +57,24 @@ sha256 = "1bcb570afb11ed5d0fc234fe0f9f6c8ec8f50373cc4e5f9d6eb0fdea1108ff41"
 date = "2026-12-05"
 by = "Claude Fable 5.2"
 why = "Workspaces verification P2: go vet, staticcheck and gosec run from make lint, which make check ends on, so a machine sees what the job sees"
+
+[[signed]]
+path = "layout.toml"
+sha256 = "4f291cdd698bd1d2ffd986f549e9791f13346181b3c59b0f24bb05fac01b04e5"
+date = "2026-12-06"
+by = "GPT-6.2 Astra"
+why = "Classify the legacy exporter, its fixtures and build products."
+
+[[signed]]
+path = ".github/workflows/check.yml"
+sha256 = "76820b53a92bc08c7b01f07145d35e6c1a9cab22dfac78c53af24930bbbd96bd"
+date = "2026-12-06"
+by = "GPT-6.2 Astra"
+why = "Check the legacy exporter against a pinned disposable PostgreSQL 17 service."
+
+[[signed]]
+path = ".github/workflows/check.yml"
+sha256 = "3b32c7c124d58e19aab750adaf06e456c10ef10e63239e0c81ebc776f62ed498"
+date = "2026-12-06"
+by = "GPT-6.2 Astra"
+why = "Use the service port's string key, verified by the workflow linter."
