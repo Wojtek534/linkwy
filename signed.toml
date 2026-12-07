@@ -85,3 +85,10 @@ sha256 = "9a132527e394f0a067249849130e7ecb78bf8fd5d234b9092cab8385135bbdf3"
 date = "2026-12-06"
 by = "Claude Opus 5.5"
 why = "The old library's job builds the app's CSS before its check, which the archive reader's package embeds."
+
+[[signed]]
+path = ".github/workflows/windows-desktop-test.yml"
+sha256 = "9c3bb01c164f42abaa8ff254a73867907fbdd0155c6c62b09cd15778e40de85c"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Test the installed Windows desktop, SQLite preservation, runtime detection and WebView2 cookie and file-lock behavior on the isolated acceptance branch."

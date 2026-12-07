@@ -1,0 +1,142 @@
+# Native Windows acceptance for the installed desktop candidate on its test branch.
+name: Windows desktop acceptance
+
+on:
+  push:
+    branches: [codex/windows-desktop-test]
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      digest: ${{ steps.digest.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: app/go.mod
+          cache-dependency-path: app/go.sum
+      - name: Build the Windows executable and NSIS installer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends nsis
+          make -C app desktop-installer VERSION="v0.0.0-editions.${GITHUB_RUN_NUMBER}"
+      - id: digest
+        run: |
+          digest=$(sha256sum app/build/linkwy-setup-windows-amd64.exe | cut -d ' ' -f 1)
+          echo "sha256=$digest" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-desktop-installer
+          path: app/build/linkwy-setup-windows-amd64.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  windows:
+    needs: installer
+    runs-on: windows-2025
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: app/go.mod
+          cache-dependency-path: app/go.sum
+      - name: Retrieve and verify this run's installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_DIGEST: ${{ needs.installer.outputs.digest }}
+        run: |
+          gh run download $env:GITHUB_RUN_ID --repo $env:GITHUB_REPOSITORY --name windows-desktop-installer --dir "$env:RUNNER_TEMP\installer"
+          if ($LASTEXITCODE -ne 0) { throw 'Installer download failed' }
+          $actual = (Get-FileHash "$env:RUNNER_TEMP\installer\linkwy-setup-windows-amd64.exe").Hash
+          if ($actual -ne $env:EXPECTED_DIGEST) { throw 'Installer digest mismatch' }
+
+      - name: Install, open the window, reinstall and uninstall
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $runtime = '{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+          $versions = foreach ($path in @("HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\$runtime", "HKCU:\Software\Microsoft\EdgeUpdate\Clients\$runtime")) {
+            $value = Get-ItemPropertyValue -Path $path -Name pv -ErrorAction SilentlyContinue
+            if ($value -and ([version]$value -gt [version]'0.0.0.0')) { $value }
+          }
+          if ($versions) {
+            "WebView2 already installed ($($versions -join ', ')). Missing-runtime and offline bootstrap branches were not exercised on this runner." >> $env:GITHUB_STEP_SUMMARY
+          } else {
+            "WebView2 absent before setup. This run exercises the online bootstrap. Offline failure requires a disconnected clean Windows machine." >> $env:GITHUB_STEP_SUMMARY
+          }
+
+          $setup = "$env:RUNNER_TEMP\installer\linkwy-setup-windows-amd64.exe"
+          $installDir = "$env:LOCALAPPDATA\Programs\Linkwy"
+          $exe = Join-Path $installDir Linkwy.exe
+          $data = "$env:APPDATA\Linkwy"
+          if ((Test-Path $data) -or (Test-Path $installDir)) { throw 'Expected a fresh Windows profile' }
+          function Install-Linkwy {
+            $process = Start-Process $setup -ArgumentList '/S' -Wait -PassThru
+            if ($process.ExitCode -ne 0 -or !(Test-Path $exe)) { throw "Silent install failed ($($process.ExitCode))" }
+          }
+          Install-Linkwy
+          $window = Start-Process $exe -PassThru
+          try {
+            $deadline = (Get-Date).AddSeconds(90)
+            do {
+              Start-Sleep -Milliseconds 500
+              $window.Refresh()
+              if ($window.HasExited) { throw "Installed app exited ($($window.ExitCode))" }
+              $visible = $window.MainWindowHandle -ne [IntPtr]::Zero -and $window.MainWindowTitle -eq 'Linkwy'
+            } until ($visible -or (Get-Date) -ge $deadline)
+            if (!$visible) { throw 'No visible Linkwy main window' }
+            $response = Invoke-WebRequest http://127.0.0.1:8455/ -SkipHttpErrorCheck -TimeoutSec 10
+            if ($response.StatusCode -ne 403 -or $response.Content -notmatch 'Open in browser') { throw 'Unexpected ungranted response' }
+            "Installed Linkwy displayed its main window. An ungranted browser received HTTP 403 with the tray instruction." >> $env:GITHUB_STEP_SUMMARY
+          } finally {
+            if (!$window.HasExited) { Stop-Process -Id $window.Id -Force; $window.WaitForExit() }
+          }
+
+          $db = Join-Path $data linkwy.db
+          $key = Join-Path $data linkwy.key
+          if (!(Test-Path $db) -or !(Test-Path $key)) { throw 'Default library or key missing' }
+          # Checkpoint the stopped app's SQLite WAL before hashing the disposable library.
+          python -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); print(c.execute('pragma wal_checkpoint(truncate)').fetchone()); assert c.execute('pragma integrity_check').fetchone()==('ok',); c.close()" "$db"
+          if ($LASTEXITCODE -ne 0) { throw 'Fixture library integrity check failed' }
+          $dbHash = (Get-FileHash $db).Hash
+          $keyHash = (Get-FileHash $key).Hash
+          function Assert-Library {
+            if ((Get-FileHash $db).Hash -ne $dbHash -or (Get-FileHash $key).Hash -ne $keyHash) { throw 'Library or key changed' }
+          }
+          Install-Linkwy
+          Assert-Library
+          $uninstall = Start-Process (Join-Path $installDir Uninstall.exe) -ArgumentList '/S' -Wait -PassThru
+          if ($uninstall.ExitCode -ne 0) { throw "Uninstall failed ($($uninstall.ExitCode))" }
+          $deadline = (Get-Date).AddSeconds(45)
+          while ((Test-Path $exe) -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 250 }
+          if (Test-Path $exe) { throw 'Uninstall left the executable installed' }
+          Assert-Library
+          "Reinstall and uninstall preserved the default SQLite library and encryption key byte for byte." >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Exercise Windows WebView2 profile lock and probe both cookie hosts
+        working-directory: app
+        run: |
+          go test -count=1 -v -run '^TestRemoveProbeProfile_WaitsForLockedJournal$' ./cmd/webviewprobe
+          if ($LASTEXITCODE -ne 0) { throw 'Profile sharing-violation test failed' }
+          $readings = @(go run ./cmd/webviewprobe)
+          if ($LASTEXITCODE -ne 0) { throw 'Windows WebView2 probe failed' }
+          $readings | Write-Output
+          if (@($readings -match '^127\.0\.0\.1 —').Count -ne 1 -or @($readings -match '^localhost —').Count -ne 1 -or @($readings -match '^\s+plain\s+kept\s*$').Count -ne 2) {
+            throw 'Missing host reading or desktop HttpOnly SameSite=Lax cookie refused'
+          }
+          '### Windows WebView2 cookie readings' >> $env:GITHUB_STEP_SUMMARY
+          '```text' >> $env:GITHUB_STEP_SUMMARY
+          $readings >> $env:GITHUB_STEP_SUMMARY
+          '```' >> $env:GITHUB_STEP_SUMMARY
