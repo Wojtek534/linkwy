@@ -247,3 +247,16 @@
     overflow: hidden;
   }
 }
+
+/* Keep the workbench controls clear of the macOS window buttons. */
+html[data-desktop="darwin"] .lw-titlebar {
+  padding-inline-start: 5rem;
+}
+
+html[data-desktop="windows"] .lw-titlebar {
+  app-region: drag;
+}
+
+html[data-desktop="windows"] .lw-titlebar :is(a, button, details) {
+  app-region: no-drag;
+}

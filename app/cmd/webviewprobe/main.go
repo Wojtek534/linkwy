@@ -39,7 +39,7 @@ func run(ctx context.Context, args []string) int {
 		fmt.Fprintln(os.Stderr, usage)
 		return 2
 	}
-	if err := probeWebView(ctx); err != nil {
+	if err := runPlatformProbe(ctx); err != nil {
 		fmt.Fprintln(os.Stderr, "webviewprobe:", err)
 		return 1
 	}
@@ -88,7 +88,7 @@ func (r *result) print() error {
 // probeWebView serves the probe's pages on a free loopback port, shows them in a window and prints one
 // reading for 127.0.0.1 and one for localhost. On macOS the system ends the program itself when the app
 // quits, so the result is printed from inside the app's shutdown, and a failed probe ends the program there.
-func probeWebView(ctx context.Context) error {
+func probeWebView(ctx context.Context, profile string) error {
 	var listen net.ListenConfig
 	listener, err := listen.Listen(ctx, "tcp", net.JoinHostPort(loopback, "0"))
 	if err != nil {
@@ -101,12 +101,6 @@ func probeWebView(ctx context.Context) error {
 	server := &http.Server{Handler: p.routes(), ReadHeaderTimeout: probeTimeout}
 	go func() { _ = server.Serve(listener) }() // ends at the Close below; its error is that close
 
-	// The Windows web view keeps a folder of its own; the probe's is temporary, so a run leaves nothing behind.
-	profile, err := os.MkdirTemp("", "linkwy-webviewprobe-")
-	if err != nil {
-		return errors.Join(fmt.Errorf("making the web view's folder: %w", err), server.Close())
-	}
-
 	var (
 		found  result
 		once   sync.Once
@@ -114,7 +108,7 @@ func probeWebView(ctx context.Context) error {
 	)
 	finish := func() error { // runs once: from the app's shutdown, or below where the system left the program running
 		once.Do(func() {
-			failed = errors.Join(found.print(), server.Close(), os.RemoveAll(profile))
+			failed = errors.Join(found.print(), server.Close())
 		})
 		return failed
 	}

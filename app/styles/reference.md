@@ -917,7 +917,7 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-bottombar` | `data-part`: `backdrop` | `styles/components/shell.css` |
 | `.lw-shell` | `data-drawer`: `open`; `data-pane-region`: —; `data-part`: `column`, `skip`, `backdrop`, `main`, `footer`, `links`, `pane`, `pane-none`, `close`, `menu` | `styles/components/shell.css` |
 | `.lw-sidebar` | `data-drawer`: `open`; `data-part`: `close`, `menu` | `styles/components/shell.css` |
-| `.lw-titlebar` | `data-part`: `close`, `menu` | `styles/components/shell.css` |
+| `.lw-titlebar` | `data-desktop`: `darwin`, `windows`; `data-part`: `close`, `menu` | `styles/components/shell.css` |
 | `.lw-bottombar` | `data-part`: `item`, `add` | `styles/components/bottombar.css` |
 | `.lw-dropdown` | `data-part`: `add` | `styles/components/bottombar.css` |
 | `.lw-palette` | `data-part`: `label`, `field`, `shortcut`, `results`, `hint`, `group`, `group-title`, `result`, `icon`, `name`, `meta` | `styles/components/palette.css` |

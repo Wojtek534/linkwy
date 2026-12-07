@@ -6,17 +6,21 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"net"
 	"os"
 	"path/filepath"
 	"runtime"
 	"sync"
+	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
 	"github.com/wailsapp/wails/v3/pkg/icons"
 
 	"github.com/wojtek534/linkwy/app/cmd/internal/server"
+	"github.com/wojtek534/linkwy/app/config"
 	"github.com/wojtek534/linkwy/app/pkg/domain"
 	"github.com/wojtek534/linkwy/app/pkg/logx"
 )
@@ -52,23 +56,77 @@ func run(ctx context.Context) int {
 		fmt.Fprintln(os.Stderr, "linkwy:", err)
 		return 1
 	}
-	picker := newBackupFolderPicker()
-	s, err := server.Start(ctx, version, picker.middleware)
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "linkwy:", err)
+	if err := os.Setenv("LW_HTTP_PORT", "8455"); err != nil {
+		fmt.Fprintln(os.Stderr, err)
 		return 1
 	}
+	cfg, err := config.Load()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	dir, err := cfg.DataDir()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	var s *server.Server
 	code := 0
 	var once sync.Once
 	stop := func() { // runs once: from the app's shutdown, or below where the system left the program running
 		once.Do(func() {
+			if s == nil {
+				return
+			}
 			if err := s.Stop(ctx); err != nil {
 				fmt.Fprintln(os.Stderr, "linkwy:", err)
 				code = 1
 			}
 		})
 	}
-	if err := show(s, stop, picker); err != nil {
+	app := application.New(application.Options{
+		Name:         appName,
+		Description:  appDescription,
+		Logger:       logx.With("part", "window"),
+		PostShutdown: stop,
+		SingleInstance: &application.SingleInstanceOptions{UniqueID: "com.linkwy.desktop", OnSecondInstanceLaunch: func(application.SecondInstanceData) {
+			if w, ok := application.Get().Window.GetByName("main"); ok {
+				w.UnMinimise()
+				w.Show()
+				w.Focus()
+			}
+		}},
+		Mac: application.MacOptions{
+			ApplicationShouldTerminateAfterLastWindowClosed: false,
+		},
+		Windows: application.WindowsOptions{
+			DisableQuitOnLastWindowClosed: true,
+			WebviewUserDataPath:           filepath.Join(dir, webViewDir),
+		},
+	})
+
+	picker := newBackupFolderPicker()
+	s, err = server.Start(ctx, version, picker.middleware)
+	if err != nil {
+		var socket *net.OpError
+		if errors.As(err, &socket) && socket.Op == "listen" {
+			detail := "Port 8455 is already in use."
+			if owner := portOwner(ctx); owner != "" {
+				detail += " It is held by " + owner + "."
+			}
+			fmt.Fprintln(os.Stderr, detail)
+			app.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {
+				dialog := app.Dialog.Error().SetTitle("Linkwy could not start").SetMessage(detail)
+				dialog.AddButton("Quit").OnClick(app.Quit)
+				dialog.Show()
+			})
+			_ = app.Run()
+			return 1
+		}
+		fmt.Fprintln(os.Stderr, "linkwy:", err)
+		return 1
+	}
+	if err := show(app.Context(), app, s, picker); err != nil { //nolint:contextcheck // Tray jobs belong to the Wails application and stop when it quits.
 		fmt.Fprintln(os.Stderr, "linkwy:", err)
 		code = 1
 	}
@@ -76,26 +134,12 @@ func run(ctx context.Context) int {
 	return code
 }
 
-// show opens the window on the server's address and adds the tray icon, and returns when the app quits: by
-// Quit in the tray, by the system, or because the server stopped answering. It calls stop as the last thing
-// of the app's shutdown.
-func show(s *server.Server, stop func(), picker *backupFolderPicker) error {
-	app := application.New(application.Options{
-		Name:         appName,
-		Description:  appDescription,
-		Logger:       logx.With("part", "window"),
-		PostShutdown: stop,
-		Mac: application.MacOptions{
-			ApplicationShouldTerminateAfterLastWindowClosed: false,
-		},
-		Windows: application.WindowsOptions{
-			DisableQuitOnLastWindowClosed: true,
-			WebviewUserDataPath:           filepath.Join(s.DataDir(), webViewDir),
-		},
-	})
-
+func show(appCtx context.Context, app *application.App, s *server.Server, picker *backupFolderPicker) error {
 	window := app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:      "main",
+		Frameless: runtime.GOOS == "windows",
+		Mac:       application.MacWindow{TitleBar: application.MacTitleBarHiddenInset, InvisibleTitleBarHeight: 32},
+		Windows:   application.WindowsWindow{NonClientRegionSupport: true},
 		Title:     appName,
 		URL:       picker.startURL(s.URL()),
 		Width:     windowWidth,
@@ -110,12 +154,49 @@ func show(s *server.Server, stop func(), picker *backupFolderPicker) error {
 		event.Cancel()
 	})
 	open := func() {
+		window.UnMinimise()
 		window.Show()
 		window.Focus()
 	}
 
 	menu := app.NewMenu()
 	menu.Add("Open").OnClick(func(*application.Context) { open() })
+	menu.Add("Open in browser").OnClick(func(*application.Context) {
+		if err := app.Browser.OpenURL(picker.browserURL(s.URL())); err != nil {
+			app.Dialog.Error().SetMessage("The default browser could not open.").Show()
+		}
+	})
+	report := func(err error) {
+		if err != nil {
+			app.Dialog.Error().SetTitle("Linkwy").SetMessage(err.Error()).Show()
+		}
+	}
+	var jobs sync.WaitGroup
+	var accepting sync.Mutex
+	shuttingDown := false
+	app.OnShutdown(func() {
+		accepting.Lock()
+		shuttingDown = true
+		accepting.Unlock()
+		jobs.Wait()
+	})
+	menu.Add("Back up now").OnClick(func(*application.Context) {
+		accepting.Lock()
+		defer accepting.Unlock()
+		if shuttingDown {
+			return
+		}
+		jobs.Go(func() {
+			err := s.BackUpNow(appCtx)
+			if err != nil && appCtx.Err() == nil {
+				logx.Error("tray backup failed", logx.Err(err))
+			}
+		})
+	})
+	menu.Add("Open data folder").OnClick(func(*application.Context) { report(app.Env.OpenFileManager(s.DataDir(), false)) })
+	menu.Add("Open daily log").OnClick(func(*application.Context) {
+		report(app.Browser.OpenFile(filepath.Join(s.DataDir(), "logs", "linkwy-"+time.Now().Format(time.DateOnly)+".log")))
+	})
 	menu.AddSeparator()
 	menu.Add("Quit").OnClick(func(*application.Context) { app.Quit() })
 	tray := app.SystemTray.New()
@@ -139,5 +220,10 @@ func show(s *server.Server, stop func(), picker *backupFolderPicker) error {
 		case <-app.Context().Done():
 		}
 	}()
+	releaseCtx, cancel := context.WithCancel(appCtx)
+	done := make(chan struct{})
+	go func() { defer close(done); watchReleases(releaseCtx, s, app) }()
+	app.OnShutdown(func() { cancel(); <-done })
+	defer cancel()
 	return app.Run()
 }

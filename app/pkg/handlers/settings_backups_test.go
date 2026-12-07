@@ -24,7 +24,8 @@ func TestSettingsBackups_DesktopFolderBackupAndRestore(t *testing.T) {
 		assert.Equal(t, http.StatusBadRequest, post(backupsPath+"/folder", url.Values{"dir": {dir}}).Code)
 	}
 	response := post(backupsPath+"/folder", url.Values{"dir": {folder}})
-	require.Equal(t, http.StatusSeeOther, response.Code, response.Body.String())
+	require.Equal(t, http.StatusBadRequest, response.Code)
+	require.NoError(t, c.Repository.UserSettingRepository.SetBackupDir(t.Context(), c.LocalUser.ID, folder))
 	_, err := c.Repository.DocumentRepository.CreateNote(t.Context(), c.LocalUser.ID, domain.NoteParams{Title: "Saved", Content: "Original"})
 	require.NoError(t, err)
 	response = post(backupsPath+"/now", url.Values{})
@@ -34,7 +35,7 @@ func TestSettingsBackups_DesktopFolderBackupAndRestore(t *testing.T) {
 	require.Len(t, files, 1)
 	settings := tests.NewRequest(t, router, "/settings/import-export").Do()
 	require.Equal(t, http.StatusOK, settings.Code, settings.Body.String())
-	for _, text := range []string{"Back up now", "Save backup folder", "Choose folder…", "Selected folder", "Turn off daily backups", "Last backup", "Completed", "Restore…", folder} {
+	for _, text := range []string{"Back up now", "Choose folder…", "Selected folder", "Turn off daily backups", "Last backup", "Completed", "Restore…", folder} {
 		assert.Contains(t, settings.Body.String(), text)
 	}
 	assert.NotContains(t, settings.Body.String(), ">Download</a></li>")

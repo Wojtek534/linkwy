@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/wojtek534/linkwy/app/config"
 	"github.com/wojtek534/linkwy/app/pkg/domain"
 	"github.com/wojtek534/linkwy/app/pkg/handlers"
 	"github.com/wojtek534/linkwy/app/pkg/logx"
@@ -44,6 +45,21 @@ func Start(ctx context.Context, version string, middleware ...func(http.Handler)
 }
 
 func start(ctx context.Context, version string, backup func(context.Context, *services.Container, time.Time) error, middleware ...func(http.Handler) http.Handler) (s *Server, err error) {
+	cfg, err := config.Load()
+	if err != nil {
+		return nil, err
+	}
+	address := cfg.Address()
+	var listen net.ListenConfig
+	listener, err := listen.Listen(ctx, "tcp", address)
+	if err != nil {
+		return nil, fmt.Errorf("listening on %s: %w", address, err)
+	}
+	defer func() {
+		if err != nil {
+			_ = listener.Close()
+		}
+	}()
 	c, err := services.NewContainer(ctx, version)
 	if err != nil {
 		return nil, err
@@ -53,19 +69,13 @@ func start(ctx context.Context, version string, backup func(context.Context, *se
 			err = errors.Join(err, c.Shutdown(ctx))
 		}
 	}()
-	router, err := handlers.NewRouter(c)
+	router, err := handlers.NewRouter(c) //nolint:contextcheck // Each HTTP handler uses the context of its incoming request.
 	if err != nil {
 		return nil, err
 	}
 	var handler http.Handler = router
 	for _, wrap := range slices.Backward(middleware) {
 		handler = wrap(handler)
-	}
-	address := c.Config.Address()
-	var listen net.ListenConfig
-	listener, err := listen.Listen(ctx, "tcp", address)
-	if err != nil {
-		return nil, fmt.Errorf("listening on %s: %w", address, err)
 	}
 
 	s = &Server{
@@ -129,6 +139,15 @@ func (s *Server) SetBackupFolder(ctx context.Context, dir string) error {
 	return c.Repository.UserSettingRepository.SetBackupDir(ctx, c.LocalUser.ID, sent.Dir)
 }
 
+// BackUpNow writes the desktop account's backup using its checked folder.
+func (s *Server) BackUpNow(ctx context.Context) error {
+	c := s.container
+	if c.Config.Edition != domain.EditionDesktop || c.LocalUser == nil {
+		return errors.New("desktop backup unavailable")
+	}
+	return c.Backups.BackUpNow(ctx, c.LocalUser.ID)
+}
+
 // Failed returns the channel that carries the error of a server that stopped answering on its own.
 func (s *Server) Failed() <-chan error {
 	return s.failed
@@ -149,4 +168,24 @@ func (s *Server) Stop(ctx context.Context) error {
 		err = fmt.Errorf("stopping the server: %w", shutdownErr)
 	}
 	return errors.Join(err, s.container.Shutdown(ctx))
+}
+
+// DesktopPreferences returns the local account's two OS service switches.
+func (s *Server) DesktopPreferences(ctx context.Context) (login, updates bool, err error) {
+	c := s.container
+	setting, err := c.Repository.UserSettingRepository.GetUserSetting(ctx, c.LocalUser.ID)
+	if err != nil {
+		return false, false, err
+	}
+	return setting.StartAtLogin, setting.CheckUpdates, nil
+}
+
+// SetDesktopPreferences records an accepted change from the native window.
+func (s *Server) SetDesktopPreferences(ctx context.Context, login, updates bool) error {
+	c := s.container
+	setting, err := c.Repository.UserSettingRepository.GetUserSetting(ctx, c.LocalUser.ID)
+	if err != nil {
+		return err
+	}
+	return c.ORM.UserSetting.UpdateOne(setting).SetStartAtLogin(login).SetCheckUpdates(updates).Exec(ctx)
 }

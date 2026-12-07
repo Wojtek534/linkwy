@@ -204,3 +204,8 @@ editor:
 check-js:
 	@test -n "$(STUDIO_TOOLS)" || { echo "make check-js: configure STUDIO_TOOLS in local.mk" >&2; exit 1; }
 	python3 $(STUDIO_TOOLS)/js_check.py --root .
+
+.PHONY: desktop-installer
+desktop-installer:
+	$(MAKE) desktop GOOS=windows GOARCH=amd64
+	makensis cmd/desktop/installer.nsi
