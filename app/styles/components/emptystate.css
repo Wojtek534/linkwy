@@ -46,3 +46,8 @@
   --btn-padding: var(--space-2);
   --btn-font-size: var(--font-size-sm);
 }
+
+/* A card already supplies the enclosing edge for its empty content. */
+.lw-card .lw-emptystate {
+  border: 0;
+}

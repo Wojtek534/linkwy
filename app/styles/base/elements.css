@@ -15,6 +15,11 @@ html {
   scrollbar-color: var(--color-scroll-thumb) var(--color-scroll-track);
 }
 
+/* Keep scroll controls compact in the page and nested panels. */
+* {
+  scrollbar-width: thin;
+}
+
 h1,
 h2,
 h3,

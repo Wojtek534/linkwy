@@ -48,8 +48,8 @@
 
   /* Focus and the scrollbar. */
   --color-focus: var(--color-brand-600);
-  --color-scroll-track: var(--color-neutral-50);
-  --color-scroll-thumb: var(--color-neutral-350);
+  --color-scroll-track: transparent;
+  --color-scroll-thumb: color-mix(in srgb, var(--color-line-strong) 60%, var(--color-surface));
 
   /* The roles of a code block. */
   --color-code-keyword: var(--color-purple-700);
@@ -108,8 +108,8 @@
 
   /* Focus and the scrollbar. */
   --color-focus: var(--color-brand-400);
-  --color-scroll-track: var(--color-neutral-900);
-  --color-scroll-thumb: var(--color-neutral-600);
+  --color-scroll-track: transparent;
+  --color-scroll-thumb: color-mix(in srgb, var(--color-line-strong) 60%, var(--color-surface));
 
   /* The roles of a code block. */
   --color-code-keyword: var(--color-purple-300);

@@ -70,7 +70,7 @@
    4.11) — 24 px segments inside a hairline edge, the open one tinted with the accent's subtle step. */
 .lw-tabs[data-variant="segmented"] {
   --tabs-segment-height: var(--control-height-sm);
-  --tabs-segment-surface-current: var(--color-accent-subtle);
+  --tabs-segment-surface-current: var(--color-selection, var(--color-accent-subtle));
   display: inline-flex;
   flex: none;
   padding: 1px;
@@ -93,4 +93,5 @@
 
 .lw-tabs[data-variant="segmented"] [data-part="tab"][aria-current="page"] {
   background-color: var(--tabs-segment-surface-current);
+  color: var(--color-selection-content, var(--tabs-content-current));
 }

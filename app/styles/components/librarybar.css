@@ -8,8 +8,8 @@
   --librarybar-line: var(--color-line);
   --librarybar-surface: var(--color-surface-subtle);
   --librarybar-content: var(--color-content-muted);
-  --librarybar-content-checked: var(--color-content);
-  --librarybar-surface-checked: var(--color-accent-subtle);
+  --librarybar-content-checked: var(--color-selection-content, var(--color-content));
+  --librarybar-surface-checked: var(--color-selection, var(--color-accent-subtle));
   --librarybar-radius: 5px;
 
   display: flex;
@@ -50,7 +50,7 @@
 
 .lw-librarybar [data-part="mode"]:hover {
   background-color: var(--color-surface-hover);
-  color: var(--librarybar-content-checked);
+  color: var(--color-content);
 }
 
 /* The chosen mode stands on the selection's tint. */

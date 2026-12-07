@@ -1002,3 +1002,171 @@ sha256 = "8991d5f4ed672be0b23b9cc7a768fc483ef1fd78244ef1590690102fac429487"
 date = "2026-12-05"
 by = "GPT-6.1 Sol"
 why = "Rename the private theme fixture because Night Owl now ships with the app. Appearance tests pass."
+
+[[signed]]
+path = "styles/base/elements.css"
+sha256 = "47df2ab5ba63bfd7e0fc97c0f7d2a1944a3731ebade6559ba246af15e5efc152"
+date = "2026-12-05"
+by = "GPT-6.1 Sol"
+why = "Use thin scrollbars in page and nested panels. Styles reference, token scan and style/static tests pass."
+
+[[signed]]
+path = "styles/tokens/semantic.css"
+sha256 = "677558a0ba39d2c421517b10768224c0a879a57f546caca5433ab7dd85675414"
+date = "2026-12-05"
+by = "GPT-6.1 Sol"
+why = "Blend scrollbar thumbs with the current theme and use a transparent track. Styles reference, token scan and style/static tests pass."
+
+[[signed]]
+path = "layout.toml"
+sha256 = "f42450a70b5334352f64252295f92e6fa222346fd8c1f032de5f5aeadc270930"
+date = "2026-12-05"
+by = "Claude Fable 5.2"
+why = "Data Transfer step 3: signed rows for the upload store, and for the archive's reader and repository ahead of step 5"
+
+[[signed]]
+path = "pkg/services/uploads.go"
+sha256 = "458429c7126e178e74565851ad34464368b57e76fb5417c94de2c79ed729762c"
+date = "2026-12-05"
+by = "Claude Fable 5.2"
+why = "Data Transfer step 3: the upload store as first written — kept under the account and 128 random bits, taken once by a rename, removed after an hour"
+
+[[signed]]
+path = "pkg/services/uploads_test.go"
+sha256 = "d276f17dcbebdfc55c2a8e1a71610f31680baa3d7517e31c81c4954decc72ed5"
+date = "2026-12-05"
+by = "Claude Fable 5.2"
+why = "Data Transfer step 3: the upload store's tests as first written"
+
+[[signed]]
+path = "pkg/middleware/body_limit.go"
+sha256 = "9cefa4b141bc53b821dc103fc595cce4fe8afc863189c50f9f567ebb04457517"
+date = "2026-12-05"
+by = "Claude Fable 5.2"
+why = "Data Transfer step 3: the import's cap and its ten minutes to arrive; the file's and the import's sizes read from the settings"
+
+[[signed]]
+path = "pkg/handlers/handler.go"
+sha256 = "878eb693ada76b3a2fb669c36c209b443c027cd01c47507d3326a5cf24762f2c"
+date = "2026-12-05"
+by = "Claude Fable 5.2"
+why = "Data Transfer step 3: a route's Import field, and the count of the sizes a row names"
+
+[[signed]]
+path = "pkg/handlers/router.go"
+sha256 = "8d7b9b05bc5ba15b2a1a971f18ce21b29a0219d8d3b53d9c8d2e10cb8d7715d6"
+date = "2026-12-05"
+by = "Claude Fable 5.2"
+why = "Data Transfer step 3: an import's route under its cap; the sizes passed from the settings; a row of two sizes refused"
+
+[[signed]]
+path = "pkg/handlers/router_test.go"
+sha256 = "232d6fdef1393be3a70c5ef99aa645962cbcb9d3d45a5b9ec0a0306ed01ec0f5"
+date = "2026-12-05"
+by = "Claude Fable 5.2"
+why = "Data Transfer step 3: the rows that refuse an import by GET, from anybody, or with a second size"
+
+[[signed]]
+path = "pkg/handlers/router_import_test.go"
+sha256 = "de3788adfbdd078e2ec6b895922f2f5283782dfd74b127d6468cfb87cfa535f2"
+date = "2026-12-05"
+by = "Claude Fable 5.2"
+why = "Data Transfer step 3: the import's cap to the byte, the settings' sizes at 60 and 8 MB, and the import's own time, as first written"
+
+[[signed]]
+path = "pkg/services/zip_read.go"
+sha256 = "255b4f359f7cad7c38c2f29542d443a8373f0e4fe15ba48c6087dcd0de9d8f3c"
+date = "2026-12-05"
+by = "Claude Fable 5.2"
+why = "Data Transfer step 3: InstallLimits takes its size from the setting upload.appearance_mb, 5 MB unless set"
+
+[[signed]]
+path = "pkg/services/zip_read_test.go"
+sha256 = "134f8603125eb2911775ea4226ac2b4561d4dae4d95eba8dd0d1ee2330fe77e9"
+date = "2026-12-05"
+by = "Claude Fable 5.2"
+why = "Data Transfer step 3: the tests read the limits at the settings' own 5 MB"
+
+[[signed]]
+path = "styles/app.css"
+sha256 = "aa41d41ea3c63e500d50c332fe00b882899e91ed589c4fca4a7b88b9d1aa9c06"
+date = "2026-12-05"
+by = "Claude Fable 5.2"
+why = "Data Transfer step 3: the columns' stylesheet joins the components' layer"
+
+[[signed]]
+path = "pkg/handlers/router_import_test.go"
+sha256 = "682d090cb245542856af22cf110ddb49c6d365aba163c199fce899f3382997c0"
+date = "2026-12-05"
+by = "Claude Fable 5.2"
+why = "Data Transfer step 3: the tests send their file through the tests' own PostFile"
+
+[[signed]]
+path = "pkg/services/archive_read.go"
+sha256 = "102b271030b050d9d74848f021893fe9dc882b161823b3a883a2a8a26eab62e7"
+date = "2026-12-05"
+by = "Claude Fable 5.2"
+why = "Data Transfer step 5: the archive's reader as first written — counted as it reads, strict, checked to its end before anything is written"
+
+[[signed]]
+path = "pkg/services/archive_read_test.go"
+sha256 = "c4dc1d64ea0a3d3ffb118b8bd21cda66edd61ddc5f5d957541ac249950d127ea"
+date = "2026-12-05"
+by = "Claude Fable 5.2"
+why = "Data Transfer step 5: the reader's tests as first written — a record of each kind read back, thirty refusals"
+
+[[signed]]
+path = "pkg/repository/archive.go"
+sha256 = "8ee61d6627a0d0b6400f29e709bd3f09a08dd061ea5f021675db6500a84c6d7e"
+date = "2026-12-05"
+by = "Claude Fable 5.2"
+why = "Data Transfer step 5: the library read as an archive's records, in one read transaction, as first written"
+
+[[signed]]
+path = "pkg/repository/archive_import.go"
+sha256 = "9542d7791d04341c914a7478ea1502b4774d07a57f28ef175e19dbe88f3866c2"
+date = "2026-12-05"
+by = "Claude Fable 5.2"
+why = "Data Transfer step 5: the archive written as a library in one transaction — found empty or refused, every UUID kept where free — as first written"
+
+[[signed]]
+path = "pkg/services/database_migrate.go"
+sha256 = "86a482dd16e6809f3b6b884e2512e200ae6d5ab167914ed1d3914f42227b9f9c"
+date = "2026-12-05"
+by = "Claude Fable 5.2"
+why = "Data Transfer step 5: Database.Copy, a whole copy made while the program runs and never over a file"
+
+[[signed]]
+path = "pkg/services/database_restore.go"
+sha256 = "69162c0aa568ce51edfadde8f9214c1bb261af07eb8eb544d9eed75ce86c6f3a"
+date = "2026-12-05"
+by = "Claude Fable 5.2"
+why = "Data Transfer step 5: the copy, the check and the restore of a database file for linkwy backup and linkwy restore, as first written"
+
+[[signed]]
+path = "pkg/services/database_restore_test.go"
+sha256 = "ced369a8a46658a25156293d4a724f1f875eb2620c3dbc2038250ae6ffe3d670"
+date = "2026-12-05"
+by = "Claude Fable 5.2"
+why = "Data Transfer step 5: the copy's and the restore's tests as first written"
+
+[[signed]]
+path = "pkg/repository/archive.go"
+sha256 = "03c12a282c588125e88746b95a0b3f2c9cab7962b826a25a3697db972ebeb988"
+date = "2026-12-05"
+by = "Claude Fable 5.2"
+why = "Data Transfer step 5: an object in the Trash with no day is exported with the day it last changed, so the archive passes its own checks"
+
+[[signed]]
+path = "pkg/services/archive_read.go"
+sha256 = "14eb56593dfb90cdd81fe00c788a130dc69bf576cbd4200ba9a24e4bed426939"
+date = "2026-12-05"
+by = "Claude Fable 5.2"
+why = "Data Transfer step 5: an entry's declared size compared without a narrowing conversion, as gosec asks"
+
+[[signed]]
+path = "pkg/services/database_restore.go"
+sha256 = "2c902c71540304509f315d55af0711e8a4cd741755f69cca2ececeb90288eba6"
+date = "2026-12-05"
+by = "Claude Fable 5.2"
+why = "Data Transfer step 5: the two files the restore opens say why their paths are safe, as gosec asks"

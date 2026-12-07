@@ -160,6 +160,10 @@ func TestShippedThemes_OriginalColoursOnlyAndAccessibleSemanticPairs(t *testing.
 func checkSheet(t *testing.T, palette, mapping map[string]string, body string) {
 	t.Helper()
 	declaration := regexp.MustCompile(`^--color-([a-z-]+):\s*(#[0-9a-f]{6})$`)
+	roles := requiredRoles()
+	if _, ok := mapping["--color-selection"]; ok {
+		roles = append(roles, "selection", "selection-content")
+	}
 	values := map[string]string{}
 	for piece := range strings.SplitSeq(body, ";") {
 		if strings.TrimSpace(piece) == "" {
@@ -167,14 +171,14 @@ func checkSheet(t *testing.T, palette, mapping map[string]string, body string) {
 		}
 		pair := declaration.FindStringSubmatch(strings.TrimSpace(piece))
 		require.Len(t, pair, 3, "only a plain hexadecimal semantic declaration is allowed: %s", piece)
-		require.Contains(t, requiredRoles(), pair[1])
+		require.Contains(t, roles, pair[1])
 		require.NotContains(t, values, pair[1], "duplicate declaration")
 		values[pair[1]] = pair[2]
 		original, ok := palette[mapping["--color-"+pair[1]]]
 		require.True(t, ok, "the mapping must name a published palette colour")
 		assert.Equal(t, original, pair[2], "no palette colour may be adjusted")
 	}
-	require.Len(t, values, len(requiredRoles()))
+	require.Len(t, values, len(roles))
 	pair := func(fg, bg string, minimum float64) {
 		t.Helper()
 		assert.GreaterOrEqual(t, contrast(values[fg], values[bg]), minimum, "%s on %s", fg, bg)
@@ -198,6 +202,9 @@ func checkSheet(t *testing.T, palette, mapping map[string]string, body string) {
 	}
 	assert.NotEqual(t, values["surface"], values["surface-hover"], "the surface under the pointer differs from the page")
 	assert.NotEqual(t, values["surface"], values["surface-active"], "the selected surface differs from the page")
+	if _, ok := values["selection"]; ok {
+		pair("selection-content", "selection", 4.5)
+	}
 	pair("on-accent", "accent", 4.5)
 	pair("on-accent", "accent-hover", 4.5)
 	pair("line-strong", "surface-inset", 3)

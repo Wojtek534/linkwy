@@ -11,10 +11,10 @@
   --sidebar-line: var(--color-line);
   --sidebar-guide: var(--color-line);
   --sidebar-content: var(--color-content);
-  --sidebar-content-current: var(--color-content);
+  --sidebar-content-current: var(--color-selection-content, var(--color-content));
   --sidebar-muted: var(--color-content-muted);
   --sidebar-surface-hover: var(--color-surface-hover);
-  --sidebar-surface-current: var(--color-accent-subtle);
+  --sidebar-surface-current: var(--color-selection, var(--color-accent-subtle));
   --sidebar-item-height: var(--row-height);
   --sidebar-radius: var(--radius-sm);
 
@@ -238,6 +238,7 @@
 
 .lw-sidebar [data-part="foot-row"] > .lw-link[aria-current="page"] {
   background-color: var(--sidebar-surface-current);
+  color: var(--sidebar-content-current);
   box-shadow: none;
   font-weight: var(--font-weight-regular);
 }
@@ -314,4 +315,9 @@
   .lw-sidebar[data-folded] [data-sidebar-fold] .lw-icon {
     transform: scaleX(-1);
   }
+}
+
+.lw-sidebar [data-part="link"][aria-current="page"] .lw-icon,
+.lw-sidebar [data-part="foot-row"] > .lw-link[aria-current="page"] .lw-icon {
+  color: var(--color-selection-content, var(--object-color, var(--sidebar-muted)));
 }

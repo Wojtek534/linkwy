@@ -121,8 +121,8 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 | `--color-danger-subtle` | `var(--color-red-100)` — `#fbdfd9` | `var(--color-red-900)` — `#39333a` |
 | `--color-info-subtle` | `var(--color-indigo-100)` — `#e2e2fa` | `var(--color-indigo-900)` — `#2d333c` |
 | `--color-focus` | `var(--color-brand-600)` — `#3e5fdd` | `var(--color-brand-400)` — `#74ade8` |
-| `--color-scroll-track` | `var(--color-neutral-50)` — `#fafafa` | `var(--color-neutral-900)` — `#282c33` |
-| `--color-scroll-thumb` | `var(--color-neutral-350)` — `#c0c1c3` | `var(--color-neutral-600)` — `#585c63` |
+| `--color-scroll-track` | `transparent` | `transparent` |
+| `--color-scroll-thumb` | `color-mix(in srgb, var(--color-line-strong) 60%, var(--color-surface))` | `color-mix(in srgb, var(--color-line-strong) 60%, var(--color-surface))` |
 | `--color-code-keyword` | `var(--color-purple-700)` — `#a449ab` | `var(--color-purple-300)` — `#b67cd1` |
 | `--color-code-string` | `var(--color-green-700)` — `#49713f` | `var(--color-green-300)` — `#a1c181` |
 | `--color-code-function` | `var(--color-brand-600)` — `#3e5fdd` | `var(--color-brand-400)` — `#74ade8` |
@@ -405,7 +405,7 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 | `--tabs-surface-hover` | `var(--color-surface-hover)` — `#dfdfe0` |
 | `--tabs-height` | `2rem` |
 | `--tabs-segment-height` | `var(--control-height-sm)` — `1.5rem` |
-| `--tabs-segment-surface-current` | `var(--color-accent-subtle)` — `#cdd5f3` |
+| `--tabs-segment-surface-current` | `var(--color-selection, var(--color-accent-subtle))` |
 
 ## Variables of `styles/components/tabbar.css`
 
@@ -593,8 +593,8 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 | `--librarybar-line` | `var(--color-line)` — `#c9c9ca` |
 | `--librarybar-surface` | `var(--color-surface-subtle)` — `#ebebec` |
 | `--librarybar-content` | `var(--color-content-muted)` — `#58585a` |
-| `--librarybar-content-checked` | `var(--color-content)` — `#242529` |
-| `--librarybar-surface-checked` | `var(--color-accent-subtle)` — `#cdd5f3` |
+| `--librarybar-content-checked` | `var(--color-selection-content, var(--color-content))` |
+| `--librarybar-surface-checked` | `var(--color-selection, var(--color-accent-subtle))` |
 | `--librarybar-radius` | `5px` |
 
 ## Variables of `styles/components/pane.css`
@@ -664,10 +664,10 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 | `--sidebar-line` | `var(--color-line)` — `#c9c9ca` |
 | `--sidebar-guide` | `var(--color-line)` — `#c9c9ca` |
 | `--sidebar-content` | `var(--color-content)` — `#242529` |
-| `--sidebar-content-current` | `var(--color-content)` — `#242529` |
+| `--sidebar-content-current` | `var(--color-selection-content, var(--color-content))` |
 | `--sidebar-muted` | `var(--color-content-muted)` — `#58585a` |
 | `--sidebar-surface-hover` | `var(--color-surface-hover)` — `#dfdfe0` |
-| `--sidebar-surface-current` | `var(--color-accent-subtle)` — `#cdd5f3` |
+| `--sidebar-surface-current` | `var(--color-selection, var(--color-accent-subtle))` |
 | `--sidebar-item-height` | `var(--row-height)` — `1.625rem` |
 | `--sidebar-radius` | `var(--radius-sm)` — `4px` |
 
@@ -892,6 +892,7 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-button` | — | `styles/components/pagination.css` |
 | `.lw-pagination` | `data-part`: `summary`, `steps` | `styles/components/pagination.css` |
 | `.lw-button` | `data-part`: `action` | `styles/components/emptystate.css` |
+| `.lw-card` | — | `styles/components/emptystate.css` |
 | `.lw-emptystate` | `data-part`: `icon`, `title`, `text`, `action`; `data-variant`: `failed` | `styles/components/emptystate.css` |
 | `.lw-loading` | `data-part`: `row`, `mark`, `line` | `styles/components/loading.css` |
 | `.lw-row` | `data-mode`: `list`, `cards`; `data-part`: `select`, `icon`, `text`, `name`, `description`, `meta`, `tags`, `tag`, `mark`, `more`, `site`, `actions`, `pinned`, `hidden`, `header`; `data-type`: `header` | `styles/components/row.css` |
