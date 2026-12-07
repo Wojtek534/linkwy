@@ -72,9 +72,9 @@ jobs:
             if ($value -and ([version]$value -gt [version]'0.0.0.0')) { $value }
           }
           if ($versions) {
-            "WebView2 already installed ($($versions -join ', ')). Missing-runtime and offline bootstrap branches were not exercised on this runner." >> $env:GITHUB_STEP_SUMMARY
+            "WebView2 already installed ($($versions -join ', ')). Separate process-isolated jobs exercise the missing runtime online and offline." >> $env:GITHUB_STEP_SUMMARY
           } else {
-            "WebView2 absent before setup. This run exercises the online bootstrap. Offline failure requires a disconnected clean Windows machine." >> $env:GITHUB_STEP_SUMMARY
+            "WebView2 absent before setup. This run exercises the online bootstrap. A separate process-isolated job covers offline refusal." >> $env:GITHUB_STEP_SUMMARY
           }
 
           $setup = "$env:RUNNER_TEMP\installer\linkwy-setup-windows-amd64.exe"
@@ -140,3 +140,129 @@ jobs:
           '```text' >> $env:GITHUB_STEP_SUMMARY
           $readings >> $env:GITHUB_STEP_SUMMARY
           '```' >> $env:GITHUB_STEP_SUMMARY
+
+  missing-runtime:
+    name: Missing WebView2, ${{ matrix.connection }}
+    needs: installer
+    runs-on: windows-2025
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        connection: [online, offline]
+    permissions:
+      actions: read
+    env:
+      CONNECTION: ${{ matrix.connection }}
+      SERVER_CORE: mcr.microsoft.com/windows/servercore@sha256:a43c2d41a3d6e940dec865731e2f5db5c3e03f705f5300ef0b5817d3e01ecfb1 # ltsc2025
+    steps:
+      - name: Retrieve the candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_DIGEST: ${{ needs.installer.outputs.digest }}
+        run: |
+          gh run download $env:GITHUB_RUN_ID --repo $env:GITHUB_REPOSITORY --name windows-desktop-installer --dir "$env:RUNNER_TEMP\installer"
+          if ($LASTEXITCODE -ne 0) { throw 'Installer download failed' }
+          $digest = (Get-FileHash "$env:RUNNER_TEMP\installer\linkwy-setup-windows-amd64.exe").Hash
+          if ($digest -ne $env:EXPECTED_DIGEST) { throw 'Installer digest mismatch' }
+
+      - name: Run silent setup in a clean Server Core container
+        env:
+          EXPECTED_DIGEST: ${{ needs.installer.outputs.digest }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          trap {
+            $reason = $_.Exception.Message.Replace('%','%25').Replace([string][char]13,'%0D').Replace([string][char]10,'%0A')
+            Write-Output "::error title=Windows container ${env:CONNECTION}::$reason"
+            exit 1
+          }
+          # Only the NSIS artifact and this script enter the container. No host paths,
+          # credentials, Docker socket or token environment variables are mounted.
+          $testScript = @'
+          param([ValidateSet("online","offline")][string]$Connection,[string]$ExpectedDigest)
+          $ErrorActionPreference = "Stop"
+          trap {
+            $reason = $_.Exception.Message.Replace('%','%25').Replace([string][char]13,'%0D').Replace([string][char]10,'%0A')
+            Write-Output "::error title=Missing WebView2 ${Connection}::$reason"
+            exit 1
+          }
+          function Get-RuntimeVersions {
+            $id = "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+            foreach ($hive in "HKLM:", "HKCU:") {
+              foreach ($path in "SOFTWARE\Microsoft\EdgeUpdate\Clients", "SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients") {
+                $pv = Get-ItemPropertyValue "$hive\$path\$id" -Name pv -ErrorAction SilentlyContinue
+                if ($pv -and [version]$pv -gt [version]"0.0.0.0") { "$hive\$path\$id = $pv" }
+              }
+            }
+          }
+          function Get-RuntimeFiles {
+            foreach ($folder in @(${env:ProgramFiles(x86)}, $env:ProgramFiles, $env:LOCALAPPDATA)) {
+              if ($folder) {
+                Get-ChildItem "$folder\Microsoft\EdgeWebView\Application\*\msedgewebview2.exe" -File -ErrorAction SilentlyContinue |
+                  Select-Object -ExpandProperty FullName
+              }
+            }
+          }
+          function Show-UpdateLogs {
+            foreach ($root in @("$env:ProgramData\Microsoft\EdgeUpdate\Log", "$env:LOCALAPPDATA\Microsoft\EdgeUpdate\Log", $env:TEMP)) {
+              Get-ChildItem $root -Filter "*Edge*log" -File -ErrorAction SilentlyContinue |
+                Select-Object Name, Length, LastWriteTime | Format-Table | Out-String | Write-Host
+            }
+          }
+          $setup = "C:\linkwy-setup.exe"
+          if ((Get-FileHash $setup).Hash -ne $ExpectedDigest) { throw "Copied payload digest mismatch" }
+          $exe = "$env:LOCALAPPDATA\Programs\Linkwy\Linkwy.exe"
+          $beforeVersions = @(Get-RuntimeVersions)
+          $beforeFiles = @(Get-RuntimeFiles)
+          Write-Host "Before: registry entries=$($beforeVersions.Count), runtime executables=$($beforeFiles.Count), connection=$Connection, OS=$([Environment]::OSVersion.Version)"
+          if ($beforeVersions -or $beforeFiles -or (Test-Path $exe)) { throw "A clean runtime-absent image is required" }
+
+          $process = Start-Process $setup -ArgumentList "/S" -PassThru
+          $null = $process.Handle
+          if (!$process.WaitForExit(600000)) { throw "Silent installer did not exit within ten minutes" }
+          $exit = $process.ExitCode
+          if ($null -eq $exit) { throw "Silent installer did not report an exit code" }
+          $afterVersions = @(Get-RuntimeVersions)
+          $afterFiles = @(Get-RuntimeFiles)
+          $installed = Test-Path $exe -PathType Leaf
+          Write-Host "After: installer exit=$exit, Linkwy installed=$installed, registry entries=$($afterVersions.Count), runtime executables=$($afterFiles.Count)"
+          $afterVersions | Write-Host
+          $afterFiles | Write-Host
+          Show-UpdateLogs
+          if ($Connection -eq "offline") {
+            if ($exit -eq 0 -or $installed -or $afterVersions -or $afterFiles) { throw "Offline refusal failed: installer exit=$exit; Linkwy=$installed; registry=$($afterVersions.Count); runtime files=$($afterFiles.Count)" }
+          } else {
+            if ($exit -ne 0 -or !$installed -or !$afterVersions -or !$afterFiles) { throw "Online bootstrap failed: installer exit=$exit; Linkwy=$installed; registry=$($afterVersions.Count); runtime files=$($afterFiles.Count)" }
+          }
+          '@
+          $scriptPath = Join-Path $env:RUNNER_TEMP 'test-linkwy-runtime.ps1'
+          Set-Content -LiteralPath $scriptPath -Value $testScript -Encoding ascii
+          function Invoke-Docker {
+            & docker @args
+            if ($LASTEXITCODE -ne 0) { throw "Docker $($args[0]) failed (exit $LASTEXITCODE)" }
+          }
+          Invoke-Docker version
+          Invoke-Docker network ls
+          Invoke-Docker pull $env:SERVER_CORE
+          Invoke-Docker image inspect --format 'Image OS={{.Os}}/{{.Architecture}} build={{.OsVersion}}' $env:SERVER_CORE
+          $driver = if ($env:CONNECTION -eq 'offline') { 'null' } else { 'nat' }
+          $networks = @(Invoke-Docker network ls --filter "driver=$driver" --format '{{.Name}}')
+          if (!$networks.Count) { throw "A Windows Docker network using the $driver driver is required" }
+          $network = $networks[0]
+          $actualDriver = Invoke-Docker network inspect --format '{{.Driver}}' $network
+          if ($actualDriver -ne $driver) { throw "Unexpected network driver $actualDriver" }
+          $name = "linkwy-runtime-$env:CONNECTION"
+          try {
+            Invoke-Docker create --isolation process --network $network --name $name $env:SERVER_CORE powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File C:\test-runtime.ps1 -Connection $env:CONNECTION -ExpectedDigest $env:EXPECTED_DIGEST
+            Invoke-Docker cp "$env:RUNNER_TEMP\installer\linkwy-setup-windows-amd64.exe" "${name}:C:\linkwy-setup.exe"
+            Invoke-Docker cp $scriptPath "${name}:C:\test-runtime.ps1"
+            $config = (Invoke-Docker inspect $name | ConvertFrom-Json)[0]
+            if ($config.HostConfig.Isolation -ne 'process' -or $config.HostConfig.NetworkMode -ne $network) { throw 'Unexpected container isolation' }
+            Write-Host "Container: $name, network=$network ($actualDriver), isolation=$($config.HostConfig.Isolation)"
+            Invoke-Docker start --attach $name
+            $exit = Invoke-Docker inspect --format '{{.State.ExitCode}}' $name
+            if ($exit -ne '0') { throw "Container assertions failed (exit $exit)" }
+            "Server Core runtime-absent **$env:CONNECTION** setup passed using process isolation and the **$actualDriver** network driver." >> $env:GITHUB_STEP_SUMMARY
+          } finally {
+            docker rm --force $name
+          }

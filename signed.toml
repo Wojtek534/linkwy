@@ -92,3 +92,10 @@ sha256 = "9c3bb01c164f42abaa8ff254a73867907fbdd0155c6c62b09cd15778e40de85c"
 date = "2026-12-07"
 by = "GPT-6.2 Astra"
 why = "Test the installed Windows desktop, SQLite preservation, runtime detection and WebView2 cookie and file-lock behavior on the isolated acceptance branch."
+
+[[signed]]
+path = ".github/workflows/windows-desktop-test.yml"
+sha256 = "6d6d5bcc546440462802219b6507f9f68481ec5d72b57eed96b31c3d5f05859d"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Verify signed online WebView2 bootstrap and offline clean refusal in disposable process-isolated Windows containers without modifying the runner runtime."
