@@ -234,6 +234,7 @@ func (h *Transfer) Confirm(ctx echo.Context) error {
 		return domain.NewDatabaseError(err)
 	}
 	counts := importCounts(result.ImportPlan)
+	counts.Add("Shown", fmt.Sprintf("Showing %d of %d result rows. The totals above cover the whole import.", len(result.Rows), result.RowCount))
 	if result.Unchecked {
 		counts.Add("Security check", "Addresses were not checked because the service could not be reached.")
 	}

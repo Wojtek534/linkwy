@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/url"
 	"strings"
@@ -13,6 +14,22 @@ import (
 	"github.com/wojtek534/linkwy/app/pkg/domain"
 	"github.com/wojtek534/linkwy/app/pkg/tests"
 )
+
+func TestTransfer_CompletionExplainsSampleAndImportsEveryRow(t *testing.T) {
+	router, c, _ := newRouter(t, domain.EditionDesktop)
+	var file strings.Builder
+	file.WriteString("Title,Content\n")
+	for i := range 605 {
+		fmt.Fprintf(&file, "Note %d,Text %d\n", i, i)
+	}
+	response := tests.NewRequest(t, router, "/import").Header("Sec-Fetch-Site", sameOrigin).PostFile("file", "notes.csv", []byte(file.String())).Do()
+	require.Equal(t, http.StatusSeeOther, response.Code)
+	result := tests.NewRequest(t, router, response.Header().Get("Location")).Header("Sec-Fetch-Site", sameOrigin).Post(url.Values{}).Do()
+	require.Equal(t, http.StatusOK, result.Code, result.Body.String())
+	assert.Contains(t, result.Body.String(), "Showing 50 of 605 result rows. The totals above cover the whole import.")
+	assert.Equal(t, 605, c.ORM.Document.Query().CountX(t.Context()))
+	assert.Len(t, result.Document().Find("table tbody tr").Nodes, 50)
+}
 
 func TestTransfer_UploadPreviewConfirmReplayAndCancel(t *testing.T) {
 	router, c, _ := newRouter(t, domain.EditionDesktop)

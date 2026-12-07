@@ -5,6 +5,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"path/filepath"
 	"strconv"
 	"testing"
 
@@ -13,6 +14,24 @@ import (
 
 	"github.com/wojtek534/linkwy/app/pkg/handlers"
 )
+
+func TestServer_BackupFolderPersistsAndInvalidSelectionKeepsIt(t *testing.T) {
+	settings(t, freePort(t))
+	s, err := Start(t.Context(), "test")
+	require.NoError(t, err)
+	t.Cleanup(func() { require.NoError(t, s.Stop(t.Context())) })
+	folder := t.TempDir()
+	require.NoError(t, s.SetBackupFolder(t.Context(), folder))
+	for _, path := range []string{"relative", s.DataDir(), filepath.Join(folder, "missing")} {
+		require.Error(t, s.SetBackupFolder(t.Context(), path))
+	}
+	require.NoError(t, s.Stop(t.Context()))
+	s, err = Start(t.Context(), "test")
+	require.NoError(t, err)
+	kept, err := s.container.Repository.UserSettingRepository.GetUserSetting(t.Context(), s.container.LocalUser.ID)
+	require.NoError(t, err)
+	assert.Equal(t, folder, kept.BackupDir)
+}
 
 // freePort returns a port of the loopback address that nothing listens on at the moment.
 func freePort(t *testing.T) int {

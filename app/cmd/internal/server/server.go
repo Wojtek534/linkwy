@@ -7,9 +7,11 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"slices"
 	"strconv"
 	"time"
 
+	"github.com/wojtek534/linkwy/app/pkg/domain"
 	"github.com/wojtek534/linkwy/app/pkg/handlers"
 	"github.com/wojtek534/linkwy/app/pkg/logx"
 	"github.com/wojtek534/linkwy/app/pkg/services"
@@ -37,11 +39,11 @@ type Server struct {
 
 // Start builds the container, takes the address and begins to answer requests and to run the tasks. It fails
 // when the program cannot start or the address is taken, and then leaves nothing open.
-func Start(ctx context.Context, version string) (*Server, error) {
-	return start(ctx, version, func(ctx context.Context, c *services.Container, now time.Time) error { return c.Backups.Run(ctx, now) })
+func Start(ctx context.Context, version string, middleware ...func(http.Handler) http.Handler) (*Server, error) {
+	return start(ctx, version, func(ctx context.Context, c *services.Container, now time.Time) error { return c.Backups.Run(ctx, now) }, middleware...)
 }
 
-func start(ctx context.Context, version string, backup func(context.Context, *services.Container, time.Time) error) (s *Server, err error) {
+func start(ctx context.Context, version string, backup func(context.Context, *services.Container, time.Time) error, middleware ...func(http.Handler) http.Handler) (s *Server, err error) {
 	c, err := services.NewContainer(ctx, version)
 	if err != nil {
 		return nil, err
@@ -55,6 +57,10 @@ func start(ctx context.Context, version string, backup func(context.Context, *se
 	if err != nil {
 		return nil, err
 	}
+	var handler http.Handler = router
+	for _, wrap := range slices.Backward(middleware) {
+		handler = wrap(handler)
+	}
 	address := c.Config.Address()
 	var listen net.ListenConfig
 	listener, err := listen.Listen(ctx, "tcp", address)
@@ -65,7 +71,7 @@ func start(ctx context.Context, version string, backup func(context.Context, *se
 	s = &Server{
 		container: c,
 		http: &http.Server{
-			Handler:           router,
+			Handler:           handler,
 			ReadHeaderTimeout: readHeaderTimeout,
 			ReadTimeout:       readTimeout,
 			WriteTimeout:      writeTimeout,
@@ -105,6 +111,22 @@ func (s *Server) URL() string {
 // DataDir returns the folder Linkwy keeps its data in.
 func (s *Server) DataDir() string {
 	return s.container.DataDir
+}
+
+// SetBackupFolder remembers the native picker's checked path for the desktop's local account.
+func (s *Server) SetBackupFolder(ctx context.Context, dir string) error {
+	c := s.container
+	if c.Config.Edition != domain.EditionDesktop || c.LocalUser == nil {
+		return errors.New("the backup folder picker is desktop-only")
+	}
+	sent := domain.BackupFolderParams{Dir: dir}
+	if err := sent.Clean(); err != nil {
+		return err
+	}
+	if err := c.Backups.CheckFolder(sent.Dir); err != nil {
+		return err
+	}
+	return c.Repository.UserSettingRepository.SetBackupDir(ctx, c.LocalUser.ID, sent.Dir)
 }
 
 // Failed returns the channel that carries the error of a server that stopped answering on its own.

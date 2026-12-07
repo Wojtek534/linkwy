@@ -52,7 +52,8 @@ func run(ctx context.Context) int {
 		fmt.Fprintln(os.Stderr, "linkwy:", err)
 		return 1
 	}
-	s, err := server.Start(ctx, version)
+	picker := newBackupFolderPicker()
+	s, err := server.Start(ctx, version, server.DesktopDownloads(queueDownload), picker.middleware)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "linkwy:", err)
 		return 1
@@ -67,7 +68,7 @@ func run(ctx context.Context) int {
 			}
 		})
 	}
-	if err := show(s, stop); err != nil {
+	if err := show(s, stop, picker); err != nil {
 		fmt.Fprintln(os.Stderr, "linkwy:", err)
 		code = 1
 	}
@@ -78,7 +79,7 @@ func run(ctx context.Context) int {
 // show opens the window on the server's address and adds the tray icon, and returns when the app quits: by
 // Quit in the tray, by the system, or because the server stopped answering. It calls stop as the last thing
 // of the app's shutdown.
-func show(s *server.Server, stop func()) error {
+func show(s *server.Server, stop func(), picker *backupFolderPicker) error {
 	app := application.New(application.Options{
 		Name:         appName,
 		Description:  appDescription,
@@ -96,12 +97,13 @@ func show(s *server.Server, stop func()) error {
 	window := app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:      "main",
 		Title:     appName,
-		URL:       s.URL() + "/",
+		URL:       picker.startURL(s.URL()),
 		Width:     windowWidth,
 		Height:    windowHeight,
 		MinWidth:  windowMinWidth,
 		MinHeight: windowMinHeight,
 	})
+	picker.bind(s, window)
 	// Closing the window hides it: the server goes on answering the browser extension until Quit.
 	window.RegisterHook(events.Common.WindowClosing, func(event *application.WindowEvent) {
 		window.Hide()

@@ -187,7 +187,19 @@ func (h *Transfer) backupParts(ctx echo.Context, into, out *webcomponents.Sectio
 		if err != nil {
 			return domain.NewInternalError(err)
 		}
-		out.Add(webcomponents.KindForm, folder)
+		path := setting.BackupDir
+		if path == "" {
+			path = "No folder selected. Daily backups are off."
+		}
+		section := webcomponents.NewSection("backup-folder", "Backup folder").
+			WithText("Choose a folder once. Linkwy remembers it and keeps the latest fourteen daily backups there while the app runs.").
+			Add(webcomponents.KindKeyValue, webcomponents.NewKeyValue().Add("Selected folder", path)).
+			Add(webcomponents.KindButton, webcomponents.NewButton("Choose folder…").WithHook("backup-folder", "The folder picker could not open. Restart Linkwy and try again.")).
+			Add(webcomponents.KindForm, folder)
+		if setting.BackupDir != "" {
+			section.Add(webcomponents.KindForm, webcomponents.NewForm(address(ctx, routenames.BackupFolder), contextx.CSRFToken(ctx), "Turn off daily backups").WithHidden("dir", ""))
+		}
+		out.Add(webcomponents.KindSection, section)
 	} else {
 		out.Add(webcomponents.KindKeyValue, webcomponents.NewKeyValue().Add("Backup folder", "Set by your server administrator."))
 	}

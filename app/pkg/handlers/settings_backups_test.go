@@ -34,7 +34,7 @@ func TestSettingsBackups_DesktopFolderBackupAndRestore(t *testing.T) {
 	require.Len(t, files, 1)
 	settings := tests.NewRequest(t, router, "/settings/import-export").Do()
 	require.Equal(t, http.StatusOK, settings.Code, settings.Body.String())
-	for _, text := range []string{"Back up now", "Save backup folder", "Last backup", "Completed", "Restore…", folder} {
+	for _, text := range []string{"Back up now", "Save backup folder", "Choose folder…", "Selected folder", "Turn off daily backups", "Last backup", "Completed", "Restore…", folder} {
 		assert.Contains(t, settings.Body.String(), text)
 	}
 	assert.NotContains(t, settings.Body.String(), ">Download</a></li>")
@@ -65,4 +65,9 @@ func TestSettingsBackups_DesktopFolderBackupAndRestore(t *testing.T) {
 	require.Equal(t, http.StatusOK, settings.Code)
 	assert.Contains(t, settings.Body.String(), "Failed:")
 	assert.Contains(t, settings.Body.String(), "cannot be read")
+	response = post(backupsPath+"/folder", url.Values{"dir": {""}})
+	require.Equal(t, http.StatusSeeOther, response.Code)
+	settings = tests.NewRequest(t, router, "/settings/import-export").Do()
+	assert.Contains(t, settings.Body.String(), "No folder selected. Daily backups are off.")
+	assert.NotContains(t, settings.Body.String(), "Turn off daily backups")
 }
