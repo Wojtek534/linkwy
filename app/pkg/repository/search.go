@@ -71,15 +71,44 @@ const searchObjects = `SELECT search.rowid, search.kind, search.object_id,
  AND COALESCE(d.uuid,c.uuid,w.uuid) IS NOT NULL AND %s
  ORDER BY CASE WHEN linkwy_contains_fold(search.title,?)>0 THEN 0 ELSE 1 END, 9, search.rowid LIMIT ?`
 
+// Name candidates come from the owned source table, ordered by its primary key. Scanning the virtual
+// index and sorting joined rows would visit every matching title even when only eight are requested.
+const searchDocumentNames = `SELECT id*?+?, ?, id, uuid, document_type, COALESCE(title,''), COALESCE(domain,''), '', 0.0
+ FROM documents WHERE user_id=? AND document_state<>'deleted' AND document_type=?
+ AND linkwy_contains_fold(title,?)>0 ORDER BY id LIMIT ?`
+
+const searchCatalogNames = `SELECT id*?+?, ?, id, uuid, '', name, '', COALESCE(color,''), 0.0
+ FROM catalogs WHERE user_id=? AND catalog_state='active'
+ AND linkwy_contains_fold(name,?)>0 ORDER BY id LIMIT ?`
+
+const searchWorkpodNames = `SELECT id*?+?, ?, id, uuid, '', name, '', COALESCE(color,''), 0.0
+ FROM workpods WHERE user_id=? AND workpod_state='active'
+ AND linkwy_contains_fold(name,?)>0 ORDER BY id LIMIT ?`
+
+func searchNameQuery(userID int, text string, kind domain.SearchKind, typ domain.DocumentType, limit int) (string, []any) {
+	offset := domain.SearchRowID(kind, 0)
+	span := domain.SearchRowID(kind, 1) - offset
+	args := []any{span, offset, kind, userID}
+	query := searchWorkpodNames
+	switch kind {
+	case domain.SearchKindDocument:
+		query = searchDocumentNames
+		args = append(args, typ)
+	case domain.SearchKindCatalog:
+		query = searchCatalogNames
+	}
+	return query, append(args, text, limit)
+}
+
 func (r *SearchRepository) groupMatches(ctx context.Context, userID int, text string, kind domain.SearchKind, typ domain.DocumentType, limit int, fullText bool) ([]domain.SearchResult, error) {
-	// Only these two constant fragments choose a statement; no input is formatted into SQL.
+	// Only fixed statements and constant fragments choose SQL; every input is a bound parameter.
 	query := fmt.Sprintf(searchObjects, "bm25(search,10.0,2.0,1.0,1.0,4.0,1.0)", "search MATCH ?")
 	term := searchPhrase(text)
+	args := []any{userID, kind, typ, typ, term, text, limit}
 	if !fullText {
-		query = fmt.Sprintf(searchObjects, "0.0", "linkwy_contains_fold(search.title,?)>0")
-		term = text
+		query, args = searchNameQuery(userID, text, kind, typ, limit)
 	}
-	rows, err := r.orm.QueryContext(ctx, query, userID, kind, typ, typ, term, text, limit)
+	rows, err := r.orm.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, fmt.Errorf("searching user %d: %w", userID, err)
 	}
@@ -107,11 +136,16 @@ func (r *SearchRepository) groupMatches(ctx context.Context, userID int, text st
 // indexed body hits, and retain the weighted rank for anything the index already found.
 func (r *SearchRepository) group(ctx context.Context, userID int, text string, kind domain.SearchKind, typ domain.DocumentType, limit int) ([]domain.SearchResult, error) {
 	fullText := utf8.RuneCountInString(text) >= 3
-	hits, err := r.groupMatches(ctx, userID, text, kind, typ, limit, fullText)
-	if err != nil || !fullText {
-		return hits, err
-	}
 	names, err := r.groupMatches(ctx, userID, text, kind, typ, limit, false)
+	if err != nil || !fullText {
+		return names, err
+	}
+	// Catalog and workpod index rows contain only names. With no owned name candidate they cannot add
+	// a body hit, so do not scan a broad document posting list for these empty groups.
+	if kind != domain.SearchKindDocument && len(names) == 0 {
+		return nil, nil
+	}
+	hits, err := r.groupMatches(ctx, userID, text, kind, typ, limit, true)
 	if err != nil {
 		return nil, err
 	}

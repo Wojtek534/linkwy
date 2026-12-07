@@ -26,19 +26,23 @@ const nativeCookieName = "linkwy-native-window"
 //go:embed backup-folder.js
 var backupFolderScript string
 
+//go:embed native-start.js
+var nativeStartScript string
+
 // backupFolderPicker accepts no path from a page: only the OS picker supplies the stored path.
 type backupFolderPicker struct {
-	token  string
-	origin atomic.Pointer[string]
-	ctx    context.Context
-	busy   atomic.Bool
-	pick   func() (string, error)
-	save   func(context.Context, string) error
-	done   func(error, bool)
+	token    string
+	origin   atomic.Pointer[string]
+	ctx      context.Context
+	busy     atomic.Bool
+	pick     func() (string, error)
+	save     func(context.Context, string) error
+	done     func(error, bool)
+	download func(string, []byte)
 }
 
 func newBackupFolderPicker() *backupFolderPicker {
-	return &backupFolderPicker{token: rand.Text()}
+	return &backupFolderPicker{token: rand.Text(), download: queueDownload}
 }
 
 func (p *backupFolderPicker) middleware(next http.Handler) http.Handler {
@@ -47,13 +51,20 @@ func (p *backupFolderPicker) middleware(next http.Handler) http.Handler {
 			cookie, err := r.Cookie(nativeCookieName)
 			origin := p.origin.Load()
 			if err == nil && origin != nil && p.authorized(cookie.Value) {
-				server.DesktopScript(p.script(*origin), next).ServeHTTP(w, r)
+				native := server.DesktopScript(p.script(*origin), next)
+				server.DesktopDownloads(p.download)(native).ServeHTTP(w, r)
 			} else {
 				next.ServeHTTP(w, r)
 			}
 			return
 		}
 		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+		w.Header().Set("Permissions-Policy", "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()")
+		w.Header().Set("Cross-Origin-Opener-Policy", "same-origin")
+		w.Header().Set("Cross-Origin-Resource-Policy", "same-origin")
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'self'")
 		address := p.origin.Load()
 		if address == nil {
 			w.WriteHeader(http.StatusServiceUnavailable)
@@ -99,17 +110,8 @@ func (p *backupFolderPicker) bootstrap(w http.ResponseWriter) {
 	nonce := rand.Text()
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Referrer-Policy", "no-referrer")
-	w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'nonce-"+nonce+"'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'")
-	page := `<!doctype html><html><head><title>Linkwy</title></head><body><script nonce="` + nonce + `">
-(() => {
-  const access = location.hash.slice(1);
-  history.replaceState(null, "", "/desktop/start");
-  if (!access) { document.body.textContent = "Open Linkwy from the desktop app."; return; }
-  fetch("/desktop/start", {method: "POST", headers: {"X-Linkwy-Native": access}, credentials: "same-origin", redirect: "error"})
-    .then(response => { if (!response.ok) throw new Error("Desktop startup failed"); location.replace("/"); })
-    .catch(() => { document.body.textContent = "Linkwy could not open. Quit and restart the desktop app."; });
-})();
-</script></body></html>`
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'nonce-"+nonce+"'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'")
+	page := `<!doctype html><html><head><title>Linkwy</title></head><body><script type="module" nonce="` + nonce + `">` + nativeStartScript + "</script></body></html>"
 	// A disconnected web view has no further error channel.
 	_, _ = w.Write([]byte(page))
 }

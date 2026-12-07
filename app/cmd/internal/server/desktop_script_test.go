@@ -20,7 +20,7 @@ func TestDesktopScript_UsesPageNonceWithoutTheWailsRuntime(t *testing.T) {
 	r.Header.Set("Accept", "text/html")
 	w := httptest.NewRecorder()
 	handler.ServeHTTP(w, r)
-	assert.Contains(t, w.Body.String(), `<script nonce="page-nonce">activateNativePicker();</script></body>`)
+	assert.Contains(t, w.Body.String(), `<script type="module" nonce="page-nonce">activateNativePicker();</script></body>`)
 	assert.Equal(t, strconv.Itoa(w.Body.Len()), w.Header().Get("Content-Length"))
 	assert.Equal(t, "no-store", w.Header().Get("Cache-Control"))
 }

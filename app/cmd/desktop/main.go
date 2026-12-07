@@ -53,7 +53,7 @@ func run(ctx context.Context) int {
 		return 1
 	}
 	picker := newBackupFolderPicker()
-	s, err := server.Start(ctx, version, server.DesktopDownloads(queueDownload), picker.middleware)
+	s, err := server.Start(ctx, version, picker.middleware)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "linkwy:", err)
 		return 1

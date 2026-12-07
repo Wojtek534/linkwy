@@ -23,7 +23,7 @@ func DesktopScript(script string, next http.Handler) http.Handler {
 		_, policy, found := strings.Cut(response.header.Get("Content-Security-Policy"), "script-src 'nonce-")
 		nonce, _, ended := strings.Cut(policy, "'")
 		if response.status == http.StatusOK && strings.HasPrefix(response.header.Get("Content-Type"), "text/html") && found && ended && nonce != "" && bytes.Contains(body, []byte("</body>")) {
-			injected := []byte(`<script nonce="` + html.EscapeString(nonce) + `">` + script + "</script></body>")
+			injected := []byte(`<script type="module" nonce="` + html.EscapeString(nonce) + `">` + script + "</script></body>")
 			body = bytes.Replace(body, []byte("</body>"), injected, 1)
 			response.header.Set("Content-Length", strconv.Itoa(len(body)))
 			response.header.Set("Cache-Control", "no-store")

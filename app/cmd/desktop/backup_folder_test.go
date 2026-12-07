@@ -37,6 +37,11 @@ func TestBackupFolderPicker_BootstrapLoadsScriptOnlyForTheNativeWindow(t *testin
 	start := request(nativeStartPath, http.MethodGet, "", nil)
 	assert.Contains(t, start.Body.String(), "location.hash.slice(1)")
 	assert.Contains(t, start.Body.String(), "history.replaceState")
+	assert.Contains(t, start.Body.String(), `type="module"`)
+	assert.Equal(t, "nosniff", start.Header().Get("X-Content-Type-Options"))
+	assert.Contains(t, start.Header().Get("Content-Security-Policy"), "object-src 'none'")
+	assert.Contains(t, start.Header().Get("Content-Security-Policy"), "form-action 'self'")
+	assert.NotEmpty(t, start.Header().Get("Permissions-Policy"))
 	assert.NotContains(t, start.Body.String(), p.token)
 	assert.Contains(t, p.startURL(origin), "#"+p.token)
 	assert.Equal(t, http.StatusForbidden, request(nativeStartPath, http.MethodPost, "wrong", nil).Code)
@@ -49,13 +54,57 @@ func TestBackupFolderPicker_BootstrapLoadsScriptOnlyForTheNativeWindow(t *testin
 	ordinary := request("/settings/import-export", http.MethodGet, "", nil)
 	assert.NotContains(t, ordinary.Body.String(), "setupBackupFolderPicker")
 	native := request("/settings/import-export", http.MethodGet, "", cookies[0])
-	assert.Contains(t, native.Body.String(), `<script nonce="page-nonce">`)
+	assert.Contains(t, native.Body.String(), `<script type="module" nonce="page-nonce">`)
 	assert.Contains(t, native.Body.String(), "setupBackupFolderPicker")
 	assert.Contains(t, native.Body.String(), p.token)
 	// A previous process's cookie cannot activate native UI after a restart.
 	stale := *cookies[0]
 	stale.Value = "old-process"
 	assert.NotContains(t, request("/settings/import-export", http.MethodGet, "", &stale).Body.String(), "setupBackupFolderPicker")
+}
+
+func TestBackupFolderPicker_ExportsUseNativeSaveOnlyForTheNativeWindow(t *testing.T) {
+	p := newBackupFolderPicker()
+	origin := "http://127.0.0.1:8455"
+	p.origin.Store(&origin)
+	saved := 0
+	p.download = func(name string, data []byte) {
+		saved++
+		assert.Equal(t, "links.json", name)
+		assert.Equal(t, "exported bytes", string(data))
+	}
+	handler := p.middleware(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Disposition", `attachment; filename="links.json"`)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte("exported bytes"))
+	}))
+	for _, test := range []struct {
+		name   string
+		access string
+		status int
+	}{
+		{name: "ordinary browser", status: http.StatusOK},
+		{name: "stale window", access: "old-process", status: http.StatusOK},
+		{name: "native window", access: p.token, status: http.StatusNoContent},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			r := httptest.NewRequest(http.MethodGet, origin+"/export/links.json", http.NoBody)
+			if test.access != "" {
+				r.AddCookie(&http.Cookie{Name: nativeCookieName, Value: test.access})
+			}
+			w := httptest.NewRecorder()
+			handler.ServeHTTP(w, r)
+			assert.Equal(t, test.status, w.Code)
+			if test.status == http.StatusOK {
+				assert.Zero(t, saved)
+				assert.Contains(t, w.Header().Get("Content-Disposition"), "attachment")
+				assert.Equal(t, "exported bytes", w.Body.String())
+			} else {
+				assert.Equal(t, 1, saved)
+				assert.Empty(t, w.Body.String())
+			}
+		})
+	}
 }
 
 func TestBackupFolderPicker_CancelAndFailureKeepTheOldFolder(t *testing.T) {

@@ -10,6 +10,7 @@ import (
 
 // DesktopDownloads delivers exports to the desktop's save dialog. A 204 response keeps the web view
 // on its current page; ordinary pages and failed exports keep their original response.
+// The caller authenticates the native window before using this wrapper.
 // save must return promptly, scheduling any user interaction outside the HTTP request's deadline.
 func DesktopDownloads(save func(string, []byte)) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
