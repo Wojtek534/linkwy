@@ -5,6 +5,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"mime"
+	"net/http"
 	"net/url"
 	"strings"
 
@@ -60,7 +62,16 @@ func (m *Metadata) Describe(ctx context.Context, address string) (*Page, error) 
 	if err != nil {
 		return nil, err
 	}
-	return &Page{Facts: ReadPage(fetched.Body), Body: fetched.Body, Address: fetched.Address}, nil
+	page := &Page{Facts: ReadPage(fetched.Body), Address: fetched.Address}
+	contentType := fetched.ContentType
+	if contentType == "" {
+		contentType = http.DetectContentType(fetched.Body)
+	}
+	mediaType, _, _ := mime.ParseMediaType(contentType)
+	if mediaType == "text/html" || mediaType == "application/xhtml+xml" {
+		page.Body = fetched.Body
+	}
+	return page, nil
 }
 
 // describeYouTube asks YouTube's oEmbed for a video's title and its channel; it needs no key.

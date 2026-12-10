@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/gorilla/sessions"
+	"github.com/labstack/echo/v4"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -198,4 +199,26 @@ func TestSessionStore_RenewsAndEnds(t *testing.T) {
 	rows, err := f.orm.Session.Query().Count(t.Context())
 	require.NoError(t, err)
 	assert.Zero(t, rows)
+}
+
+// TestSessionStore_RequiresFreshSignIn checks the inclusive fifteen-minute boundary against a fixed clock.
+func TestSessionStore_RequiresFreshSignIn(t *testing.T) {
+	f := newSessionFixture(t)
+	start := f.clock
+	cookie := f.signIn(t, f.admin)
+	guard := f.store.RequireFresh()(func(ctx echo.Context) error { return ctx.NoContent(http.StatusOK) })
+	for _, tc := range []struct {
+		age     time.Duration
+		allowed bool
+	}{
+		{-time.Second, false},
+		{15 * time.Minute, true},
+		{15*time.Minute + time.Nanosecond, false},
+	} {
+		f.clock = start.Add(tc.age)
+		request := httptest.NewRequest(http.MethodGet, "/admin", nil).WithContext(t.Context())
+		request.AddCookie(cookie)
+		err := guard(echo.New().NewContext(request, httptest.NewRecorder()))
+		assert.Equal(t, tc.allowed, err == nil, "age %s", tc.age)
+	}
 }

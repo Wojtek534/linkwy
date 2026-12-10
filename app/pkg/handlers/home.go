@@ -5,6 +5,8 @@ import (
 
 	"github.com/labstack/echo/v4"
 
+	"github.com/wojtek534/linkwy/app/config"
+	"github.com/wojtek534/linkwy/app/pkg/contextx"
 	"github.com/wojtek534/linkwy/app/pkg/domain"
 	"github.com/wojtek534/linkwy/app/pkg/routenames"
 	"github.com/wojtek534/linkwy/app/pkg/services"
@@ -20,7 +22,8 @@ const (
 // Home serves the addresses that are no page of the app: the program's own, which leads to the library; the
 // answer that it runs; and on a server the word to crawlers.
 type Home struct {
-	edition domain.Edition
+	config   config.Config
+	accounts *services.OperatorAccounts
 }
 
 func init() {
@@ -29,7 +32,8 @@ func init() {
 
 // Init takes what the handler needs from the container.
 func (h *Home) Init(c *services.Container) error {
-	h.edition = c.Config.Edition
+	h.config = c.Config
+	h.accounts = services.NewOperatorAccounts(c.Database.DB)
 	return nil
 }
 
@@ -40,7 +44,8 @@ func (h *Home) Routes() []Route {
 		{Method: http.MethodGet, Path: "/", Name: routenames.Home, Guard: GuardUser, Handler: h.Library},
 		{Method: http.MethodGet, Path: PathUp, Name: routenames.Up, Guard: GuardOpen, Handler: h.Up},
 	}
-	if h.edition == domain.EditionServer {
+	if h.config.Edition == domain.EditionServer {
+		routes[0].Guard = GuardPublic // the local operator can discover setup before a session exists
 		routes = append(routes, Route{Method: http.MethodGet, Path: "/robots.txt", Name: routenames.Robots, Guard: GuardOpen, Handler: h.Robots})
 	}
 	return routes
@@ -48,6 +53,18 @@ func (h *Home) Routes() []Route {
 
 // Library leads from the program's own address to All items, the place the app opens on.
 func (h *Home) Library(ctx echo.Context) error {
+	if contextx.User(ctx) == nil {
+		if localSetup(h.config, ctx.Request()) {
+			open, err := h.accounts.SetupOpen(ctx.Request().Context())
+			if err != nil {
+				return domain.NewDatabaseError(err)
+			}
+			if open {
+				return ctx.Redirect(http.StatusFound, address(ctx, routenames.Setup))
+			}
+		}
+		return domain.NewAuthenticationError("Please sign in to continue.")
+	}
 	return ctx.Redirect(http.StatusFound, address(ctx, routenames.Library))
 }
 

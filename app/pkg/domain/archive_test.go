@@ -143,7 +143,7 @@ func TestWriteArchive_WritesEveryKindUnderItsOwnName(t *testing.T) {
 	var text bytes.Buffer
 	_, err = text.ReadFrom(manifest)
 	require.NoError(t, err)
-	assert.Contains(t, text.String(), `"format":1`)
+	assert.Contains(t, text.String(), `"format":2`)
 	assert.Contains(t, text.String(), `"links":1,"notes":1,"catalogs":3,"tags":1,"rules":1,"workpods":1,"workspaces":1,"pins":1,"site_icons":1,"themes":1,"snippets":1,"icon_packs":1`)
 }
 

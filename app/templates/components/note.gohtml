@@ -11,12 +11,20 @@
       {{- end }}
       {{- else if .Editing }}
       <h1 data-part="hidden" id="{{ .TitleID }}">{{ .Heading }}</h1>
-      <span data-part="title-field"><label data-part="hidden" for="{{ .ID }}-title-field">Title</label><input id="{{ .ID }}-title-field" type="text" name="title" value="{{ .Title }}" form="{{ .ID }}-form" maxlength="250" placeholder="Untitled note"{{ if .TitleError }} aria-invalid="true" aria-describedby="{{ .ID }}-title-error"{{ end }}></span>
-      <p data-part="saved" role="status" data-state="saved">{{ icon "check" "sm" }}<span>Saved</span></p>
+      <span data-part="title-field"><label data-part="title-label" for="{{ .ID }}-title-field">Title</label><input id="{{ .ID }}-title-field" type="text" name="title" value="{{ .Title }}" form="{{ .ID }}-form" maxlength="250" placeholder="Untitled note"{{ if .TitleError }} aria-invalid="true" aria-describedby="{{ .ID }}-title-error"{{ end }}></span>
       {{- else }}
       <h1 data-part="title" id="{{ .TitleID }}">{{ .Heading }}</h1>
       {{- end }}
       <div data-part="actions">
+        {{- if and .Editing (not .Stylesheet) }}
+        <div data-part="editor-switch" data-editor-switch role="group" aria-label="Editor mode" hidden>
+          <button type="button" data-editor-choice="live" aria-pressed="true">Live</button>
+          <button type="button" data-editor-choice="source" aria-pressed="false">Source</button>
+        </div>
+        {{- end }}
+        {{- if and .Editing (not .Stylesheet) }}
+        <p data-part="saved" role="status" data-state="saved">{{ icon "check" "sm" }}<span>Saved</span></p>
+        {{- end }}
         {{- if and .Editing .Save }}
         <button class="lw-button" data-variant="neutral" data-part="save" type="submit" form="{{ .ID }}-form"><span data-part="label">Save</span></button>
         {{- end }}

@@ -1,0 +1,58 @@
+# docker-compose.yml — self-hosted Linkwy behind the host's HTTPS proxy.
+# Written by: hand.
+# Read by: docker compose; make -C app image-check.
+
+services:
+  linkwy:
+    # Supply the 64 hexadecimal digits of the published image digest. No local build or operator secrets enter the image.
+    image: ghcr.io/wojtek534/linkwy@sha256:${LINKWY_IMAGE_DIGEST:?set the published 64-character SHA-256 digest}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${LINKWY_HOST_PORT:-8080}:${LW_HTTP_PORT:-8080}"
+    environment:
+      LW_EDITION: server
+      LW_DATA_DIR: /data
+      LW_HTTP_PORT: ${LW_HTTP_PORT:-8080}
+      LW_LOG_LEVEL: ${LW_LOG_LEVEL:-info}
+      LW_BACKUP_DIR: ${LW_BACKUP_DIR:-}
+      # Other config/config.yaml keys accept LW_ overrides in a host-only Compose override.
+    volumes:
+      - data:/data
+      # Optional: pre-create this host folder writable by UID/GID 65532, then uncomment:
+      # - ./backups:/backups
+      # Set LW_BACKUP_DIR=/backups for daily per-account archives.
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: 1.0
+    mem_limit: 512m
+    stop_grace_period: 15s
+    # Inherit /linkwy health from the image. Bootstrap with:
+    # docker compose exec linkwy /linkwy admin
+    # Keep a separate protected copy of /data/linkwy.key: database backups exclude it.
+    # Recovery needs that original key as well as the database and uploaded files.
+
+  # Optional Litestream example; entirely inactive until the host uncomments and configures it.
+  # The host supplies a pinned image, a runtime config containing the replica destination
+  # and paths to the mounted credentials. No destination or credential is built into Linkwy.
+  # litestream:
+  #   image: ${LITESTREAM_IMAGE:?set a digest-pinned Litestream image}
+  #   command: [replicate, -config, /etc/litestream.yml]
+  #   user: "65532:65532"
+  #   read_only: true
+  #   cap_drop: [ALL]
+  #   security_opt: [no-new-privileges:true]
+  #   cpus: 0.5
+  #   mem_limit: 128m
+  #   volumes:
+  #     - data:/data
+  #     - ${LITESTREAM_CONFIG:?set a host config path}:/etc/litestream.yml:ro
+  #   secrets:
+  #     - replica_credentials
+
+volumes:
+  data:
+
+# secrets:
+#   replica_credentials:
+#     file: ${LITESTREAM_CREDENTIALS:?set a host credential file path}

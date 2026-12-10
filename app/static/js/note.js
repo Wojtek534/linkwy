@@ -3,6 +3,15 @@
 // Written by: hand.
 // Read by: static/js/app.js; templates/components/note.gohtml names its hooks.
 
+document.addEventListener("click", (event) => {
+  const button = event.target instanceof Element ? event.target.closest("[data-editor-choice]") : null;
+  if (!(button instanceof HTMLButtonElement)) {
+    return;
+  }
+  const frame = button.closest("[data-note]")?.querySelector("[data-editor]");
+  frame?.dispatchEvent(new CustomEvent("editor-mode", { detail: button.dataset.editorChoice }));
+});
+
 const NOTE_MAC = /Mac|iPhone|iPad/.test(navigator.userAgent); // the device writes the shortcut with ⌘
 
 if (NOTE_MAC) {

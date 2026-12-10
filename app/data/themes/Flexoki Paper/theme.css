@@ -1,0 +1,51 @@
+/* Flexoki Paper published palette mapped to Linkwy semantic roles.
+ * Palette and attribution are recorded in sources.json and NOTICE.
+ * SPDX-License-Identifier: MIT
+ */
+
+/* Try the theme font, common installed alternatives, then Linkwy’s bundled faces. User font settings load after this. */
+.theme-light, .theme-dark {
+  --font-interface: "IBM Plex Sans", "Segoe UI", "Helvetica Neue", "Roboto", "Noto Sans", "Arial", sans-serif;
+  --font-text: var(--font-interface);
+  --font-monospace: "IBM Plex Mono", "Consolas", "Menlo", "Monaco", "DejaVu Sans Mono", "Liberation Mono", "Lilex", monospace;
+}
+
+.theme-light {
+  --color-surface: #fffcf0;
+  --color-surface-subtle: #fffcf0;
+  --color-surface-raised: #fffcf0;
+  --color-surface-inset: #fffcf0;
+  --color-surface-strong: #fffcf0;
+  --color-content: #100f0f;
+  --color-content-secondary: #575653;
+  --color-content-muted: #6f6e69;
+  --color-content-disabled: #6f6e69;
+  --color-accent: #205ea6;
+  --color-accent-hover: #205ea6;
+  --color-focus: #205ea6;
+  --color-surface-hover: #f2f0e5;
+  --color-surface-active: #f2f0e5;
+  --color-accent-subtle: #f2f0e5;
+  --color-selection: #f2f0e5;
+  --color-selection-content: #100f0f;
+  --color-on-accent: #fffcf0;
+  --color-line-subtle: #e6e4d9;
+  --color-line: #cecdc3;
+  --color-line-strong: #878580;
+  --color-success: #164f4a;
+  --color-success-subtle: #fffcf0;
+  --color-warning: #8e6b01;
+  --color-warning-subtle: #fffcf0;
+  --color-danger: #c03e35;
+  --color-danger-subtle: #fffcf0;
+  --color-info: #205ea6;
+  --color-info-subtle: #fffcf0;
+  --color-code-keyword: #b74583;
+  --color-code-string: #536907;
+  --color-code-function: #205ea6;
+  --color-code-number: #8e6b01;
+  --color-code-type: #1c6c66;
+  --color-code-property: #af3029;
+  --color-code-constant: #8e6b01;
+  --color-code-comment: #6f6e69;
+}

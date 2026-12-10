@@ -178,7 +178,7 @@ func TestReadArchive_RefusesWhatIsNoArchiveAndWritesNothing(t *testing.T) {
 		{name: "a note past 50,000 characters", archive: repacked(t, whole, replace(note, strings.Repeat("a", domain.NoteContentMax+1))), want: "the note"},
 		{name: "a field its shape lacks", archive: repacked(t, whole, edit("links.json", `"edited":true`, `"edited":true,"is_admin":true`)), want: "not what its kind's file holds"},
 		{name: "something after its value", archive: repacked(t, whole, edit("tags.json", `]`, `] []`)), want: "after its value"},
-		{name: "a newer format", archive: repacked(t, whole, edit("manifest.json", `"format":1`, `"format":2`)), want: "newer Linkwy"},
+		{name: "a newer format", archive: repacked(t, whole, edit("manifest.json", `"format":2`, `"format":3`)), want: "newer Linkwy"},
 		{name: "a newer format with fields this reader does not know", archive: repacked(t, whole, replace("manifest.json", `{"format":7,"sealed":true}`)), want: "newer Linkwy"},
 		{name: "no format", archive: repacked(t, whole, replace("manifest.json", `{}`)), want: "names no format"},
 		{name: "no manifest", archive: repacked(t, whole, rename("manifest.json", "")), want: "no manifest"},
@@ -224,4 +224,49 @@ func TestReadArchive_CountsWhatAnEntryUnpacksTo(t *testing.T) {
 	grown := repacked(t, whole, nil, zipped{name: "themes/Dusk/paper.css", content: strings.Repeat("a", 5<<10)})
 	_, err = ReadArchive(bytes.NewReader(grown), int64(len(grown)), limits)
 	require.ErrorIs(t, err, domain.ErrArchive, "a file that takes the archive past what may be unpacked")
+}
+
+func TestReadArchive_PageCopiesAndFormatOne(t *testing.T) {
+	archive := smallArchive()
+	archive.Links[0].Content = "# Page\r\n\nZażółć gęślą jaźń.  \n\tExact bytes.\n"
+	whole := packed(t, archive)
+	read, err := ReadArchive(bytes.NewReader(whole), int64(len(whole)), NewArchiveLimits(1<<20))
+	require.NoError(t, err)
+	require.Equal(t, archive.Links[0].Content, read.Links[0].Content)
+	page := domain.ArchivePagesDir + archive.Links[0].UUID.String() + domain.ArchiveNoteEnding
+	cases := []struct {
+		name  string
+		extra zipped
+	}{
+		{"orphan", zipped{name: "pages/00000000-0000-0000-0000-0000000000ff.md", content: "orphan"}},
+		{"climbing", zipped{name: "pages/../outside.md", content: "escape"}},
+		{"duplicate", zipped{name: page, content: "again"}},
+		{"over byte limit", zipped{name: "pages/00000000-0000-0000-0000-0000000000ff.md", content: strings.Repeat("ż", domain.LinkCopyMax/2+1)}},
+		{"invalid UTF-8", zipped{name: "pages/00000000-0000-0000-0000-0000000000ff.md", content: "\xff"}},
+		{"bad name", zipped{name: "pages/article.md", content: "text"}},
+		{"symbolic link", zipped{name: "pages/00000000-0000-0000-0000-0000000000ff.md", content: "target", mode: fs.ModeSymlink | 0600}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			bad := repacked(t, whole, nil, tc.extra)
+			_, err := ReadArchive(bytes.NewReader(bad), int64(len(bad)), NewArchiveLimits(1<<20))
+			require.ErrorIs(t, err, domain.ErrArchive)
+		})
+	}
+	old := repacked(t, whole, func(name string, content []byte) (string, []byte, bool) {
+		if name == page {
+			return name, content, false
+		}
+		if name == domain.ArchiveManifestFile {
+			content = bytes.Replace(content, []byte(`"format":2`), []byte(`"format":1`), 1)
+		}
+		return name, content, true
+	})
+	read, err = ReadArchive(bytes.NewReader(old), int64(len(old)), NewArchiveLimits(1<<20))
+	require.NoError(t, err)
+	assert.Equal(t, 1, read.Manifest.Format)
+	assert.Empty(t, read.Links[0].Content)
+	bad := repacked(t, old, nil, zipped{name: page, content: "not in format 1"})
+	_, err = ReadArchive(bytes.NewReader(bad), int64(len(bad)), NewArchiveLimits(1<<20))
+	require.ErrorIs(t, err, domain.ErrArchive)
 }

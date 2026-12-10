@@ -1,6 +1,6 @@
 # Linkwy — the app
 
-The Go program behind Linkwy: one code base that builds the desktop app and the self-hosted server. It is being built. Today it reads its settings, opens its database, brings the schema up to date and answers on `127.0.0.1:8455` with the app's frame — the sidebar and every place it leads to, each still empty — in a browser, in the desktop app's bare window and from the server image. Its stylesheet stands on the tokens and scales a theme will set, with the icons, the font, the scripts and every component built in; the features that fill the places are not built yet.
+The same Go code builds the Linkwy desktop app and the self-hosted server. The desktop app opens a local library in its own window. The server serves account-scoped libraries over HTTP. Both include the database migrations, templates, styles, icons, fonts and scripts.
 
 ## What it needs
 
@@ -8,7 +8,7 @@ The Go program behind Linkwy: one code base that builds the desktop app and the 
 - `make`, `curl`, and `shasum` or `sha256sum`
 - [Air](https://github.com/air-verse/air), for `make watch` only
 - A Mac with Apple's command line tools, for the macOS app only; the Windows app builds on any computer
-- Docker, for `make image` only
+- Docker, for `make image` and `make image-check`
 
 ## Commands
 
@@ -27,10 +27,40 @@ The Go program behind Linkwy: one code base that builds the desktop app and the 
 | `make build` | Builds `build/linkwy`; `VERSION=1.2.3` sets the version it prints |
 | `make desktop` | Builds the desktop app into `build/`, for this computer or for the `GOOS` and `GOARCH` given |
 | `make desktop-run` | Runs the desktop app as a development build, on the development data |
+| `make desktop-installer VERSION=1.2.3` | Builds the Windows amd64 app and its per-user installer in `build/`. Requires `makensis` on the build machine. |
 | `make webview-probe` | Asks this computer's web view which cookies it keeps on a loopback address |
-| `make image` | Builds the server image, `linkwy:dev`; `PLATFORM=linux/arm64` builds it for another processor |
+| `make image` | Builds the server image, tagged with the current commit by default; `PLATFORM=linux/arm64` builds it for another processor |
+| `make image-check` | Starts the local image identified by `IMAGE` and `VERSION`, checks Compose, runtime, backup and restore, and anonymous access |
 
 `make editor` installs the exact lockfile in `editor/` and builds the committed Markdown and CSS editor bundle. It needs Node 26 or later and npm; Go builds and tests use the committed bundle and need no Node. The editor uses a shadow root and constructed stylesheets under the existing content policy. Rebuild the bundle after changing its source, then update its SHA-256 in `static/static_test.go`.
+
+## First server administrator
+
+Set `LW_EDITION=server` and use the same `LW_DATA_DIR` for the server and its operator commands. Before enabling the reverse proxy, start the server with `LW_HTTP_HOST=127.0.0.1` and open `http://127.0.0.1:8080/` on the host (use your configured HTTP port if different). An unused installation opens the first-admin form. An SSH tunnel to that loopback listener also works. Setup closes as soon as the first account is created.
+
+Alternatively, run `linkwy admin` in a terminal on the host. On an empty installation it creates the first admin. On a configured installation choose `password` to replace an active administrator’s password and clear its sign-in lock, or `factor` to remove its authenticator and recovery codes. Both recovery actions end that account’s sessions. A password reset keeps the enrolled authenticator. A factor reset requires enrolment again. The command hides terminal input.
+
+## Signing in to the server
+
+Open the server over HTTPS and sign in with your email and password. A temporary password can be used once. Choose your permanent password in the same browser before continuing. Administrators then enrol an authenticator using the setup key or the app link. Enter its six-digit code and save the ten recovery codes somewhere private. Each recovery code works once. A subsequent sign-in accepts an authenticator code or a recovery code.
+
+Members can enable an authenticator under **Settings › Account**. A recent sign-in is required to change a password or manage an authenticator. Changing a password or an already signed-in account’s authenticator signs the account out on every device. The account menu includes **Sign out**.
+
+### Managing server accounts
+
+Open **Admin › Users › Make account**, choose a member or administrator role, and give the generated temporary password to the recipient privately. Linkwy shows it once. To replace a lost password, open the named account and choose **Reset password**. **Reset authenticator** removes its recovery codes and requires enrolment at the next sign-in, including for members.
+
+**Revoke sessions** ends completed and pending sign-ins. **Deactivate account** also revokes API keys and records the deactivation date. The last active administrator can leave or become a member once another active administrator has enrolled an authenticator.
+
+### Deletion and retention
+
+On a server, **Settings › Account › Delete account** starts a seven-day cancellation period. Account shows the UTC deadline and the cancellation button. At or after that deadline the daily job deactivates the account and revokes sessions and API keys. If it has become the last enrolled administrator, the job cancels the request and keeps it active.
+
+Thirty days after actual deactivation, Linkwy removes the account, its library and private files, and its managed daily archives in the configured server backup folder. The server checks for overdue work at startup and retries incomplete cleanup. Keep the backup volume mounted at its configured path so the job can reach those archives.
+
+## Tasks monitor
+
+Open **Admin › Tasks** to inspect running, upcoming, succeeded and failed Backlite jobs. The desktop local user and signed-in server administrators can open task details. Completed jobs retain queue, timing, outcome and attempt metadata for seven days. The monitor renders these fields in Linkwy’s admin layout and excludes job payloads. Set `LW_METRICS_ENABLED=true` to expose task counts by state at the guarded `/metrics` endpoint.
 
 ## Where files live
 
@@ -70,6 +100,8 @@ A file to import waits between its preview and its import in `uploads/` of the d
 The log is text on the desktop, on the terminal and in `logs/` of the data folder, one file a day with seven kept; a server writes JSON lines to standard output. A field whose name marks it as a secret is written without its value.
 
 ## Appearance
+
+Themes can set `--font-interface`, `--font-text` and `--font-monospace`. The shipped themes try their preferred installed font first. Interface and text then try Segoe UI, Helvetica Neue, Roboto, Noto Sans and Arial; monospace tries Consolas, Menlo, Monaco, DejaVu Sans Mono and Liberation Mono. IBM Plex Sans and Lilex are the bundled fallbacks. A theme that prefers either bundled font keeps it first. No additional fonts are downloaded. Text follows the interface font unless the user sets a separate text font. A theme that omits typography inherits Linkwy’s defaults, IBM Plex Sans for interface and text and Lilex for monospace. The account’s font settings load after the theme and override its choices.
 
 How an account looks is one row, `UserAppearance`: the mode, the theme, the quick settings, the snippets switched on and the icon pack. The files stand in the data folder — `themes/{Name}/` with a `manifest.json` and a `theme.css`, `snippets/{name}.css`, `icons/{pack}/` — and on a server a user's own in the same three folders under `users/{uuid}/`. `pkg/services/appearance_store.go` reaches every one of them through a root opened on its folder, by a name checked first, so no name and no link leads out of a folder.
 
@@ -143,9 +175,11 @@ On its first start the program makes a key, `linkwy.key`, beside the database; i
 
 ## The desktop app
 
-`cmd/desktop` is the program with a window: it starts the same server on `127.0.0.1:8455`, opens a window of the system's web view on it — WebKit on macOS, WebView2 on Windows — and adds a tray icon with *Open* and *Quit*. Closing the window hides it and leaves the server running; *Quit* stops both. It is always the desktop edition, whatever `LW_EDITION` says. It is bare: the window, the tray icon and nothing else of the finished app.
+`cmd/desktop` opens the local library in WebKit on macOS or WebView2 on Windows. The desktop app uses `127.0.0.1:8455`. Launching a second copy brings the existing window forward. Closing the window hides it. In the tray, *Open* shows the window, *Open in browser* gives the default browser a single-use link valid for one minute, and *Quit* stops the app. The tray also opens the data folder or daily log and can write a backup to the folder selected in *Settings › Import & export*. *Settings › Services* controls start at login and daily update checks. Both default to off.
 
-The window is [Wails](https://wails.io) 3, pinned in `go.mod`. The macOS app is built for macOS 13 or later, the oldest the Go release builds for; the Makefile tells the system's compiler the same. `make desktop` builds with Wails's `production` tag, which leaves out the web view's inspector; `make desktop-run` builds without it. The port is the one a browser extension looks for; `make run` and `make watch` listen on 8456, so the web app and `make desktop-run` run side by side. `LW_HTTP_PORT` overrides either.
+The desktop app uses Wails 3, pinned in `go.mod`, and targets macOS 13 or later. On a Mac, `make desktop` builds `build/darwin-arm64/Linkwy.app` or `build/darwin-amd64/Linkwy.app` with Wails’s `production` tag. Open the bundle to launch Linkwy. The architecture-specific raw executable remains in `build/` for CI. `make desktop-run` launches `build/development/Linkwy.app` with the inspector and development data. `make desktop-dev` builds that bundle without opening it.
+
+The Mac login item records the bundle’s executable as Linkwy. When Start at login is already enabled, opening the bundle updates an older registration to its current location. A development login item keeps its development data directory. For browser development, `make run` and `make watch` use a development data directory and port 8456. [Wails](https://wails.io)
 
 `make webview-probe` opens a small window on a loopback address, sets one cookie of each kind and prints which of them the web view sent back, for `127.0.0.1` and for `localhost`. Web views differ in whether they keep a `Secure` cookie from a plain `http://127.0.0.1`, and the answer decides the attributes the desktop's cookies carry.
 
@@ -153,7 +187,7 @@ The window is [Wails](https://wails.io) 3, pinned in `go.mod`. The macOS app is 
 
 `make image` builds the image from the `Dockerfile`: the program compiled in a Go image, then copied alone onto a base with no shell and no package manager. Both bases are pinned to a digest. The image runs as the user 65532, keeps everything in the volume `/data`, listens on port 8080 and is the server edition; every other setting is an `LW_` variable. Its health check is the program's own `linkwy health`, which asks the running server on its loopback address.
 
-It is built to run with a read-only file system: `docker run --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges linkwy:dev`.
+Run `make image` followed by `make image-check` to test the local build. Both use the current commit for the version unless you supply `VERSION` to both targets. For a deployment, set `LINKWY_IMAGE_DIGEST` to the 64 hexadecimal digits of the published image digest and run `docker compose up -d` from the repository root. The Compose service uses a read-only root and publishes its port on loopback for the host’s HTTPS proxy.
 
 ## Styles
 

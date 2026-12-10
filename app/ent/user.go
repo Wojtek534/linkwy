@@ -48,6 +48,10 @@ type User struct {
 	SecondFactorSecret []byte `json:"-"`
 	// The day the second factor was turned on; empty while the account has none.
 	SecondFactorConfirmedAt *time.Time `json:"second_factor_confirmed_at,omitempty"`
+	// An administrator reset the authenticator; require enrolment even for a member.
+	MustEnrolFactor bool `json:"must_enrol_factor,omitempty"`
+	// Last accepted authenticator time step, to prevent replay.
+	SecondFactorLastStep int64 `json:"second_factor_last_step,omitempty"`
 	// True until the first-run creator has been shown.
 	IsFirstLogin bool `json:"is_first_login,omitempty"`
 	// IsUsingExtension holds the value of the "is_using_extension" field.
@@ -238,9 +242,9 @@ func (*User) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case user.FieldSecondFactorSecret:
 			values[i] = new([]byte)
-		case user.FieldIsActive, user.FieldMustChangePassword, user.FieldIsFirstLogin, user.FieldIsUsingExtension:
+		case user.FieldIsActive, user.FieldMustChangePassword, user.FieldMustEnrolFactor, user.FieldIsFirstLogin, user.FieldIsUsingExtension:
 			values[i] = new(sql.NullBool)
-		case user.FieldID, user.FieldFailedSignIns:
+		case user.FieldID, user.FieldFailedSignIns, user.FieldSecondFactorLastStep:
 			values[i] = new(sql.NullInt64)
 		case user.FieldName, user.FieldEmail, user.FieldPassword, user.FieldUserRole:
 			values[i] = new(sql.NullString)
@@ -348,6 +352,18 @@ func (_m *User) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.SecondFactorConfirmedAt = new(time.Time)
 				*_m.SecondFactorConfirmedAt = value.Time
+			}
+		case user.FieldMustEnrolFactor:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field must_enrol_factor", values[i])
+			} else if value.Valid {
+				_m.MustEnrolFactor = value.Bool
+			}
+		case user.FieldSecondFactorLastStep:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field second_factor_last_step", values[i])
+			} else if value.Valid {
+				_m.SecondFactorLastStep = value.Int64
 			}
 		case user.FieldIsFirstLogin:
 			if value, ok := values[i].(*sql.NullBool); !ok {
@@ -528,6 +544,12 @@ func (_m *User) String() string {
 		builder.WriteString("second_factor_confirmed_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
+	builder.WriteString(", ")
+	builder.WriteString("must_enrol_factor=")
+	builder.WriteString(fmt.Sprintf("%v", _m.MustEnrolFactor))
+	builder.WriteString(", ")
+	builder.WriteString("second_factor_last_step=")
+	builder.WriteString(fmt.Sprintf("%v", _m.SecondFactorLastStep))
 	builder.WriteString(", ")
 	builder.WriteString("is_first_login=")
 	builder.WriteString(fmt.Sprintf("%v", _m.IsFirstLogin))

@@ -99,3 +99,15 @@ func TestRun_BackupCopiesAndRestoreWaitsForAStop(t *testing.T) {
 	require.NoError(t, err, "the program starts on the restored database")
 	require.NoError(t, again.Stop(t.Context()))
 }
+
+func TestServeRestrictsDesktopCLIToDevelopment(t *testing.T) {
+	t.Setenv("LW_EDITION", "desktop")
+	t.Setenv("LW_DATA_DIR", t.TempDir())
+	previous := version
+	t.Cleanup(func() { version = previous })
+	for _, test := range []struct{ build, port string }{{"v1.0.0", "8456"}, {"dev", "8455"}} {
+		version = test.build
+		t.Setenv("LW_HTTP_PORT", test.port)
+		require.ErrorContains(t, serve(t.Context()), "use the Linkwy desktop app")
+	}
+}

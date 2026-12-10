@@ -57,6 +57,12 @@ func (User) Fields() []ent.Field {
 			Comment("The day the second factor was turned on; empty while the account has none.").
 			Optional().
 			Nillable(),
+		field.Bool("must_enrol_factor").
+			Comment("An administrator reset the authenticator; require enrolment even for a member.").
+			Default(false),
+		field.Int64("second_factor_last_step").
+			Comment("Last accepted authenticator time step, to prevent replay.").
+			Default(-1),
 		field.Bool("is_first_login").
 			Comment("True until the first-run creator has been shown.").
 			Default(true),

@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
+	"os"
 	"strings"
 	"testing"
 
@@ -216,4 +217,56 @@ func TestMetadata_Describe_AsksThreeSitesAnotherWay(t *testing.T) {
 			assert.Equal(t, tt.want, page.Facts)
 		})
 	}
+}
+
+// It needs the database: save and refetch extract only already fetched bytes, preserving a prior copy
+// after a non-article, parser refusal or failed request, including another user's attempted task.
+func TestLinks_PageCopyLifecycle(t *testing.T) {
+	body, err := os.ReadFile("testdata/page-copy/article.html")
+	require.NoError(t, err)
+	status := http.StatusOK
+	calls := 0
+	site := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/article" {
+			http.NotFound(w, r)
+			return
+		}
+		calls++
+		w.Header().Set("Content-Type", "text/html")
+		w.WriteHeader(status)
+		_, _ = w.Write(body)
+	}))
+	defer site.Close()
+	c := newLinksContainer(t, site)
+	ctx, id, repo := t.Context(), c.LocalUser.ID, c.Repository.DocumentRepository
+	link, err := repo.CreateLink(ctx, id, domain.LinkCreateParams{Address: site.URL + "/article"})
+	require.NoError(t, err)
+	require.NoError(t, c.Links.fetch(ctx, linkFetch{UserID: id, UUID: link.UUID}))
+	row, err := repo.GetDocumentByUUID(ctx, id, link.UUID, domain.DocumentTypeLink)
+	require.NoError(t, err)
+	require.Contains(t, row.Content, "observatory")
+	assert.Equal(t, 1, calls, "extraction reuses the page response")
+	original := row.Content
+	body = []byte("<title>Home</title><nav>Home</nav>")
+	require.NoError(t, c.Links.fetch(ctx, linkFetch{UserID: id, UUID: link.UUID}))
+	body = []byte(strings.Repeat("<div>", 10000))
+	require.NoError(t, c.Links.fetch(ctx, linkFetch{UserID: id, UUID: link.UUID}))
+	status = http.StatusServiceUnavailable
+	require.Error(t, c.Links.fetch(ctx, linkFetch{UserID: id, UUID: link.UUID}))
+	row, err = repo.GetDocumentByUUID(ctx, id, link.UUID, domain.DocumentTypeLink)
+	require.NoError(t, err)
+	assert.Equal(t, original, row.Content)
+	other, err := c.ORM.User.Create().SetEmail("another@example.com").Save(ctx)
+	require.NoError(t, err)
+	before := calls
+	require.NoError(t, c.Links.fetch(ctx, linkFetch{UserID: other.ID, UUID: link.UUID}))
+	assert.Equal(t, before, calls)
+	status = http.StatusOK
+	body, err = os.ReadFile("testdata/page-copy/windows1250.html")
+	require.NoError(t, err)
+	require.NoError(t, c.Links.fetch(ctx, linkFetch{UserID: id, UUID: link.UUID}))
+	row, err = repo.GetDocumentByUUID(ctx, id, link.UUID, domain.DocumentTypeLink)
+	require.NoError(t, err)
+	assert.Contains(t, row.Content, "Zażółć gęślą jaźń")
+	assert.NotEqual(t, original, row.Content)
 }

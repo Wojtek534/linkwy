@@ -33,6 +33,8 @@ type DocumentRepository interface {
 	UpdateLink(ctx context.Context, userID int, id uuid.UUID, params domain.LinkUpdateParams) (*ent.Document, error)
 	// SetFetched ends a link's wait: with what its page said, where its user has not written over it.
 	SetFetched(ctx context.Context, userID int, id uuid.UUID, facts domain.LinkFacts) error
+	// SetPageCopy replaces the Markdown of one owned live link.
+	SetPageCopy(ctx context.Context, userID int, id uuid.UUID, markdown string) error
 	// MarkProcessing sets the user's links among ids to wait for their page again, and returns those it set.
 	MarkProcessing(ctx context.Context, userID int, ids []uuid.UUID) ([]uuid.UUID, error)
 	// HasSite reports whether the user has a live link on the site.

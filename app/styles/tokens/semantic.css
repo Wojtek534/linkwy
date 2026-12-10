@@ -1,6 +1,6 @@
 /*
  * styles/tokens/semantic.css — the second tier: the colours by their role, in Linkwy Light and Linkwy Dark.
- * Written by: hand, from Peak Warden — Monastic Aesthetic, its sections 2.2 to 2.5, and held to it by aesthetic_tokens.py --check.
+ * Written by: hand, from Peak Warden — Monastic Aesthetic version 3, its sections 2.2 to 2.5, and held to it by aesthetic_tokens.py --check.
  * Read by: every component's stylesheet; a theme, which sets these variables; cmd/styles.
  * Edit: signed — flagship (Peak Warden — Repository Standard RP22).
  */
@@ -15,9 +15,9 @@
   --color-surface-subtle: var(--color-neutral-100);
   --color-surface-raised: var(--color-neutral-100);
   --color-surface-inset: var(--color-neutral-50);
-  --color-surface-strong: var(--color-neutral-200);
+  --color-surface-strong: var(--color-neutral-100);
   --color-surface-hover: var(--color-neutral-150);
-  --color-surface-active: var(--color-neutral-250);
+  --color-surface-active: var(--color-brand-100);
 
   /* Text, and the text set on an accent fill. */
   --color-content: var(--color-slate-900);
@@ -66,7 +66,7 @@
 }
 
 /* Linkwy Dark — Monastic's dark theme: the page under `theme-dark` on <html>, and any part marked so. Text on an
-   accent fill is the canvas grey there, where white reads 2.36 to 1 (Monastic, section 2.3). */
+   accent fill is the canvas there, and the accent is its own hover (Monastic, section 2.3). */
 .theme-dark {
   color-scheme: dark;
 
@@ -75,9 +75,9 @@
   --color-surface-subtle: var(--color-neutral-850);
   --color-surface-raised: var(--color-neutral-850);
   --color-surface-inset: var(--color-neutral-900);
-  --color-surface-strong: var(--color-neutral-750);
+  --color-surface-strong: var(--color-neutral-850);
   --color-surface-hover: var(--color-neutral-800);
-  --color-surface-active: var(--color-neutral-700);
+  --color-surface-active: var(--color-brand-900);
 
   /* Text, and the text set on an accent fill. */
   --color-content: var(--color-slate-200);
@@ -93,7 +93,7 @@
 
   /* The one accent: links, focus and what is selected, never a large fill. */
   --color-accent: var(--color-brand-400);
-  --color-accent-hover: var(--color-brand-300);
+  --color-accent-hover: var(--color-brand-400);
   --color-accent-subtle: var(--color-brand-900);
 
   /* Status, as text and as the surface of a message. */

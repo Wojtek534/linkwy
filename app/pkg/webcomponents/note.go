@@ -27,8 +27,8 @@ const (
 // Note is a note's page in its two views. Reading: the trail, the title, Edit with its shortcut, the dates and
 // the reading time, the chips of what it belongs to, then the text at the measure with On this page beside it.
 // Editing: the page's H1 kept for a screen reader, the title as a field, the save's state beside it, Save and
-// Done, what a save refused, and the editor in the text's place inside the form that saves. Ctrl+E
-// — ⌘E on a Mac — swaps the two.
+// Done, the Live/Source switch, what a save refused, and the editor inside the form that saves.
+// Ctrl+E — ⌘E on a Mac — swaps the two.
 type Note struct {
 	// ID is the note's id, from which its parts' ids are made.
 	ID string

@@ -1,0 +1,51 @@
+/* Cobalt2 published palette mapped to Linkwy semantic roles.
+ * Palette and attribution are recorded in sources.json and NOTICE.
+ * SPDX-License-Identifier: MIT
+ */
+
+/* Try the theme font, common installed alternatives, then Linkwy’s bundled faces. User font settings load after this. */
+.theme-light, .theme-dark {
+  --font-interface: "Inter", "Segoe UI", "Helvetica Neue", "Roboto", "Noto Sans", "Arial", "IBM Plex Sans", sans-serif;
+  --font-text: var(--font-interface);
+  --font-monospace: "Fira Code", "Consolas", "Menlo", "Monaco", "DejaVu Sans Mono", "Liberation Mono", "Lilex", monospace;
+}
+
+.theme-dark {
+  --color-surface: #193549;
+  --color-surface-subtle: #193549;
+  --color-surface-raised: #193549;
+  --color-surface-inset: #193549;
+  --color-surface-strong: #193549;
+  --color-content: #ffffff;
+  --color-content-secondary: #aaaaaa;
+  --color-content-muted: #aaaaaa;
+  --color-content-disabled: #aaaaaa;
+  --color-accent: #ffc600;
+  --color-accent-hover: #ffc600;
+  --color-focus: #ffc600;
+  --color-surface-hover: #243e51;
+  --color-surface-active: #003b8b;
+  --color-accent-subtle: #003b8b;
+  --color-selection: #003b8b;
+  --color-selection-content: #ffffff;
+  --color-on-accent: #193549;
+  --color-line-subtle: #243e51;
+  --color-line: #3b5364;
+  --color-line-strong: #808080;
+  --color-success: #92fc79;
+  --color-success-subtle: #193549;
+  --color-warning: #ffee80;
+  --color-warning-subtle: #193549;
+  --color-danger: #ff69b4;
+  --color-danger-subtle: #193549;
+  --color-info: #aaaaaa;
+  --color-info-subtle: #193549;
+  --color-code-keyword: #fb94ff;
+  --color-code-string: #92fc79;
+  --color-code-function: #ffc600;
+  --color-code-number: #ffb454;
+  --color-code-type: #aaaaaa;
+  --color-code-property: #ff69b4;
+  --color-code-constant: #ffee80;
+  --color-code-comment: #aaaaaa;
+}

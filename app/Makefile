@@ -17,6 +17,9 @@ GOSEC_VERSION ?= $(shell sed -n 's/^  GOSEC_VERSION: *\([^ ]*\).*/\1/p' $(WORKFL
 -include local.mk
 
 # The version a build carries; a release sets it from its tag.
+ifeq ($(origin VERSION),undefined)
+image image-check: VERSION = $(REVISION)
+endif
 VERSION ?= dev
 
 # Where `make run` and `make watch` keep their data: a folder here that git ignores, so a development build
@@ -168,17 +171,42 @@ DESKTOP_OUT = build/linkwy-desktop-$(DESKTOP_GOOS)-$(DESKTOP_GOARCH)$(if $(filte
 DESKTOP_LDFLAGS = $(if $(filter windows,$(DESKTOP_GOOS)),-H windowsgui) -X 'main.version=$(VERSION)'
 DESKTOP_CGO = $(if $(filter darwin,$(DESKTOP_GOOS)),1,0)
 
+# Production and inspector builds have separate durable bundle paths. The raw production binary
+# remains available under its architecture-specific name to the existing CI and packaging targets.
+DESKTOP_BUNDLE = build/darwin-$(DESKTOP_GOARCH)/Linkwy.app
+DESKTOP_TAGS = -tags production
 # Build the desktop app into build/: Linkwy's server, its window and its tray icon in one program.
 .PHONY: desktop
 desktop: css
 	@test -n "$(filter darwin windows,$(DESKTOP_GOOS))" || { echo "make desktop: the desktop app is built for macOS and Windows, not for $(DESKTOP_GOOS)" >&2; exit 1; }
-	GOOS=$(DESKTOP_GOOS) GOARCH=$(DESKTOP_GOARCH) CGO_ENABLED=$(DESKTOP_CGO) go build -trimpath -tags production -ldflags "$(DESKTOP_LDFLAGS)" -o $(DESKTOP_OUT) ./cmd/desktop
+	GOOS=$(DESKTOP_GOOS) GOARCH=$(DESKTOP_GOARCH) CGO_ENABLED=$(DESKTOP_CGO) go build -trimpath $(DESKTOP_TAGS) -ldflags "$(DESKTOP_LDFLAGS)" -o "$(DESKTOP_OUT)" ./cmd/desktop
+ifeq ($(DESKTOP_GOOS),darwin)
+	@mkdir -p "$(DESKTOP_BUNDLE)/Contents/MacOS" "$(DESKTOP_BUNDLE)/Contents/Resources"
+	@cp cmd/desktop/Info.plist "$(DESKTOP_BUNDLE)/Contents/Info.plist"
+	@cp cmd/desktop/AppIcon.icns "$(DESKTOP_BUNDLE)/Contents/Resources/AppIcon.icns"
+	@release=$$(echo "$(VERSION)" | sed -nE 's/^v?([0-9]+[.][0-9]+[.][0-9]+)([-+].*)?$$/\1/p'); \
+		if test -n "$$release"; then /usr/bin/plutil -replace CFBundleShortVersionString -string "$$release" "$(DESKTOP_BUNDLE)/Contents/Info.plist"; fi
+	@cp "$(DESKTOP_OUT)" "$(DESKTOP_BUNDLE)/Contents/MacOS/Linkwy.new"
+	@mv -f "$(DESKTOP_BUNDLE)/Contents/MacOS/Linkwy.new" "$(DESKTOP_BUNDLE)/Contents/MacOS/Linkwy"
+	@/usr/bin/codesign --force --sign - "$(DESKTOP_BUNDLE)"
+	@/usr/bin/codesign --verify --strict "$(DESKTOP_BUNDLE)"
+endif
 
 # Run the desktop app as a development build, with the web view's inspector, on the development data,
 # at http://127.0.0.1:$(DESKTOP_PORT): the port the browser extension looks for.
 .PHONY: desktop-run
+ifeq ($(DESKTOP_GOOS),darwin)
+.PHONY: desktop-dev
+desktop-dev:
+	$(MAKE) desktop DESKTOP_TAGS= DESKTOP_OUT=build/linkwy-desktop-dev DESKTOP_BUNDLE=build/development/Linkwy.app VERSION=dev
+
+desktop-run: desktop-dev
+	@dir="$${LW_DATA_DIR:-$(DEV_DATA_DIR)}"; case "$$dir" in /*) ;; *) dir="$(CURDIR)/$$dir";; esac; \
+		/usr/bin/open -n -W --env "LW_DATA_DIR=$$dir" "$(CURDIR)/build/development/Linkwy.app"
+else
 desktop-run: css
 	LW_DATA_DIR="$${LW_DATA_DIR:-$(DEV_DATA_DIR)}" LW_HTTP_PORT="$${LW_HTTP_PORT:-$(DESKTOP_PORT)}" go run ./cmd/desktop
+endif
 
 # Ask this computer's web view which cookies it keeps on a plain loopback address, and print its answer.
 .PHONY: webview-probe
@@ -187,12 +215,18 @@ webview-probe:
 
 # The server image's name, and the platform it is built for: this computer's unless PLATFORM names another.
 IMAGE ?= linkwy
+REVISION ?= $(shell git rev-parse HEAD)
 PLATFORM ?=
 
 # Build the server image as $(IMAGE):$(VERSION). The CSS is compiled first: the image holds what this folder holds.
 .PHONY: image
 image: css
-	docker build $(if $(PLATFORM),--platform $(PLATFORM)) --build-arg VERSION=$(VERSION) --tag $(IMAGE):$(VERSION) .
+	docker build $(if $(PLATFORM),--platform $(PLATFORM)) --build-arg VERSION=$(VERSION) --build-arg REVISION=$(REVISION) --tag $(IMAGE):$(VERSION) .
+
+# Run Table 7 against the local image; every project and volume belongs to this test run.
+.PHONY: image-check
+image-check:
+	LINKWY_TEST_IMAGE="$(IMAGE):$(VERSION)" LINKWY_TEST_VERSION="$(VERSION)" LINKWY_TEST_PLATFORM="$(PLATFORM)" LINKWY_TEST_REVISION="$(REVISION)" go test -tags imagecheck -count=1 -timeout 12m -v ./cmd/linkwy -run '^TestServerImage'
 
 # Build the committed note-editor bundle from the exact lockfile, on Node 26 or later.
 .PHONY: editor
@@ -204,3 +238,8 @@ editor:
 check-js:
 	@test -n "$(STUDIO_TOOLS)" || { echo "make check-js: configure STUDIO_TOOLS in local.mk" >&2; exit 1; }
 	python3 $(STUDIO_TOOLS)/js_check.py --root .
+
+.PHONY: desktop-installer
+desktop-installer:
+	$(MAKE) desktop GOOS=windows GOARCH=amd64
+	makensis cmd/desktop/installer.nsi

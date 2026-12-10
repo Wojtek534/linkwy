@@ -1,8 +1,14 @@
 // editor/src/editor.ts — mounts Markdown and CSS editors in shadow roots so styles use constructed stylesheets under the app's policy.
 
+import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { css } from "@codemirror/lang-css";
 import { markdown } from "@codemirror/lang-markdown";
+import { Compartment } from "@codemirror/state";
+import { drawSelection, highlightActiveLine, keymap } from "@codemirror/view";
+import { GFM } from "@lezer/markdown";
 import { basicSetup, EditorView } from "codemirror";
+import { keep, kept } from "../../static/js/storage.js";
+import { livePreview } from "./live.ts";
 
 /** Replaces each fallback textarea only after its CodeMirror editor has been constructed successfully. */
 export function mountEditors(root: ParentNode = document): void {
@@ -19,17 +25,36 @@ export function mountEditors(root: ParentNode = document): void {
     const shadow = host.attachShadow({ mode: "open" });
     frame.append(host);
     try {
-      new EditorView({
+      const isCss = frame.dataset.language === "css";
+      const mode = new Compartment();
+      const note = frame.closest("[data-note]");
+      const controls = note?.querySelector("[data-editor-switch]");
+      const setMode = (value: string): void => {
+        const choice = value === "source" ? "source" : "live";
+        frame.dataset.editorMode = choice;
+        view.dom.dataset.editorMode = choice;
+        view.dispatch({ effects: mode.reconfigure(choice === "live" ? livePreview() : []) });
+        for (const button of controls?.querySelectorAll("[data-editor-choice]") ?? []) {
+          button.setAttribute(
+            "aria-pressed",
+            String(button instanceof HTMLElement && button.dataset.editorChoice === choice),
+          );
+        }
+      };
+      const initialMode = kept("lw-note-editor") === "source" ? "source" : "live";
+      const view = new EditorView({
         doc: source.value,
         parent: shadow,
         extensions: [
-          basicSetup,
-          frame.dataset.language === "css" ? css() : markdown(),
+          isCss
+            ? basicSetup
+            : [history(), keymap.of([...defaultKeymap, ...historyKeymap]), drawSelection(), highlightActiveLine()],
+          isCss ? css() : markdown({ extensions: [GFM] }),
+          isCss ? [] : mode.of(initialMode === "live" ? livePreview() : []),
           EditorView.editable.of(!frame.hasAttribute("data-readonly")),
           EditorView.domEventHandlers({
             beforeinput(event, view) {
               if (
-                frame.dataset.language !== "css" ||
                 event.inputType !== "insertText" ||
                 event.data === null ||
                 event.isComposing ||
@@ -37,7 +62,7 @@ export function mountEditors(root: ParentNode = document): void {
               ) {
                 return false;
               }
-              // Chromium otherwise preserves a selected syntax colour with a native inline style,
+              // Chromium otherwise preserves selected formatting with a native inline style,
               // which the app's policy refuses. A transaction keeps the edit and undo history in CodeMirror.
               event.preventDefault();
               view.dispatch({
@@ -54,6 +79,7 @@ export function mountEditors(root: ParentNode = document): void {
             spellcheck: frame.dataset.language === "css" ? "false" : "true",
             "aria-readonly": String(frame.hasAttribute("data-readonly")),
           }),
+          isCss ? [] : liveTheme,
           EditorView.theme({
             "&": {
               minHeight: "24rem",
@@ -84,6 +110,18 @@ export function mountEditors(root: ParentNode = document): void {
           }),
         ],
       });
+      if (!isCss) {
+        setMode(initialMode);
+        if (controls instanceof HTMLElement) {
+          controls.hidden = false;
+        }
+        frame.addEventListener("editor-mode", (event) => {
+          if (event instanceof CustomEvent && (event.detail === "live" || event.detail === "source")) {
+            setMode(event.detail);
+            keep("lw-note-editor", event.detail);
+          }
+        });
+      }
       source.hidden = true;
       frame.dataset.enhanced = "";
     } catch (error) {
@@ -92,5 +130,83 @@ export function mountEditors(root: ParentNode = document): void {
     }
   }
 }
+
+/** Live and Source share the reading column; all rendered Markdown styling stays in the shadow sheet. */
+const liveTheme = EditorView.theme({
+  "&": { border: "0", borderRadius: "0", backgroundColor: "transparent", fontSize: "var(--font-size-base)" },
+  ".cm-scroller": { fontFamily: "var(--font-text)", lineHeight: "var(--line-height-text)" },
+  ".cm-content": { padding: "0", minHeight: "24rem" },
+  "&[data-editor-mode=source] .cm-scroller": {
+    fontFamily: "var(--font-monospace)",
+    fontSize: "var(--font-size-sm)",
+    lineHeight: "var(--line-height-code)",
+  },
+  ".cm-line": { padding: "0", overflowWrap: "anywhere" },
+  ".cm-line + .cm-line": { marginTop: "var(--space-1)" },
+  ".cm-live-h1, .cm-live-h2, .cm-live-h3, .cm-live-h4, .cm-live-h5, .cm-live-h6": {
+    color: "var(--color-content)",
+    fontWeight: "var(--font-weight-semibold)",
+    lineHeight: "var(--line-height-heading)",
+  },
+  "&.cm-focused": { outline: "none" },
+  ".cm-activeLine": { backgroundColor: "var(--color-surface-hover)", boxShadow: "inset 1px 0 0 var(--color-accent)" },
+  ".cm-live-h1": { fontSize: "var(--font-size-h1)" },
+  ".cm-live-h2": { fontSize: "var(--font-size-h2)" },
+  ".cm-live-h3": { fontSize: "var(--font-size-h3)" },
+  ".cm-live-h4, .cm-live-h5, .cm-live-h6": { fontSize: "var(--font-size-h4)" },
+  ".cm-live-strong": { color: "var(--color-content)", fontWeight: "var(--font-weight-semibold)" },
+  ".cm-live-em": { fontStyle: "italic" },
+  ".cm-live-strike": { textDecoration: "line-through", color: "var(--color-content-muted)" },
+  ".cm-live-code": {
+    fontFamily: "var(--font-monospace)",
+    fontSize: "0.875em",
+    backgroundColor: "var(--color-surface-subtle)",
+    border: "1px solid var(--color-line-subtle)",
+    borderRadius: "var(--radius-sm)",
+    padding: "0.0625rem 0.3125rem",
+  },
+  ".cm-live-link": {
+    color: "var(--color-accent)",
+    textDecoration: "underline",
+    textUnderlineOffset: "3px",
+    cursor: "pointer",
+  },
+  ".cm-live-link:hover": { color: "var(--color-accent-hover)", textDecorationThickness: "2px" },
+  ".cm-live-link:focus-visible": { outline: "1px solid var(--color-focus)" },
+  ".cm-live-picture": { display: "inline-flex", alignItems: "center", gap: "var(--space-1)" },
+  ".cm-live-picture svg": { width: "1rem", height: "1rem", fill: "currentColor", flexShrink: "0" },
+  ".cm-live-task": { accentColor: "var(--color-accent)", verticalAlign: "middle", cursor: "pointer" },
+  ".cm-live-bullet": { display: "inline-block", width: "1em", textAlign: "center" },
+  ".cm-live-rule": { display: "inline-block", width: "100%", borderTop: "1px solid var(--color-line-subtle)" },
+  ".cm-live-quote": {
+    borderLeft: "2px solid var(--color-line)",
+    paddingLeft: "var(--space-4)",
+    color: "var(--color-content-muted)",
+  },
+  ".cm-live-block, .cm-live-table": {
+    fontFamily: "var(--font-monospace)",
+    fontSize: "var(--font-size-sm)",
+    lineHeight: "var(--line-height-code)",
+  },
+  ".cm-line.cm-live-fence": { height: "0", minHeight: "0", lineHeight: "0", fontSize: "0", margin: "0" },
+  ".cm-live-block.cm-live-block-start": {
+    borderTop: "1px solid var(--color-line)",
+    borderTopLeftRadius: "var(--radius-lg)",
+    borderTopRightRadius: "var(--radius-lg)",
+    paddingTop: "var(--space-2)",
+  },
+  ".cm-live-block.cm-live-block-end": {
+    borderBottom: "1px solid var(--color-line)",
+    borderBottomLeftRadius: "var(--radius-lg)",
+    borderBottomRightRadius: "var(--radius-lg)",
+    paddingBottom: "var(--space-2)",
+  },
+  ".cm-live-block": {
+    backgroundColor: "var(--color-surface-inset)",
+    padding: "0 var(--space-3)",
+    borderLeft: "1px solid var(--color-line)",
+    borderRight: "1px solid var(--color-line)",
+  },
+});
 
 mountEditors();

@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"bytes"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
@@ -42,6 +43,15 @@ func newRouter(t *testing.T, edition domain.Edition, extra ...Route) (*echo.Echo
 	router, err := NewRouter(c, extra...)
 	require.NoError(t, err)
 	return router, c, log
+}
+
+// enrolledAdmin is a server account with a confirmed, sealed test factor.
+func enrolledAdmin(t *testing.T, c *services.Container) *ent.User {
+	t.Helper()
+	sealed, err := c.Secrets.Seal(rand.Text())
+	require.NoError(t, err)
+	return c.ORM.User.Create().SetEmail("admin@example.com").SetUserRole(domain.UserRoleAdmin).
+		SetSecondFactorSecret(sealed).SetSecondFactorConfirmedAt(time.Now().UTC()).SaveX(t.Context())
 }
 
 // signIn returns the cookie of a new session of the user, made as a sign-in will make it.
@@ -220,8 +230,7 @@ func TestRouter_GuardsOnAServer(t *testing.T) {
 	)
 	member, err := c.ORM.User.Create().SetEmail("member@example.com").Save(t.Context())
 	require.NoError(t, err)
-	admin, err := c.ORM.User.Create().SetEmail("admin@example.com").SetUserRole(domain.UserRoleAdmin).Save(t.Context())
-	require.NoError(t, err)
+	admin := enrolledAdmin(t, c)
 	memberCookie, adminCookie := signIn(t, c, member), signIn(t, c, admin)
 	assert.Nil(t, c.LocalUser, "a server has no local user")
 
@@ -457,4 +466,23 @@ func TestRouter_LetsAStylesheetThroughToItsOwnCap(t *testing.T) {
 	assert.Equal(t, http.StatusOK, send("/form", 1_000_000), "a form's route keeps its megabyte")
 	assert.Equal(t, http.StatusBadRequest, send("/form", 1_000_001))
 	assert.Equal(t, 2, ran, "and no handler ran on a body past its route's cap")
+}
+
+// TestRouter_RestrictedAccountsCannotOpenPrivateRoutes exercises direct and fragment requests
+// with an existing cookie after an operator requires new credentials.
+func TestRouter_RestrictedAccountsCannotOpenPrivateRoutes(t *testing.T) {
+	router, c, _ := newRouter(t, domain.EditionServer)
+	admin := enrolledAdmin(t, c)
+	member := c.ORM.User.Create().SetEmail("member@example.com").SaveX(t.Context())
+	cookies := []*http.Cookie{signIn(t, c, admin), signIn(t, c, member)}
+	c.ORM.User.UpdateOne(admin).ClearSecondFactorConfirmedAt().SaveX(t.Context())
+	c.ORM.User.UpdateOne(member).SetMustChangePassword(true).SaveX(t.Context())
+	for _, cookie := range cookies {
+		for _, path := range []string{"/library", "/settings/account", domainPath} {
+			for _, fragment := range []string{"false", "true"} {
+				response := tests.NewRequest(t, router, path).Host(serverHost).Cookie(cookie).Header("HX-Request", fragment).Do()
+				assert.Equal(t, http.StatusUnauthorized, response.Code, path)
+			}
+		}
+	}
 }

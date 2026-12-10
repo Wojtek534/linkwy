@@ -32,7 +32,7 @@ type linkFetch struct {
 
 // Config names the task's queue and says how often and how long it is tried.
 func (linkFetch) Config() backlite.QueueConfig {
-	return backlite.QueueConfig{Name: linkFetchQueue, MaxAttempts: linkFetchAttempts, Timeout: linkFetchTimeout, Backoff: linkFetchBackoff}
+	return backlite.QueueConfig{Retention: tasks.MonitorHistory(), Name: linkFetchQueue, MaxAttempts: linkFetchAttempts, Timeout: linkFetchTimeout, Backoff: linkFetchBackoff}
 }
 
 // Links saves a link from its address and fetches its page behind the request: the check, the save, then a
@@ -64,7 +64,7 @@ func (s *Links) Save(ctx context.Context, userID int, raw string, source domain.
 	if err != nil {
 		return uuid.Nil, err
 	}
-	verdict, err := s.security.Check(ctx, userID, address, domain.SiteOf(address))
+	verdict, err := s.security.Check(ctx, userID, address, trustSite(address))
 	if errors.Is(err, ErrLinkBlocked) {
 		return uuid.Nil, err
 	}
@@ -116,6 +116,20 @@ func (s *Links) fetch(ctx context.Context, task linkFetch) error {
 	}
 	if fetchErr != nil {
 		return fmt.Errorf("fetching the page of link %s: %w", task.UUID, fetchErr)
+	}
+	if len(page.Body) > 0 {
+		address := page.Address
+		if address == "" {
+			address = link.URL
+		}
+		markdownCopy, err := PageCopy(ctx, page.Body, address)
+		if err != nil {
+			logx.Warn("a page copy could not be extracted", logx.Err(err), "uuid", task.UUID)
+		} else if markdownCopy != "" {
+			if err := s.documents.SetPageCopy(ctx, task.UserID, task.UUID, markdownCopy); err != nil && !ent.IsNotFound(err) {
+				return err
+			}
+		}
 	}
 	useService := false
 	if setting, err := s.settings.GetUserSetting(ctx, task.UserID); err == nil {

@@ -1,0 +1,51 @@
+/* Darcula published palette mapped to Linkwy semantic roles.
+ * Palette and attribution are recorded in sources.json and NOTICE.
+ * SPDX-License-Identifier: MIT
+ */
+
+/* Try the theme font, common installed alternatives, then Linkwy’s bundled faces. User font settings load after this. */
+.theme-light, .theme-dark {
+  --font-interface: "Inter", "Segoe UI", "Helvetica Neue", "Roboto", "Noto Sans", "Arial", "IBM Plex Sans", sans-serif;
+  --font-text: var(--font-interface);
+  --font-monospace: "JetBrains Mono", "Consolas", "Menlo", "Monaco", "DejaVu Sans Mono", "Liberation Mono", "Lilex", monospace;
+}
+
+.theme-dark {
+  --color-surface: #242424;
+  --color-surface-subtle: #242424;
+  --color-surface-raised: #242424;
+  --color-surface-inset: #242424;
+  --color-surface-strong: #242424;
+  --color-content: #cccccc;
+  --color-content-secondary: #cccccc;
+  --color-content-muted: #7a9ec2;
+  --color-content-disabled: #7a9ec2;
+  --color-accent: #cc8242;
+  --color-accent-hover: #cc8242;
+  --color-focus: #cc8242;
+  --color-surface-hover: #303030;
+  --color-surface-active: #303030;
+  --color-accent-subtle: #303030;
+  --color-selection: #303030;
+  --color-selection-content: #cccccc;
+  --color-on-accent: #242424;
+  --color-line-subtle: #303030;
+  --color-line: #707070;
+  --color-line-strong: #707070;
+  --color-success: #a5c261;
+  --color-success-subtle: #242424;
+  --color-warning: #ffc66d;
+  --color-warning-subtle: #242424;
+  --color-danger: #cc8242;
+  --color-danger-subtle: #242424;
+  --color-info: #7a9ec2;
+  --color-info-subtle: #242424;
+  --color-code-keyword: #cccccc;
+  --color-code-string: #a5c261;
+  --color-code-function: #cc8242;
+  --color-code-number: #ffc66d;
+  --color-code-type: #7a9ec2;
+  --color-code-property: #cc8242;
+  --color-code-constant: #ffc66d;
+  --color-code-comment: #7a9ec2;
+}

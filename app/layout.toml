@@ -108,6 +108,19 @@ edit = "signed"
 tier = "flagship"
 
 [[path]]
+match = "pkg/services/testdata/page-copy"
+role = "source"
+writer = "hand"
+note = "Six synthetic HTML fixtures for article extraction, charset decoding and parser limits."
+
+[[path]]
+match = "pkg/services/page_copy*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
 match = "pkg/services/fetch*.go"
 role = "code"
 writer = "hand"
@@ -137,6 +150,20 @@ tier = "flagship"
 
 [[path]]
 match = "pkg/services/uploads*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg/domain/archive*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg/services/archive.go"
 role = "code"
 writer = "hand"
 edit = "signed"
@@ -207,6 +234,153 @@ tier = "flagship"
 
 [[path]]
 match = "pkg/middleware"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "cmd/linkwy/admin*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "cmd/linkwy/main.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg/handlers/home.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg/handlers/auth*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg/handlers/error.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg/services/authenticator*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "templates/pages/sign-in.gohtml"
+role = "chrome"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg/handlers/setup*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg/services/password*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg/services/account_*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg/services/operator.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "templates/pages/setup.gohtml"
+role = "chrome"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "data/passwords/common.txt"
+role = "reference"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg/handlers/admin_tasks*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg/tasks/monitor.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg/handlers/admin_users*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg/handlers/admin_domains*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg/repository/domain_overrides*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg/domain/trust.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg/services/link_security*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
+match = "pkg/handlers/settings_account*.go"
 role = "code"
 writer = "hand"
 edit = "signed"

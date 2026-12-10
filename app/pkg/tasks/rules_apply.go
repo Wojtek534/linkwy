@@ -14,7 +14,7 @@ type RulesApply struct {
 
 // Config names the queue and bounds its retries and execution time.
 func (RulesApply) Config() backlite.QueueConfig {
-	return backlite.QueueConfig{Name: "rules.apply", MaxAttempts: 3, Timeout: 5 * time.Minute, Backoff: 30 * time.Second}
+	return backlite.QueueConfig{Retention: MonitorHistory(), Name: "rules.apply", MaxAttempts: 3, Timeout: 5 * time.Minute, Backoff: 30 * time.Second}
 }
 
 // RulesRunner is the work a rules-apply job asks the rules service to do.

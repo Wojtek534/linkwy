@@ -39,6 +39,9 @@ const (
 
 // Config is every setting Linkwy starts with.
 type Config struct {
+	Metrics struct {
+		Enabled bool `mapstructure:"enabled"`
+	} `mapstructure:"metrics"`
 	Edition domain.Edition `mapstructure:"edition"`
 	Data    DataConfig     `mapstructure:"data"`
 	HTTP    HTTPConfig     `mapstructure:"http"`

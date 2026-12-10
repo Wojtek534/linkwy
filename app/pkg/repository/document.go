@@ -410,3 +410,18 @@ func (r *DocumentRepository) RecentDocuments(ctx context.Context, userID int, so
 	}
 	return records, nil
 }
+
+// SetPageCopy replaces only the content of an owned live link in a single conditional update.
+func (r *DocumentRepository) SetPageCopy(ctx context.Context, userID int, id uuid.UUID, markdown string) error {
+	if len(markdown) > domain.LinkCopyMax || !utf8.ValidString(markdown) {
+		return domain.NewValidationError("The page copy exceeds its limit or is not UTF-8.")
+	}
+	n, err := r.orm.Document.Update().Where(document.UserID(userID), document.UUID(id), document.DocumentTypeEQ(domain.DocumentTypeLink), document.DocumentStateNEQ(domain.DocumentStateDeleted)).SetContent(markdown).Save(ctx)
+	if err != nil {
+		return fmt.Errorf("keeping the copy of link %s: %w", id, err)
+	}
+	if n != 1 {
+		return &ent.NotFoundError{}
+	}
+	return nil
+}

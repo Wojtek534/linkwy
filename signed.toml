@@ -85,3 +85,10 @@ sha256 = "9a132527e394f0a067249849130e7ecb78bf8fd5d234b9092cab8385135bbdf3"
 date = "2026-12-06"
 by = "Claude Opus 5.5"
 why = "The old library's job builds the app's CSS before its check, which the archive reader's package embeds."
+
+[[signed]]
+path = ".github/workflows/check.yml"
+sha256 = "69e5fbf2c9a34dfa04b9a69ff648644335bcdfeee5949f9acc2b19fb57a91a56"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Run the server image health, non-root identity and shutdown checks for each Linux architecture on its native runner."

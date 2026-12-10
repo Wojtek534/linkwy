@@ -86,7 +86,7 @@ func ReadArchive(file io.ReaderAt, size int64, limits ArchiveLimits) (*domain.Ar
 	reader := &archiveReader{
 		limits: limits, budget: min(limits.Unpacked, size*limits.Ratio),
 		archive: &domain.Archive{}, seen: map[string]bool{}, documents: map[string]bool{},
-		notes: map[uuid.UUID]string{}, themes: map[string]*domain.ArchiveFolder{}, packs: map[string]*domain.ArchiveFolder{},
+		pages: map[uuid.UUID]string{}, notes: map[uuid.UUID]string{}, themes: map[string]*domain.ArchiveFolder{}, packs: map[string]*domain.ArchiveFolder{},
 	}
 	if err := reader.readFormat(packed); err != nil {
 		return nil, err
@@ -106,6 +106,8 @@ type archiveReader struct {
 	archive   *domain.Archive
 	seen      map[string]bool // every entry's name, in lower case
 	documents map[string]bool // the JSON files read
+	format    int
+	pages     map[uuid.UUID]string
 	notes     map[uuid.UUID]string
 	themes    map[string]*domain.ArchiveFolder
 	packs     map[string]*domain.ArchiveFolder
@@ -136,6 +138,7 @@ func (r *archiveReader) readFormat(packed *zip.Reader) error {
 		if manifest.Format > domain.ArchiveFormat {
 			return ErrArchiveNewer
 		}
+		r.format = manifest.Format
 		return nil
 	}
 	return refused("it has no manifest: it is no Linkwy archive")
@@ -166,6 +169,8 @@ func (r *archiveReader) read(entry *zip.File) error {
 	switch {
 	case len(parts) == 1:
 		return r.document(entry)
+	case len(parts) == 2 && parts[0]+"/" == domain.ArchivePagesDir:
+		return r.page(entry, parts[1])
 	case len(parts) == 2 && parts[0]+"/" == domain.ArchiveNotesDir:
 		return r.note(entry, parts[1])
 	case len(parts) == 2 && parts[0]+"/" == domain.ArchiveSiteIconsDir:
@@ -186,6 +191,9 @@ func (r *archiveReader) folder(parts []string, name string) error {
 	top := parts[0] + "/"
 	plain := []string{domain.ArchiveNotesDir, domain.ArchiveSiteIconsDir, domain.ArchiveSnippetsDir}
 	named := []string{domain.ArchiveThemesDir, domain.ArchiveIconPacksDir}
+	if r.format >= 2 {
+		plain = append(plain, domain.ArchivePagesDir)
+	}
 	switch {
 	case len(parts) == 1 && (slices.Contains(plain, top) || slices.Contains(named, top)):
 		return nil
@@ -321,6 +329,13 @@ func (r *archiveReader) finish() (*domain.Archive, error) {
 			return nil, refused("it has no %s", name)
 		}
 	}
+	for i := range archive.Links {
+		archive.Links[i].Content = r.pages[archive.Links[i].UUID]
+		delete(r.pages, archive.Links[i].UUID)
+	}
+	if len(r.pages) > 0 {
+		return nil, refused("it holds %d page files its link list does not name", len(r.pages))
+	}
 	for i := range archive.Notes {
 		content, held := r.notes[archive.Notes[i].UUID]
 		if !held {
@@ -353,4 +368,25 @@ func foldersOf(folders map[string]*domain.ArchiveFolder) []domain.ArchiveFolder 
 	}
 	slices.SortFunc(list, func(a, b domain.ArchiveFolder) int { return strings.Compare(a.Name, b.Name) })
 	return list
+}
+
+// page reads format 2's optional UTF-8 copy, under its byte limit before allocating the body.
+func (r *archiveReader) page(entry *zip.File, file string) error {
+	if r.format < 2 {
+		return refused("a format 1 archive cannot carry pages")
+	}
+	name, isPage := strings.CutSuffix(file, domain.ArchiveNoteEnding)
+	id, err := uuid.Parse(name)
+	if !isPage || err != nil || id == uuid.Nil || id.String() != name {
+		return refused("%q is no page's file", entry.Name)
+	}
+	content, err := r.content(entry, domain.LinkCopyMax)
+	if err != nil {
+		return err
+	}
+	if !utf8.Valid(content) {
+		return refused("the page %s is no UTF-8 text", id)
+	}
+	r.pages[id] = string(content)
+	return nil
 }

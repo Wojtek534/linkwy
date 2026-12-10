@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"maps"
 	"net/http"
+	"net/url"
 	"slices"
 	"strings"
 
@@ -81,6 +82,21 @@ func NewLinkSecurity(files fs.FS, sites adapter.SiteRepository, settings adapter
 	return &LinkSecurity{builtIn: builtIn, sites: sites, settings: settings, box: box, fetcher: fetcher, lookup: safeBrowsingLookup, version: version}, nil
 }
 
+// BuiltInDomains returns the shipped names in display order.
+func (s *LinkSecurity) BuiltInDomains() []string {
+	return slices.Sorted(maps.Keys(s.builtIn))
+}
+
+// trustSite keeps the exact hostname so an override for www applies only to that branch.
+func trustSite(address string) string {
+	u, err := url.Parse(address)
+	if err != nil {
+		return ""
+	}
+	name, _ := domain.TrustDomain(u.Hostname())
+	return name
+}
+
 // Check says whether an address's site is trusted, and fails with ErrLinkBlocked where the user's Safe
 // Browsing check reports the address. A user who has set no key is asked of nobody. A check that cannot be
 // made — the service does not answer — fails, and its caller decides what a save does then.
@@ -128,7 +144,7 @@ func (s *LinkSecurity) CheckMany(ctx context.Context, userID int, addresses []st
 		}
 		checks[address] = LinkCheck{}
 		asked = append(asked, address)
-		site := domain.SiteOf(address)
+		site := trustSite(address)
 		if _, known := sites[site]; !known {
 			sites[site] = siteAndAbove(site)
 			names = append(names, sites[site]...)
@@ -144,7 +160,7 @@ func (s *LinkSecurity) CheckMany(ctx context.Context, userID int, addresses []st
 		maps.Copy(changes, found)
 	}
 	for _, address := range asked {
-		checks[address] = LinkCheck{Trusted: s.trustedBy(sites[domain.SiteOf(address)], changes)}
+		checks[address] = LinkCheck{Trusted: s.trustedBy(sites[trustSite(address)], changes)}
 	}
 
 	setting, err := s.settings.GetUserSetting(ctx, userID)

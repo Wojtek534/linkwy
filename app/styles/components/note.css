@@ -275,3 +275,52 @@
     display: none;
   }
 }
+
+/* Direction 53: the mode, save state and Done share the head and wrap together on a phone. */
+.lw-note [data-part="actions"] {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.lw-note [data-part="editor-switch"]:not([hidden]) {
+  display: inline-flex;
+  border: 1px solid var(--note-line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.lw-note [data-editor-choice] {
+  min-height: var(--control-height-sm);
+  padding: var(--space-1) var(--space-3);
+  color: var(--color-content-secondary);
+  background-color: var(--color-surface-subtle);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.lw-note [data-editor-choice]:hover {
+  background-color: var(--color-surface-hover);
+}
+
+.lw-note [data-editor-choice][aria-pressed="true"] {
+  color: var(--note-content);
+  background-color: var(--color-accent-subtle);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: inset 0 -2px 0 var(--color-accent);
+}
+
+.lw-note [data-editor-choice]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.lw-note[data-view="editing"]:not([data-stylesheet]) > [data-part="head"] {
+  max-width: none;
+}
+
+.lw-note [data-part="title-label"] {
+  display: block;
+  margin-bottom: var(--space-1);
+  color: var(--note-muted);
+  font-size: var(--font-size-sm);
+}

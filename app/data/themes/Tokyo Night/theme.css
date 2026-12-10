@@ -1,0 +1,51 @@
+/* Tokyo Night published palette mapped to Linkwy semantic roles.
+ * Palette and attribution are recorded in sources.json and NOTICE.
+ * SPDX-License-Identifier: MIT
+ */
+
+/* Try the theme font, common installed alternatives, then Linkwy’s bundled faces. User font settings load after this. */
+.theme-light, .theme-dark {
+  --font-interface: "Inter", "Segoe UI", "Helvetica Neue", "Roboto", "Noto Sans", "Arial", "IBM Plex Sans", sans-serif;
+  --font-text: var(--font-interface);
+  --font-monospace: "JetBrains Mono", "Consolas", "Menlo", "Monaco", "DejaVu Sans Mono", "Liberation Mono", "Lilex", monospace;
+}
+
+.theme-dark {
+  --color-surface: #1a1b26;
+  --color-surface-subtle: #1a1b26;
+  --color-surface-raised: #1a1b26;
+  --color-surface-inset: #1a1b26;
+  --color-surface-strong: #1a1b26;
+  --color-content: #c0caf5;
+  --color-content-secondary: #acb0d0;
+  --color-content-muted: #9699a8;
+  --color-content-disabled: #9699a8;
+  --color-accent: #7aa2f7;
+  --color-accent-hover: #7aa2f7;
+  --color-focus: #7aa2f7;
+  --color-surface-hover: #13131a;
+  --color-surface-active: #13131a;
+  --color-accent-subtle: #13131a;
+  --color-selection: #13131a;
+  --color-selection-content: #c0caf5;
+  --color-on-accent: #1a1b26;
+  --color-line-subtle: #3b3e52;
+  --color-line: #42465d;
+  --color-line-strong: #787c99;
+  --color-success: #9ece6a;
+  --color-success-subtle: #1a1b26;
+  --color-warning: #e0af68;
+  --color-warning-subtle: #1a1b26;
+  --color-danger: #de5971;
+  --color-danger-subtle: #1a1b26;
+  --color-info: #6d91de;
+  --color-info-subtle: #1a1b26;
+  --color-code-keyword: #bb9af7;
+  --color-code-string: #9ece6a;
+  --color-code-function: #7aa2f7;
+  --color-code-number: #ff9e64;
+  --color-code-type: #68b3de;
+  --color-code-property: #de5971;
+  --color-code-constant: #e0af68;
+  --color-code-comment: #9699a8;
+}

@@ -202,6 +202,34 @@ func (_c *UserCreate) SetNillableSecondFactorConfirmedAt(v *time.Time) *UserCrea
 	return _c
 }
 
+// SetMustEnrolFactor sets the "must_enrol_factor" field.
+func (_c *UserCreate) SetMustEnrolFactor(v bool) *UserCreate {
+	_c.mutation.SetMustEnrolFactor(v)
+	return _c
+}
+
+// SetNillableMustEnrolFactor sets the "must_enrol_factor" field if the given value is not nil.
+func (_c *UserCreate) SetNillableMustEnrolFactor(v *bool) *UserCreate {
+	if v != nil {
+		_c.SetMustEnrolFactor(*v)
+	}
+	return _c
+}
+
+// SetSecondFactorLastStep sets the "second_factor_last_step" field.
+func (_c *UserCreate) SetSecondFactorLastStep(v int64) *UserCreate {
+	_c.mutation.SetSecondFactorLastStep(v)
+	return _c
+}
+
+// SetNillableSecondFactorLastStep sets the "second_factor_last_step" field if the given value is not nil.
+func (_c *UserCreate) SetNillableSecondFactorLastStep(v *int64) *UserCreate {
+	if v != nil {
+		_c.SetSecondFactorLastStep(*v)
+	}
+	return _c
+}
+
 // SetIsFirstLogin sets the "is_first_login" field.
 func (_c *UserCreate) SetIsFirstLogin(v bool) *UserCreate {
 	_c.mutation.SetIsFirstLogin(v)
@@ -557,6 +585,14 @@ func (_c *UserCreate) defaults() {
 		v := user.DefaultFailedSignIns
 		_c.mutation.SetFailedSignIns(v)
 	}
+	if _, ok := _c.mutation.MustEnrolFactor(); !ok {
+		v := user.DefaultMustEnrolFactor
+		_c.mutation.SetMustEnrolFactor(v)
+	}
+	if _, ok := _c.mutation.SecondFactorLastStep(); !ok {
+		v := user.DefaultSecondFactorLastStep
+		_c.mutation.SetSecondFactorLastStep(v)
+	}
 	if _, ok := _c.mutation.IsFirstLogin(); !ok {
 		v := user.DefaultIsFirstLogin
 		_c.mutation.SetIsFirstLogin(v)
@@ -612,6 +648,12 @@ func (_c *UserCreate) check() error {
 		if err := user.FailedSignInsValidator(v); err != nil {
 			return &ValidationError{Name: "failed_sign_ins", err: fmt.Errorf(`ent: validator failed for field "User.failed_sign_ins": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.MustEnrolFactor(); !ok {
+		return &ValidationError{Name: "must_enrol_factor", err: errors.New(`ent: missing required field "User.must_enrol_factor"`)}
+	}
+	if _, ok := _c.mutation.SecondFactorLastStep(); !ok {
+		return &ValidationError{Name: "second_factor_last_step", err: errors.New(`ent: missing required field "User.second_factor_last_step"`)}
 	}
 	if _, ok := _c.mutation.IsFirstLogin(); !ok {
 		return &ValidationError{Name: "is_first_login", err: errors.New(`ent: missing required field "User.is_first_login"`)}
@@ -696,6 +738,14 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.SecondFactorConfirmedAt(); ok {
 		_spec.SetField(user.FieldSecondFactorConfirmedAt, field.TypeTime, value)
 		_node.SecondFactorConfirmedAt = &value
+	}
+	if value, ok := _c.mutation.MustEnrolFactor(); ok {
+		_spec.SetField(user.FieldMustEnrolFactor, field.TypeBool, value)
+		_node.MustEnrolFactor = value
+	}
+	if value, ok := _c.mutation.SecondFactorLastStep(); ok {
+		_spec.SetField(user.FieldSecondFactorLastStep, field.TypeInt64, value)
+		_node.SecondFactorLastStep = value
 	}
 	if value, ok := _c.mutation.IsFirstLogin(); ok {
 		_spec.SetField(user.FieldIsFirstLogin, field.TypeBool, value)

@@ -13762,6 +13762,9 @@ type UserMutation struct {
 	last_failed_sign_in_at     *time.Time
 	second_factor_secret       *[]byte
 	second_factor_confirmed_at *time.Time
+	must_enrol_factor          *bool
+	second_factor_last_step    *int64
+	addsecond_factor_last_step *int64
 	is_first_login             *bool
 	is_using_extension         *bool
 	last_login                 *time.Time
@@ -14461,6 +14464,98 @@ func (m *UserMutation) SecondFactorConfirmedAtCleared() bool {
 func (m *UserMutation) ResetSecondFactorConfirmedAt() {
 	m.second_factor_confirmed_at = nil
 	delete(m.clearedFields, user.FieldSecondFactorConfirmedAt)
+}
+
+// SetMustEnrolFactor sets the "must_enrol_factor" field.
+func (m *UserMutation) SetMustEnrolFactor(b bool) {
+	m.must_enrol_factor = &b
+}
+
+// MustEnrolFactor returns the value of the "must_enrol_factor" field in the mutation.
+func (m *UserMutation) MustEnrolFactor() (r bool, exists bool) {
+	v := m.must_enrol_factor
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMustEnrolFactor returns the old "must_enrol_factor" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldMustEnrolFactor(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMustEnrolFactor is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMustEnrolFactor requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMustEnrolFactor: %w", err)
+	}
+	return oldValue.MustEnrolFactor, nil
+}
+
+// ResetMustEnrolFactor resets all changes to the "must_enrol_factor" field.
+func (m *UserMutation) ResetMustEnrolFactor() {
+	m.must_enrol_factor = nil
+}
+
+// SetSecondFactorLastStep sets the "second_factor_last_step" field.
+func (m *UserMutation) SetSecondFactorLastStep(i int64) {
+	m.second_factor_last_step = &i
+	m.addsecond_factor_last_step = nil
+}
+
+// SecondFactorLastStep returns the value of the "second_factor_last_step" field in the mutation.
+func (m *UserMutation) SecondFactorLastStep() (r int64, exists bool) {
+	v := m.second_factor_last_step
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSecondFactorLastStep returns the old "second_factor_last_step" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldSecondFactorLastStep(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSecondFactorLastStep is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSecondFactorLastStep requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSecondFactorLastStep: %w", err)
+	}
+	return oldValue.SecondFactorLastStep, nil
+}
+
+// AddSecondFactorLastStep adds i to the "second_factor_last_step" field.
+func (m *UserMutation) AddSecondFactorLastStep(i int64) {
+	if m.addsecond_factor_last_step != nil {
+		*m.addsecond_factor_last_step += i
+	} else {
+		m.addsecond_factor_last_step = &i
+	}
+}
+
+// AddedSecondFactorLastStep returns the value that was added to the "second_factor_last_step" field in this mutation.
+func (m *UserMutation) AddedSecondFactorLastStep() (r int64, exists bool) {
+	v := m.addsecond_factor_last_step
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSecondFactorLastStep resets all changes to the "second_factor_last_step" field.
+func (m *UserMutation) ResetSecondFactorLastStep() {
+	m.second_factor_last_step = nil
+	m.addsecond_factor_last_step = nil
 }
 
 // SetIsFirstLogin sets the "is_first_login" field.
@@ -15427,7 +15522,7 @@ func (m *UserMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *UserMutation) Fields() []string {
-	fields := make([]string, 0, 18)
+	fields := make([]string, 0, 20)
 	if m.created_at != nil {
 		fields = append(fields, user.FieldCreatedAt)
 	}
@@ -15466,6 +15561,12 @@ func (m *UserMutation) Fields() []string {
 	}
 	if m.second_factor_confirmed_at != nil {
 		fields = append(fields, user.FieldSecondFactorConfirmedAt)
+	}
+	if m.must_enrol_factor != nil {
+		fields = append(fields, user.FieldMustEnrolFactor)
+	}
+	if m.second_factor_last_step != nil {
+		fields = append(fields, user.FieldSecondFactorLastStep)
 	}
 	if m.is_first_login != nil {
 		fields = append(fields, user.FieldIsFirstLogin)
@@ -15516,6 +15617,10 @@ func (m *UserMutation) Field(name string) (ent.Value, bool) {
 		return m.SecondFactorSecret()
 	case user.FieldSecondFactorConfirmedAt:
 		return m.SecondFactorConfirmedAt()
+	case user.FieldMustEnrolFactor:
+		return m.MustEnrolFactor()
+	case user.FieldSecondFactorLastStep:
+		return m.SecondFactorLastStep()
 	case user.FieldIsFirstLogin:
 		return m.IsFirstLogin()
 	case user.FieldIsUsingExtension:
@@ -15561,6 +15666,10 @@ func (m *UserMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldSecondFactorSecret(ctx)
 	case user.FieldSecondFactorConfirmedAt:
 		return m.OldSecondFactorConfirmedAt(ctx)
+	case user.FieldMustEnrolFactor:
+		return m.OldMustEnrolFactor(ctx)
+	case user.FieldSecondFactorLastStep:
+		return m.OldSecondFactorLastStep(ctx)
 	case user.FieldIsFirstLogin:
 		return m.OldIsFirstLogin(ctx)
 	case user.FieldIsUsingExtension:
@@ -15671,6 +15780,20 @@ func (m *UserMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSecondFactorConfirmedAt(v)
 		return nil
+	case user.FieldMustEnrolFactor:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMustEnrolFactor(v)
+		return nil
+	case user.FieldSecondFactorLastStep:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSecondFactorLastStep(v)
+		return nil
 	case user.FieldIsFirstLogin:
 		v, ok := value.(bool)
 		if !ok {
@@ -15717,6 +15840,9 @@ func (m *UserMutation) AddedFields() []string {
 	if m.addfailed_sign_ins != nil {
 		fields = append(fields, user.FieldFailedSignIns)
 	}
+	if m.addsecond_factor_last_step != nil {
+		fields = append(fields, user.FieldSecondFactorLastStep)
+	}
 	return fields
 }
 
@@ -15727,6 +15853,8 @@ func (m *UserMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case user.FieldFailedSignIns:
 		return m.AddedFailedSignIns()
+	case user.FieldSecondFactorLastStep:
+		return m.AddedSecondFactorLastStep()
 	}
 	return nil, false
 }
@@ -15742,6 +15870,13 @@ func (m *UserMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddFailedSignIns(v)
+		return nil
+	case user.FieldSecondFactorLastStep:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSecondFactorLastStep(v)
 		return nil
 	}
 	return fmt.Errorf("unknown User numeric field %s", name)
@@ -15859,6 +15994,12 @@ func (m *UserMutation) ResetField(name string) error {
 		return nil
 	case user.FieldSecondFactorConfirmedAt:
 		m.ResetSecondFactorConfirmedAt()
+		return nil
+	case user.FieldMustEnrolFactor:
+		m.ResetMustEnrolFactor()
+		return nil
+	case user.FieldSecondFactorLastStep:
+		m.ResetSecondFactorLastStep()
 		return nil
 	case user.FieldIsFirstLogin:
 		m.ResetIsFirstLogin()

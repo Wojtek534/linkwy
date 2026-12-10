@@ -11,6 +11,8 @@ import (
 const (
 	// LinkAddressMax is the longest address a link may have.
 	LinkAddressMax = 2000
+	// LinkCopyMax is the most UTF-8 bytes kept of a page as Markdown.
+	LinkCopyMax = 2_100
 	// LinkTitleMax is the most of a title that is kept.
 	LinkTitleMax = 250
 	// LinkDescriptionMax is the most of a description that is kept.

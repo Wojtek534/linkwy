@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 
 	"github.com/labstack/echo/v4"
 	echomw "github.com/labstack/echo/v4/middleware"
@@ -57,7 +58,7 @@ func NewRouter(c *services.Container, extra ...Route) (*echo.Echo, error) {
 		GuardPublic: {user, csrf},
 		GuardOpen:   {},
 		GuardUser:   {user, csrf, middleware.RequireUser()},
-		GuardAdmin:  {user, csrf, middleware.RequireAdmin()},
+		GuardAdmin:  {user, csrf, middleware.RequireAdmin(), store.RequireFresh()},
 		GuardAPIKey: {middleware.RequireAPIKey(c.ORM)},
 	}
 	for _, route := range routes {
@@ -71,7 +72,8 @@ func NewRouter(c *services.Container, extra ...Route) (*echo.Echo, error) {
 // not serve.
 func routeTable(c *services.Container, extra []Route) ([]Route, error) {
 	var routes []Route
-	for _, h := range registered {
+	for _, makeHandler := range registered {
+		h := makeHandler()
 		if err := h.Init(c); err != nil {
 			return nil, fmt.Errorf("starting the handler %T: %w", h, err)
 		}
@@ -86,6 +88,8 @@ func routeTable(c *services.Container, extra []Route) ([]Route, error) {
 			return nil, fmt.Errorf("the route %s names no guard: it is refused", place)
 		case route.Name == "" || route.Handler == nil || route.Method == "" || route.Path == "":
 			return nil, fmt.Errorf("the route %s is not whole: it needs a method, a path, a name and a handler", place)
+		case strings.HasPrefix(route.Path, "/api/v1/") && route.Guard != GuardAPIKey && (route.Method != http.MethodGet || route.Path != "/api/v1/info" || route.Guard != GuardOpen):
+			return nil, fmt.Errorf("the API route %s must require an API key", place)
 		case route.Upload && (route.Method != http.MethodPost || route.Guard == GuardPublic || route.Guard == GuardOpen):
 			return nil, fmt.Errorf("the route %s takes a file: it must be a POST behind a guard that names its user", place)
 		case route.Stylesheet && (route.Method != http.MethodPost || route.Guard == GuardPublic || route.Guard == GuardOpen):

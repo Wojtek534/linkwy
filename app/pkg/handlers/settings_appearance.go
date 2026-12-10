@@ -108,8 +108,11 @@ func (h *Appearance) renderAppearance(ctx echo.Context, sent *quickForm, failed 
 	}
 	choice := webcomponents.NewThemeSelect("appearance-theme", "Theme", address(ctx, routenames.SettingsAppearanceTheme), "theme", contextx.CSRFToken(ctx)).WithHelp("Themes change the colours of Linkwy. Quick settings apply over them.")
 	newThemes := []string{
-		"C Plus Plus Themes", "GitHub Theme", "One Dark Pro", "Atom One Dark Theme",
-		"Material Theme", "Ayu", "Winter is Coming", "Night Owl", "Linkwy PD",
+		"C Plus Plus Themes", "GitHub Theme", "One Dark Pro",
+		"Material Theme", "Ayu", "Winter is Coming", "Night Owl", "Linkwy Zed",
+		"Tokyo Night", "Kanagawa Wave", "Cobalt2",
+		"Flexoki Paper", "Horizon", "Vesper",
+		"Bluloco Light", "Panda Theme", "Darcula", //nolint:misspell // Darcula is the theme's proper name.
 	}
 	for _, theme := range themes {
 		choice.Options = append(choice.Options, webcomponents.ThemeOption{

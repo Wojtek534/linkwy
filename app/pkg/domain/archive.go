@@ -28,6 +28,7 @@ const (
 	ArchivePinsFile       = "pins.json"
 	ArchiveSettingsFile   = "settings.json"
 	ArchiveNotesDir       = "notes/"
+	ArchivePagesDir       = "pages/"
 	ArchiveSiteIconsDir   = "site-icons/"
 	ArchiveThemesDir      = "themes/"
 	ArchiveSnippetsDir    = "snippets/"
@@ -102,6 +103,13 @@ func WriteArchive(w io.Writer, a *Archive) error {
 		}
 		if err := writeArchiveEntry(out, document.name, content); err != nil {
 			return err
+		}
+	}
+	for _, link := range a.Links {
+		if link.Content != "" {
+			if err := writeArchiveEntry(out, ArchivePagesDir+link.UUID.String()+ArchiveNoteEnding, []byte(link.Content)); err != nil {
+				return err
+			}
 		}
 	}
 	for _, note := range a.Notes {
@@ -340,6 +348,9 @@ func (c *archiveCheck) readLinks(a *Archive) error {
 			return err
 		}
 		c.links[link.UUID] = true
+		if len(link.Content) > LinkCopyMax || !utf8.ValidString(link.Content) || (a.Manifest.Format == 1 && link.Content != "") {
+			return archiveRefusal("the link %s has a page copy outside its format or byte limit", link.UUID)
+		}
 		if address, err := NormalizeAddress(link.URL); err != nil || address != link.URL {
 			return archiveRefusal("the link %s has an address that is no web address in order", link.UUID)
 		}

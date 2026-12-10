@@ -43,6 +43,10 @@ const (
 	FieldSecondFactorSecret = "second_factor_secret"
 	// FieldSecondFactorConfirmedAt holds the string denoting the second_factor_confirmed_at field in the database.
 	FieldSecondFactorConfirmedAt = "second_factor_confirmed_at"
+	// FieldMustEnrolFactor holds the string denoting the must_enrol_factor field in the database.
+	FieldMustEnrolFactor = "must_enrol_factor"
+	// FieldSecondFactorLastStep holds the string denoting the second_factor_last_step field in the database.
+	FieldSecondFactorLastStep = "second_factor_last_step"
 	// FieldIsFirstLogin holds the string denoting the is_first_login field in the database.
 	FieldIsFirstLogin = "is_first_login"
 	// FieldIsUsingExtension holds the string denoting the is_using_extension field in the database.
@@ -199,6 +203,8 @@ var Columns = []string{
 	FieldLastFailedSignInAt,
 	FieldSecondFactorSecret,
 	FieldSecondFactorConfirmedAt,
+	FieldMustEnrolFactor,
+	FieldSecondFactorLastStep,
 	FieldIsFirstLogin,
 	FieldIsUsingExtension,
 	FieldLastLogin,
@@ -237,6 +243,10 @@ var (
 	DefaultFailedSignIns int
 	// FailedSignInsValidator is a validator for the "failed_sign_ins" field. It is called by the builders before save.
 	FailedSignInsValidator func(int) error
+	// DefaultMustEnrolFactor holds the default value on creation for the "must_enrol_factor" field.
+	DefaultMustEnrolFactor bool
+	// DefaultSecondFactorLastStep holds the default value on creation for the "second_factor_last_step" field.
+	DefaultSecondFactorLastStep int64
 	// DefaultIsFirstLogin holds the default value on creation for the "is_first_login" field.
 	DefaultIsFirstLogin bool
 	// DefaultIsUsingExtension holds the default value on creation for the "is_using_extension" field.
@@ -321,6 +331,16 @@ func ByLastFailedSignInAt(opts ...sql.OrderTermOption) OrderOption {
 // BySecondFactorConfirmedAt orders the results by the second_factor_confirmed_at field.
 func BySecondFactorConfirmedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSecondFactorConfirmedAt, opts...).ToFunc()
+}
+
+// ByMustEnrolFactor orders the results by the must_enrol_factor field.
+func ByMustEnrolFactor(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMustEnrolFactor, opts...).ToFunc()
+}
+
+// BySecondFactorLastStep orders the results by the second_factor_last_step field.
+func BySecondFactorLastStep(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSecondFactorLastStep, opts...).ToFunc()
 }
 
 // ByIsFirstLogin orders the results by the is_first_login field.

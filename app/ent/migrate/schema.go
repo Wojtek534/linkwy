@@ -652,6 +652,8 @@ var (
 		{Name: "last_failed_sign_in_at", Type: field.TypeTime, Nullable: true},
 		{Name: "second_factor_secret", Type: field.TypeBytes, Nullable: true},
 		{Name: "second_factor_confirmed_at", Type: field.TypeTime, Nullable: true},
+		{Name: "must_enrol_factor", Type: field.TypeBool, Default: false},
+		{Name: "second_factor_last_step", Type: field.TypeInt64, Default: -1},
 		{Name: "is_first_login", Type: field.TypeBool, Default: true},
 		{Name: "is_using_extension", Type: field.TypeBool, Default: false},
 		{Name: "last_login", Type: field.TypeTime, Nullable: true},
@@ -667,12 +669,12 @@ var (
 			{
 				Name:    "user_is_active_scheduled_deletion_at",
 				Unique:  false,
-				Columns: []*schema.Column{UsersColumns[8], UsersColumns[17]},
+				Columns: []*schema.Column{UsersColumns[8], UsersColumns[19]},
 			},
 			{
 				Name:    "user_is_active_deactivated_at",
 				Unique:  false,
-				Columns: []*schema.Column{UsersColumns[8], UsersColumns[18]},
+				Columns: []*schema.Column{UsersColumns[8], UsersColumns[20]},
 			},
 		},
 	}

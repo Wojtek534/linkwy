@@ -1,0 +1,51 @@
+/* Horizon published palette mapped to Linkwy semantic roles.
+ * Palette and attribution are recorded in sources.json and NOTICE.
+ * SPDX-License-Identifier: MIT
+ */
+
+/* Try the theme font, common installed alternatives, then Linkwy’s bundled faces. User font settings load after this. */
+.theme-light, .theme-dark {
+  --font-interface: "Manrope", "Segoe UI", "Helvetica Neue", "Roboto", "Noto Sans", "Arial", "IBM Plex Sans", sans-serif;
+  --font-text: var(--font-interface);
+  --font-monospace: "Fira Code", "Consolas", "Menlo", "Monaco", "DejaVu Sans Mono", "Liberation Mono", "Lilex", monospace;
+}
+
+.theme-dark {
+  --color-surface: #1c1e26;
+  --color-surface-subtle: #1c1e26;
+  --color-surface-raised: #1c1e26;
+  --color-surface-inset: #1c1e26;
+  --color-surface-strong: #1c1e26;
+  --color-content: #d5d8da;
+  --color-content-secondary: #bbbbbb;
+  --color-content-muted: #bbbbbb;
+  --color-content-disabled: #bbbbbb;
+  --color-accent: #e95678;
+  --color-accent-hover: #e95678;
+  --color-focus: #e95678;
+  --color-surface-hover: #2e303e;
+  --color-surface-active: #2e303e;
+  --color-accent-subtle: #2e303e;
+  --color-selection: #2e303e;
+  --color-selection-content: #d5d8da;
+  --color-on-accent: #1c1e26;
+  --color-line-subtle: #2e303e;
+  --color-line: #2e303e;
+  --color-line-strong: #6c6f93;
+  --color-success: #bbbbbb;
+  --color-success-subtle: #1c1e26;
+  --color-warning: #fab38e;
+  --color-warning-subtle: #1c1e26;
+  --color-danger: #e95678;
+  --color-danger-subtle: #1c1e26;
+  --color-info: #bbbbbb;
+  --color-info-subtle: #1c1e26;
+  --color-code-keyword: #bbbbbb;
+  --color-code-string: #bbbbbb;
+  --color-code-function: #e95678;
+  --color-code-number: #fab38e;
+  --color-code-type: #6be4e6;
+  --color-code-property: #e95678;
+  --color-code-constant: #fab38e;
+  --color-code-comment: #bbbbbb;
+}

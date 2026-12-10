@@ -8,7 +8,7 @@ import (
 
 // ArchiveFormat is the number of the archive's format this program writes. A format once released is read
 // by every later Linkwy: a change that an older reader could not follow takes the next number.
-const ArchiveFormat = 1
+const ArchiveFormat = 2
 
 // ArchiveManifest is the archive's first file: what wrote it, when, and how much it holds.
 type ArchiveManifest struct {
@@ -48,6 +48,8 @@ type ArchivePlace struct {
 
 // ArchiveLink is a link: its address and words, its state and dates, and the catalogs and tags it is in.
 type ArchiveLink struct {
+	// Content is the page copy, stored separately as pages/{uuid}.md in format 2.
+	Content     string         `json:"-"`
 	UUID        uuid.UUID      `json:"uuid"`
 	URL         string         `json:"url"`
 	Title       string         `json:"title"`

@@ -5,6 +5,7 @@ package seed
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -22,13 +23,25 @@ const (
 
 // Populate adds the fixed library once for userID, atomically. It leaves existing data alone. UUIDs and dates
 // depend only on the user and item number, so repeated runs keep the same objects rather than duplicates.
-func Populate(ctx context.Context, orm *ent.Client, userID int) (err error) {
+func Populate(ctx context.Context, orm *ent.Client, userID int) error {
+	return populate(ctx, orm, userID, false)
+}
+
+// PopulateWithCopies seeds maximum-size Markdown copies on every seeded link, including an existing seed.
+func PopulateWithCopies(ctx context.Context, orm *ent.Client, userID int) error {
+	return populate(ctx, orm, userID, true)
+}
+
+func populate(ctx context.Context, orm *ent.Client, userID int, copies bool) (err error) {
 	first := itemUUID(userID, 0)
 	has, err := orm.Document.Query().Where(document.UserID(userID), document.UUID(first)).Exist(ctx)
 	if err != nil {
 		return fmt.Errorf("checking seed: %w", err)
 	}
 	if has {
+		if copies {
+			return addCopies(ctx, orm, userID)
+		}
 		return nil
 	}
 	tx, err := orm.Tx(ctx)
@@ -51,7 +64,11 @@ func Populate(ctx context.Context, orm *ent.Client, userID int) (err error) {
 	for start := 0; start < Links+Notes; start += 100 {
 		creates := make([]*ent.DocumentCreate, 0, 100)
 		for i := start; i < min(start+100, Links+Notes); i++ {
-			creates = append(creates, create(tx.Client(), userID, i))
+			record := create(tx.Client(), userID, i)
+			if copies && i < Links {
+				record.SetContent(pageCopy(i))
+			}
+			creates = append(creates, record)
 		}
 		records, saveErr := tx.Document.CreateBulk(creates...).Save(ctx)
 		if saveErr != nil {
@@ -90,4 +107,36 @@ func create(orm *ent.Client, userID, index int) *ent.DocumentCreate {
 		return record.SetDocumentType(domain.DocumentTypeLink).SetURL(fmt.Sprintf("https://seed.linkwy.invalid/%s/%05d", topic, index)).SetDomain("seed.linkwy.invalid")
 	}
 	return record.SetDocumentType(domain.DocumentTypeNote).SetContent("# " + topic + "\n\nObservations from the reading notebook. Literal examples: NEAR, a quote \" and an asterisk *.\n\n## Details\n\nCompare sources, record measurements, and check the reasoning before drawing a conclusion.\n")
+}
+
+// addCopies upgrades only the deterministic seed rows, preserving other links and already kept copies.
+func addCopies(ctx context.Context, orm *ent.Client, userID int) (err error) {
+	tx, err := orm.Tx(ctx)
+	if err != nil {
+		return fmt.Errorf("starting seed copies: %w", err)
+	}
+	defer func() {
+		if err != nil {
+			_ = tx.Rollback()
+		}
+	}()
+	for i := range Links {
+		if err = tx.Document.Update().Where(document.UserID(userID), document.UUID(itemUUID(userID, i)), document.Content("")).SetContent(pageCopy(i)).Exec(ctx); err != nil {
+			return fmt.Errorf("seeding page copy: %w", err)
+		}
+	}
+	if err = tx.Commit(); err != nil {
+		return fmt.Errorf("committing seed copies: %w", err)
+	}
+	return nil
+}
+
+func pageCopy(index int) string {
+	var text strings.Builder
+	fmt.Fprintf(&text, "# Field journal %05d\n\nCopy-only phrase: orbital spectrometer.\n\n", index)
+	topics := []string{"astronomy", "gardening", "engineering", "history", "mathematics", "design", "literature", "physics", "cooking", "travel"}
+	for paragraph := 0; text.Len() < domain.LinkCopyMax; paragraph++ {
+		fmt.Fprintf(&text, "Observation %05d-%03d: compare %s sources, record measurements, examine evidence and explain the reasoning. The notebook keeps practical details for later reading, with links to earlier work and questions for the next experiment.\n\n", index, paragraph, topics[(index+paragraph)%len(topics)])
+	}
+	return text.String()[:domain.LinkCopyMax]
 }

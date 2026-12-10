@@ -212,6 +212,11 @@ func NewContainer(ctx context.Context, version string) (c *Container, err error)
 	if err = tasks.RegisterBackupDaily(c.Tasks, c.Backups); err != nil { //nolint:contextcheck // Each scheduled execution owns its bounded context.
 		return c, err
 	}
+	if c.Config.Edition == domain.EditionServer {
+		if err = c.Tasks.Schedule("accounts.retention", "15 3 * * *", func(ctx context.Context) error { return c.RunAccountRetention(ctx, time.Now()) }); err != nil { //nolint:contextcheck // Each scheduled execution owns its bounded context.
+			return c, err
+		}
+	}
 	logx.Info("linkwy is ready", "version", version, "edition", string(c.Config.Edition), "schema", c.Database.SchemaVersion)
 	return c, nil
 }

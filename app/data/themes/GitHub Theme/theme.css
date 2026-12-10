@@ -2,6 +2,13 @@
  * Source and licence recorded in data/themes/sources.json.
  */
 
+/* Try the theme font, common installed alternatives, then Linkwy’s bundled faces. User font settings load after this. */
+.theme-light, .theme-dark {
+  --font-interface: "Inter", "Segoe UI", "Helvetica Neue", "Roboto", "Noto Sans", "Arial", "IBM Plex Sans", sans-serif;
+  --font-text: var(--font-interface);
+  --font-monospace: "Monaspace Neon", "Consolas", "Menlo", "Monaco", "DejaVu Sans Mono", "Liberation Mono", "Lilex", monospace;
+}
+
 .theme-dark {
   --color-surface: #24292e;
   --color-surface-subtle: #24292e;

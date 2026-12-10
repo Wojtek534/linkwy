@@ -23,6 +23,11 @@ func DesktopScript(script string, next http.Handler) http.Handler {
 		_, policy, found := strings.Cut(response.header.Get("Content-Security-Policy"), "script-src 'nonce-")
 		nonce, _, ended := strings.Cut(policy, "'")
 		if response.status == http.StatusOK && strings.HasPrefix(response.header.Get("Content-Type"), "text/html") && found && ended && nonce != "" && bytes.Contains(body, []byte("</body>")) {
+			// The first-run creator and other standalone pages have no library bar.
+			// Supply a native caption surface without changing the browser layout.
+			if !bytes.Contains(body, []byte(`class="lw-titlebar"`)) {
+				body = bytes.Replace(body, []byte("<body>"), []byte(`<body><header class="lw-titlebar" data-native-caption><span data-part="brand">Linkwy</span><span data-part="space"></span></header>`), 1)
+			}
 			injected := []byte(`<script type="module" nonce="` + html.EscapeString(nonce) + `">` + script + "</script></body>")
 			body = bytes.Replace(body, []byte("</body>"), injected, 1)
 			response.header.Set("Content-Length", strconv.Itoa(len(body)))

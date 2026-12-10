@@ -164,23 +164,7 @@ func (b *Backups) folder(ctx context.Context, owner *ent.User) (*os.Root, error)
 	if err := root.Mkdir(name, 0700); err != nil && !errors.Is(err, os.ErrExist) {
 		return nil, err
 	}
-	info, err := root.Lstat(name)
-	if err != nil {
-		return nil, err
-	}
-	if !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
-		return nil, errors.New("the account backup folder is not a directory")
-	}
-	opened, err := root.OpenRoot(name)
-	if err != nil {
-		return nil, err
-	}
-	current, err := opened.Stat(".")
-	if err != nil || !os.SameFile(info, current) {
-		_ = opened.Close() // the changed directory is refused regardless of close errors
-		return nil, errors.New("the account backup folder changed while opening it")
-	}
-	return opened, nil
+	return openRealDirectory(root, name)
 }
 
 func backupList(root *os.Root) ([]BackupFile, error) {
@@ -269,6 +253,13 @@ func (b *Backups) runAccount(ctx context.Context, owner *ent.User, now time.Time
 		return err
 	}
 	defer unlock()
+	owner, err = b.owner(ctx, owner.ID)
+	if errors.Is(err, ErrBackupMissing) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
 	root, err := b.folder(ctx, owner)
 	if errors.Is(err, ErrBackupMissing) {
 		return nil
@@ -368,6 +359,10 @@ func (b *Backups) write(ctx context.Context, owner *ent.User, root *os.Root, now
 }
 
 func sweepBackupParts(root *os.Root, now time.Time) error {
+	return removeBackupParts(root, now.Add(-24*time.Hour))
+}
+
+func removeBackupParts(root *os.Root, beforeTime time.Time) error {
 	dir, err := root.Open(".")
 	if err != nil {
 		return err
@@ -397,7 +392,7 @@ func sweepBackupParts(root *os.Root, now time.Time) error {
 		if err != nil {
 			return err
 		}
-		if info.Mode().IsRegular() && now.Sub(info.ModTime()) > 24*time.Hour {
+		if info.Mode().IsRegular() && (beforeTime.IsZero() || info.ModTime().Before(beforeTime)) {
 			if err := root.Remove(name); err != nil {
 				return fmt.Errorf("removing an unfinished backup: %w", err)
 			}
@@ -564,6 +559,10 @@ func (b *Backups) Status(ctx context.Context, userID int) (BackupStatus, error) 
 	if err != nil {
 		return BackupStatus{}, err
 	}
+	return b.readStatus(owner)
+}
+
+func (b *Backups) readStatus(owner *ent.User) (BackupStatus, error) {
 	// The status file lives in the program's private data, never in the configured sync folder.
 	file, err := os.Open(b.statusPath(owner))
 	if errors.Is(err, os.ErrNotExist) {

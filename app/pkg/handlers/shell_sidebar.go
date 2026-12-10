@@ -92,7 +92,7 @@ func (s *shell) adminSidebar(ctx echo.Context) *webcomponents.Sidebar {
 		for _, p := range adminPages {
 			if p.group == group && p.stands(s.edition) {
 				href := address(ctx, p.name)
-				section.Items = append(section.Items, webcomponents.SidebarItem{ID: "admin-" + p.id, Label: p.label, Href: href, Icon: p.icon, Current: href == here})
+				section.Items = append(section.Items, webcomponents.SidebarItem{ID: "admin-" + p.id, Label: p.label, Href: href, Icon: p.icon, Current: href == here || strings.HasPrefix(here, href+"/")})
 			}
 		}
 		if len(section.Items) > 0 {
@@ -129,6 +129,9 @@ func userMenu(ctx echo.Context) *webcomponents.Dropdown {
 		AddLink("Settings", address(ctx, routenames.SettingsAccount), "setting")
 	if owner := contextx.User(ctx); owner != nil && owner.UserRole == domain.UserRoleAdmin {
 		menu.AddLink("Admin", address(ctx, routenames.AdminTasks), "king")
+	}
+	if logout := address(ctx, routenames.SignOut); logout != "" {
+		menu.AddSeparator().AddAction("Sign out", logout, "logout")
 	}
 	return webcomponents.NewDropdown(webcomponents.NewButton("Your account").AsSquare("profile"), menu).WithAlignEnd()
 }

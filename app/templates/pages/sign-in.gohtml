@@ -1,0 +1,26 @@
+{{- /* pages/sign-in — server credentials, authenticator enrolment and one-time recovery codes. */ -}}
+{{ define "bare-head" }}<script type="module" blocking="render" nonce="{{ .Nonce }}" src="{{ static "js/mode.js" }}"></script><script type="module" nonce="{{ .Nonce }}" src="{{ static "js/sign-in.js" }}"></script>{{ end }}
+{{ define "content" -}}
+<section class="mx-auto flex max-w-md flex-col gap-4 py-6">
+  <div class="flex items-center gap-2">{{ template "mark" . }}<span>Linkwy</span></div>
+  <header class="lw-heading"><div data-part="row"><h1 data-part="title">{{ .Title }}</h1></div></header>
+  {{ with .Data }}
+  {{ with .Destination }}<p>Continue to <strong class="break-all">{{ . }}</strong> after signing in.</p>{{ end }}
+  {{ with .Message }}<p role="alert">{{ . }}</p>{{ end }}
+  {{ if .Key }}
+  <p>Enter this setup key in your authenticator, then enter the code it gives you.</p>
+  <code>{{ .Key }}</code>
+  {{ template "clipboard" .Clipboard }}
+  <a class="lw-link" href="{{ .App }}">Open in authenticator</a>
+  {{ end }}
+  {{ if .RetrySeconds }}<p role="status" data-sign-in-delay="{{ .RetrySeconds }}">Try again in {{ .RetrySeconds }} seconds.</p><noscript><a class="lw-link" href="{{ .RetryPath }}">Try again</a></noscript>{{ end }}
+  {{ with .Form }}{{ template "form" . }}{{ end }}
+  {{ if .SwitchPath }}<a class="lw-link" href="{{ .SwitchPath }}">{{ .SwitchLabel }}</a>{{ end }}
+  {{ if .Codes }}
+  <p>Keep these codes somewhere safe. Each works once if you lose access to your authenticator. They are shown only here.</p>
+  <ul>{{ range .Codes }}<li><code>{{ . }}</code></li>{{ end }}</ul>
+  <a class="lw-link" href="{{ .Next }}">Continue</a>
+  {{ end }}
+  {{ end }}
+</section>
+{{- end }}

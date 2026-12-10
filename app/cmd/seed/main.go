@@ -5,6 +5,7 @@ package main
 import (
 	"context"
 	"errors"
+	"flag"
 	"fmt"
 	"os"
 
@@ -13,13 +14,15 @@ import (
 )
 
 func main() {
-	if err := run(context.Background()); err != nil {
+	copies := flag.Bool("copies", false, "keep a maximum-size page copy on every seeded link")
+	flag.Parse()
+	if err := run(context.Background(), *copies); err != nil {
 		fmt.Fprintln(os.Stderr, "seed:", err)
 		os.Exit(1)
 	}
 }
 
-func run(ctx context.Context) error {
+func run(ctx context.Context, copies bool) error {
 	c, err := services.NewContainer(ctx, "dev")
 	if err != nil {
 		return err
@@ -28,7 +31,11 @@ func run(ctx context.Context) error {
 	if c.LocalUser == nil {
 		result = errors.New("seed requires the desktop edition's local user")
 	} else {
-		result = seed.Populate(ctx, c.ORM, c.LocalUser.ID)
+		if copies {
+			result = seed.PopulateWithCopies(ctx, c.ORM, c.LocalUser.ID)
+		} else {
+			result = seed.Populate(ctx, c.ORM, c.LocalUser.ID)
+		}
 	}
 	if result == nil {
 		fmt.Printf("seed: %d links and %d notes are ready in %s\n", seed.Links, seed.Notes, c.DataDir)

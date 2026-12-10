@@ -117,6 +117,16 @@ func SecondFactorConfirmedAt(v time.Time) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldSecondFactorConfirmedAt, v))
 }
 
+// MustEnrolFactor applies equality check predicate on the "must_enrol_factor" field. It's identical to MustEnrolFactorEQ.
+func MustEnrolFactor(v bool) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldMustEnrolFactor, v))
+}
+
+// SecondFactorLastStep applies equality check predicate on the "second_factor_last_step" field. It's identical to SecondFactorLastStepEQ.
+func SecondFactorLastStep(v int64) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldSecondFactorLastStep, v))
+}
+
 // IsFirstLogin applies equality check predicate on the "is_first_login" field. It's identical to IsFirstLoginEQ.
 func IsFirstLogin(v bool) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldIsFirstLogin, v))
@@ -715,6 +725,56 @@ func SecondFactorConfirmedAtIsNil() predicate.User {
 // SecondFactorConfirmedAtNotNil applies the NotNil predicate on the "second_factor_confirmed_at" field.
 func SecondFactorConfirmedAtNotNil() predicate.User {
 	return predicate.User(sql.FieldNotNull(FieldSecondFactorConfirmedAt))
+}
+
+// MustEnrolFactorEQ applies the EQ predicate on the "must_enrol_factor" field.
+func MustEnrolFactorEQ(v bool) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldMustEnrolFactor, v))
+}
+
+// MustEnrolFactorNEQ applies the NEQ predicate on the "must_enrol_factor" field.
+func MustEnrolFactorNEQ(v bool) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldMustEnrolFactor, v))
+}
+
+// SecondFactorLastStepEQ applies the EQ predicate on the "second_factor_last_step" field.
+func SecondFactorLastStepEQ(v int64) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldSecondFactorLastStep, v))
+}
+
+// SecondFactorLastStepNEQ applies the NEQ predicate on the "second_factor_last_step" field.
+func SecondFactorLastStepNEQ(v int64) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldSecondFactorLastStep, v))
+}
+
+// SecondFactorLastStepIn applies the In predicate on the "second_factor_last_step" field.
+func SecondFactorLastStepIn(vs ...int64) predicate.User {
+	return predicate.User(sql.FieldIn(FieldSecondFactorLastStep, vs...))
+}
+
+// SecondFactorLastStepNotIn applies the NotIn predicate on the "second_factor_last_step" field.
+func SecondFactorLastStepNotIn(vs ...int64) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldSecondFactorLastStep, vs...))
+}
+
+// SecondFactorLastStepGT applies the GT predicate on the "second_factor_last_step" field.
+func SecondFactorLastStepGT(v int64) predicate.User {
+	return predicate.User(sql.FieldGT(FieldSecondFactorLastStep, v))
+}
+
+// SecondFactorLastStepGTE applies the GTE predicate on the "second_factor_last_step" field.
+func SecondFactorLastStepGTE(v int64) predicate.User {
+	return predicate.User(sql.FieldGTE(FieldSecondFactorLastStep, v))
+}
+
+// SecondFactorLastStepLT applies the LT predicate on the "second_factor_last_step" field.
+func SecondFactorLastStepLT(v int64) predicate.User {
+	return predicate.User(sql.FieldLT(FieldSecondFactorLastStep, v))
+}
+
+// SecondFactorLastStepLTE applies the LTE predicate on the "second_factor_last_step" field.
+func SecondFactorLastStepLTE(v int64) predicate.User {
+	return predicate.User(sql.FieldLTE(FieldSecondFactorLastStep, v))
 }
 
 // IsFirstLoginEQ applies the EQ predicate on the "is_first_login" field.

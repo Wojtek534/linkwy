@@ -17,7 +17,7 @@ type siteIconTask struct {
 
 // Config gives the icon task the same bounded retries as a link's fetch.
 func (siteIconTask) Config() backlite.QueueConfig {
-	return backlite.QueueConfig{Name: "site.icon", MaxAttempts: linkFetchAttempts, Timeout: linkFetchTimeout, Backoff: linkFetchBackoff}
+	return backlite.QueueConfig{Retention: tasks.MonitorHistory(), Name: "site.icon", MaxAttempts: linkFetchAttempts, Timeout: linkFetchTimeout, Backoff: linkFetchBackoff}
 }
 
 // RegisterSiteIconTask registers the icon-only queue before workers start.

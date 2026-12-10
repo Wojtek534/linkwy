@@ -34,3 +34,20 @@ func (r *UserRepository) EndFirstRun(ctx context.Context, userID int) error {
 	}
 	return nil
 }
+
+// ProfileName reads the current name, including changes made since the desktop started.
+func (r *UserRepository) ProfileName(ctx context.Context, owner int) (string, error) {
+	record, err := r.orm.User.Query().Where(user.ID(owner)).Select(user.FieldName).Only(ctx)
+	if err != nil {
+		return "", fmt.Errorf("reading the account name: %w", err)
+	}
+	return record.Name, nil
+}
+
+// SetProfileName changes only the named owner's profile.
+func (r *UserRepository) SetProfileName(ctx context.Context, owner int, name string) error {
+	if err := r.orm.User.UpdateOneID(owner).SetName(name).Exec(ctx); err != nil {
+		return fmt.Errorf("saving the account name: %w", err)
+	}
+	return nil
+}

@@ -37,6 +37,11 @@ func TestNote_CreateReadEditAndVersionedSave(t *testing.T) {
 	assert.Equal(t, "1", form.Find(`input[name="version"]`).AttrOr("value", ""))
 	assert.Contains(t, form.Find("textarea").Text(), "    code")
 	assert.Equal(t, 1, edit.Document().Find(`button[data-part="save"]`).Length())
+	assert.Equal(t, "live", form.Find("[data-editor]").AttrOr("data-editor-mode", ""))
+	assert.False(t, form.Find("textarea").Is("[hidden]"), "the form works before the editor loads")
+	assert.Equal(t, 1, edit.Document().Find("[data-editor-switch][hidden]").Length())
+	assert.Equal(t, 2, edit.Document().Find("[data-editor-choice]").Length())
+	assert.Equal(t, 0, edit.Document().Find("style, [style]").Length())
 	save := url.Values{"title": {"Revised"}, "content": {strings.Repeat("x", 50000)}, "version": {"1"}}
 	success := tests.NewRequest(t, router, own+"/save").Header("Sec-Fetch-Site", sameOrigin).Header("Accept", "application/json").Post(save).Do()
 	require.Equal(t, http.StatusOK, success.Code)

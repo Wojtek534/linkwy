@@ -43,3 +43,12 @@
   outline: none;
   box-shadow: 0 0 0 1px var(--color-focus);
 }
+
+/* The Markdown column sits directly on the page, at the same measure as the reading view. */
+.lw-note:not([data-stylesheet]) .lw-editor {
+  min-width: 0;
+}
+
+.lw-note:not([data-stylesheet]) .lw-editor > div {
+  min-width: 0;
+}

@@ -8,6 +8,22 @@ const (
 	Search = "search"
 	// Home is the program's own address, which leads to the library.
 	Home = "home"
+	// SignIn opens the server credential form.
+	SignIn = "auth.sign-in"
+	// SignOut ends the current server session.
+	SignOut = "auth.sign-out"
+	// AccountPassword changes the current server user’s password.
+	AccountPassword = "account.password"
+	// AccountDeletion shows the server account deletion terms.
+	AccountDeletion = "account.deletion"
+	// AccountDeletionChange schedules or cancels an account deletion.
+	AccountDeletionChange = "account.deletion.change"
+	// AccountFactor manages the current user's authenticator.
+	AccountFactor = "account.factor"
+	// Setup shows the first-admin form.
+	Setup = "setup"
+	// SetupCreate creates the first admin on an unused server.
+	SetupCreate = "setup.create"
 	// Up answers whether the program runs, to whatever watches it.
 	Up = "up"
 	// Robots tells a crawler that a server's pages are nobody's to index.
@@ -97,6 +113,8 @@ const (
 	Settings = "settings"
 	// SettingsAccount is the user's own account.
 	SettingsAccount = "settings.account"
+	// SettingsAccountName updates the signed-in user's name.
+	SettingsAccountName = "settings.account.name"
 	// SettingsAppearance is the mode, the theme, the snippets and the icon pack.
 	SettingsAppearance = "settings.appearance"
 	// SettingsTags is every tag.
@@ -121,8 +139,30 @@ const (
 	Admin = "admin"
 	// AdminUsers is a server's accounts.
 	AdminUsers = "admin.users"
+	// AdminUserNew shows the account creation form.
+	AdminUserNew = "admin.users.new"
+	// AdminUserCreate creates a server account.
+	AdminUserCreate = "admin.users.create"
+	// AdminUser shows one named account.
+	AdminUser = "admin.users.account"
+	// AdminUserForm confirms a change to the named account.
+	AdminUserForm = "admin.users.form"
+	// AdminUserChange applies the confirmed account action.
+	AdminUserChange = "admin.users.change"
 	// AdminTrustedDomains is the changes to the built-in list of trusted sites.
 	AdminTrustedDomains = "admin.trusted-domains"
+	// AdminDomainForm shows the form for one change to domain trust.
+	AdminDomainForm = "admin.trusted-domains.form"
+	// AdminDomainChange applies a change to domain trust.
+	AdminDomainChange = "admin.trusted-domains.change"
+	// AdminTaskView shows one queue state.
+	AdminTaskView = "admin.tasks.view"
+	// AdminTaskDetail shows the metadata of a queued task.
+	AdminTaskDetail = "admin.tasks.detail"
+	// AdminCompletedTask shows the outcome of a completed task.
+	AdminCompletedTask = "admin.tasks.completed"
+	// AdminMetrics exposes the optional queue counters.
+	AdminMetrics = "admin.metrics"
 	// AdminTasks is the background jobs.
 	AdminTasks = "admin.tasks"
 )

@@ -10,6 +10,7 @@ import (
 	"runtime"
 	"sync"
 	"testing"
+	"testing/fstest"
 	"time"
 
 	"github.com/stretchr/testify/assert"
@@ -76,7 +77,7 @@ func searchHits(t *testing.T, db *sql.DB, words string) []string {
 func TestOpenDatabase_MakesTheFileAndItsSchema(t *testing.T) {
 	database := openTestDatabase(t)
 
-	assert.Equal(t, "20261128204300", database.SchemaVersion)
+	assert.Equal(t, "20261209150000", database.SchemaVersion)
 	info, err := os.Stat(database.Path)
 	require.NoError(t, err)
 	if runtime.GOOS != "windows" { // Windows has no such modes
@@ -263,4 +264,24 @@ func writeSlowly(ctx context.Context, db *sql.DB, userID int64, n int, hold time
 		return err
 	}
 	return tx.Commit()
+}
+
+// Upgrading an installation that once had an admin must retain its closed setup state.
+func TestOpenDatabase_UpgradePreservesFirstAdminHistory(t *testing.T) {
+	const initial = "20261128204300_initial.sql"
+	sql, err := migrations.Files.ReadFile(initial)
+	require.NoError(t, err)
+	dir := t.TempDir()
+	before, err := OpenDatabase(t.Context(), dir, fstest.MapFS{initial: {Data: sql}})
+	require.NoError(t, err)
+	insertUser(t, before.DB, "former@example.org")
+	_, err = before.DB.ExecContext(t.Context(), "DELETE FROM users")
+	require.NoError(t, err)
+	require.NoError(t, before.Close())
+	after, err := OpenDatabase(t.Context(), dir, migrations.Files)
+	require.NoError(t, err)
+	t.Cleanup(func() { assert.NoError(t, after.Close()) })
+	open, err := NewOperatorAccounts(after.DB).SetupOpen(t.Context())
+	require.NoError(t, err)
+	assert.False(t, open)
 }

@@ -42,7 +42,11 @@ func LoadUser(edition domain.Edition, orm *ent.Client, store *SessionStore, loca
 				case ent.IsNotFound(err):
 				case err != nil:
 					return domain.NewDatabaseError(err)
-				case owner.IsActive:
+				case !owner.IsActive || owner.MustChangePassword || owner.MustEnrolFactor:
+					// The guarded routes have no identity while a credential change is due.
+				case owner.UserRole == domain.UserRoleAdmin && (owner.SecondFactorConfirmedAt == nil || len(owner.SecondFactorSecret) == 0):
+					// A server admin must finish authenticator enrolment before entering the app.
+				default:
 					contextx.SetUser(ctx, owner)
 				}
 			}

@@ -1,0 +1,51 @@
+/* Iceberg dark palette, as used by Zellij, mapped to Linkwy semantic roles.
+ * Palette and attribution are recorded in sources.json and NOTICE.
+ * SPDX-License-Identifier: MIT
+ */
+
+/* Try the theme font, common installed alternatives, then Linkwy’s bundled faces. User font settings load after this. */
+.theme-light, .theme-dark {
+  --font-interface: "Inter", "Segoe UI", "Helvetica Neue", "Roboto", "Noto Sans", "Arial", "IBM Plex Sans", sans-serif;
+  --font-text: var(--font-interface);
+  --font-monospace: "IBM Plex Mono", "Consolas", "Menlo", "Monaco", "DejaVu Sans Mono", "Liberation Mono", "Lilex", monospace;
+}
+
+.theme-dark {
+  --color-surface: #1e2132;
+  --color-surface-subtle: #1e2132;
+  --color-surface-raised: #1e2132;
+  --color-surface-inset: #1e2132;
+  --color-surface-strong: #1e2132;
+  --color-on-accent: #1e2132;
+  --color-success-subtle: #1e2132;
+  --color-warning-subtle: #1e2132;
+  --color-danger-subtle: #1e2132;
+  --color-info-subtle: #1e2132;
+  --color-surface-hover: #343747;
+  --color-surface-active: #343747;
+  --color-accent-subtle: #343747;
+  --color-selection: #343747;
+  --color-content: #c6c8d1;
+  --color-content-secondary: #c6c8d1;
+  --color-content-muted: #c6c8d1;
+  --color-content-disabled: #c6c8d1;
+  --color-selection-content: #c6c8d1;
+  --color-code-comment: #c6c8d1;
+  --color-line-subtle: #6b7089;
+  --color-line: #6b7089;
+  --color-line-strong: #6b7089;
+  --color-accent: #84a0c6;
+  --color-accent-hover: #84a0c6;
+  --color-focus: #84a0c6;
+  --color-code-function: #84a0c6;
+  --color-success: #b4be82;
+  --color-code-string: #b4be82;
+  --color-warning: #e2a478;
+  --color-code-constant: #e2a478;
+  --color-danger: #e27878;
+  --color-info: #89b8c2;
+  --color-code-type: #89b8c2;
+  --color-code-property: #89b8c2;
+  --color-code-keyword: #a093c7;
+  --color-code-number: #a093c7;
+}

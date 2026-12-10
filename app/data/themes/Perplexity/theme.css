@@ -1,0 +1,91 @@
+/* data/themes/Perplexity/theme.css — a Linkwy interpretation of the supplied Perplexity references.
+ * Written by: hand, from the palette and mappings recorded in data/themes/sources.json.
+ * Read by: pkg/services/appearance_store.go and the appearance stylesheet routes.
+ */
+
+/* Try the theme font, common installed alternatives, then Linkwy’s bundled faces. User font settings load after this. */
+.theme-light, .theme-dark {
+  --font-interface: "Inter", "Segoe UI", "Helvetica Neue", "Roboto", "Noto Sans", "Arial", "IBM Plex Sans", sans-serif;
+  --font-text: var(--font-interface);
+  --font-monospace: "IBM Plex Mono", "Consolas", "Menlo", "Monaco", "DejaVu Sans Mono", "Liberation Mono", "Lilex", monospace;
+}
+
+.theme-light {
+  --color-surface: #fafafa;
+  --color-surface-subtle: #f3f4f4;
+  --color-surface-raised: #ffffff;
+  --color-surface-inset: #fafafa;
+  --color-surface-strong: #f3f4f4;
+  --color-surface-hover: #e9eded;
+  --color-surface-active: #dce9e9;
+  --color-content: #0d2b36;
+  --color-content-secondary: #304b55;
+  --color-content-muted: #52666d;
+  --color-content-disabled: #607077;
+  --color-on-accent: #ffffff;
+  --color-line-subtle: #e5e7e7;
+  --color-line: #d5d9da;
+  --color-line-strong: #7b8589;
+  --color-accent: #007780;
+  --color-accent-hover: #00636b;
+  --color-accent-subtle: #dce9e9;
+  --color-success: #276749;
+  --color-warning: #80601c;
+  --color-danger: #a53540;
+  --color-info: #286b83;
+  --color-success-subtle: #eaf2ee;
+  --color-warning-subtle: #f5f0e5;
+  --color-danger-subtle: #f8ecee;
+  --color-info-subtle: #e9f1f5;
+  --color-focus: #007780;
+  --color-code-keyword: #805486;
+  --color-code-string: #276749;
+  --color-code-function: #007780;
+  --color-code-number: #895d2b;
+  --color-code-type: #286b83;
+  --color-code-property: #a53540;
+  --color-code-constant: #80601c;
+  --color-code-comment: #607077;
+  --color-selection: #dce9e9;
+  --color-selection-content: #0d2b36;
+}
+
+.theme-dark {
+  --color-surface: #151619;
+  --color-surface-subtle: #1b1d20;
+  --color-surface-raised: #202224;
+  --color-surface-inset: #151619;
+  --color-surface-strong: #202224;
+  --color-surface-hover: #292c2f;
+  --color-surface-active: #263a3e;
+  --color-content: #dcdde1;
+  --color-content-secondary: #c4c7cb;
+  --color-content-muted: #a0a4a8;
+  --color-content-disabled: #9a9c9f;
+  --color-on-accent: #151619;
+  --color-line-subtle: #292c2f;
+  --color-line: #383b3f;
+  --color-line-strong: #73777b;
+  --color-accent: #60b5bd;
+  --color-accent-hover: #7ac6cd;
+  --color-accent-subtle: #263a3e;
+  --color-success: #8fc4a5;
+  --color-warning: #dbbb7b;
+  --color-danger: #e49a9f;
+  --color-info: #89b9cc;
+  --color-success-subtle: #202d28;
+  --color-warning-subtle: #302b22;
+  --color-danger-subtle: #322428;
+  --color-info-subtle: #212c33;
+  --color-focus: #60b5bd;
+  --color-code-keyword: #c7a6d4;
+  --color-code-string: #8fc4a5;
+  --color-code-function: #60b5bd;
+  --color-code-number: #dbbb7b;
+  --color-code-type: #89b9cc;
+  --color-code-property: #e49a9f;
+  --color-code-constant: #dbbb7b;
+  --color-code-comment: #9a9c9f;
+  --color-selection: #263a3e;
+  --color-selection-content: #dcdde1;
+}

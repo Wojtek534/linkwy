@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/gorilla/sessions"
+	"github.com/labstack/echo/v4"
 
 	"github.com/wojtek534/linkwy/app/ent"
 	"github.com/wojtek534/linkwy/app/ent/session"
@@ -107,24 +108,31 @@ func (s *SessionStore) New(r *http.Request, name string) (*sessions.Session, err
 // Save writes the session and sends its cookie. A session with a negative MaxAge is ended: its row is deleted
 // and its cookie cleared. A new session is given its identifier here.
 func (s *SessionStore) Save(r *http.Request, w http.ResponseWriter, current *sessions.Session) error {
-	ctx := r.Context()
+	cookie, err := s.Persist(r.Context(), current)
+	if err == nil {
+		http.SetCookie(w, cookie)
+	}
+	return err
+}
+
+// Persist returns the cookie separately so a credential transaction can commit before sending it.
+func (s *SessionStore) Persist(ctx context.Context, current *sessions.Session) (*http.Cookie, error) {
 	if current.Options.MaxAge < 0 {
 		if err := s.delete(ctx, current.ID); err != nil {
-			return err
+			return nil, err
 		}
-		http.SetCookie(w, sessions.NewCookie(current.Name(), "", current.Options))
-		return nil
+		return sessions.NewCookie(current.Name(), "", current.Options), nil
 	}
 	data, err := encodeSessionValues(current.Values)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	userID, signedInAt := sessionUser(current)
 	now := s.now()
 	if current.ID == "" {
 		token, err := newSessionToken()
 		if err != nil {
-			return err
+			return nil, err
 		}
 		create := s.orm.Session.Create().
 			SetTokenHash(hashSessionToken(token)).
@@ -134,7 +142,7 @@ func (s *SessionStore) Save(r *http.Request, w http.ResponseWriter, current *ses
 			SetNillableUserID(userID).
 			SetNillableLastSignInAt(signedInAt)
 		if _, err := create.Save(ctx); err != nil {
-			return fmt.Errorf("saving the session: %w", err)
+			return nil, fmt.Errorf("saving the session: %w", err)
 		}
 		current.ID = token
 	} else {
@@ -150,14 +158,13 @@ func (s *SessionStore) Save(r *http.Request, w http.ResponseWriter, current *ses
 		}
 		changed, err := update.Save(ctx)
 		if err != nil {
-			return fmt.Errorf("saving the session: %w", err)
+			return nil, fmt.Errorf("saving the session: %w", err)
 		}
 		if changed == 0 {
-			return ErrSessionEnded
+			return nil, ErrSessionEnded
 		}
 	}
-	http.SetCookie(w, sessions.NewCookie(current.Name(), current.ID, current.Options))
-	return nil
+	return sessions.NewCookie(current.Name(), current.ID, current.Options), nil
 }
 
 // Renew gives the session a new identifier at its next save and ends the old one now: a sign-in and any change
@@ -184,7 +191,8 @@ func (s *SessionStore) End(current *sessions.Session) {
 // SessionUserID returns the number of the user the session belongs to, and false where nobody has signed in.
 func SessionUserID(current *sessions.Session) (int, bool) {
 	id, ok := current.Values[sessionValueUserID].(int)
-	return id, ok
+	_, full := current.Values[sessionValueSignedInAt].(time.Time)
+	return id, ok && full
 }
 
 // options returns the attributes of the session's cookie. Its own age is the longest a session may live; the
@@ -219,7 +227,8 @@ func (s *SessionStore) load(ctx context.Context, token string) (*ent.Session, er
 		idle, life = sessionAdminIdle, sessionAdminLife
 	}
 	now := s.now()
-	ended := now.Sub(row.LastUsedAt) > idle || now.Sub(row.CreatedAt) > life || (owner != nil && !owner.IsActive)
+	pendingExpired := row.UserID != nil && row.LastSignInAt == nil && now.Sub(row.CreatedAt) > 10*time.Minute
+	ended := pendingExpired || now.Sub(row.LastUsedAt) > idle || now.Sub(row.CreatedAt) > life || (owner != nil && !owner.IsActive)
 	if ended {
 		return nil, s.delete(ctx, token)
 	}
@@ -245,7 +254,7 @@ func (s *SessionStore) delete(ctx context.Context, token string) error {
 // sessionUser returns the user and the last sign-in the session carries, each nil where it has none.
 func sessionUser(current *sessions.Session) (*int, *time.Time) {
 	var userID *int
-	if id, ok := SessionUserID(current); ok {
+	if id, ok := current.Values[sessionValueUserID].(int); ok {
 		userID = &id
 	}
 	var signedInAt *time.Time
@@ -291,4 +300,53 @@ func newSessionToken() (string, error) {
 func hashSessionToken(token string) string {
 	sum := sha256.Sum256([]byte(token))
 	return hex.EncodeToString(sum[:])
+}
+
+// RequireFresh checks the server-side sign-in time before each protected page or action.
+// The desktop's single local user does not sign in.
+func (s *SessionStore) RequireFresh() echo.MiddlewareFunc {
+	return func(next echo.HandlerFunc) echo.HandlerFunc {
+		return func(ctx echo.Context) error {
+			if s.edition == domain.EditionServer {
+				current, err := s.Get(ctx.Request(), s.Name())
+				if err != nil {
+					return domain.NewInternalError(err)
+				}
+				if !FreshSession(current, s.now()) {
+					return domain.NewAuthenticationError("Sign in again to continue.")
+				}
+			}
+			return next(ctx)
+		}
+	}
+}
+
+// Restrict associates a pending session with its owner for revocation without granting access to library routes.
+func (s *SessionStore) Restrict(current *sessions.Session, id int) {
+	current.Values[sessionValueUserID] = id
+	delete(current.Values, sessionValueSignedInAt)
+}
+
+// PendingOwner returns the owner only while another credential step is due.
+func PendingOwner(current *sessions.Session) (int, bool) {
+	id, at := sessionUser(current)
+	if id == nil || at != nil {
+		return 0, false
+	}
+	return *id, true
+}
+
+// FreshUntil gives the deadline shared by a signed-in request and any pending factor change it starts.
+func FreshUntil(current *sessions.Session) time.Time {
+	id, at := sessionUser(current)
+	if id == nil || at == nil {
+		return time.Time{}
+	}
+	return at.Add(15 * time.Minute)
+}
+
+// FreshSession reports whether this fully signed-in session can change credentials.
+func FreshSession(current *sessions.Session, now time.Time) bool {
+	until := FreshUntil(current)
+	return !until.IsZero() && !now.Before(until.Add(-15*time.Minute)) && !now.After(until)
 }

@@ -149,8 +149,16 @@ jobs:
           retention-days: 7
 
   image:
-    name: The server image
-    runs-on: ubuntu-24.04
+    name: Server image (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            runner: ubuntu-24.04
+          - platform: linux/arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     defaults:
       run:
@@ -161,30 +169,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Build the image for both processors
+      - name: Build and exercise the native image
+        env:
+          PLATFORM: ${{ matrix.platform }}
         run: |
-          make image IMAGE="${IMAGE}" VERSION="${GITHUB_SHA}" PLATFORM=linux/amd64
-          make image IMAGE="${IMAGE}-arm64" VERSION="${GITHUB_SHA}" PLATFORM=linux/arm64
-
-      # The image runs as it is meant to be run: its files read-only, no capability, no way to gain one.
-      - name: Start it, and wait for its own health check
-        run: |
-          docker run --detach --name linkwy --read-only --tmpfs /tmp --cap-drop ALL \
-            --security-opt no-new-privileges "${IMAGE}:${GITHUB_SHA}"
-          status=starting
-          for _ in $(seq 30); do
-            status="$(docker inspect --format '{{.State.Health.Status}}' linkwy)"
-            if [ "${status}" = healthy ]; then break; fi
-            sleep 2
-          done
-          docker logs linkwy
-          test "${status}" = healthy
-
-      - name: Check that it does not run as root, and stops when asked
-        run: |
-          test "$(docker inspect --format '{{.Config.User}}' "${IMAGE}:${GITHUB_SHA}")" = "65532:65532"
-          docker stop --time 15 linkwy
-          test "$(docker inspect --format '{{.State.ExitCode}}' linkwy)" = 0
+          make image IMAGE="${IMAGE}" VERSION="${GITHUB_SHA}" PLATFORM="${PLATFORM}"
+          make image-check IMAGE="${IMAGE}" VERSION="${GITHUB_SHA}" PLATFORM="${PLATFORM}"
 
   old-library:
     name: The old library exporter

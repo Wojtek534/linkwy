@@ -219,6 +219,41 @@ func (_u *UserUpdate) ClearSecondFactorConfirmedAt() *UserUpdate {
 	return _u
 }
 
+// SetMustEnrolFactor sets the "must_enrol_factor" field.
+func (_u *UserUpdate) SetMustEnrolFactor(v bool) *UserUpdate {
+	_u.mutation.SetMustEnrolFactor(v)
+	return _u
+}
+
+// SetNillableMustEnrolFactor sets the "must_enrol_factor" field if the given value is not nil.
+func (_u *UserUpdate) SetNillableMustEnrolFactor(v *bool) *UserUpdate {
+	if v != nil {
+		_u.SetMustEnrolFactor(*v)
+	}
+	return _u
+}
+
+// SetSecondFactorLastStep sets the "second_factor_last_step" field.
+func (_u *UserUpdate) SetSecondFactorLastStep(v int64) *UserUpdate {
+	_u.mutation.ResetSecondFactorLastStep()
+	_u.mutation.SetSecondFactorLastStep(v)
+	return _u
+}
+
+// SetNillableSecondFactorLastStep sets the "second_factor_last_step" field if the given value is not nil.
+func (_u *UserUpdate) SetNillableSecondFactorLastStep(v *int64) *UserUpdate {
+	if v != nil {
+		_u.SetSecondFactorLastStep(*v)
+	}
+	return _u
+}
+
+// AddSecondFactorLastStep adds value to the "second_factor_last_step" field.
+func (_u *UserUpdate) AddSecondFactorLastStep(v int64) *UserUpdate {
+	_u.mutation.AddSecondFactorLastStep(v)
+	return _u
+}
+
 // SetIsFirstLogin sets the "is_first_login" field.
 func (_u *UserUpdate) SetIsFirstLogin(v bool) *UserUpdate {
 	_u.mutation.SetIsFirstLogin(v)
@@ -912,6 +947,15 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.SecondFactorConfirmedAtCleared() {
 		_spec.ClearField(user.FieldSecondFactorConfirmedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.MustEnrolFactor(); ok {
+		_spec.SetField(user.FieldMustEnrolFactor, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.SecondFactorLastStep(); ok {
+		_spec.SetField(user.FieldSecondFactorLastStep, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedSecondFactorLastStep(); ok {
+		_spec.AddField(user.FieldSecondFactorLastStep, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.IsFirstLogin(); ok {
 		_spec.SetField(user.FieldIsFirstLogin, field.TypeBool, value)
@@ -1716,6 +1760,41 @@ func (_u *UserUpdateOne) ClearSecondFactorConfirmedAt() *UserUpdateOne {
 	return _u
 }
 
+// SetMustEnrolFactor sets the "must_enrol_factor" field.
+func (_u *UserUpdateOne) SetMustEnrolFactor(v bool) *UserUpdateOne {
+	_u.mutation.SetMustEnrolFactor(v)
+	return _u
+}
+
+// SetNillableMustEnrolFactor sets the "must_enrol_factor" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableMustEnrolFactor(v *bool) *UserUpdateOne {
+	if v != nil {
+		_u.SetMustEnrolFactor(*v)
+	}
+	return _u
+}
+
+// SetSecondFactorLastStep sets the "second_factor_last_step" field.
+func (_u *UserUpdateOne) SetSecondFactorLastStep(v int64) *UserUpdateOne {
+	_u.mutation.ResetSecondFactorLastStep()
+	_u.mutation.SetSecondFactorLastStep(v)
+	return _u
+}
+
+// SetNillableSecondFactorLastStep sets the "second_factor_last_step" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableSecondFactorLastStep(v *int64) *UserUpdateOne {
+	if v != nil {
+		_u.SetSecondFactorLastStep(*v)
+	}
+	return _u
+}
+
+// AddSecondFactorLastStep adds value to the "second_factor_last_step" field.
+func (_u *UserUpdateOne) AddSecondFactorLastStep(v int64) *UserUpdateOne {
+	_u.mutation.AddSecondFactorLastStep(v)
+	return _u
+}
+
 // SetIsFirstLogin sets the "is_first_login" field.
 func (_u *UserUpdateOne) SetIsFirstLogin(v bool) *UserUpdateOne {
 	_u.mutation.SetIsFirstLogin(v)
@@ -2439,6 +2518,15 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 	}
 	if _u.mutation.SecondFactorConfirmedAtCleared() {
 		_spec.ClearField(user.FieldSecondFactorConfirmedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.MustEnrolFactor(); ok {
+		_spec.SetField(user.FieldMustEnrolFactor, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.SecondFactorLastStep(); ok {
+		_spec.SetField(user.FieldSecondFactorLastStep, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedSecondFactorLastStep(); ok {
+		_spec.AddField(user.FieldSecondFactorLastStep, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.IsFirstLogin(); ok {
 		_spec.SetField(user.FieldIsFirstLogin, field.TypeBool, value)

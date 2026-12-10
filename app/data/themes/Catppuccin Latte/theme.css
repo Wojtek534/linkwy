@@ -3,6 +3,13 @@
  * Read by: pkg/services/appearance_store.go and the appearance stylesheet routes.
  */
 
+/* Try the theme font, common installed alternatives, then Linkwy’s bundled faces. User font settings load after this. */
+.theme-light, .theme-dark {
+  --font-interface: "Nunito Sans", "Segoe UI", "Helvetica Neue", "Roboto", "Noto Sans", "Arial", "IBM Plex Sans", sans-serif;
+  --font-text: var(--font-interface);
+  --font-monospace: "JetBrains Mono", "Consolas", "Menlo", "Monaco", "DejaVu Sans Mono", "Liberation Mono", "Lilex", monospace;
+}
+
 .theme-light {
   --color-surface: #eff1f5;
   --color-surface-subtle: #eff1f5;

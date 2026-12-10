@@ -1,4 +1,4 @@
-{{- /* layouts/bare — the frame of a page that stands alone: a notice, an error. It carries the stylesheet and no script. */ -}}
+{{- /* layouts/bare — the frame of a page that stands alone: a notice, an error. A page can supply its own head content. */ -}}
 <!doctype html>
 <html lang="en" class="{{ .Look.Class }}"{{ if .Look.Mode }} data-mode="{{ .Look.Mode }}"{{ end }}{{ if .Look.Watch }} data-appearance-watch="{{ .Look.Watch }}" data-appearance-stamp="{{ .Look.Stamp }}"{{ end }}>
 <head>
@@ -14,6 +14,7 @@
   {{- range .Look.Extra }}
   <link rel="stylesheet" href="{{ . }}">
   {{- end }}
+  {{ block "bare-head" . }}{{ end }}
 </head>
 <body>
   <main class="p-6">

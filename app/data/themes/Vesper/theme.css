@@ -1,0 +1,51 @@
+/* Vesper published palette mapped to Linkwy semantic roles.
+ * Palette and attribution are recorded in sources.json and NOTICE.
+ * SPDX-License-Identifier: MIT
+ */
+
+/* Try the theme font, common installed alternatives, then Linkwy’s bundled faces. User font settings load after this. */
+.theme-light, .theme-dark {
+  --font-interface: "Geist", "Segoe UI", "Helvetica Neue", "Roboto", "Noto Sans", "Arial", "IBM Plex Sans", sans-serif;
+  --font-text: var(--font-interface);
+  --font-monospace: "Geist Mono", "Consolas", "Menlo", "Monaco", "DejaVu Sans Mono", "Liberation Mono", "Lilex", monospace;
+}
+
+.theme-dark {
+  --color-surface: #101010;
+  --color-surface-subtle: #101010;
+  --color-surface-raised: #101010;
+  --color-surface-inset: #101010;
+  --color-surface-strong: #101010;
+  --color-content: #ffffff;
+  --color-content-secondary: #a0a0a0;
+  --color-content-muted: #a0a0a0;
+  --color-content-disabled: #a0a0a0;
+  --color-accent: #ffc799;
+  --color-accent-hover: #ffc799;
+  --color-focus: #ffc799;
+  --color-surface-hover: #282828;
+  --color-surface-active: #282828;
+  --color-accent-subtle: #282828;
+  --color-selection: #282828;
+  --color-selection-content: #ffffff;
+  --color-on-accent: #101010;
+  --color-line-subtle: #505050;
+  --color-line: #505050;
+  --color-line-strong: #7e7e7e;
+  --color-success: #a0a0a0;
+  --color-success-subtle: #101010;
+  --color-warning: #ffc799;
+  --color-warning-subtle: #101010;
+  --color-danger: #ff8080;
+  --color-danger-subtle: #101010;
+  --color-info: #a0a0a0;
+  --color-info-subtle: #101010;
+  --color-code-keyword: #a0a0a0;
+  --color-code-string: #a0a0a0;
+  --color-code-function: #ffc799;
+  --color-code-number: #ff8080;
+  --color-code-type: #a0a0a0;
+  --color-code-property: #ff8080;
+  --color-code-constant: #ffc799;
+  --color-code-comment: #a0a0a0;
+}

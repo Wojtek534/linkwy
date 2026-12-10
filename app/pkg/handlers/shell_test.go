@@ -143,7 +143,7 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 		{path: "/workpod", wantTitle: "All workpods", wantCurrent: "All workpods"},
 		{path: "/workpod/" + s.onBoard.UUID.String(), wantTitle: "Release", wantCurrent: "Release", wantTrail: []string{"All workpods", "Release"}, wantWords: "No items in this workpod yet", wantSource: "workpod-" + s.onBoard.UUID.String()},
 		{path: "/workpod/" + s.loose.UUID.String(), wantTitle: "Untitled workpod", wantTrail: []string{"All workpods", "Untitled workpod"}, wantWords: "No items in this workpod yet", wantSource: "workpod-" + s.loose.UUID.String()},
-		{path: "/settings/account", wantTitle: "Account", wantCurrent: "Settings", wantTab: "Account", wantWords: "Nothing to set here yet"},
+		{path: "/settings/account", wantTitle: "Account", wantCurrent: "Settings", wantTab: "Account"},
 		{path: "/settings/appearance", wantTitle: "Appearance", wantCurrent: "Settings", wantTab: "Appearance"},
 		{path: "/settings/tags", wantTitle: "Tags", wantCurrent: "Settings", wantTab: "Tags"},
 		{path: "/settings/rules", wantTitle: "Rules", wantCurrent: "Settings", wantTab: "Rules", wantWords: "No rules yet"},
@@ -151,7 +151,7 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 		{path: "/settings/services", wantTitle: "Services", wantCurrent: "Settings", wantTab: "Services"},
 		{path: "/settings/api-keys", wantTitle: "API keys", wantCurrent: "Settings", wantTab: "API keys", wantWords: "No API keys yet"},
 		{path: "/admin/trusted-domain", wantTitle: "Trusted domains", wantCurrent: "Trusted domains", wantWords: "No changes to the trusted sites"},
-		{path: "/admin/task", wantTitle: "Tasks", wantCurrent: "Tasks", wantWords: "No tasks to run yet"},
+		{path: "/admin/task", wantTitle: "Tasks", wantCurrent: "Tasks", wantTab: "Running", wantWords: "No running tasks"},
 	}
 	linked := map[string]bool{}
 	for _, tt := range pages {
@@ -402,8 +402,7 @@ func TestShell_OnAServer(t *testing.T) {
 	router, c, _ := newRouter(t, domain.EditionServer)
 	member, err := c.ORM.User.Create().SetEmail("member@example.com").SetIsFirstLogin(false).Save(t.Context())
 	require.NoError(t, err)
-	admin, err := c.ORM.User.Create().SetEmail("admin@example.com").SetUserRole(domain.UserRoleAdmin).Save(t.Context())
-	require.NoError(t, err)
+	admin := enrolledAdmin(t, c)
 	memberCookie, adminCookie := signIn(t, c, member), signIn(t, c, admin)
 	s := seed(t, c, admin)
 	get := func(path string, cookie *http.Cookie) *tests.Response {

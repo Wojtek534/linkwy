@@ -1,0 +1,51 @@
+/* Kanagawa Wave published palette mapped to Linkwy semantic roles.
+ * Palette and attribution are recorded in sources.json and NOTICE.
+ * SPDX-License-Identifier: MIT
+ */
+
+/* Try the theme font, common installed alternatives, then Linkwy’s bundled faces. User font settings load after this. */
+.theme-light, .theme-dark {
+  --font-interface: "Noto Sans", "Segoe UI", "Helvetica Neue", "Roboto", "Arial", "IBM Plex Sans", sans-serif;
+  --font-text: var(--font-interface);
+  --font-monospace: "Noto Sans Mono", "Consolas", "Menlo", "Monaco", "DejaVu Sans Mono", "Liberation Mono", "Lilex", monospace;
+}
+
+.theme-dark {
+  --color-surface: #1f1f28;
+  --color-surface-subtle: #1f1f28;
+  --color-surface-raised: #1f1f28;
+  --color-surface-inset: #1f1f28;
+  --color-surface-strong: #1f1f28;
+  --color-content: #dcd7ba;
+  --color-content-secondary: #c5c9c5;
+  --color-content-muted: #9e9b93;
+  --color-content-disabled: #9e9b93;
+  --color-accent: #7e9cd8;
+  --color-accent-hover: #7e9cd8;
+  --color-focus: #7e9cd8;
+  --color-surface-hover: #2a2a37;
+  --color-surface-active: #2a2a37;
+  --color-accent-subtle: #2a2a37;
+  --color-selection: #2a2a37;
+  --color-selection-content: #dcd7ba;
+  --color-on-accent: #1f1f28;
+  --color-line-subtle: #49443c;
+  --color-line: #545464;
+  --color-line-strong: #8a8980;
+  --color-success: #98bb6c;
+  --color-success-subtle: #1f1f28;
+  --color-warning: #e6c384;
+  --color-warning-subtle: #1f1f28;
+  --color-danger: #e46876;
+  --color-danger-subtle: #1f1f28;
+  --color-info: #7e9cd8;
+  --color-info-subtle: #1f1f28;
+  --color-code-keyword: #b8b4d0;
+  --color-code-string: #98bb6c;
+  --color-code-function: #7e9cd8;
+  --color-code-number: #ffa066;
+  --color-code-type: #7fb4ca;
+  --color-code-property: #e46876;
+  --color-code-constant: #e6c384;
+  --color-code-comment: #9e9b93;
+}

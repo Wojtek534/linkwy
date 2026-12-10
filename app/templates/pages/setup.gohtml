@@ -1,0 +1,15 @@
+{{- /* pages/setup — the server operator creates an administrator before enabling public access. */ -}}
+{{ define "bare-head" }}<script type="module" blocking="render" nonce="{{ .Nonce }}" src="{{ static "js/mode.js" }}"></script>{{ end }}
+{{ define "content" -}}
+<section class="mx-auto flex max-w-md flex-col gap-4 py-6">
+  <div class="flex items-center gap-2">{{ template "mark" . }}<span>Linkwy</span></div>
+  <header class="lw-heading"><div data-part="row"><h1 data-part="title">{{ .Title }}</h1></div></header>
+  {{ if .Data -}}
+  <p>Set up this installation before opening it to others.</p>
+  {{ template "form" .Data }}
+  {{ else -}}
+  <p>First-admin setup is closed. This account requires an authenticator before it can open the library.</p>
+  <a class="lw-link" href="{{ route "auth.sign-in" }}">Sign in</a>
+  {{ end -}}
+</section>
+{{- end }}

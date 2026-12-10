@@ -7,6 +7,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/wojtek534/linkwy/app/ent/migrate/migrations"
 )
 
 // The made-up migrations the tests run: a table, then a column on it, then a statement that cannot run.
@@ -93,4 +95,41 @@ func TestMigrate_AppliesAMigrationWholeOrNotAtAll(t *testing.T) {
 	var foreignKeys int
 	require.NoError(t, database.DB.QueryRowContext(t.Context(), `PRAGMA foreign_keys`).Scan(&foreignKeys))
 	assert.Equal(t, 1, foreignKeys)
+}
+
+// It needs the database: the migration that folds the Linkwy PD theme moves the accounts that chose it to the
+// default, and leaves every other choice as it was.
+func TestMigrate_FoldsLinkwyPDIntoTheDefault(t *testing.T) {
+	const fold = "20261209150000_fold_linkwy_pd.sql"
+	statement, err := migrations.Files.ReadFile(fold)
+	require.NoError(t, err)
+	tests := []struct {
+		name  string
+		theme string
+		want  string
+	}{
+		{name: "the folded theme", theme: "Linkwy PD", want: "Linkwy"},
+		{name: "the default", theme: "Linkwy", want: "Linkwy"},
+		{name: "another shipped theme", theme: "Nord", want: "Nord"},
+		{name: "a name that differs in case", theme: "linkwy pd", want: "linkwy pd"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := t.TempDir()
+			before := fstest.MapFS{"20260101000000_appearances.sql": {Data: []byte("CREATE TABLE user_appearances (id integer PRIMARY KEY, theme text NOT NULL);")}}
+			database, err := OpenDatabase(t.Context(), dir, before)
+			require.NoError(t, err)
+			_, err = database.DB.ExecContext(t.Context(), `INSERT INTO user_appearances (theme) VALUES (?)`, tt.theme)
+			require.NoError(t, err)
+			require.NoError(t, database.Close())
+
+			after := fstest.MapFS{"20260101000000_appearances.sql": before["20260101000000_appearances.sql"], fold: {Data: statement}}
+			database, err = OpenDatabase(t.Context(), dir, after)
+			require.NoError(t, err)
+			defer func() { assert.NoError(t, database.Close()) }()
+			var theme string
+			require.NoError(t, database.DB.QueryRowContext(t.Context(), `SELECT theme FROM user_appearances`).Scan(&theme))
+			assert.Equal(t, tt.want, theme)
+		})
+	}
 }

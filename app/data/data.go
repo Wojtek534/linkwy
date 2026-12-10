@@ -13,3 +13,8 @@ import "embed"
 //
 //go:embed icons trusted theme-template.css themes templates
 var Files embed.FS
+
+// CommonPasswords is the sorted offline password blocklist. Its origin and licence are in NOTICE.
+//
+//go:embed passwords/common.txt
+var CommonPasswords string

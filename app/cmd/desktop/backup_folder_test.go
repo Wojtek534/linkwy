@@ -83,8 +83,8 @@ func TestBackupFolderPicker_ExportsUseNativeSaveOnlyForTheNativeWindow(t *testin
 		access string
 		status int
 	}{
-		{name: "ordinary browser", status: http.StatusOK},
-		{name: "stale window", access: "old-process", status: http.StatusOK},
+		{name: "ordinary browser", status: http.StatusForbidden},
+		{name: "stale window", access: "old-process", status: http.StatusForbidden},
 		{name: "native window", access: p.token, status: http.StatusNoContent},
 	} {
 		t.Run(test.name, func(t *testing.T) {
@@ -95,10 +95,10 @@ func TestBackupFolderPicker_ExportsUseNativeSaveOnlyForTheNativeWindow(t *testin
 			w := httptest.NewRecorder()
 			handler.ServeHTTP(w, r)
 			assert.Equal(t, test.status, w.Code)
-			if test.status == http.StatusOK {
+			if test.status == http.StatusForbidden {
 				assert.Zero(t, saved)
-				assert.Contains(t, w.Header().Get("Content-Disposition"), "attachment")
-				assert.Equal(t, "exported bytes", w.Body.String())
+				assert.Empty(t, w.Header().Get("Content-Disposition"))
+				assert.Contains(t, w.Body.String(), "Open in browser")
 			} else {
 				assert.Equal(t, 1, saved)
 				assert.Empty(t, w.Body.String())
@@ -165,6 +165,8 @@ func TestBackupFolderPicker_RequiresWindowAuthorityAndUsesOnlyTheOSPath(t *testi
 	}
 	r := httptest.NewRequest(http.MethodPost, origin+backupPickerPath+"?dir=/browser-supplied", http.NoBody)
 	r.Header.Set(nativeAccessHeader, p.token)
+	r.Header.Set("Origin", origin)
+	r.AddCookie(&http.Cookie{Name: nativeCookieName, Value: p.token})
 	w := httptest.NewRecorder()
 	handler.ServeHTTP(w, r)
 	require.Equal(t, http.StatusAccepted, w.Code)

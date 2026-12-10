@@ -61,11 +61,8 @@ func (h *SettingsBackups) Folder(ctx echo.Context) error {
 	if err != nil || !submission.Valid() {
 		return domain.NewValidationError("The backup folder could not be saved.")
 	}
-	if err := sent.Clean(); err != nil {
-		return domain.NewValidationError("Choose an absolute backup folder path of at most 1,024 bytes.")
-	}
-	if err := h.backups.CheckFolder(sent.Dir); err != nil {
-		return domain.NewValidationError("Choose an existing, writable backup folder outside Linkwy's data folder.")
+	if sent.Dir != "" {
+		return domain.NewValidationError("Choose the folder in the Linkwy desktop app.")
 	}
 	if err := h.settings.SetBackupDir(ctx.Request().Context(), contextx.User(ctx).ID, sent.Dir); err != nil {
 		return domain.NewDatabaseError(err)
@@ -183,10 +180,6 @@ func (h *Transfer) backupParts(ctx echo.Context, into, out *webcomponents.Sectio
 		if err != nil {
 			return domain.NewDatabaseError(err)
 		}
-		folder, err := webcomponents.NewForm(address(ctx, routenames.BackupFolder), contextx.CSRFToken(ctx), "Save backup folder").From(domain.BackupFolderParams{Dir: setting.BackupDir}, nil, nil)
-		if err != nil {
-			return domain.NewInternalError(err)
-		}
 		path := setting.BackupDir
 		if path == "" {
 			path = "No folder selected. Daily backups are off."
@@ -194,8 +187,7 @@ func (h *Transfer) backupParts(ctx echo.Context, into, out *webcomponents.Sectio
 		section := webcomponents.NewSection("backup-folder", "Backup folder").
 			WithText("Choose a folder once. Linkwy remembers it and keeps the latest fourteen daily backups there while the app runs.").
 			Add(webcomponents.KindKeyValue, webcomponents.NewKeyValue().Add("Selected folder", path)).
-			Add(webcomponents.KindButton, webcomponents.NewButton("Choose folder…").WithHook("backup-folder", "The folder picker could not open. Restart Linkwy and try again.")).
-			Add(webcomponents.KindForm, folder)
+			Add(webcomponents.KindButton, webcomponents.NewButton("Choose folder…").WithHook("backup-folder", "The folder picker could not open. Restart Linkwy and try again."))
 		if setting.BackupDir != "" {
 			section.Add(webcomponents.KindForm, webcomponents.NewForm(address(ctx, routenames.BackupFolder), contextx.CSRFToken(ctx), "Turn off daily backups").WithHidden("dir", ""))
 		}

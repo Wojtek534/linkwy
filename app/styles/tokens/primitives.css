@@ -1,30 +1,24 @@
 /*
  * styles/tokens/primitives.css — the first tier: the raw colours, each one fixed hue in both modes.
- * Written by: hand, from Peak Warden — Monastic Aesthetic, its section 2.1, and held to it by aesthetic_tokens.py --check.
+ * Written by: hand, from Peak Warden — Monastic Aesthetic version 3, its section 2.1, and held to it by aesthetic_tokens.py --check.
  * Read by: styles/tokens/semantic.css and styles/tokens/objects.css; cmd/styles.
  * Edit: signed — flagship (Peak Warden — Repository Standard RP22).
  */
 
 /* A component never names a primitive: it uses a semantic token, which names one. */
 :root {
-  /* Neutral — surfaces and lines: Zed's greys, neutral on the light side and blue-tinted on the dark. */
+  /* Neutral — surfaces and lines: Linkwy PD's blue-greys, on a 218° hue. */
   --color-neutral-0: #ffffff;
-  --color-neutral-50: #fafafa;
-  --color-neutral-100: #ebebec;
-  --color-neutral-150: #dfdfe0;
-  --color-neutral-200: #dcdcdd;
-  --color-neutral-250: #cacaca;
-  --color-neutral-300: #c9c9ca;
-  --color-neutral-350: #c0c1c3;
-  --color-neutral-450: #878789;
+  --color-neutral-50: #f9fafb;
+  --color-neutral-100: #f1f3f6;
+  --color-neutral-150: #dadee5;
+  --color-neutral-300: #c0c7d3;
+  --color-neutral-450: #73829d;
   --color-neutral-500: #757d90;
-  --color-neutral-600: #585c63;
-  --color-neutral-650: #464b57;
-  --color-neutral-700: #454a56;
-  --color-neutral-750: #3b414d;
-  --color-neutral-800: #363c46;
-  --color-neutral-850: #2f343e;
-  --color-neutral-900: #282c33;
+  --color-neutral-650: #38465d;
+  --color-neutral-800: #2c374a;
+  --color-neutral-850: #273041;
+  --color-neutral-900: #202836;
 
   /* Slate — text. */
   --color-slate-200: #dce0e5;
@@ -37,18 +31,19 @@
   --color-slate-600: #58585a;
   --color-slate-900: #242529;
 
-  /* Brand — the blue accent, its hover and its subtle surface; Linkwy's mark keeps its own teal. */
-  --color-brand-100: #cdd5f3;
-  --color-brand-300: #85c1ff;
-  --color-brand-400: #74ade8;
-  --color-brand-600: #3e5fdd;
-  --color-brand-700: #2447ce;
-  --color-brand-900: #3a4b5e;
+  /* Brand — Peak Warden teal: the accent, its hover and the tint under what is selected. */
+  --color-brand-100: #b1cdd2;
+  --color-brand-400: #4da6a6;
+  --color-brand-600: #147187;
+  --color-brand-700: #0e5a6a;
+  --color-brand-900: #23494b;
 
   /* Hues — the status colours, the code roles and the chart series, each moved to read 4.5 to 1. */
+  --color-blue-400: #74ade8;
+  --color-blue-600: #3e5fdd;
   --color-green-100: #dfeadb;
   --color-green-300: #a1c181;
-  --color-green-400: #8ab262;
+  --color-green-400: #85ae5b;
   --color-green-700: #49713f;
   --color-green-900: #343b3b;
   --color-yellow-100: #faf2e6;
@@ -56,9 +51,9 @@
   --color-yellow-700: #7e6813;
   --color-yellow-900: #3a3b3b;
   --color-red-100: #fbdfd9;
-  --color-red-200: #db9498;
+  --color-red-200: #d89898;
   --color-red-300: #d7878b;
-  --color-red-600: #d46454;
+  --color-red-600: #d66b5c;
   --color-red-700: #b53e2e;
   --color-red-900: #39333a;
   --color-indigo-100: #e2e2fa;
@@ -70,17 +65,23 @@
   --color-purple-300: #b67cd1;
   --color-purple-400: #a861c7;
   --color-purple-700: #a449ab;
-  --color-purple-800: #883d8f;
+  --color-purple-800: #813993;
   --color-orange-200: #c8a47f;
   --color-orange-300: #bf956a;
   --color-orange-600: #b07027;
   --color-orange-700: #a06622;
   --color-teal-300: #6eb4bf;
-  --color-teal-700: #3479ab;
-  --color-cyan-300: #5ab8c3;
-  --color-cyan-700: #0993af;
+  --color-teal-700: #3277a9;
   --color-brown-300: #c56259;
   --color-brown-700: #7b221e;
   --color-magenta-300: #e2bbf2;
   --color-magenta-700: #c41cc4;
+
+  /* Linkwy's own, which Monastic version 3 retired: the mode switch's previews and an object's teal read them
+     until Linkwy's redesign. */
+  --color-neutral-250: #cacaca;
+  --color-neutral-600: #585c63;
+  --color-neutral-750: #3b414d;
+  --color-cyan-300: #5ab8c3;
+  --color-cyan-700: #0993af;
 }

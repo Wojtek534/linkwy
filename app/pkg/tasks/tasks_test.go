@@ -23,7 +23,7 @@ type greeting struct {
 
 // Config names the made-up task's queue and how it is tried.
 func (greeting) Config() backlite.QueueConfig {
-	return backlite.QueueConfig{Name: "greeting", MaxAttempts: 2, Timeout: 5 * time.Second, Backoff: 10 * time.Millisecond}
+	return backlite.QueueConfig{Name: "greeting", Retention: MonitorHistory(), MaxAttempts: 2, Timeout: 5 * time.Second, Backoff: 10 * time.Millisecond}
 }
 
 // It needs the database: a task queued in the file must be handed to its worker, and tried again when it fails.
@@ -45,7 +45,7 @@ func TestService_RunsAQueuedTask(t *testing.T) {
 		done <- task.Name
 		return nil
 	}))
-	_, err = service.Client.Add(greeting{Name: "Ada"}).Save()
+	ids, err := service.Client.Add(greeting{Name: "Ada"}).Save()
 	require.NoError(t, err)
 
 	service.Start(t.Context())
@@ -57,6 +57,16 @@ func TestService_RunsAQueuedTask(t *testing.T) {
 		t.Fatalf("the task did not run; the log reads:\n%s", log.String())
 	}
 	require.NoError(t, service.Stop(t.Context()))
+	job, err := service.Job(t.Context(), ids[0])
+	require.NoError(t, err)
+	assert.Equal(t, "succeeded", job.State)
+	assert.Equal(t, 2, job.Attempts)
+	var storedPayload []byte
+	var expires int64
+	require.NoError(t, db.QueryRowContext(t.Context(), "SELECT task, expires_at FROM backlite_tasks_completed WHERE id=?", job.ID).Scan(&storedPayload, &expires))
+	assert.Empty(t, storedPayload)
+	require.True(t, job.Event.Valid)
+	assert.WithinDuration(t, time.UnixMilli(job.Event.Int64).Add(7*24*time.Hour), time.UnixMilli(expires), time.Minute)
 	require.NoError(t, service.Stop(t.Context()), "a second stop does nothing")
 }
 

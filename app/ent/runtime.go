@@ -622,12 +622,20 @@ func init() {
 	user.DefaultFailedSignIns = userDescFailedSignIns.Default.(int)
 	// user.FailedSignInsValidator is a validator for the "failed_sign_ins" field. It is called by the builders before save.
 	user.FailedSignInsValidator = userDescFailedSignIns.Validators[0].(func(int) error)
+	// userDescMustEnrolFactor is the schema descriptor for must_enrol_factor field.
+	userDescMustEnrolFactor := userFields[11].Descriptor()
+	// user.DefaultMustEnrolFactor holds the default value on creation for the must_enrol_factor field.
+	user.DefaultMustEnrolFactor = userDescMustEnrolFactor.Default.(bool)
+	// userDescSecondFactorLastStep is the schema descriptor for second_factor_last_step field.
+	userDescSecondFactorLastStep := userFields[12].Descriptor()
+	// user.DefaultSecondFactorLastStep holds the default value on creation for the second_factor_last_step field.
+	user.DefaultSecondFactorLastStep = userDescSecondFactorLastStep.Default.(int64)
 	// userDescIsFirstLogin is the schema descriptor for is_first_login field.
-	userDescIsFirstLogin := userFields[11].Descriptor()
+	userDescIsFirstLogin := userFields[13].Descriptor()
 	// user.DefaultIsFirstLogin holds the default value on creation for the is_first_login field.
 	user.DefaultIsFirstLogin = userDescIsFirstLogin.Default.(bool)
 	// userDescIsUsingExtension is the schema descriptor for is_using_extension field.
-	userDescIsUsingExtension := userFields[12].Descriptor()
+	userDescIsUsingExtension := userFields[14].Descriptor()
 	// user.DefaultIsUsingExtension holds the default value on creation for the is_using_extension field.
 	user.DefaultIsUsingExtension = userDescIsUsingExtension.Default.(bool)
 	userappearanceMixin := schema.UserAppearance{}.Mixin()

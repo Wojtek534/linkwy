@@ -82,10 +82,13 @@ type Handler interface {
 	Routes() []Route
 }
 
-// registered holds every handler of the program, each added by its own file's init.
-var registered []Handler
+// Each router owns its handlers and the container they read and write.
+var registered []func() Handler
 
-// Register adds a handler to the program. It is called from a handler's init and nowhere else.
-func Register(h Handler) {
-	registered = append(registered, h)
+// Register records the handler type. A second router must never rebind the first router's stores.
+func Register[T any, P interface {
+	*T
+	Handler
+}](_ P) {
+	registered = append(registered, func() Handler { return P(new(T)) })
 }

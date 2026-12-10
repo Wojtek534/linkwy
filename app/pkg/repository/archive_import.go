@@ -32,7 +32,7 @@ import (
 // holds no title of is written as still to be fetched. The first run ends.
 func (r *ArchiveRepository) ImportLibrary(ctx context.Context, userID int, archive *domain.Archive, options domain.ArchiveImport) (domain.ArchiveImported, error) {
 	if options.Replace {
-		if err := r.emptyLibrary(ctx, userID); err != nil {
+		if err := r.EmptyLibrary(ctx, userID); err != nil {
 			return domain.ArchiveImported{}, err
 		}
 	}
@@ -268,7 +268,7 @@ func (i *archiveImport) documents(ctx context.Context) error {
 		}
 		builders = append(builders, i.orm.Document.Create().SetUUID(id).SetUserID(i.userID).SetDocumentType(domain.DocumentTypeLink).
 			SetDocumentState(state).SetDocumentSource(record.Source).SetURL(record.URL).SetDomain(domain.SiteOf(record.URL)).
-			SetTitle(record.Title).SetHeader(record.Heading).SetDescription(record.Description).SetIsTrusted(i.options.Trusted[record.URL]).
+			SetTitle(record.Title).SetHeader(record.Heading).SetDescription(record.Description).SetContent(record.Content).SetIsTrusted(i.options.Trusted[record.URL]).
 			SetHasDocumentChanged(record.Edited).SetOrder(record.Order).SetCreatedAt(record.CreatedAt.UTC()).SetUpdatedAt(record.UpdatedAt.UTC()).
 			SetNillableLastUsedAt(utcOf(record.LastUsedAt)).SetNillableDeletedAt(utcOf(record.DeletedAt)))
 		i.imported.Counts.Links++

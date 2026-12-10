@@ -23,7 +23,6 @@ type settingsPage struct {
 var settingsPages = []settingsPage{
 	{
 		name: routenames.SettingsAccount, path: "/settings/account", label: "Account",
-		emptyTitle: "Nothing to set here yet", emptyText: "Your name, and on a server your password, are set on this page.",
 	},
 	{
 		name: routenames.SettingsAppearance, path: "/settings/appearance", label: "Appearance",
@@ -73,8 +72,8 @@ func (h *Settings) Routes() []Route {
 		{Method: http.MethodGet, Path: "/settings", Name: routenames.Settings, Guard: GuardUser, Handler: h.First},
 	}
 	for _, p := range settingsPages {
-		if p.name == routenames.SettingsImportExport || p.name == routenames.SettingsAppearance || p.name == routenames.SettingsServices || p.name == routenames.SettingsTags || p.name == routenames.SettingsRules {
-			continue // the Services page has a handler of its own
+		if p.name == routenames.SettingsAccount || p.name == routenames.SettingsImportExport || p.name == routenames.SettingsAppearance || p.name == routenames.SettingsServices || p.name == routenames.SettingsTags || p.name == routenames.SettingsRules {
+			continue // these pages have handlers of their own
 		}
 		routes = append(routes, Route{Method: http.MethodGet, Path: p.path, Name: p.name, Guard: GuardUser, Handler: h.page(p)})
 	}

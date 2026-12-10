@@ -7,6 +7,9 @@ package repository_test
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -43,7 +46,20 @@ func fastest(t *testing.T, run func() error) time.Duration {
 func TestLibrarySpeed_EveryListUnderTheLimit(t *testing.T) {
 	c, owner, _ := twoUsers(t)
 	ctx := t.Context()
-	require.NoError(t, seed.Populate(ctx, c.ORM, owner.ID))
+	require.NoError(t, seed.PopulateWithCopies(ctx, c.ORM, owner.ID))
+	var pages, pageSize int64
+	require.NoError(t, c.Database.DB.QueryRowContext(ctx, "PRAGMA page_count").Scan(&pages))
+	require.NoError(t, c.Database.DB.QueryRowContext(ctx, "PRAGMA page_size").Scan(&pageSize))
+	t.Logf("database allocated: %d bytes (%.2f MiB), including FTS, 10,000 copies of %d bytes", pages*pageSize, float64(pages*pageSize)/(1<<20), domain.LinkCopyMax)
+	files, err := os.ReadDir(c.DataDir)
+	require.NoError(t, err)
+	for _, file := range files {
+		if strings.HasSuffix(file.Name(), ".db") || strings.HasSuffix(file.Name(), "-wal") {
+			info, err := os.Stat(filepath.Join(c.DataDir, file.Name()))
+			require.NoError(t, err)
+			t.Logf("database file %s: %d bytes", file.Name(), info.Size())
+		}
+	}
 	catalogs, err := c.Repository.PlaceRepository.ListCatalogs(ctx, owner.ID)
 	require.NoError(t, err)
 	tags, err := c.Repository.PlaceRepository.ListTags(ctx, owner.ID)
@@ -84,7 +100,7 @@ func TestLibrarySpeed_EveryListUnderTheLimit(t *testing.T) {
 			})
 		}
 	}
-	for _, text := range []string{"ron", "Astronomy", "Observations", "NEAR", `"`, `x*y`, "*", "ga", "missing", "guide"} {
+	for _, text := range []string{"ron", "Astronomy", "Observations", "NEAR", `"`, `x*y`, "*", "ga", "missing", "guide", "orbital spectrometer"} {
 		t.Run(fmt.Sprintf("search/%q", text), func(t *testing.T) {
 			elapsed := fastest(t, func() error {
 				_, err := c.Repository.SearchRepository.Search(ctx, owner.ID, text, nil, 8)
@@ -110,7 +126,7 @@ func TestLibrarySpeed_EveryListUnderTheLimit(t *testing.T) {
 		}
 	}
 	// Repeating the development command must not double the library.
-	require.NoError(t, seed.Populate(ctx, c.ORM, owner.ID))
+	require.NoError(t, seed.PopulateWithCopies(ctx, c.ORM, owner.ID))
 	counts, err := c.Repository.DocumentRepository.CountDocuments(ctx, owner.ID, domain.DocumentFilter{})
 	require.NoError(t, err)
 	require.Equal(t, seed.Links, counts.Links)

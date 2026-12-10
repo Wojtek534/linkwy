@@ -7,7 +7,8 @@
 
 /* An object's colour is `data-color` on the markup; whatever stands under it reads `--object-color`. Each colour
    takes a step of Monastic's that reads 3 to 1 or more on its canvas and its panel: the deeper on light, the lighter
-   on dark. Black is the colour of the text, so it stays visible in both. Teal is Monastic's cyan, pink its magenta. */
+   on dark. Black is the colour of the text, so it stays visible in both. Teal is the cyan Monastic version 2 carried,
+   blue Monastic's chart blue, pink its magenta. */
 :root,
 .theme-light {
   --color-object-gray: var(--color-slate-475);
@@ -17,7 +18,7 @@
   --color-object-red: var(--color-red-700);
   --color-object-green: var(--color-green-700);
   --color-object-teal: var(--color-cyan-700);
-  --color-object-blue: var(--color-brand-600);
+  --color-object-blue: var(--color-blue-600);
   --color-object-yellow: var(--color-yellow-700);
   --color-object-orange: var(--color-orange-700);
   --color-object-purple: var(--color-purple-800);
@@ -33,7 +34,7 @@
   --color-object-red: var(--color-red-300);
   --color-object-green: var(--color-green-300);
   --color-object-teal: var(--color-cyan-300);
-  --color-object-blue: var(--color-brand-400);
+  --color-object-blue: var(--color-blue-400);
   --color-object-yellow: var(--color-yellow-300);
   --color-object-orange: var(--color-orange-300);
   --color-object-purple: var(--color-purple-300);

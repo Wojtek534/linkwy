@@ -1,0 +1,51 @@
+/* Panda Theme published palette mapped to Linkwy semantic roles.
+ * Palette and attribution are recorded in sources.json and NOTICE.
+ * SPDX-License-Identifier: MIT
+ */
+
+/* Try the theme font, common installed alternatives, then Linkwy’s bundled faces. User font settings load after this. */
+.theme-light, .theme-dark {
+  --font-interface: "DM Sans", "Segoe UI", "Helvetica Neue", "Roboto", "Noto Sans", "Arial", "IBM Plex Sans", sans-serif;
+  --font-text: var(--font-interface);
+  --font-monospace: "Fira Code", "Consolas", "Menlo", "Monaco", "DejaVu Sans Mono", "Liberation Mono", "Lilex", monospace;
+}
+
+.theme-dark {
+  --color-surface: #292a2b;
+  --color-surface-subtle: #292a2b;
+  --color-surface-raised: #292a2b;
+  --color-surface-inset: #292a2b;
+  --color-surface-strong: #292a2b;
+  --color-content: #e6e6e6;
+  --color-content-secondary: #e6e6e6;
+  --color-content-muted: #b084eb;
+  --color-content-disabled: #b084eb;
+  --color-accent: #19f9d8;
+  --color-accent-hover: #19f9d8;
+  --color-focus: #19f9d8;
+  --color-surface-hover: #373b41;
+  --color-surface-active: #373b41;
+  --color-accent-subtle: #373b41;
+  --color-selection: #373b41;
+  --color-selection-content: #e6e6e6;
+  --color-on-accent: #292a2b;
+  --color-line-subtle: #373b41;
+  --color-line: #373b41;
+  --color-line-strong: #757575;
+  --color-success: #ffb86c;
+  --color-success-subtle: #292a2b;
+  --color-warning: #ffb86c;
+  --color-warning-subtle: #292a2b;
+  --color-danger: #ff75b5;
+  --color-danger-subtle: #292a2b;
+  --color-info: #6fc1ff;
+  --color-info-subtle: #292a2b;
+  --color-code-keyword: #b084eb;
+  --color-code-string: #ffb86c;
+  --color-code-function: #19f9d8;
+  --color-code-number: #ffb86c;
+  --color-code-type: #6fc1ff;
+  --color-code-property: #ff75b5;
+  --color-code-constant: #ffb86c;
+  --color-code-comment: #b084eb;
+}

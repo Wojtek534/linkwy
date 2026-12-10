@@ -3,6 +3,7 @@ package handlers
 import (
 	"errors"
 	"net/http"
+	"net/url"
 	"strings"
 
 	"github.com/labstack/echo/v4"
@@ -59,6 +60,8 @@ func errorHandler(c *services.Container) echo.HTTPErrorHandler {
 				"message":    appErr.Message,
 				"request_id": contextx.RequestID(ctx),
 			}})
+		case status == http.StatusUnauthorized && c.Config.Edition == domain.EditionServer && browserSignIn(ctx):
+			sendErr = ctx.Redirect(http.StatusFound, signInPath+"?next="+url.QueryEscape(authReturn(ctx.Request().URL.RequestURI())))
 		default:
 			p := page.New(ctx)
 			p.Name = pageError

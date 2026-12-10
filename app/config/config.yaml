@@ -30,3 +30,7 @@ upload:
 backup:
   # Server only: one account folder per UUID. Empty disables daily backups.
   dir: ""
+
+metrics:
+  # Expose queue counts at /metrics behind the administrator guard.
+  enabled: false

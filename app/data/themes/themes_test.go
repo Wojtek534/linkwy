@@ -92,8 +92,8 @@ func TestShippedThemes_OriginalColoursOnlyAndAccessibleSemanticPairs(t *testing.
 		} `json:"families"`
 	}
 	require.NoError(t, json.Unmarshal(bytes, &source))
-	require.Len(t, source.Variants, 25, "every candidate variant is kept or explicitly dropped")
-	require.Len(t, source.Families, 17)
+	require.Len(t, source.Variants, 32, "every candidate variant is kept or explicitly dropped")
+	require.Len(t, source.Families, 26)
 	notice, err := os.ReadFile("../../../NOTICE")
 	require.NoError(t, err)
 	licences := map[string]string{}
@@ -104,7 +104,11 @@ func TestShippedThemes_OriginalColoursOnlyAndAccessibleSemanticPairs(t *testing.
 			assert.Equal(t, "AGPL-3.0", family.Licence)
 			continue
 		}
-		assert.Equal(t, "MIT", family.Licence)
+		if family.Family == "Bluloco Light" {
+			assert.Equal(t, "LGPL-3.0", family.Licence)
+		} else {
+			assert.Equal(t, "MIT", family.Licence)
+		}
 		assert.Contains(t, string(notice), family.Family+" colour palette")
 		assert.Contains(t, string(notice), family.LicenceURL)
 		assert.Contains(t, string(notice), family.PaletteURL)
@@ -125,6 +129,12 @@ func TestShippedThemes_OriginalColoursOnlyAndAccessibleSemanticPairs(t *testing.
 			require.NoError(t, err)
 			require.NoError(t, services.ScanCSS(string(raw)))
 			sheet := comments.ReplaceAllString(string(raw), "")
+			// Typography applies in either mode, independently of the palette's supported modes.
+			fonts := regexp.MustCompile(`(?s)\s*\.theme-light,\s*\.theme-dark\s*\{([^{}]*)\}\s*`)
+			blocksOfFonts := fonts.FindAllStringSubmatch(sheet, -1)
+			require.Len(t, blocksOfFonts, 1, "one shared typography rule per theme")
+			checkFonts(t, blocksOfFonts[0][1])
+			sheet = fonts.ReplaceAllString(sheet, "")
 			require.Empty(t, sheetPattern.ReplaceAllString(sheet, ""), "a shipped sheet has mode selectors and no other rule")
 			blocks := sheetPattern.FindAllStringSubmatch(sheet, -1)
 			mappings := variant.mappings()
@@ -153,6 +163,31 @@ func TestShippedThemes_OriginalColoursOnlyAndAccessibleSemanticPairs(t *testing.
 	assert.Len(t, folders, len(kept))
 	assert.False(t, slices.Contains(folders, "Solarized Light"))
 	assert.False(t, slices.Contains(folders, "Everforest Light"))
+}
+
+// checkFonts keeps the bundled faces as fallbacks and lets text follow an interface font override.
+func checkFonts(t *testing.T, body string) {
+	t.Helper()
+	declarations := map[string]string{}
+	for piece := range strings.SplitSeq(body, ";") {
+		if strings.TrimSpace(piece) == "" {
+			continue
+		}
+		name, value, ok := strings.Cut(strings.TrimSpace(piece), ":")
+		require.True(t, ok)
+		require.NotContains(t, declarations, name)
+		declarations[name] = strings.TrimSpace(value)
+	}
+	require.Len(t, declarations, 3)
+	assert.Equal(t, "var(--font-interface)", declarations["--font-text"])
+	assert.Regexp(t, `^(?:"[A-Za-z0-9 -]+", )+sans-serif$`, declarations["--font-interface"])
+	assert.Regexp(t, `^(?:"[A-Za-z0-9 -]+", )+monospace$`, declarations["--font-monospace"])
+	for _, font := range []string{"Segoe UI", "Helvetica Neue", "Roboto", "Noto Sans", "Arial", "IBM Plex Sans"} {
+		assert.Contains(t, declarations["--font-interface"], `"`+font+`"`)
+	}
+	for _, font := range []string{"Consolas", "Menlo", "Monaco", "DejaVu Sans Mono", "Liberation Mono", "Lilex"} {
+		assert.Contains(t, declarations["--font-monospace"], `"`+font+`"`)
+	}
 }
 
 // checkSheet holds one mode's declarations to its record: every role once, each the palette colour its

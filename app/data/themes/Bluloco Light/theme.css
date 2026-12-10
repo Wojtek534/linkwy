@@ -1,0 +1,51 @@
+/* Bluloco Light published palette mapped to Linkwy semantic roles.
+ * Palette and attribution are recorded in sources.json and NOTICE.
+ * SPDX-License-Identifier: LGPL-3.0
+ */
+
+/* Try the theme font, common installed alternatives, then Linkwy’s bundled faces. User font settings load after this. */
+.theme-light, .theme-dark {
+  --font-interface: "Source Sans 3", "Segoe UI", "Helvetica Neue", "Roboto", "Noto Sans", "Arial", "IBM Plex Sans", sans-serif;
+  --font-text: var(--font-interface);
+  --font-monospace: "Source Code Pro", "Consolas", "Menlo", "Monaco", "DejaVu Sans Mono", "Liberation Mono", "Lilex", monospace;
+}
+
+.theme-light {
+  --color-surface: #f9f9f9;
+  --color-surface-subtle: #f9f9f9;
+  --color-surface-raised: #f9f9f9;
+  --color-surface-inset: #f9f9f9;
+  --color-surface-strong: #f9f9f9;
+  --color-content: #383a42;
+  --color-content-secondary: #444751;
+  --color-content-muted: #676a77;
+  --color-content-disabled: #676a77;
+  --color-accent: #047485;
+  --color-accent-hover: #047485;
+  --color-focus: #047485;
+  --color-surface-hover: #f1f1f1;
+  --color-surface-active: #d2ecff;
+  --color-accent-subtle: #d2ecff;
+  --color-selection: #d2ecff;
+  --color-selection-content: #383a42;
+  --color-on-accent: #f9f9f9;
+  --color-line-subtle: #d5d7d8;
+  --color-line: #d1d1d1;
+  --color-line-strong: #727378;
+  --color-success: #444751;
+  --color-success-subtle: #f9f9f9;
+  --color-warning: #a05a48;
+  --color-warning-subtle: #f9f9f9;
+  --color-danger: #d52753;
+  --color-danger-subtle: #f9f9f9;
+  --color-info: #26608c;
+  --color-info-subtle: #f9f9f9;
+  --color-code-keyword: #823ff1;
+  --color-code-string: #383a42;
+  --color-code-function: #047485;
+  --color-code-number: #a05a48;
+  --color-code-type: #047485;
+  --color-code-property: #a05a48;
+  --color-code-constant: #a05a48;
+  --color-code-comment: #676a77;
+}

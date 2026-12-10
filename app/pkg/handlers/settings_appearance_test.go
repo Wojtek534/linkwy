@@ -54,6 +54,43 @@ func archiveTheme(name, source string) map[string]string {
 	return map[string]string{"manifest.json": `{"name":"` + name + `","version":"2.1","author":"Theme author"}`, "theme.css": source}
 }
 
+func TestAppearanceThemes_NewBundledThemes(t *testing.T) {
+	router, c, logs := newRouter(t, domain.EditionServer)
+	owner, err := c.ORM.User.Create().SetEmail("themes@example.com").Save(t.Context())
+	require.NoError(t, err)
+	cookie := signIn(t, c, owner)
+	get := func(path string) *tests.Response {
+		return tests.NewRequest(t, router, path).Host(serverHost).Cookie(cookie).Do()
+	}
+	page := get("/settings/appearance")
+	require.Equal(t, http.StatusOK, page.Code, logs.String())
+	swatches := get("/appearance/swatches.css")
+	require.Equal(t, http.StatusOK, swatches.Code)
+	for _, name := range []string{
+		"Tokyo Night", "Kanagawa Wave", "Cobalt2",
+		"Flexoki Paper", "Horizon", "Vesper",
+		"Bluloco Light", "Panda Theme", "Darcula", //nolint:misspell // Darcula is the theme's proper name.
+	} {
+		t.Run(name, func(t *testing.T) {
+			option := page.Document().Find(`input[name="theme"][value="` + name + `"]`).Parent()
+			require.Equal(t, 1, option.Length())
+			assert.Equal(t, 1, option.Find(`[data-part="new"][aria-label="New theme"]`).Length())
+			assert.Contains(t, swatches.Body.String(), `.lw-swatch[data-theme="`+name+`"]`)
+			chosen := tests.NewRequest(t, router, "/settings/appearance/theme").Host(serverHost).
+				Cookie(cookie).Header("Sec-Fetch-Site", sameOrigin).Post(url.Values{"theme": {name}}).Do()
+			require.Equal(t, http.StatusSeeOther, chosen.Code)
+			selected := get("/settings/appearance")
+			assert.Equal(t, name, selected.Document().Find(`[data-part="current"] > [data-part="label"]`).Text())
+			href := selected.Document().Find("link[data-appearance]").First().AttrOr("href", "")
+			require.NotEmpty(t, href)
+			sheet := get(href)
+			require.Equal(t, http.StatusOK, sheet.Code)
+			assert.Contains(t, sheet.Body.String(), "--color-surface:")
+			assert.Contains(t, sheet.Body.String(), "--color-accent:")
+		})
+	}
+}
+
 // It needs the database: a real archive becomes a listed theme and a selected, stamped stylesheet.
 func TestAppearanceThemes_InstallChooseQuickAndReset(t *testing.T) {
 	router, c, logs := newRouter(t, domain.EditionServer)

@@ -1170,3 +1170,829 @@ sha256 = "2c902c71540304509f315d55af0711e8a4cd741755f69cca2ececeb90288eba6"
 date = "2026-12-05"
 by = "Claude Fable 5.2"
 why = "Data Transfer step 5: the two files the restore opens say why their paths are safe, as gosec asks"
+
+[[signed]]
+path = "layout.toml"
+sha256 = "3e4bdeb9107caf49b5da77cbe765b9dfa695cbb2634f8d21a0ca4309ef46a5e9"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Account profile isolation, domain trust administration and fresh server admin access"
+
+[[signed]]
+path = "pkg/handlers/handler.go"
+sha256 = "ed64bf3d4bd5d54e7d33b81329ac60ea66a42dc0bba6fd81902373aa4d7df87a"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Account profile isolation, domain trust administration and fresh server admin access"
+
+[[signed]]
+path = "pkg/handlers/router.go"
+sha256 = "dcfe1d513a286b02f2b367257a6704e97f472b7c9adff6d5b2206a25fa40bd87"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Account profile isolation, domain trust administration and fresh server admin access"
+
+[[signed]]
+path = "pkg/middleware/session.go"
+sha256 = "81acc99b0535f8f8daf135eee466388d17a182ef58fa7f6513525f5ae6ac7148"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Account profile isolation, domain trust administration and fresh server admin access"
+
+[[signed]]
+path = "pkg/domain/trust.go"
+sha256 = "5a8a56ab0e4218065bfb77f698beda26ba8c17f1e7371f567da5974e1bdddc1a"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Account profile isolation, domain trust administration and fresh server admin access"
+
+[[signed]]
+path = "pkg/repository/domain_overrides.go"
+sha256 = "2d74e78de8933cc8181118fd12046d8051e91c473ef2f7db6165b385279fb721"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Account profile isolation, domain trust administration and fresh server admin access"
+
+[[signed]]
+path = "pkg/handlers/admin_domains.go"
+sha256 = "2cac6b60915fd0687e4b0d6025fea8644a100779009e133dc6048447a6a53e27"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Account profile isolation, domain trust administration and fresh server admin access"
+
+[[signed]]
+path = "pkg/handlers/admin_domains_test.go"
+sha256 = "7bf32a53934410762df9353a023a7f1aa67e8508db3d65fc97ccdea65ff9d90b"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Account profile isolation, domain trust administration and fresh server admin access"
+
+[[signed]]
+path = "pkg/handlers/settings_account.go"
+sha256 = "5da78bed6f738ff575c1dcc8ed062a319b934d06b9743256adc0b242e3caf642"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Account profile isolation, domain trust administration and fresh server admin access"
+
+[[signed]]
+path = "pkg/handlers/settings_account_test.go"
+sha256 = "7767ba84a48e9d9ee176dbea6ecf73c220fba3d7128f31e12cd740bc089caa1a"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Account profile isolation, domain trust administration and fresh server admin access"
+
+[[signed]]
+path = "pkg/services/link_security.go"
+sha256 = "230def694ab716d0fa141fbe986ed78c5b163b6b02975976eccb9943a36170a8"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Account profile isolation, domain trust administration and fresh server admin access"
+
+[[signed]]
+path = "pkg/services/link_security_test.go"
+sha256 = "1abd44a8de1c67b87e238922f542525807d05da9398e75e654933ae2abcd9f45"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Account profile isolation, domain trust administration and fresh server admin access"
+
+[[signed]]
+path = "pkg/handlers/admin_domains.go"
+sha256 = "cf883dce1d0017b9472b100dea6424b27b416e367e2918e607fc4f429b43b2c2"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Guard and validate local trust changes"
+
+[[signed]]
+path = "pkg/domain/trust.go"
+sha256 = "79725ee4ca4edda027db9fad7ccbfb809b6ccf8f9d52c8599d658f5daaaf043a"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Normalize and validate a DNS trust rule"
+
+[[signed]]
+path = "pkg/services/link_security.go"
+sha256 = "f8f7054d6fd2a4b6a4b39ec899554590491efd02f04fa76ad66ea4254c36b23c"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Read the exact domain for single and batch trust decisions"
+
+[[signed]]
+path = "pkg/middleware/session_test.go"
+sha256 = "9548e8baa4feda568ecb00d49301507982e1f0a3a234a87362730708c8a4e821"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Exercise the fresh sign-in threshold with the session clock"
+
+[[signed]]
+path = "pkg/middleware/user.go"
+sha256 = "b7ea5b7d9100d05156d4a0714106f11a7d348273420399c71cd6a6278204d4f9"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Refuse restricted server accounts on guarded pages and actions"
+
+[[signed]]
+path = "pkg/handlers/router_test.go"
+sha256 = "e2b6469ad7c7dd87991c4170e747d744bf357188b81e543e9e434ce02affd451"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Refuse restricted server accounts on guarded pages and actions"
+
+[[signed]]
+path = "pkg/handlers/admin_domains_test.go"
+sha256 = "8278f23fd09683ed79532017ee29f24fbcd04f47265f710d923cabd250480097"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Refuse restricted server accounts on guarded pages and actions"
+
+[[signed]]
+path = "layout.toml"
+sha256 = "3745b38a8444fbd34a89f65b4755125cba3c16a0ee06594d165e81e8a890bb69"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "First-admin setup, offline password rules and local operator recovery"
+
+[[signed]]
+path = "cmd/linkwy/main.go"
+sha256 = "2b0ac629062ba59d92db30455ece789049b22385f6d00554cb4cbbafd570fbd3"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "First-admin setup, offline password rules and local operator recovery"
+
+[[signed]]
+path = "cmd/linkwy/admin.go"
+sha256 = "6f5da964e07c7ec664a97489a888913c4dba87617fe4847d8c5a3d8148f87afc"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "First-admin setup, offline password rules and local operator recovery"
+
+[[signed]]
+path = "cmd/linkwy/admin_test.go"
+sha256 = "4f7655c204e1bbc0d571a42bf74325525b127d0c5a4d550a7a32cec864967a10"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "First-admin setup, offline password rules and local operator recovery"
+
+[[signed]]
+path = "pkg/handlers/home.go"
+sha256 = "8f716f8f0a1ce5f0b2f6b7b964ca05c2a076ab6e9f3bcc9d3517eba0b70d7a0b"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "First-admin setup, offline password rules and local operator recovery"
+
+[[signed]]
+path = "pkg/handlers/setup.go"
+sha256 = "c66f2c7d8a641fbf9bee08c6eb04c8a3a0a7577c0dce27f358be324388cb4c8f"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "First-admin setup, offline password rules and local operator recovery"
+
+[[signed]]
+path = "pkg/handlers/setup_test.go"
+sha256 = "080a081e7aa69f5309082ec2f7ab29f41e275b05a4fb9af300ef050cc69af06e"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "First-admin setup, offline password rules and local operator recovery"
+
+[[signed]]
+path = "pkg/services/password.go"
+sha256 = "58c3fe324306656701ad6fbbfed94634fffac8070fbcca8f8c0c9f1f6d6cf9f5"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "First-admin setup, offline password rules and local operator recovery"
+
+[[signed]]
+path = "pkg/services/password_test.go"
+sha256 = "75201d4d7c3ae34293e08e21cf413562e8b8b6467e8958f0bc1a864bfb2faee3"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "First-admin setup, offline password rules and local operator recovery"
+
+[[signed]]
+path = "pkg/services/operator.go"
+sha256 = "dc1081d15c88f87783759d92245f628730d6679780a8ff531f4b471ff98414be"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "First-admin setup, offline password rules and local operator recovery"
+
+[[signed]]
+path = "templates/pages/setup.gohtml"
+sha256 = "a12fd561cf6bf2fd173dce90bb9851b885c81b1adec08ab1fc7ff6d10ab5f278"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "First-admin setup, offline password rules and local operator recovery"
+
+[[signed]]
+path = "data/passwords/common.txt"
+sha256 = "5f08645feefa30d4d19aa7fc58d11076977c6c330778aa7833a094f9c48f1e97"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "First-admin setup, offline password rules and local operator recovery"
+
+[[signed]]
+path = "pkg/services/operator.go"
+sha256 = "c8399ab4c0bb4817ff847e927aeed524a76c82fb11118b242473b51a1be4d10f"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "First-admin setup and atomic operator credential recovery"
+
+[[signed]]
+path = "cmd/linkwy/admin_test.go"
+sha256 = "f75b0e392b62321cd89ed159bc4dbe9a0b885758c40d3ccc04df00b0fe8d997b"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "First-admin setup and atomic operator credential recovery"
+
+[[signed]]
+path = "pkg/services/password_test.go"
+sha256 = "97599d5c1c2997f66d8ec99a126f336aeb6eecfe6df8b726bc6820f3e590b298"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "First-admin setup and atomic operator credential recovery"
+
+[[signed]]
+path = "ent/migrate/migrations/20261207134232_authenticator_replay.sql"
+sha256 = "1e90966b6a5f24217ac30706485a2f764c4b35d0fa58458001b2e9c1fb68ebac"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server credential exchange, session revocation and authenticator replay protection verified against the Editions plan."
+
+[[signed]]
+path = "ent/migrate/migrations/atlas.sum"
+sha256 = "7951e0c164fc83c0941c2d8bb4b630607caecf9ec87efd6b9be79cc545a47184"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server credential exchange, session revocation and authenticator replay protection verified against the Editions plan."
+
+[[signed]]
+path = "ent/schema/user.go"
+sha256 = "32ffddf9dd326a4a1541ff3ce7062e49d3e3a49971aa408a7f570ae8db857cb3"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server credential exchange, session revocation and authenticator replay protection verified against the Editions plan."
+
+[[signed]]
+path = "layout.toml"
+sha256 = "8719a68867dabe1fc20060792252b7a52ac839d39dd7b383c42484575a41ad9b"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server credential exchange, session revocation and authenticator replay protection verified against the Editions plan."
+
+[[signed]]
+path = "pkg/handlers/auth.go"
+sha256 = "46c39696513ac1e0e742573dbe035b12cd7a5fe8a6eff65c079de27bd1228f62"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server credential exchange, session revocation and authenticator replay protection verified against the Editions plan."
+
+[[signed]]
+path = "pkg/handlers/auth_factors.go"
+sha256 = "c6c62d8a6265fe632d65b9194ac706d7d22e13e8c5f0a47fcad15282eda181f0"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server credential exchange, session revocation and authenticator replay protection verified against the Editions plan."
+
+[[signed]]
+path = "pkg/handlers/auth_page.go"
+sha256 = "2eab2e8091dcf0e86eb7da4300f588576396e1f7ca5b5335694c3ffc16fa234a"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server credential exchange, session revocation and authenticator replay protection verified against the Editions plan."
+
+[[signed]]
+path = "pkg/handlers/auth_test.go"
+sha256 = "3fcceb3d2e0eb2c26f31c4f1b22aecaa15f0c3ff3869e61d0c0be617ee4c96ef"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server credential exchange, session revocation and authenticator replay protection verified against the Editions plan."
+
+[[signed]]
+path = "pkg/handlers/auth_throttle.go"
+sha256 = "aff541feffefe763fa11f22ff3829087ab2dcb8d384c7e8473937c6a7e40243a"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server credential exchange, session revocation and authenticator replay protection verified against the Editions plan."
+
+[[signed]]
+path = "pkg/handlers/error.go"
+sha256 = "5f0097fab721c4d7df7c5117db4e61b55219747a632c060383b07961d56b637d"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server credential exchange, session revocation and authenticator replay protection verified against the Editions plan."
+
+[[signed]]
+path = "pkg/handlers/settings_account.go"
+sha256 = "009129ed3be629496a7dcba1eb2faa48735af92907282dad73e1d76a977e4e09"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server credential exchange, session revocation and authenticator replay protection verified against the Editions plan."
+
+[[signed]]
+path = "pkg/middleware/session.go"
+sha256 = "11a41cffb9ecc74897935426fad668583f112f572864f6c65930e67aa317066a"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server credential exchange, session revocation and authenticator replay protection verified against the Editions plan."
+
+[[signed]]
+path = "pkg/services/authenticator.go"
+sha256 = "189c86089c5544f13adab4c364ce47a8d41db2fb5a1fa5476200e0a45009557b"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server credential exchange, session revocation and authenticator replay protection verified against the Editions plan."
+
+[[signed]]
+path = "pkg/services/authenticator_test.go"
+sha256 = "c2131aa81353ab0bb0b505cd3356a7784f84c979e6dd5e8e6771a491a36176ab"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server credential exchange, session revocation and authenticator replay protection verified against the Editions plan."
+
+[[signed]]
+path = "pkg/services/database_test.go"
+sha256 = "676e2aeba8d3264921495d162b2517260f79f465f0cac9c286139e69430ab486"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server credential exchange, session revocation and authenticator replay protection verified against the Editions plan."
+
+[[signed]]
+path = "pkg/services/operator.go"
+sha256 = "9118e76a9c677ecc29fcf833072ab585fcbf25fccc9ff2f4bae51e05547e96f9"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server credential exchange, session revocation and authenticator replay protection verified against the Editions plan."
+
+[[signed]]
+path = "pkg/services/password.go"
+sha256 = "43e3a073c131e30823ccf86d853a88fb2f8499f6ca7069c34982b99452e756fe"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server credential exchange, session revocation and authenticator replay protection verified against the Editions plan."
+
+[[signed]]
+path = "templates/pages/setup.gohtml"
+sha256 = "7a4828936e27b1c510eb72e5622c9b369ff6aa567f0bb00b81e485b15a3befa3"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server credential exchange, session revocation and authenticator replay protection verified against the Editions plan."
+
+[[signed]]
+path = "templates/pages/sign-in.gohtml"
+sha256 = "56f4b9b6721df23cb8c1118abc5a5436ff151851b6d823ed0b1c637e1e05d3c5"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server credential exchange, session revocation and authenticator replay protection verified against the Editions plan."
+
+[[signed]]
+path = "pkg/handlers/auth.go"
+sha256 = "4a0d939be3894ecbe54d6c718dab27dc24df71011b8b8c9ff859fdb51ac33aa8"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Bind pending credentials to revocable sessions and enforce the tested sign-in and authenticator rules."
+
+[[signed]]
+path = "pkg/handlers/auth_factors.go"
+sha256 = "561e488999800e65a7d5a2d567b82a7459fa73e83b466b166d8f411c156b0b4d"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Bind pending credentials to revocable sessions and enforce the tested sign-in and authenticator rules."
+
+[[signed]]
+path = "pkg/handlers/auth_page.go"
+sha256 = "0253c015b4f391535d6d1a755380066a629e24e3e60fe28ed59d446855b3b2a7"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Bind pending credentials to revocable sessions and enforce the tested sign-in and authenticator rules."
+
+[[signed]]
+path = "pkg/handlers/auth_test.go"
+sha256 = "187dcd79e7af127d7d354ae27ff946835ec76b79260fb19d37cd6b9397dd432a"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Bind pending credentials to revocable sessions and enforce the tested sign-in and authenticator rules."
+
+[[signed]]
+path = "pkg/handlers/auth_throttle.go"
+sha256 = "deda9b9cc77815bac2de30b1ad42968a8e9877d96ebf98ea7765b8d4e2141334"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Bind pending credentials to revocable sessions and enforce the tested sign-in and authenticator rules."
+
+[[signed]]
+path = "pkg/middleware/session.go"
+sha256 = "b8c15aefab6fced9b15a5e870a2f58f782282bd9356b02b90104a87e57a9c44f"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Bind pending credentials to revocable sessions and enforce the tested sign-in and authenticator rules."
+
+[[signed]]
+path = "templates/pages/sign-in.gohtml"
+sha256 = "18a98fa0ae1b6eb2bb914f87f76c6dde169420282c947d438862ef7835ca94f9"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Bind pending credentials to revocable sessions and enforce the tested sign-in and authenticator rules."
+
+[[signed]]
+path = "pkg/handlers/auth.go"
+sha256 = "be1f9c186fe5004198a0f4f837bdb41bbcfa8131b695f8da166b122f525363fc"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Document the session map field used to reject reuse of the spent temporary password."
+
+[[signed]]
+path = "ent/migrate/migrations/20261207140200_member_factor_reset.sql"
+sha256 = "0be530ae833981359cf93d4161d714517d00ea28068001bb2bceae725fb1c080"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server account management binds mutations to fresh administrator sessions and preserves the last enrolled administrator."
+
+[[signed]]
+path = "ent/migrate/migrations/atlas.sum"
+sha256 = "4bbc17a1c425a111a5549002a3bffd36c13562b996562b35db5e0b9ad29f8392"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server account management binds mutations to fresh administrator sessions and preserves the last enrolled administrator."
+
+[[signed]]
+path = "ent/schema/user.go"
+sha256 = "6ac828a5c319e4c91a2b1c76c90c3958b624c8d8d7ed2a9337042007fdfaac35"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server account management binds mutations to fresh administrator sessions and preserves the last enrolled administrator."
+
+[[signed]]
+path = "layout.toml"
+sha256 = "b358c1b64201a4dcae36a8c89303fde7901285741acee13db902e6e8d9f92778"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server account management binds mutations to fresh administrator sessions and preserves the last enrolled administrator."
+
+[[signed]]
+path = "pkg/handlers/admin_users.go"
+sha256 = "d72a1b0206f7ac7eeb5d96b2b37f098fb8ac956c5bc6d70e7f1687d7313a853b"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server account management binds mutations to fresh administrator sessions and preserves the last enrolled administrator."
+
+[[signed]]
+path = "pkg/handlers/admin_users_test.go"
+sha256 = "8d6c0e6e5fff5e9bc088ef852e0e10a0922dc1985684446dcc9ce7e4f732623f"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server account management binds mutations to fresh administrator sessions and preserves the last enrolled administrator."
+
+[[signed]]
+path = "pkg/handlers/admin_users_write.go"
+sha256 = "c0bcad853ba4535ccf7e72bd979166321f1a845c0bd1e6780cb90365e4954b8f"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server account management binds mutations to fresh administrator sessions and preserves the last enrolled administrator."
+
+[[signed]]
+path = "pkg/handlers/auth.go"
+sha256 = "7c06323b0d4d0988e284f3eb697e85b402617a88b4ddc22c845d33e29e37af19"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server account management binds mutations to fresh administrator sessions and preserves the last enrolled administrator."
+
+[[signed]]
+path = "pkg/handlers/auth_factors.go"
+sha256 = "bf8564bc5ba01c2771555597652b7bf883fffd49d35f453014a1545cb00d9a89"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server account management binds mutations to fresh administrator sessions and preserves the last enrolled administrator."
+
+[[signed]]
+path = "pkg/handlers/auth_test.go"
+sha256 = "cfa4126ebbacfd90389d4203b548995238beeac79dcc9f3d1de881931c62f379"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server account management binds mutations to fresh administrator sessions and preserves the last enrolled administrator."
+
+[[signed]]
+path = "pkg/middleware/user.go"
+sha256 = "bdf6cd109c2e5937461f257a645955262749225f095de48044069c560e24248b"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server account management binds mutations to fresh administrator sessions and preserves the last enrolled administrator."
+
+[[signed]]
+path = "pkg/services/database_test.go"
+sha256 = "7c116bb7acb8ff23a1a993787120ade60f5d0d3aedcfde071a218b0b4f3ba81d"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server account management binds mutations to fresh administrator sessions and preserves the last enrolled administrator."
+
+[[signed]]
+path = "pkg/services/operator.go"
+sha256 = "4962a7771010d3a13be4652bb5a3a04b20562b0ddcc928650308262728770c5f"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Server account management binds mutations to fresh administrator sessions and preserves the last enrolled administrator."
+
+[[signed]]
+path = "layout.toml"
+sha256 = "a6597c2b68e75e1dc33a5e86052b51da5c1c9d8f9a805b384daa30b3d3fde7b0"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Register the package 21 account retention and Backlite monitoring source and test paths."
+
+[[signed]]
+path = "pkg/handlers/admin_tasks.go"
+sha256 = "5970502386133866201eea73ab7dd28b4bf554311e5e59d2e0f4e971581d86da"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Verified account lifecycle, scoped storage and administrator-only Backlite monitoring against the package 21 tests."
+
+[[signed]]
+path = "pkg/handlers/admin_tasks_test.go"
+sha256 = "390e7c5b1755641df7eefccedbbb68f08b3935161c4394b9f469622c64b9e8b5"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Verified account lifecycle, scoped storage and administrator-only Backlite monitoring against the package 21 tests."
+
+[[signed]]
+path = "pkg/handlers/admin_users.go"
+sha256 = "d0e52db5cbe6fb4867c25d24efd04b04041c28b80f39e97894a3463c88ab902e"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Verified account lifecycle, scoped storage and administrator-only Backlite monitoring against the package 21 tests."
+
+[[signed]]
+path = "pkg/handlers/admin_users_write.go"
+sha256 = "368a132cecebc1190a6a6e218f7738aff8480a60c3022e1f3411b454b808d324"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Verified account lifecycle, scoped storage and administrator-only Backlite monitoring against the package 21 tests."
+
+[[signed]]
+path = "pkg/handlers/auth.go"
+sha256 = "964c65c51e49a58048c48e6bc2d74f27130666e8f4e12353a614dbab2c709451"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Verified account lifecycle, scoped storage and administrator-only Backlite monitoring against the package 21 tests."
+
+[[signed]]
+path = "pkg/handlers/auth_factors.go"
+sha256 = "0174b205ec483153c3dfdbc8c22892cc29fd01b07177d135d56f16f01e6139c2"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Verified account lifecycle, scoped storage and administrator-only Backlite monitoring against the package 21 tests."
+
+[[signed]]
+path = "pkg/handlers/settings_account.go"
+sha256 = "78b7b9c5b08fb3b973b46710647746f153a3a2a85613aeab900cd150f1711aa0"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Verified account lifecycle, scoped storage and administrator-only Backlite monitoring against the package 21 tests."
+
+[[signed]]
+path = "pkg/handlers/settings_account_test.go"
+sha256 = "a08672e969a8bf616e3a3a7ed60e3fe8e7847f42be5ecdbe651f5496b0a403f7"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Verified account lifecycle, scoped storage and administrator-only Backlite monitoring against the package 21 tests."
+
+[[signed]]
+path = "pkg/repository/archive.go"
+sha256 = "5f3577f7e3cac72f49e6d5c408aaca93190e41cde183c938f9bcb8a35f455370"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Verified account lifecycle, scoped storage and administrator-only Backlite monitoring against the package 21 tests."
+
+[[signed]]
+path = "pkg/repository/archive_import.go"
+sha256 = "62d93ced1b5ec2c73f898c2b83dcaf9dbc58de2b5a054749e206fd10ced15bf7"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Verified account lifecycle, scoped storage and administrator-only Backlite monitoring against the package 21 tests."
+
+[[signed]]
+path = "pkg/services/account_deletion.go"
+sha256 = "289fe33f8e309ce04054e43c9d43887d5b86a81f8218bfc929efc2599126798e"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Verified account lifecycle, scoped storage and administrator-only Backlite monitoring against the package 21 tests."
+
+[[signed]]
+path = "pkg/services/account_deletion_test.go"
+sha256 = "89b4f22240515333a87f6852576a6d77f3dc15e9a5bb822ab9aa63187271d540"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Verified account lifecycle, scoped storage and administrator-only Backlite monitoring against the package 21 tests."
+
+[[signed]]
+path = "pkg/services/account_purge.go"
+sha256 = "370d62f4cfd830c7465ca9a21bb7422e9000b0dcfc7735b90e6671c15896c5e2"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Verified account lifecycle, scoped storage and administrator-only Backlite monitoring against the package 21 tests."
+
+[[signed]]
+path = "pkg/tasks/monitor.go"
+sha256 = "63041dd05e4c61a11c14617a89554783c41a647e7570aedf67708baa653d4b0c"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Verified account lifecycle, scoped storage and administrator-only Backlite monitoring against the package 21 tests."
+
+[[signed]]
+path = "cmd/linkwy/main.go"
+sha256 = "06588b0d1221ec33614fdd5f26e70166741d924acf20635b9fbaffe07e2f2799"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Restrict browser-only desktop development to its dedicated port and explicit data directory."
+
+[[signed]]
+path = "cmd/linkwy/main.go"
+sha256 = "5980d6061729a2ecb472e18cfacfd670ceab60c41370eb177e596946d83a9993"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Admit browser-only desktop development solely in a development build on port 8456 with an explicit data directory."
+
+[[signed]]
+path = "pkg/handlers/router.go"
+sha256 = "10de9419c40c1689b940cfbcbbe3bc84bc3b08e24406d403666ffd583ad0d7db"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Require the bearer guard for versioned API routes, reserving only the cookie-free version information endpoint."
+
+[[signed]]
+path = "pkg/handlers/router.go"
+sha256 = "0f346cf72d816178a84d0bbe0f6295123e0555d830c8af884a42ba2f065cb5b1"
+date = "2026-12-07"
+by = "GPT-6.2 Astra"
+why = "Require the bearer guard for versioned API routes, reserving only the cookie-free version information endpoint."
+
+[[signed]]
+path = "styles/tokens/primitives.css"
+sha256 = "4f9257f147a4db450030967f6e42820f6b5fd5a8713bae1d2398153f41f27103"
+date = "2026-12-09"
+by = "Claude Opus 5.5"
+why = "Default Theme step 2: the default theme takes Monastic version 3, the Linkwy PD palette"
+
+[[signed]]
+path = "styles/tokens/semantic.css"
+sha256 = "72df5cc57f8f0f3d9caa1cdf399375c99e392fe309629e19fb7ca9abf0a0dab6"
+date = "2026-12-09"
+by = "Claude Opus 5.5"
+why = "Default Theme step 2: the default theme takes Monastic version 3, the Linkwy PD palette"
+
+[[signed]]
+path = "styles/tokens/objects.css"
+sha256 = "c96c91d26429196b19650d36699556e26afa6b9e777e20f217d276e0a2b18147"
+date = "2026-12-09"
+by = "Claude Opus 5.5"
+why = "Default Theme step 2: the default theme takes Monastic version 3, the Linkwy PD palette"
+
+[[signed]]
+path = "ent/migrate/migrations/20261209150000_fold_linkwy_pd.sql"
+sha256 = "5562c5844f199978edfa859465a4d37d2843f86785e091c03752ab85d2c3cb9d"
+date = "2026-12-09"
+by = "Claude Opus 5.5"
+why = "Default Theme step 3: the Linkwy PD theme folds into the default; its accounts move by a migration"
+
+[[signed]]
+path = "ent/migrate/migrations/atlas.sum"
+sha256 = "3aed517d647ea72060299ffb06e640d63af881e3e9bd41de67c79eaeeb957db9"
+date = "2026-12-09"
+by = "Claude Opus 5.5"
+why = "Default Theme step 3: the Linkwy PD theme folds into the default; its accounts move by a migration"
+
+[[signed]]
+path = "pkg/services/database_migrate_test.go"
+sha256 = "ee76d378973c1f4eca919d453043b5bc0fe018fa7c19842b7d399536ff926622"
+date = "2026-12-09"
+by = "Claude Opus 5.5"
+why = "Default Theme step 3: the Linkwy PD theme folds into the default; its accounts move by a migration"
+
+[[signed]]
+path = "pkg/services/database_test.go"
+sha256 = "353b8957175e007752ee8d43ff589430a6b7fbff260ac651719fd5f8fa7a440d"
+date = "2026-12-09"
+by = "Claude Opus 5.5"
+why = "Default Theme step 3: the Linkwy PD theme folds into the default; its accounts move by a migration"
+
+[[signed]]
+path = "pkg/handlers/appearance_files_test.go"
+sha256 = "8fc074a6dda5b9785bc916c74f0ab3212dad3c7758f9c1b818277b9b9dc76055"
+date = "2026-12-10"
+by = "GPT-6.1 Sol"
+why = "Verified the existing theme-font precedence assertions while clearing the Reading step 4 check gate"
+
+[[signed]]
+path = "layout.toml"
+sha256 = "91a2b05138dec02f95413c028e1409dbe1513c4e0e39864d13d4193ddab38d2d"
+date = "2026-12-10"
+by = "GPT-6.1 Sol"
+why = "Build bounded page copies and format 2 archives; search speed gate remains open"
+
+[[signed]]
+path = "pkg/services/page_copy.go"
+sha256 = "b0083189b5887cde9b4ce8122dd0e27181d29c38ca5004a0d18c5b200cc0de5a"
+date = "2026-12-10"
+by = "GPT-6.1 Sol"
+why = "Build bounded page copies and format 2 archives; search speed gate remains open"
+
+[[signed]]
+path = "pkg/services/page_copy_test.go"
+sha256 = "f85564a4b809375625835ef7ae74cdad8177e4dd01d95a065fcd0385c1f076e2"
+date = "2026-12-10"
+by = "GPT-6.1 Sol"
+why = "Build bounded page copies and format 2 archives; search speed gate remains open"
+
+[[signed]]
+path = "pkg/services/archive.go"
+sha256 = "a71d4f38dcee6c021bb9c839b61c4ad8576f9ea3eda14dffcf68f1561b869c02"
+date = "2026-12-10"
+by = "GPT-6.1 Sol"
+why = "Build bounded page copies and format 2 archives; search speed gate remains open"
+
+[[signed]]
+path = "pkg/services/archive_read.go"
+sha256 = "dc450e845ae9a4c7eacf0f07cc3851b170e693bab590ce4a34a81e34684e9114"
+date = "2026-12-10"
+by = "GPT-6.1 Sol"
+why = "Build bounded page copies and format 2 archives; search speed gate remains open"
+
+[[signed]]
+path = "pkg/services/archive_read_test.go"
+sha256 = "043a62d56f3563869cec247ae8ff41263fc15e925f06e0aa112ef7c48d88a5c3"
+date = "2026-12-10"
+by = "GPT-6.1 Sol"
+why = "Build bounded page copies and format 2 archives; search speed gate remains open"
+
+[[signed]]
+path = "pkg/repository/archive.go"
+sha256 = "f60fd9ccdd8129265be8233138502b0ed307f1b2c7096947d6d125c3c0a759b5"
+date = "2026-12-10"
+by = "GPT-6.1 Sol"
+why = "Build bounded page copies and format 2 archives; search speed gate remains open"
+
+[[signed]]
+path = "pkg/repository/archive_import.go"
+sha256 = "1fa16077938937ffaea32792892bf3d98f5872f36b478ac6803a7ca600bc8c90"
+date = "2026-12-10"
+by = "GPT-6.1 Sol"
+why = "Build bounded page copies and format 2 archives; search speed gate remains open"
+
+[[signed]]
+path = "pkg/domain/archive_test.go"
+sha256 = "756acd9e6dd12d9dda8d195ca8b2401c4753c0479e44652a62c4c00fb0e10957"
+date = "2026-12-10"
+by = "GPT-6.1 Sol"
+why = "Build bounded page copies and format 2 archives; search speed gate remains open"
+
+[[signed]]
+path = "pkg/domain/archive.go"
+sha256 = "a8505ae67615d913c36cb94181a757cf5051f13759d00af1f8746bb73d6880a7"
+date = "2026-12-10"
+by = "GPT-6.1 Sol"
+why = "Build bounded page copies and format 2 archives; search speed gate remains open"
+
+[[signed]]
+path = "pkg/domain/archive_records.go"
+sha256 = "38c1521184972f85ea10b9df077a9b700f4ff01a5834c8b6e4c9aa13e87ba40d"
+date = "2026-12-10"
+by = "GPT-6.1 Sol"
+why = "Build bounded page copies and format 2 archives; search speed gate remains open"
+
+[[signed]]
+path = "pkg/services/page_copy.go"
+sha256 = "626c71bb0cc59f36da5551c3c782e09da574da07739c09fa4d75a1134a217733"
+date = "2026-12-10"
+by = "GPT-6.1 Sol"
+why = "Bound the continuation URL within the measured copy byte limit"
+
+[[signed]]
+path = "pkg/services/page_copy_test.go"
+sha256 = "8cbc4684de2a31cbbac439d1e52bb7868a4bf3ca33cb65f775816560653baf3b"
+date = "2026-12-10"
+by = "GPT-6.1 Sol"
+why = "Prove longest saved and oversized redirected continuation addresses"
+
+[[signed]]
+path = "pkg/services/page_copy_test.go"
+sha256 = "e1abb3e90e04964f948e12496ed0a72c6cdfb7beeb921287a6d324ca06637a68"
+date = "2026-12-10"
+by = "GPT-6.1 Sol"
+why = "Prove public extraction and clipping preserve bounded complete continuation addresses"
+
+[[signed]]
+path = "pkg/services/page_copy_test.go"
+sha256 = "393b6ae5ae2d3e2d8b73015a29ff91dedb87ed630c3a3d8156d219a360c2cbf2"
+date = "2026-12-10"
+by = "GPT-6.1 Sol"
+why = "Prove public extraction and clipping preserve bounded complete continuation addresses"
+
+[[signed]]
+path = "pkg/services/page_copy_test.go"
+sha256 = "befb5815c86e9b587df3ccf36a23e1951c160cf3f9af8ee99946087d02095b6e"
+date = "2026-12-10"
+by = "GPT-6.1 Sol"
+why = "Prove public extraction and clipping preserve bounded complete continuation addresses"
+
+[[signed]]
+path = "pkg/domain/archive_test.go"
+sha256 = "5a479cfa4717a0610e8affbb5fbfbe211e09154d6dbc70f7f64c825b00ec3343"
+date = "2026-12-10"
+by = "GPT-6.1 Sol"
+why = "Assert the current format 2 archive manifest while legacy read coverage stays explicit"

@@ -125,8 +125,7 @@ func TestIconPack_ManageAndIsolate(t *testing.T) {
 // Shared packs are installed and removed by admins, and selectable by members without granting file writes.
 func TestIconPack_SharedAdminRoutes(t *testing.T) {
 	router, c, _ := newRouter(t, domain.EditionServer)
-	admin, err := c.ORM.User.Create().SetEmail("admin@example.com").SetUserRole(domain.UserRoleAdmin).Save(t.Context())
-	require.NoError(t, err)
+	admin := enrolledAdmin(t, c)
 	member, err := c.ORM.User.Create().SetEmail("member@example.com").Save(t.Context())
 	require.NoError(t, err)
 	adminCookie, memberCookie := signIn(t, c, admin), signIn(t, c, member)

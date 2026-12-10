@@ -32,6 +32,7 @@ type servicesForm struct {
 
 // Services serves the page of Settings that sets the outside services Linkwy may ask on its user's behalf.
 type Services struct {
+	edition  domain.Edition
 	shell    *shell
 	settings adapter.UserSettingRepository
 	secrets  *services.SecretBox
@@ -43,6 +44,7 @@ func init() {
 
 // Init takes what the handler needs from the container.
 func (h *Services) Init(c *services.Container) error {
+	h.edition = c.Config.Edition
 	h.shell = newShell(c)
 	h.settings = c.Repository.UserSettingRepository
 	h.secrets = c.Secrets
@@ -130,6 +132,18 @@ func (h *Services) renderPage(ctx echo.Context, sent *servicesForm, failed map[s
 			{Kind: webcomponents.KindKeyValue, Component: webcomponents.NewKeyValue().AtMeasure().Add("Safe Browsing", kept)},
 			{Kind: webcomponents.KindForm, Component: asked},
 		},
+	}
+	if h.edition == domain.EditionDesktop {
+		login := webcomponents.NewSwitch("desktop-login", "Start at login").WithDisabled()
+		updates := webcomponents.NewSwitch("desktop-updates", "Check for updates").WithHelp("Look for a new release on GitHub once a day.").WithDisabled()
+		if setting.StartAtLogin {
+			login.WithOn()
+		}
+		if setting.CheckUpdates {
+			updates.WithOn()
+		}
+		section := webcomponents.NewSection("desktop-services", "Desktop").Add(webcomponents.KindSwitch, login).Add(webcomponents.KindSwitch, updates).Add(webcomponents.KindButton, webcomponents.NewButton("Open data folder").WithHook("desktop-data", "The data folder could not open."))
+		view.Body = append(view.Body, webcomponents.Part{Kind: webcomponents.KindSection, Component: section})
 	}
 	return h.shell.renderStatus(ctx, lib, view, statusOf(failed))
 }

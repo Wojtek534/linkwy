@@ -24,6 +24,7 @@ const (
 // Service is the task queue and the schedules. A later package registers its queues and its schedules on it
 // before it is started.
 type Service struct {
+	db *sql.DB
 	// Client is Backlite's client: a queue is registered on it, and a task is added through it.
 	Client    *backlite.Client
 	schedules *cron.Cron
@@ -46,7 +47,7 @@ func New(db *sql.DB, logger *slog.Logger) (*Service, error) {
 	if err := client.Install(); err != nil {
 		return nil, fmt.Errorf("installing the task queue's tables: %w", err)
 	}
-	return &Service{Client: client, schedules: cron.New(), logger: logger}, nil
+	return &Service{db: db, Client: client, schedules: cron.New(), logger: logger}, nil
 }
 
 // Schedule runs job by the clock of the computer, as spec says in cron's five fields: "0 3 * * *" is every day

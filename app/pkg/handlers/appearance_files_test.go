@@ -126,14 +126,15 @@ func TestAppearance_APageCarriesItsUsersLook(t *testing.T) {
 		return tests.NewRequest(t, router, path).Host(serverHost).Cookie(cookie).Do()
 	}
 	store, own := c.Appearance, c.Appearance.Own(owner.UUID)
-	require.NoError(t, store.WriteFile(own, services.AppearanceThemes, []byte(".theme-dark {}"), "Private Theme", services.ThemeStylesheet))
+	themeCSS := `.theme-light, .theme-dark { --font-interface: "Inter", "IBM Plex Sans", sans-serif; --font-text: var(--font-interface); --font-monospace: "IBM Plex Mono", "Lilex", monospace; }`
+	require.NoError(t, store.WriteFile(own, services.AppearanceThemes, []byte(themeCSS), "Private Theme", services.ThemeStylesheet))
 	for _, name := range []string{"wide.css", "compact.css", "off.css"} {
 		require.NoError(t, store.WriteFile(own, services.AppearanceSnippets, []byte(".a {}"), name))
 	}
 	appearance := c.Repository.AppearanceRepository
 	require.NoError(t, appearance.SetMode(t.Context(), owner.ID, domain.AppearanceModeDark))
 	require.NoError(t, appearance.SetTheme(t.Context(), owner.ID, "Private Theme"))
-	require.NoError(t, appearance.SetQuick(t.Context(), owner.ID, domain.AppearanceParams{AccentColor: "#3e5fdd", FontSize: 18}))
+	require.NoError(t, appearance.SetQuick(t.Context(), owner.ID, domain.AppearanceParams{AccentColor: "#3e5fdd", FontSize: 18, FontInterface: "Nunito Sans", FontText: "Source Sans 3", FontMonospace: "Fira Code"}))
 	require.NoError(t, appearance.SetSnippets(t.Context(), owner.ID, []string{"wide.css", "gone.css", "compact.css", "notes.txt"}))
 
 	linksOf := func(response *tests.Response) []string {
@@ -162,7 +163,8 @@ func TestAppearance_APageCarriesItsUsersLook(t *testing.T) {
 		assert.Equal(t, cacheStamped, get(link, ownerCookie).Header().Get("Cache-Control"), link)
 	}
 	quick := get("/appearance/quick.css", ownerCookie)
-	assert.Equal(t, ".theme-light, .theme-dark {\n  --color-accent: #3e5fdd;\n  --color-focus: #3e5fdd;\n}\n:root {\n  font-size: 18px;\n}\n", quick.Body.String())
+	assert.Equal(t, themeCSS, get(links[0], ownerCookie).Body.String())
+	assert.Equal(t, ".theme-light, .theme-dark {\n  --color-accent: #3e5fdd;\n  --color-focus: #3e5fdd;\n  --font-interface: \"Nunito Sans\", ui-sans-serif, system-ui, sans-serif;\n  --font-text: \"Source Sans 3\", ui-sans-serif, system-ui, sans-serif;\n  --font-monospace: \"Fira Code\", ui-monospace, monospace;\n}\n:root {\n  font-size: 18px;\n}\n", quick.Body.String(), "user font declarations use the theme's selectors and load after it")
 
 	plain := get(lookPage, otherCookie)
 	require.Equal(t, http.StatusOK, plain.Code)

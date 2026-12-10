@@ -58,8 +58,7 @@ func TestAppearanceThemes_AnotherUsersThemeIsNotFound(t *testing.T) {
 // It needs the database: only an admin installs or removes shared themes; users can read but never edit them.
 func TestAppearanceThemes_AdminInstallAndMemberReadOnly(t *testing.T) {
 	router, c, _ := newRouter(t, domain.EditionServer)
-	admin, err := c.ORM.User.Create().SetEmail("admin@example.com").SetUserRole(domain.UserRoleAdmin).Save(t.Context())
-	require.NoError(t, err)
+	admin := enrolledAdmin(t, c)
 	member, err := c.ORM.User.Create().SetEmail("member@example.com").Save(t.Context())
 	require.NoError(t, err)
 	adminCookie, memberCookie := signIn(t, c, admin), signIn(t, c, member)

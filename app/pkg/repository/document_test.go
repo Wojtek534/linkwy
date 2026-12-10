@@ -303,3 +303,33 @@ func TestDocumentRepository_Notes(t *testing.T) {
 	_, err = docs.SaveNote(ctx, owner.ID, note.UUID, 2, "Deleted", "text")
 	assert.True(t, ent.IsNotFound(err))
 }
+
+// It needs the database: a copy belongs only to a live link, and FTS sees its content without a migration.
+func TestDocumentRepository_SetPageCopy(t *testing.T) {
+	c, owner, other := twoUsers(t)
+	ctx, repo := t.Context(), c.Repository.DocumentRepository
+	link, err := repo.CreateLink(ctx, owner.ID, domain.LinkCreateParams{Address: "https://example.com/article"})
+	require.NoError(t, err)
+	note, err := repo.CreateNote(ctx, owner.ID, domain.NoteParams{Title: "Private note", Content: "Keep this"})
+	require.NoError(t, err)
+	require.NoError(t, repo.SetPageCopy(ctx, owner.ID, link.UUID, "First copy"))
+	require.True(t, ent.IsNotFound(repo.SetPageCopy(ctx, other.ID, link.UUID, "Other user's text")))
+	require.True(t, ent.IsNotFound(repo.SetPageCopy(ctx, owner.ID, note.UUID, "Overwrite a note")))
+	require.Error(t, repo.SetPageCopy(ctx, owner.ID, link.UUID, strings.Repeat("ż", domain.LinkCopyMax)))
+	require.Error(t, repo.SetPageCopy(ctx, owner.ID, link.UUID, "\xff"))
+	require.NoError(t, repo.SetPageCopy(ctx, owner.ID, link.UUID, "An orbital spectrometer reads the sky."))
+	found, err := repo.GetDocuments(ctx, owner.ID, domain.DocumentFilter{Text: "orbital spectrometer"})
+	require.NoError(t, err)
+	require.Len(t, found, 1)
+	assert.Equal(t, link.UUID, found[0].UUID)
+	assert.Equal(t, "An orbital spectrometer reads the sky.", found[0].Content)
+	found, err = repo.GetDocuments(ctx, other.ID, domain.DocumentFilter{Text: "orbital spectrometer"})
+	require.NoError(t, err)
+	assert.Empty(t, found)
+	_, err = repo.MarkDeleted(ctx, owner.ID, []uuid.UUID{link.UUID})
+	require.NoError(t, err)
+	require.True(t, ent.IsNotFound(repo.SetPageCopy(ctx, owner.ID, link.UUID, "After delete")))
+	row, err := c.ORM.Document.Get(ctx, link.ID)
+	require.NoError(t, err)
+	assert.Equal(t, "An orbital spectrometer reads the sky.", row.Content)
+}

@@ -3,6 +3,8 @@ package services
 import (
 	"bytes"
 	"context"
+	"fmt"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -344,4 +346,47 @@ func TestArchives_Export_WritesWhatItsOwnReaderTakes(t *testing.T) {
 	assert.Nil(t, archive.Workpods[0].DeletedAt)
 	assert.Empty(t, archive.Rules, "a rule that files into nothing is left out")
 	assert.Empty(t, archive.Pins, "and a pin of nothing")
+}
+
+// It needs two databases: every stored copy, including Trash and multibyte text at the byte limit,
+// survives export, validated reading and import. A format 1 archive still imports without copies.
+func TestArchives_PageCopiesRoundTripAndLegacyImport(t *testing.T) {
+	source := newArchiveContainer(t, domain.EditionDesktop)
+	fillLibrary(t, source, source.LocalUser)
+	rows, err := source.ORM.Document.Query().Where(document.UserID(source.LocalUser.ID), document.DocumentTypeEQ(domain.DocumentTypeLink)).All(t.Context())
+	require.NoError(t, err)
+	for i, row := range rows {
+		content := fmt.Sprintf("# Article %d\r\n\nZażółć gęślą jaźń.  \n\tExact bytes.\n", i)
+		if i == 0 {
+			content = strings.Repeat("ż", domain.LinkCopyMax/2)
+		}
+		require.NoError(t, source.ORM.Document.UpdateOne(row).SetContent(content).Exec(t.Context()))
+	}
+	_, archive := exported(t, source, source.LocalUser)
+	destination := newArchiveContainer(t, domain.EditionDesktop)
+	_, err = destination.Archives.Import(t.Context(), destination.LocalUser, archive, false)
+	require.NoError(t, err)
+	_, again := exported(t, destination, destination.LocalUser)
+	require.Len(t, again.Links, len(archive.Links))
+	for i := range archive.Links {
+		assert.Equal(t, archive.Links[i].Content, again.Links[i].Content)
+	}
+	// Clear the format 2 addition and rewrite the actual manifest bytes as a format 1 exporter did.
+	for i := range archive.Links {
+		archive.Links[i].Content = ""
+	}
+	legacy := repacked(t, packed(t, archive), func(name string, content []byte) (string, []byte, bool) {
+		if name == domain.ArchiveManifestFile {
+			content = bytes.Replace(content, []byte(`"format":2`), []byte(`"format":1`), 1)
+		}
+		return name, content, true
+	})
+	old, err := destination.Archives.Read(bytes.NewReader(legacy), int64(len(legacy)))
+	require.NoError(t, err)
+	_, err = destination.Archives.Import(t.Context(), destination.LocalUser, old, true)
+	require.NoError(t, err)
+	_, again = exported(t, destination, destination.LocalUser)
+	for _, link := range again.Links {
+		assert.Empty(t, link.Content)
+	}
 }

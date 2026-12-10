@@ -16,6 +16,7 @@ import (
 	"github.com/wojtek534/linkwy/app/cmd/internal/server"
 	"github.com/wojtek534/linkwy/app/config"
 	"github.com/wojtek534/linkwy/app/ent/migrate/migrations"
+	"github.com/wojtek534/linkwy/app/pkg/domain"
 	"github.com/wojtek534/linkwy/app/pkg/handlers"
 	"github.com/wojtek534/linkwy/app/pkg/services"
 )
@@ -24,7 +25,7 @@ import (
 var version = "dev"
 
 const (
-	usage = "usage: linkwy [serve | health | version | backup {file} | restore {file}]"
+	usage = "usage: linkwy [serve | health | version | admin | backup {file} | restore {file}]"
 
 	healthTimeout = 3 * time.Second // how long health waits for the running program's answer
 )
@@ -44,6 +45,7 @@ type command struct {
 // command or give one more or fewer words than it takes.
 func run(ctx context.Context, args []string) int {
 	commands := map[string]command{
+		"admin":   {run: func(ctx context.Context, _ []string) error { return admin(ctx) }},
 		"serve":   {run: func(ctx context.Context, _ []string) error { return serve(ctx) }},
 		"health":  {run: func(ctx context.Context, _ []string) error { return health(ctx) }},
 		"version": {run: func(ctx context.Context, _ []string) error { return printVersion(ctx) }},
@@ -120,6 +122,13 @@ func printVersion(context.Context) error {
 
 // serve answers requests until the program is told to stop or the server fails, then closes what it opened.
 func serve(ctx context.Context) error {
+	cfg, err := config.Load()
+	if err != nil {
+		return err
+	}
+	if cfg.Edition == domain.EditionDesktop && (version != "dev" || cfg.Port() != 8456 || cfg.Data.Dir == "") {
+		return errors.New("use the Linkwy desktop app, or make run with a development data folder on port 8456")
+	}
 	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	s, err := server.Start(ctx, version)

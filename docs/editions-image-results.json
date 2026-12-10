@@ -1,0 +1,236 @@
+{
+  "purpose": "Package 24 runtime evidence for Astra review; implementation remains uncommitted.",
+  "date": "2026-12-07",
+  "source_revision": "af26c8d2af070cde38043f0e9b36ae13f1f3d721",
+  "source_state": "Dirty working tree including completed package 21 and package 24 changes. Revision label identifies HEAD, not a clean release. No images published.",
+  "files": [
+    "docker-compose.yml",
+    "app/Dockerfile",
+    "app/Makefile",
+    "app/cmd/linkwy/image_test.go"
+  ],
+  "images": [
+    {
+      "reference": "linkwy-editions-local-amd64:package24",
+      "image_id": "sha256:d480898edeab7f3808ae12ad155c3492bfcdddedceab8bca3f6957e55d0a459a",
+      "platform": "linux/amd64",
+      "execution": "Docker Desktop configured emulation on arm64",
+      "command": "make -C app image-check IMAGE=linkwy-editions-local-amd64 VERSION=package24 PLATFORM=linux/amd64",
+      "runtime_result": "PASS: TestServerImageCompose, TestServerImageRuntime, TestServerImageVolume, TestServerImageGuards",
+      "runtime_seconds": 30.867,
+      "check_line": "ok github.com/wojtek534/linkwy/app/cmd/linkwy 30.867s",
+      "test_seconds": {
+        "TestServerImageCompose": 3.92,
+        "TestServerImageRuntime": 4.27,
+        "TestServerImageVolume": 17.83,
+        "TestServerImageGuards": 4.36
+      }
+    },
+    {
+      "reference": "linkwy-editions-local-arm64:package24",
+      "image_id": "sha256:c6b65e4646d16ae7a9960b80fb1c8870c2048370bbfdfd5b65e835b3ef60e9d3",
+      "platform": "linux/arm64",
+      "execution": "native Docker Desktop Linux VM on arm64",
+      "command": "make -C app image-check IMAGE=linkwy-editions-local-arm64 VERSION=package24 PLATFORM=linux/arm64",
+      "runtime_result": "PASS: TestServerImageCompose, TestServerImageRuntime, TestServerImageVolume, TestServerImageGuards",
+      "runtime_seconds": 30.46,
+      "check_line": "ok github.com/wojtek534/linkwy/app/cmd/linkwy 30.460s",
+      "test_seconds": {
+        "TestServerImageCompose": 3.91,
+        "TestServerImageRuntime": 4.31,
+        "TestServerImageVolume": 17.45,
+        "TestServerImageGuards": 4.22
+      }
+    }
+  ],
+  "table_7_assertions": {
+    "TestServerImageCompose": "Resolved config, one active service, loopback publication, CPU/memory limits, writable named data volume and database backup; temporarily enabled Litestream example resolves with dummy config and secret file, sharing data volume. No replica started.",
+    "TestServerImageRuntime": "Platform and expected OCI revision; UID/GID 65532:65532; exec-form entrypoint, serve command and health; actual read-only root, dropped capabilities, no-new-privileges, non-privileged mode and limits; healthy listener and failing absent listener; no sh/bash/busybox shell; graceful shutdown with exit zero.",
+    "TestServerImageVolume": "Private terminal admin bootstrap on empty data volume; recreation retains exactly one fixture administrator; original 32-byte encryption key survives and decrypts a sealed fixture value; mounted disposable backup destination; stopped-server CLI restore retains account and key and sets old database aside; setup returns 404 and admin CLI offers recovery rather than second bootstrap.",
+    "TestServerImageGuards": "Fixture admin exists before anonymous requests; /up is exactly ok; robots proves server edition; Users refuses and exposes no fixture identity; /setup and development pages return 404; non-default LW_HTTP_PORT=18080 used throughout; VERSION=package24 release; unwritable data location visibly exits with read-only filesystem error."
+  },
+  "checks": {
+    "make -C app check": "PASS; Go tests, vet, staticcheck, gosec, Go and JavaScript studio checks, theme reference, token scan and strict root/app repository audits. JS check reports Biome and TypeScript unavailable locally; no JS changed in this package.",
+    "golangci-lint run --config <studio-config> --build-tags imagecheck ./cmd/linkwy": "PASS; 0 issues",
+    "git diff --check": "PASS"
+  },
+  "security_7_1": [
+    {
+      "rules": [
+        "SY3"
+      ],
+      "result": "Deployment abuse cases: public app port, root privileges, writable root, mutable image selection, secret baked into image, account loss on recreation. Compose restrictions and Table 7 cover exposure, privilege and persistence; required image reference instructs host to supply immutable CI tag/digest."
+    },
+    {
+      "rules": [
+        "SY5"
+      ],
+      "result": "Required image interpolation fails closed; failed test assertions fail image-check; unwritable data fails startup; absent listener fails health."
+    },
+    {
+      "rules": [
+        "SY82"
+      ],
+      "result": "Persisted admin closes bootstrap; CLI recovery and account count assert no second bootstrap. No credential implementation changed."
+    },
+    {
+      "rules": [
+        "SY16",
+        "SY17",
+        "SY18",
+        "SY19",
+        "SY22",
+        "SY23",
+        "SY24",
+        "SY37"
+      ],
+      "result": "No new routes, forms, production queries, response fields or public inputs. Existing anonymous route guards exercised with an actual fixture administrator; test SQL uses a bound email parameter."
+    },
+    {
+      "rules": [
+        "SY25",
+        "SY26"
+      ],
+      "result": "No production path, redirect or fetch changes. Test project names are generated; cleanup targets only their Compose projects. Test snapshots use temporary directories."
+    },
+    {
+      "rules": [
+        "SY45",
+        "SY46"
+      ],
+      "result": "No real secrets. Operator settings are runtime LW_ overrides. Litestream credentials are mounted secret-file references. Separate protected linkwy.key recovery copy documented; .dockerignore excludes local settings and data."
+    },
+    {
+      "rules": [
+        "SY49",
+        "SY50"
+      ],
+      "result": "No dependencies or base-image changes; both original digest pins retained. make check includes existing static/security checks. A fresh image vulnerability scan was not run in this package."
+    },
+    {
+      "rules": [
+        "SY54"
+      ],
+      "result": "Signed workflow unchanged by this package; existing two native architecture jobs call the extended image-check target, with pinned actions and read-only contents permission."
+    },
+    {
+      "rules": [
+        "SY58",
+        "SY59"
+      ],
+      "result": "Effective loopback-only publication checked on running containers; non-root image user, capability drop, no-new-privileges, CPU and memory limits and read-only root verified on both platforms."
+    },
+    {
+      "rules": [
+        "SY63",
+        "SY64"
+      ],
+      "result": "No new production security events. Test administrator uses invented credentials through private terminal input, never process arguments. No production data used."
+    }
+  ],
+  "environment_note": "Initial runtime retries hit a full 58.4 GB Docker VM filesystem. Removed only compiler cache records qibqljfw3l4bqabdcer1s770u and vexxy0gjogv6oasi364ei8jo0 created by these two package24 builds (849 MB). Existing images, containers, volumes and checkout work preserved.",
+  "signed_files_requiring_astra": [],
+  "review_handoff": "Astra review and confirmation remain pending. No protected files or generated signatures were changed by package 24. Existing signed workflow changes predate this package. Hosted CI and registry publication were not run.",
+  "cleanup": "PASS: no containers or volumes matching linkwy-imagecheck remain after the final runs; Go temporary directories removed by test cleanup.",
+  "step_8_review_apply": {
+    "date": "2026-12-07",
+    "reviewer": "GPT-6.2 Astra",
+    "selected": [
+      "P1",
+      "P2",
+      "P3",
+      "P4"
+    ],
+    "original_evidence": "All preceding fields are the original builder handoff; timings below are independent runs by the reviewer.",
+    "images": [
+      {
+        "reference": "linkwy-editions-local-amd64:package24",
+        "image_id": "sha256:d480898edeab7f3808ae12ad155c3492bfcdddedceab8bca3f6957e55d0a459a",
+        "platform": "linux/amd64",
+        "execution": "Docker Desktop configured emulation on arm64",
+        "command": "make -C app image-check IMAGE=linkwy-editions-local-amd64 VERSION=package24 PLATFORM=linux/amd64",
+        "build": "Original Sol candidate exercised by the corrected suite.",
+        "revision_label": "af26c8d2af070cde38043f0e9b36ae13f1f3d721",
+        "check_line": "ok  \tgithub.com/wojtek534/linkwy/app/cmd/linkwy\t37.188s",
+        "test_seconds": {
+          "TestServerImageCompose": 4.33,
+          "TestServerImageRuntime": 4.58,
+          "TestServerImageVolume": 23.21,
+          "TestServerImageGuards": 4.59
+        }
+      },
+      {
+        "reference": "linkwy-editions-local-arm64:package24",
+        "image_id": "sha256:c6b65e4646d16ae7a9960b80fb1c8870c2048370bbfdfd5b65e835b3ef60e9d3",
+        "platform": "linux/arm64",
+        "execution": "native Docker Desktop Linux VM on arm64",
+        "command": "make -C app image-check IMAGE=linkwy-editions-local-arm64 VERSION=package24 PLATFORM=linux/arm64",
+        "build": "Original Sol candidate exercised by the corrected suite.",
+        "revision_label": "af26c8d2af070cde38043f0e9b36ae13f1f3d721",
+        "check_line": "ok  \tgithub.com/wojtek534/linkwy/app/cmd/linkwy\t36.285s",
+        "test_seconds": {
+          "TestServerImageCompose": 4.28,
+          "TestServerImageRuntime": 4.46,
+          "TestServerImageVolume": 22.08,
+          "TestServerImageGuards": 4.51
+        }
+      },
+      {
+        "reference": "linkwy:af26c8d2af070cde38043f0e9b36ae13f1f3d721",
+        "image_id": "sha256:4ea81800336904cf13271c0a32b4071df1f16e8ed4e2f4650e27f7a632b44f09",
+        "platform": "linux/arm64",
+        "execution": "native Docker Desktop Linux VM on arm64",
+        "command": "make -C app image-check",
+        "build": "Fresh unqualified make -C app image from dirty working tree.",
+        "revision_label": "af26c8d2af070cde38043f0e9b36ae13f1f3d721",
+        "check_line": "ok  \tgithub.com/wojtek534/linkwy/app/cmd/linkwy\t36.470s",
+        "test_seconds": {
+          "TestServerImageCompose": 4.29,
+          "TestServerImageRuntime": 4.21,
+          "TestServerImageVolume": 22.06,
+          "TestServerImageGuards": 4.5
+        }
+      }
+    ],
+    "test_changes": {
+      "P1": "Shipped image fixed to ghcr.io/wojtek534/linkwy@sha256 with required host digest. Config tests check resolved repository and empty selector. Docker create --pull never rejected digest latest with invalid reference format. Only the test override selects a local image.",
+      "P2": "After backup, the operator resets the disposable admin password. The live snapshot accepts the new password, the restored database accepts the old one and the set-aside database accepts the new one.",
+      "P3": "Image targets alone default VERSION to the commit. The test checks the precise embedded version. Both explicit package24 runs and the newly built default image passed. The ordinary make build dry run still embeds dev.",
+      "P4": "Docker assigns ephemeral loopback publications. Three concurrent suites queried their own actual bindings after startup."
+    },
+    "checks": {
+      "make -C app check": "PASS on retry. One first-run existing server test failed temporary log folder cleanup.",
+      "tagged_lint": "golangci-lint run --config ../../peakwarden-hub/golangci.yml --build-tags imagecheck ./cmd/linkwy: 0 issues.",
+      "git diff --check": "PASS",
+      "restore_negative_control": "PASS: a temporary Go overlay substituted a newer backup after the password change. The restored-password assertion failed as expected, 18.528s."
+    },
+    "environment": "Building the default image exhausted Docker VM space for concurrent test writes. Reclaimed only that build’s compiler, source and module cache records q0v6w28yrx9fn5qc997mty5it, stfi0d2c7opl63iwdo9c8nleb and lxdihohfwtwy0zb6xgglmu48i. The three recorded runs passed afterward. No images, installation volumes or pre-existing build caches were removed."
+  },
+  "step_9_independent_acceptance": {
+    "date": "2026-12-07",
+    "reviewer": "GPT-6.2 Astra, separate session",
+    "disposition": "ACCEPT",
+    "criteria": "All six Table 6 handoffs and four Table 7 tests met. P1 through P4 verified.",
+    "images": [
+      {
+        "reference": "linkwy-editions-local-amd64:package24",
+        "image_id": "sha256:d480898edeab7f3808ae12ad155c3492bfcdddedceab8bca3f6957e55d0a459a",
+        "platform": "linux/amd64",
+        "execution": "Docker Desktop configured emulation on arm64",
+        "command": "make -C app image-check IMAGE=linkwy-editions-local-amd64 VERSION=package24 PLATFORM=linux/amd64",
+        "result": "PASS",
+        "check_line": "ok  \tgithub.com/wojtek534/linkwy/app/cmd/linkwy\t37.903s"
+      },
+      {
+        "reference": "linkwy-editions-local-arm64:package24",
+        "image_id": "sha256:c6b65e4646d16ae7a9960b80fb1c8870c2048370bbfdfd5b65e835b3ef60e9d3",
+        "platform": "linux/arm64",
+        "execution": "native Docker Desktop Linux VM on arm64",
+        "command": "make -C app image-check IMAGE=linkwy-editions-local-arm64 VERSION=package24 PLATFORM=linux/arm64",
+        "result": "PASS",
+        "check_line": "ok  \tgithub.com/wojtek534/linkwy/app/cmd/linkwy\t36.406s"
+      }
+    ],
+    "remaining": "Table 9 owner walk and step 11 hosted pipeline, candidate scan and final backlog closure."
+  }
+}

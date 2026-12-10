@@ -70,9 +70,9 @@ func (r *ArchiveRepository) LibraryEmpty(ctx context.Context, userID int) (bool,
 	return true, nil
 }
 
-// emptyLibrary removes every object of the account, with its places and its pins. What stands between
+// EmptyLibrary removes every object of the account, with its places and its pins. What stands between
 // two objects goes with either of them.
-func (r *ArchiveRepository) emptyLibrary(ctx context.Context, userID int) error {
+func (r *ArchiveRepository) EmptyLibrary(ctx context.Context, userID int) error {
 	kinds := []func() (int, error){
 		func() (int, error) { return r.orm.Pin.Delete().Where(pin.UserID(userID)).Exec(ctx) },
 		func() (int, error) { return r.orm.Rule.Delete().Where(rule.UserID(userID)).Exec(ctx) },
@@ -248,7 +248,7 @@ func (e *archiveExport) documents(ctx context.Context) error {
 		case domain.DocumentTypeLink:
 			e.linkIDs[row.ID] = row.UUID
 			e.archive.Links = append(e.archive.Links, domain.ArchiveLink{
-				UUID: row.UUID, URL: row.URL, Title: row.Title, Heading: row.Header, Description: row.Description,
+				UUID: row.UUID, URL: row.URL, Title: row.Title, Heading: row.Header, Description: row.Description, Content: row.Content,
 				State: row.DocumentState, Source: row.DocumentSource, Edited: row.HasDocumentChanged, Order: row.Order,
 				CreatedAt: row.CreatedAt.UTC(), UpdatedAt: row.UpdatedAt.UTC(), LastUsedAt: utcOf(row.LastUsedAt), DeletedAt: trashDay(row.DocumentState == domain.DocumentStateDeleted, row.DeletedAt, row.UpdatedAt),
 				Catalogs: placesOf(catalogs[row.ID]), Tags: placesOf(tags[row.ID]),
