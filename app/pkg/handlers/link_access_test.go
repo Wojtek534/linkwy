@@ -31,7 +31,7 @@ func TestLink_AnotherUsersLinkIsNotFound(t *testing.T) {
 	}
 
 	require.Equal(t, http.StatusOK, get(own, ownerCookie).Code, "its owner has it")
-	for _, path := range []string{own, own + "/pane", own + "/edit"} {
+	for _, path := range []string{own + "?view=read", own + "?view=read&part=read", own, own + "/pane", own + "/pane?tab=read", own + "/pane?tab=details", own + "/edit"} {
 		assert.Equal(t, http.StatusNotFound, get(path, otherCookie).Code, "GET %s", path)
 	}
 	for _, path := range []string{own, own + "/refetch", own + "/used", own + "/delete"} {

@@ -22,7 +22,7 @@ func TestNote_AnotherUsersNoteIsNotFound(t *testing.T) {
 	require.NoError(t, err)
 	cookie := signIn(t, c, other)
 	own := "/note/" + note.UUID.String()
-	for _, path := range []string{own, own + "?view=edit", own + "/pane"} {
+	for _, path := range []string{own, own + "?view=edit", own + "/pane", own + "/pane?tab=read", own + "/pane?tab=details"} {
 		response := tests.NewRequest(t, router, path).Host(serverHost).Cookie(cookie).Do()
 		assert.Equal(t, http.StatusNotFound, response.Code, "GET %s", path)
 		assert.NotContains(t, response.Body.String(), "Secret source")

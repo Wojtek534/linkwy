@@ -5,7 +5,7 @@
  */
 
 .lw-pane {
-  --pane-width: 21rem;
+  --pane-width: 100%;
   --pane-line: var(--color-line);
   --pane-content: var(--color-content);
   --pane-text: var(--color-content-secondary);
@@ -158,3 +158,9 @@
     gap: var(--space-1);
   }
 }
+
+.lw-pane [data-pane-tabs] { flex: 1; min-width: 0; }
+.lw-pane [data-part="reading"] { min-width: 0; }
+.lw-pane [data-part="reading"] > form { margin-top: var(--space-3); }
+.lw-pane .lw-markdown { width: 100%; }
+.lw-pane[data-standalone] { max-width: 72ch; align-self: center; }

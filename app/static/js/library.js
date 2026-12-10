@@ -9,6 +9,7 @@ const DESKTOP = "(width >= 48rem)"; // the widths at which a row opens the pane;
 const ROW = "[data-row]"; // a link's or a note's row
 const MODES = ["headlines", "list", "cards"]; // the display modes a list has
 const MODE_KEY = "lw-library-mode-"; // before a source's name: the display mode the user chose for that source
+const TAB_KEY = "lw-pane-tab"; // the last item view chosen in the pane
 const PANE_KEY = "lw-pane-shown"; // "false" where the user turned Details off: a row then opens its item's page
 
 /**
@@ -129,6 +130,26 @@ function closePane(region) {
   }
 }
 
+/**
+ * swaps the pane's tab and keeps a successful choice, returning focus to that tab
+ * @param {HTMLAnchorElement} tab the requested view
+ * @param {HTMLElement} region the pane's region
+ * @returns {Promise<void>}
+ */
+async function switchPaneTab(tab, region) {
+  const current = new URL(tab.href).searchParams.get("tab") === "read" ? "read" : "details";
+  try {
+    await htmx.ajax("GET", tab.href, { target: region, swap: "innerHTML" });
+    keep(TAB_KEY, current);
+    const selected = region.querySelector('[data-pane-tabs] [aria-current="page"]');
+    if (selected instanceof HTMLElement) {
+      selected.focus();
+    }
+  } catch {
+    tab.focus(); // The current view stays available when the request fails.
+  }
+}
+
 // A press on a row, outside its own controls, opens the item in the pane and shows the pane's column; a press
 // with a key held, at phone width or with Details off, follows the name to the item's page. A pane that does not
 // load is shut again, so its row is not left marked beside an empty column.
@@ -155,6 +176,20 @@ document.addEventListener("click", async (event) => {
     }
     return;
   }
+  const tab = target.closest("[data-pane-tabs] a");
+  const tabRegion = tab?.closest("[data-pane-region]");
+  if (
+    tab instanceof HTMLAnchorElement &&
+    tabRegion instanceof HTMLElement &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey
+  ) {
+    event.preventDefault();
+    await switchPaneTab(tab, tabRegion);
+    return;
+  }
   const row = target.closest(ROW);
   if (
     !(row instanceof HTMLElement) ||
@@ -174,7 +209,9 @@ document.addEventListener("click", async (event) => {
   markCurrent(row.closest("[data-library]"), row);
   showPane(paneColumn(into), true);
   try {
-    await htmx.ajax("GET", row.dataset.pane, { target: into, swap: "innerHTML" });
+    const paneUrl = new URL(row.dataset.pane, location.origin);
+    paneUrl.searchParams.set("tab", kept(TAB_KEY) === "read" ? "read" : "details");
+    await htmx.ajax("GET", `${paneUrl.pathname}${paneUrl.search}`, { target: into, swap: "innerHTML" });
   } catch {
     closePane(into);
     return;

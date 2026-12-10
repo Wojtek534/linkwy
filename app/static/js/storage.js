@@ -29,3 +29,17 @@ export function keep(key, value) {
     // A browser that keeps nothing still shows the choice until the page closes.
   }
 }
+
+/**
+ * a finite kept dimension inside its declared limits, or its default
+ * @param {string} key the dimension's key
+ * @param {number} start the default
+ * @param {number} low the lower limit
+ * @param {number} high the upper limit
+ * @returns {number}
+ */
+export function keptWidth(key, start, low, high) {
+  const raw = kept(key);
+  const value = raw === null || raw.trim() === "" ? Number.NaN : Number(raw);
+  return Number.isFinite(value) ? Math.max(low, Math.min(high, value)) : start;
+}

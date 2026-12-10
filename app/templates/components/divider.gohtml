@@ -1,0 +1,6 @@
+{{- /* components/divider — a boundary sized by pointer or keys; divider.js writes its value and keeps it. */ -}}
+{{ define "divider" -}}
+<div class="lw-divider" id="{{ .ID }}" data-divider="{{ .Direction }}" data-controls="{{ .Controls }}" data-property="{{ .Property }}" data-key="{{ .Key }}" data-min="{{ .Min }}" data-max="{{ .Max }}" data-start="{{ .Start }}"{{ if .Reverse }} data-reverse{{ end }} role="separator" tabindex="0" aria-label="{{ .Label }}" aria-controls="{{ .Controls }}" aria-orientation="{{ .Orientation }}" aria-valuemin="{{ .Min }}" aria-valuemax="{{ .Max }}" aria-valuenow="{{ .Start }}">
+  <span data-part="grip" aria-hidden="true"></span><span data-part="value" aria-hidden="true">{{ .Start }} px</span>
+</div>
+{{- end }}

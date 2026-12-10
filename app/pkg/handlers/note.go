@@ -232,12 +232,26 @@ func (h *Note) Pane(ctx echo.Context) error {
 	if err != nil {
 		return err
 	}
+	paneAddress := withBack(address(ctx, routenames.NotePane, record.UUID), backOf(ctx))
+	if paneTab(ctx.QueryParam("tab")) == "read" {
+		rendered, err := services.RenderMarkdown(record.Content)
+		if err != nil {
+			return domain.NewInternalError(err)
+		}
+		pane := webcomponents.NewPane(paneID+"-item", "Note", named(record.Title, webcomponents.NoteUntitled), address(ctx, routenames.Note, record.UUID), contextx.CSRFToken(ctx)).WithTabs("read", paneAddress, paneReadAddress(paneAddress)).WithRead(webcomponents.NewMarkdown(rendered.HTML))
+		if err := h.shell.renderer.RenderPart(ctx, webcomponents.KindPane, pane); err != nil {
+			return domain.NewInternalError(err)
+		}
+		return nil
+	}
+
 	lib, err := h.shell.load(ctx)
 	if err != nil {
 		return err
 	}
 	csrf := contextx.CSRFToken(ctx)
 	pane := webcomponents.NewPane(paneID+"-item", "Note", named(record.Title, webcomponents.NoteUntitled), address(ctx, routenames.Note, record.UUID), csrf).WithEdit(address(ctx, routenames.Note, record.UUID)+"?view=edit").WithDelete("Delete note", address(ctx, routenames.NoteDelete, record.UUID)).AddFact("Created", record.CreatedAt.Format(dateLayout)).AddFact("Edited", record.UpdatedAt.Format(dateLayout))
+	pane.WithTabs("details", paneAddress, paneReadAddress(paneAddress))
 	catalogs, err := h.catalogs.ListCatalogsOfDocument(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID)
 	if err != nil {
 		return tagError(err)

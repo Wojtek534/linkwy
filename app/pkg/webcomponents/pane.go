@@ -27,6 +27,15 @@ type PaneFact struct {
 // Pane is the detail pane: one item opened beside the library — its name, its site, its description, what it
 // belongs to, when and where it was saved, and its actions, with the one that deletes set apart.
 type Pane struct {
+	// Tabs selects Details or Read; Reading keeps the reading states apart from the facts.
+	Tabs       *Tabs
+	Reading    bool
+	Text       *Markdown
+	Loading    *Loading
+	Refetch    string
+	Reload     string
+	Standalone bool
+
 	// ID is the pane's id, from which its title's id is made.
 	ID string
 	// Type names the kind of item over its name: "Link", "Note".
@@ -149,3 +158,17 @@ func (c *Pane) WithUsed(address string) *Pane {
 	c.Used = address
 	return c
 }
+
+// WithTabs adds the two addresses of this item's views.
+func (c *Pane) WithTabs(current, details, read string) *Pane {
+	c.Reading = current == "read"
+	selected := details
+	if c.Reading {
+		selected = read
+	}
+	c.Tabs = NewTabs("Item views").Add("Details", details).Add("Read", read).WithCurrent(selected)
+	return c
+}
+
+// WithRead sets the sanitised Markdown shown instead of the item's facts.
+func (c *Pane) WithRead(text *Markdown) *Pane { c.Text = text; return c }

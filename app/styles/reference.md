@@ -595,11 +595,18 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 | `--librarybar-surface-checked` | `var(--color-selection, var(--color-accent-subtle))` |
 | `--librarybar-radius` | `5px` |
 
+## Variables of `styles/components/divider.css`
+
+| Variable | Value |
+|---|---|
+| `--divider-line` | `var(--color-line)` — `#c0c7d3` |
+| `--divider-line` | `var(--color-accent)` — `#147187` |
+
 ## Variables of `styles/components/pane.css`
 
 | Variable | Value |
 |---|---|
-| `--pane-width` | `21rem` |
+| `--pane-width` | `100%` |
 | `--pane-line` | `var(--color-line)` — `#c0c7d3` |
 | `--pane-content` | `var(--color-content)` — `#242529` |
 | `--pane-text` | `var(--color-content-secondary)` — `#242529` |
@@ -680,13 +687,19 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 | `--shell-gutter-phone` | `0.75rem` |
 | `--shell-gutter-phone-top` | `0.875rem` |
 | `--shell-gap` | `var(--space-6)` — `1.5rem` |
-| `--shell-pane-width` | `21rem` |
+| `--shell-side-width` | `248px` |
+| `--shell-pane-width` | `336px` |
+| `--shell-side-drawn` | `min(var(--shell-side-width), max(200px, calc(100vw - 360px)))` |
+| `--shell-pane-drawn` | `max(0px, min(var(--shell-pane-width), 50vw, calc(100vw - var(--shell-side-drawn) - 360px)))` |
 | `--shell-status-height` | `1.75rem` |
 | `--shell-status-surface` | `var(--color-surface-strong)` — `#f1f3f6` |
 | `--shell-drawer-width` | `18.75rem` |
 | `--shell-backdrop` | `var(--color-scrim)` — `rgb(0 0 0 / 0.4)` |
 | `--shell-footer-content` | `var(--color-content-muted)` — `#58585a` |
 | `--shell-footer-content-hover` | `var(--color-content)` — `#242529` |
+| `--shell-side-drawn` | `min(var(--shell-side-width), max(200px, calc(100vw - 640px)))` |
+| `--shell-side-drawn` | `44px` |
+| `--sidebar-width` | `var(--shell-side-drawn)` — `44px` |
 
 ## Variables of `styles/components/bottombar.css`
 
@@ -900,7 +913,10 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-pagination` | — | `styles/components/library.css` |
 | `.lw-row` | `data-mode`: `cards`; `data-part`: `head`, `site`; `data-type`: `header` | `styles/components/library.css` |
 | `.lw-librarybar` | `data-part`: `modes`, `legend`, `mode`, `details` | `styles/components/librarybar.css` |
-| `.lw-pane` | `data-part`: `head`, `item`, `icon`, `title`, `site`, `description`, `facts`, `fact`, `none`, `chip`, `mark`, `actions`, `delete` | `styles/components/pane.css` |
+| `.lw-divider` | `data-divider`: `down`; `data-dragging`: —; `data-part`: `grip`, `value`; `data-reverse`: — | `styles/components/divider.css` |
+| `.lw-shell` | `data-folded`: —; `data-key`: `lw-sidebar-width`, `lw-pane-width`; `data-pane`: —; `data-sidebar`: — | `styles/components/divider.css` |
+| `.lw-markdown` | — | `styles/components/pane.css` |
+| `.lw-pane` | `data-pane-tabs`: —; `data-part`: `head`, `item`, `icon`, `title`, `site`, `description`, `facts`, `fact`, `none`, `chip`, `mark`, `actions`, `delete`, `reading`; `data-standalone`: — | `styles/components/pane.css` |
 | `.lw-picker` | `data-depth`: `1`, `2`, `3`, `4`; `data-part`: `title`, `filter`, `search`, `options`, `option`, `mark`, `nomatch`, `actions` | `styles/components/picker.css` |
 | `.lw-sortable` | `data-dragging`: —; `data-part`: `item`, `handle`, `icon`, `label`, `note`; `data-sortable-item`: — | `styles/components/sortable.css` |
 | `.lw-table` | `data-dragging`: —; `data-part`: `handle`; `data-sortable-item`: — | `styles/components/sortable.css` |
@@ -913,7 +929,7 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-mode` | `data-folded`: —; `data-part`: `foot-row` | `styles/components/sidebar.css` |
 | `.lw-sidebar` | `data-folded`: —; `data-part`: `head`, `link`, `twist`, `new`, `more`, `places`, `items`, `children`, `item`, `icon`, `label`, `count`, `title`, `section`, `opened`, `closed`, `foot`, `foot-row`, `space`; `data-sidebar-fold`: — | `styles/components/sidebar.css` |
 | `.lw-bottombar` | `data-part`: `backdrop` | `styles/components/shell.css` |
-| `.lw-shell` | `data-drawer`: `open`; `data-pane-region`: —; `data-part`: `column`, `skip`, `backdrop`, `main`, `footer`, `links`, `pane`, `pane-none`, `close`, `menu` | `styles/components/shell.css` |
+| `.lw-shell` | `data-drawer`: `open`; `data-folded`: —; `data-pane`: —; `data-pane-region`: —; `data-part`: `column`, `skip`, `backdrop`, `main`, `footer`, `links`, `pane`, `pane-none`, `close`, `menu`; `data-sidebar`: — | `styles/components/shell.css` |
 | `.lw-sidebar` | `data-drawer`: `open`; `data-part`: `close`, `menu` | `styles/components/shell.css` |
 | `.lw-titlebar` | `data-desktop`: `darwin`, `windows`; `data-part`: `close`, `menu` | `styles/components/shell.css` |
 | `.lw-bottombar` | `data-part`: `item`, `add` | `styles/components/bottombar.css` |

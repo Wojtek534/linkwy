@@ -1,0 +1,66 @@
+/*
+ * styles/components/divider.css — the workbench's draggable rules and visible grips.
+ * Written by: hand.
+ * Read by: styles/app.css; templates/components/divider.gohtml.
+ */
+.lw-divider {
+  --divider-line: var(--color-line);
+  position: relative;
+  z-index: 20;
+  width: 8px;
+  min-height: 8rem;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  color: var(--color-content-muted);
+}
+.lw-divider::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 1px;
+  background: var(--divider-line);
+}
+.lw-divider [data-part="grip"] {
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  width: 3px;
+  height: 24px;
+  transform: translateY(-50%);
+  border-radius: var(--radius-full);
+  background: var(--divider-line);
+}
+.lw-divider [data-part="value"] {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  padding: var(--space-1) var(--space-2);
+  white-space: nowrap;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  font-size: var(--font-size-xs);
+}
+.lw-divider:is(:hover, :focus-visible, [data-dragging]) { --divider-line: var(--color-accent); outline: none; }
+.lw-divider:is(:focus-visible, [data-dragging]) [data-part="value"] { display: block; }
+.lw-divider[data-reverse] [data-part="value"] { right: 12px; left: auto; }
+.lw-divider[data-divider="down"] { width: 100%; height: 8px; min-height: 0; cursor: row-resize; }
+.lw-divider[data-divider="down"]::before { top: 3px; right: 0; bottom: auto; left: 0; width: auto; height: 1px; }
+.lw-divider[data-divider="down"] [data-part="grip"] { top: 2px; left: 50%; width: 24px; height: 3px; transform: translateX(-50%); }
+.lw-divider[data-divider="down"] [data-part="value"] { top: 12px; left: 50%; }
+.lw-shell > .lw-divider { min-height: 0; margin-left: -4px; }
+.lw-shell > [data-key="lw-sidebar-width"] { grid-area: side-edge; }
+.lw-shell > [data-key="lw-pane-width"] { grid-area: pane-edge; display: none; }
+.lw-shell:has(> [data-pane]:not([hidden])) > [data-key="lw-pane-width"] { display: block; }
+.lw-shell:has(> [data-sidebar][data-folded]) > [data-key="lw-sidebar-width"] { display: none; }
+@media (width < 48rem) { .lw-shell > .lw-divider { display: none !important; } }
+@media (scripting: none) { .lw-divider { display: none; } }
+
+[data-divider-frame] { display: flex; align-items: stretch; }
+[data-divider-frame] > [data-part="sized"] { width: var(--divider-size, 248px); min-height: 8rem; padding: var(--space-3); background: var(--color-surface-subtle); }
+[data-divider-frame][data-direction="down"] { flex-direction: column; }
+[data-divider-frame][data-direction="down"] > [data-part="sized"] { width: 100%; min-height: 0; height: var(--divider-size, 160px); }

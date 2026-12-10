@@ -109,6 +109,10 @@ func newDevShell(mode, csrf string) []devGroup {
 		AddSection(webcomponents.SidebarSection{Title: "Content", Items: []webcomponents.SidebarItem{{ID: name("admin-trusted"), Label: "Trusted domains", Href: "#", Icon: "globe"}}}).
 		AddSection(webcomponents.SidebarSection{Title: "System", Items: []webcomponents.SidebarItem{{ID: name("admin-tasks"), Label: "Tasks", Href: "#", Icon: "cron", Current: true}}})
 	return append([]devGroup{
+		{"Dividers", "divider", []devSample{
+			{"Across", webcomponents.NewDivider(name("divider-across"), "Sample width", "across", name("divider-across-region"), "--divider-size", name("lw-dev-width"), 120, 400, 248)},
+			{"Down", webcomponents.NewDivider(name("divider-down"), "Sample height", "down", name("divider-down-region"), "--divider-size", name("lw-dev-height"), 80, 320, 160)},
+		}},
 		{"Title bar", webcomponents.KindTitleBar, []devSample{
 			{"The app's: the drawer's button at phone width, the mark, the search with its shortcut, Add", sidebar},
 			{"The admin area's: the mark with its badge, no search and no Add", admin},

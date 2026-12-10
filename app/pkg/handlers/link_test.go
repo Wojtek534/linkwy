@@ -325,3 +325,43 @@ func TestLink_CommittedSaveDoesNotRequireAnotherRead(t *testing.T) {
 	assert.Equal(t, http.StatusUnprocessableEntity, duplicate.Code)
 	assert.Contains(t, duplicate.Body.String(), "already saved")
 }
+
+// Read uses the owned document and the note sanitiser, including every state of the fetch.
+func TestLink_ReadViews(t *testing.T) {
+	router, c, _ := newRouter(t, domain.EditionDesktop)
+	link := newLink(t, c, c.LocalUser, "Kept article", "https://article.example/")
+	own := "/link/" + link.UUID.String()
+	for _, path := range []string{own + "/pane?tab=read", own + "?view=read"} {
+		response := tests.NewRequest(t, router, path).Do()
+		require.Equal(t, http.StatusOK, response.Code)
+		assert.Contains(t, response.Body.String(), "No copy of this page is kept")
+		assert.Equal(t, own+"/refetch?view=read", response.Document().Find(`[data-part="reading"] form`).AttrOr("action", ""))
+	}
+	require.NoError(t, c.Repository.DocumentRepository.SetPageCopy(t.Context(), c.LocalUser.ID, link.UUID, "## A heading\n\n**Kept words**\n\n<script>alert(1)</script>\n\n![pixel](https://article.example/pixel)"))
+	for _, path := range []string{own + "/pane?tab=read", own + "?view=read", own + "?view=read&part=read"} {
+		response := tests.NewRequest(t, router, path).Do()
+		require.Equal(t, http.StatusOK, response.Code)
+		reading := response.Document().Find(".lw-markdown")
+		assert.Equal(t, "Kept words", reading.Find("strong").Text())
+		assert.Contains(t, reading.Text(), "<script>alert(1)</script>")
+		assert.Zero(t, reading.Find("script, img").Length())
+		assert.Equal(t, "Read", response.Document().Find(`.lw-tabs [aria-current="page"] [data-part="label"]`).Text())
+	}
+	for _, tab := range []string{"", "details", "invalid"} {
+		response := tests.NewRequest(t, router, own+"/pane?tab="+tab).Do()
+		assert.Equal(t, "Details", response.Document().Find(`.lw-tabs [aria-current="page"] [data-part="label"]`).Text())
+		assert.Zero(t, response.Document().Find(".lw-markdown").Length())
+	}
+	c.ORM.Document.UpdateOneID(link.ID).SetDocumentState(domain.DocumentStateProcessing).SaveX(t.Context())
+	for _, path := range []string{own + "/pane?tab=read", own + "?view=read"} {
+		response := tests.NewRequest(t, router, path).Do()
+		assert.Equal(t, 1, response.Document().Find(".lw-loading").Length())
+		assert.Equal(t, 1, response.Document().Find(`[data-pane-item][hx-get]`).Length())
+	}
+	stopped := tests.NewRequest(t, router, own+"/pane?tab=read&attempt=8").Do()
+	assert.Zero(t, stopped.Document().Find(`[data-pane-item][hx-get]`).Length())
+	c.ORM.Document.UpdateOneID(link.ID).SetDocumentState(domain.DocumentStateActive).SaveX(t.Context())
+	response := tests.NewRequest(t, router, own+"/pane?tab=read").Do()
+	assert.Equal(t, "Kept words", response.Document().Find(".lw-markdown strong").Text(), "a failed fetch leaves the copy readable")
+	assert.Equal(t, own+"?view=read", post(t, router, own+"/refetch?view=read", nil).Header().Get("Location"))
+}

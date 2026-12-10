@@ -1996,3 +1996,10 @@ sha256 = "5a479cfa4717a0610e8affbb5fbfbe211e09154d6dbc70f7f64c825b00ec3343"
 date = "2026-12-10"
 by = "GPT-6.1 Sol"
 why = "Assert the current format 2 archive manifest while legacy read coverage stays explicit"
+
+[[signed]]
+path = "styles/app.css"
+sha256 = "3577a1a4039f94b715aa3ec17bc7002ce8457404a5e772a0fa3b992460e349c5"
+date = "2026-12-10"
+by = "GPT-6.1 Sol"
+why = "Load the workbench divider component stylesheet"

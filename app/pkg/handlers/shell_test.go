@@ -132,7 +132,7 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 		{path: catalog + "?tab=rules", wantTitle: "Documentaries", wantCurrent: "Documentaries", wantTrail: []string{"All items", "Movies", "Documentaries"}, wantTab: "Rules", wantWords: "No rules yet"},
 		{path: tag, wantTitle: "Reading", wantCurrent: "Reading", wantTrail: []string{"All items", "Reading"}, wantTab: "Items", wantWords: "Nothing carries this tag yet", wantSource: "tag-" + s.tag.UUID.String()},
 		{path: tag + "?tab=rules", wantTitle: "Reading", wantCurrent: "Reading", wantTrail: []string{"All items", "Reading"}, wantTab: "Rules", wantWords: "No rules yet"},
-		{path: "/link/" + s.link.UUID.String(), wantTitle: "The Go Blog", wantTrail: []string{"All items", "The Go Blog"}},
+		{path: "/link/" + s.link.UUID.String(), wantTitle: "The Go Blog", wantTrail: []string{"All items", "The Go Blog"}, wantTab: "Details"},
 		{path: "/note/" + s.note.UUID.String(), wantTitle: "Ideas", wantTrail: []string{"All items", "Ideas"}},
 		{path: "/link/new", wantTitle: "New link"},
 		{path: "/note/new", wantTitle: "New note"},

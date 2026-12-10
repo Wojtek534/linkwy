@@ -11,6 +11,7 @@ import "./clipboard.js";
 import "./creator.js";
 import "./css-editor.js";
 import "./dialog.js";
+import "./divider.js";
 import "./drawer.js";
 import "./dropdown.js";
 import "./drop.js";

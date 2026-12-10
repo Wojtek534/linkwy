@@ -3,6 +3,8 @@ package handlers
 import (
 	"errors"
 	"net/http"
+	"strconv"
+	"strings"
 
 	"github.com/google/uuid"
 	"github.com/labstack/echo/v4"
@@ -175,6 +177,18 @@ func (h *Link) Page(ctx echo.Context) error {
 		return err
 	}
 	csrf := contextx.CSRFToken(ctx)
+	page := address(ctx, routenames.Link, record.UUID)
+	current := paneTab(ctx.QueryParam("view"))
+	if current == "read" {
+		pane, err := h.readPane(ctx, record, page, true)
+		if err != nil {
+			return err
+		}
+		if ctx.QueryParam("part") == "read" {
+			return h.shell.renderer.RenderPart(ctx, webcomponents.KindPane, pane)
+		}
+		return h.shell.render(ctx, lib, placeView{Heading: h.heading(ctx, record, named(record.Title, record.URL)), Body: []webcomponents.Part{{Kind: webcomponents.KindPane, Component: pane}}})
+	}
 	heading := h.heading(ctx, record, named(record.Title, record.URL))
 	if err := h.shell.addPagePin(ctx, heading, domain.PinTypeLink, record.UUID); err != nil {
 		return err
@@ -195,7 +209,7 @@ func (h *Link) Page(ctx echo.Context) error {
 		Add("First heading", named(record.Header, "None")).
 		Add("Saved", record.CreatedAt.Format(dateLayout)).
 		Add("Last opened", day(record.LastUsedAt))
-	view := placeView{Heading: heading}
+	view := placeView{Heading: heading, Body: []webcomponents.Part{{Kind: webcomponents.KindTabs, Component: webcomponents.NewTabs("Item views").AsSegmented().Add("Details", page).Add("Read", page+"?view=read").WithCurrent(page)}}}
 	if record.DocumentState == domain.DocumentStateProcessing {
 		view.Body = append(view.Body, webcomponents.Part{Kind: webcomponents.KindMessage, Component: webcomponents.NewMessage(
 			"Fetching its page", "The title and the description show here once the page has answered; this page looks again by itself.").WithReload(waitSeconds)})
@@ -218,6 +232,18 @@ func (h *Link) Pane(ctx echo.Context) error {
 	if err != nil {
 		return err
 	}
+	paneAddress := withBack(address(ctx, routenames.LinkPane, record.UUID), backOf(ctx))
+	if paneTab(ctx.QueryParam("tab")) == "read" {
+		pane, err := h.readPane(ctx, record, paneAddress, false)
+		if err != nil {
+			return err
+		}
+		if err := h.shell.renderer.RenderPart(ctx, webcomponents.KindPane, pane); err != nil {
+			return domain.NewInternalError(err)
+		}
+		return nil
+	}
+
 	csrf := contextx.CSRFToken(ctx)
 	name := named(record.Title, record.URL)
 	pane := webcomponents.NewPane(paneID+"-item", "Link", name, address(ctx, routenames.Link, record.UUID), csrf).
@@ -230,10 +256,12 @@ func (h *Link) Pane(ctx echo.Context) error {
 		WithMore(webcomponents.NewDropdown(webcomponents.NewButton("More actions").AsSquare("ellipsis-horizontal"),
 			webcomponents.NewMenu(csrf).AddAction(actionRefetch, address(ctx, routenames.LinkRefetch, record.UUID), "refresh"))).
 		WithDelete("Delete link", address(ctx, routenames.LinkDelete, record.UUID))
+	pane.WithTabs("details", paneAddress, paneReadAddress(paneAddress))
 	catalogs, err := h.catalogs.ListCatalogsOfDocument(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID)
 	if err != nil {
 		return catalogError(err)
 	}
+
 	lib, err := h.shell.load(ctx)
 	if err != nil {
 		return err
@@ -327,7 +355,11 @@ func (h *Link) Refetch(ctx echo.Context) error {
 	if _, err := h.links.Refetch(ctx.Request().Context(), contextx.User(ctx).ID, []uuid.UUID{record.UUID}); err != nil {
 		return domain.NewDatabaseError(err)
 	}
-	return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Link, record.UUID))
+	page := address(ctx, routenames.Link, record.UUID)
+	if ctx.QueryParam("view") == "read" {
+		page += "?view=read"
+	}
+	return ctx.Redirect(http.StatusSeeOther, page)
 }
 
 // Used records that a link was opened, as the page's script tells it; it answers with no content.
@@ -368,4 +400,57 @@ func (h *Link) Delete(ctx echo.Context) error {
 		return domain.NewDatabaseError(err)
 	}
 	return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Library)+"?deleted="+string(domain.TrashKindLink)+"."+record.UUID.String())
+}
+
+// paneTab treats an unknown view as Details.
+func paneTab(value string) string {
+	if value == "read" {
+		return value
+	}
+	return "details"
+}
+
+func paneReadAddress(path string) string {
+	separator := "?"
+	if strings.Contains(path, "?") {
+		separator = "&"
+	}
+	return path + separator + "tab=read"
+}
+
+// readPane uses the same sanitiser as notes; no source HTML is trusted by the view.
+func (h *Link) readPane(ctx echo.Context, record *ent.Document, path string, standalone bool) (*webcomponents.Pane, error) {
+	page := address(ctx, routenames.Link, record.UUID)
+	pane := webcomponents.NewPane(paneID+"-item", "Link", named(record.Title, record.URL), page+"?view=read", contextx.CSRFToken(ctx)).WithSite(siteWords(record), record.URL).WithUsed(address(ctx, routenames.LinkUsed, record.UUID))
+	pane.WithTabs("read", path, paneReadAddress(path))
+	pane.Refetch = address(ctx, routenames.LinkRefetch, record.UUID) + "?view=read"
+	pane.Standalone = standalone
+	if standalone {
+		pane.WithTabs("read", page, page+"?view=read")
+		pane.Tabs.AsSegmented()
+	}
+	if record.DocumentState == domain.DocumentStateProcessing {
+		pane.Loading = webcomponents.NewLoading("Fetching its page", 5)
+		if standalone {
+			pane.Reload = page + "?view=read&part=read"
+		} else {
+			pane.Reload = paneReadAddress(path)
+		}
+		attempt, _ := strconv.Atoi(ctx.QueryParam("attempt"))
+		if attempt < 0 {
+			attempt = 0
+		}
+		if attempt >= 8 {
+			pane.Reload = ""
+		} else {
+			pane.Reload += "&attempt=" + strconv.Itoa(attempt+1)
+		}
+	} else if record.Content != "" {
+		rendered, err := services.RenderMarkdown(record.Content)
+		if err != nil {
+			return nil, domain.NewInternalError(err)
+		}
+		pane.WithRead(webcomponents.NewMarkdown(rendered.HTML))
+	}
+	return pane, nil
 }

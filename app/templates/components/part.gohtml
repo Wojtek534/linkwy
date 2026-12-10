@@ -30,6 +30,7 @@
 {{- else if eq .Kind "note" }}{{ template "note" .Component }}
 {{- else if eq .Kind "pagination" }}{{ template "pagination" .Component }}
 {{- else if eq .Kind "palette" }}{{ template "palette" .Component }}
+{{- else if eq .Kind "divider" }}{{ template "divider" .Component }}
 {{- else if eq .Kind "pane" }}{{ template "pane" .Component }}
 {{- else if eq .Kind "panel" }}{{ template "panel" .Component }}
 {{- else if eq .Kind "picker" }}{{ template "picker" .Component }}

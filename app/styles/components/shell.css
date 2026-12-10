@@ -12,7 +12,10 @@
   --shell-gutter-phone: 0.75rem;
   --shell-gutter-phone-top: 0.875rem;
   --shell-gap: var(--space-6);
-  --shell-pane-width: 21rem;
+  --shell-side-width: 248px;
+  --shell-pane-width: 336px;
+  --shell-side-drawn: min(var(--shell-side-width), max(200px, calc(100vw - 360px)));
+  --shell-pane-drawn: max(0px, min(var(--shell-pane-width), 50vw, calc(100vw - var(--shell-side-drawn) - 360px)));
   --shell-status-height: 1.75rem;
   --shell-status-surface: var(--color-surface-strong);
   --shell-drawer-width: 18.75rem;
@@ -22,10 +25,10 @@
 
   display: grid;
   grid-template-areas:
-    "bar bar bar"
-    "side column pane"
-    "status status status";
-  grid-template-columns: auto minmax(0, 1fr) auto;
+    "bar bar bar bar bar"
+    "side side-edge column pane-edge pane"
+    "status status status status status";
+  grid-template-columns: auto 0 minmax(360px, 1fr) 0 auto;
   grid-template-rows: auto minmax(0, 1fr) auto;
   height: 100vh;
   height: 100dvh;
@@ -133,7 +136,7 @@
    it says how one is opened. */
 .lw-shell > [data-part="pane"] {
   grid-area: pane;
-  width: var(--shell-pane-width);
+  width: var(--shell-pane-drawn);
   min-height: 0;
   padding: var(--shell-gutter-top) var(--space-4);
   border-left: 1px solid var(--shell-line);
@@ -260,3 +263,7 @@ html[data-desktop="windows"] .lw-titlebar {
 html[data-desktop="windows"] .lw-titlebar :is(a, button, details) {
   app-region: no-drag;
 }
+
+.lw-shell:has(> [data-pane]:not([hidden])) { --shell-side-drawn: min(var(--shell-side-width), max(200px, calc(100vw - 640px))); }
+.lw-shell:has(> [data-sidebar][data-folded]) { --shell-side-drawn: 44px; }
+.lw-shell > .lw-sidebar { --sidebar-width: var(--shell-side-drawn); }

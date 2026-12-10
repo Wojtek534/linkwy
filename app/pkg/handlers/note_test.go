@@ -92,3 +92,21 @@ func TestNote_MultilineFormAtByteLimit(t *testing.T) {
 	tooLong := post(t, router, "/note/"+record.UUID.String()+"/save", url.Values{"title": {"Boundary"}, "content": {source + "x"}, "version": {"2"}})
 	assert.Equal(t, http.StatusUnprocessableEntity, tooLong.Code)
 }
+
+func TestNote_ReadPane(t *testing.T) {
+	router, c, _ := newRouter(t, domain.EditionDesktop)
+	note, err := c.Repository.DocumentRepository.CreateNote(t.Context(), c.LocalUser.ID, domain.NoteParams{Title: "Reading note", Content: "# Heading\n\n**Note words**\n\n<script>unsafe()</script>"})
+	require.NoError(t, err)
+	own := "/note/" + note.UUID.String()
+	response := tests.NewRequest(t, router, own+"/pane?tab=read").Do()
+	require.Equal(t, http.StatusOK, response.Code)
+	assert.Equal(t, "Note words", response.Document().Find(".lw-markdown strong").Text())
+	assert.Contains(t, response.Document().Find(".lw-markdown").Text(), "<script>unsafe()</script>")
+	assert.Zero(t, response.Document().Find(".lw-markdown script").Length())
+	assert.NotContains(t, response.Body.String(), "On this page")
+	for _, tab := range []string{"", "details", "unknown"} {
+		response := tests.NewRequest(t, router, own+"/pane?tab="+tab).Do()
+		assert.Equal(t, "Details", response.Document().Find(`.lw-tabs [aria-current="page"] [data-part="label"]`).Text())
+		assert.Zero(t, response.Document().Find(".lw-markdown").Length())
+	}
+}

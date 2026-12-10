@@ -58,6 +58,7 @@
 @import "./components/row.css" layer(components);
 @import "./components/library.css" layer(components);
 @import "./components/librarybar.css" layer(components);
+@import "./components/divider.css" layer(components);
 @import "./components/pane.css" layer(components);
 @import "./components/picker.css" layer(components);
 @import "./components/sortable.css" layer(components);
