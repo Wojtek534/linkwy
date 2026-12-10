@@ -41,14 +41,18 @@ function collect(state: EditorState, visible: readonly Range[]): { hidden: Range
     }
   };
   const hide = (from: number, to: number, widget?: CheckboxWidget | MarkWidget | PictureWidget): void => {
-    if (from >= to) {
+    const key = `hide:${from}:${to}`;
+    if (from >= to || seen.has(key)) {
       return;
     }
+    seen.add(key);
     concealed.push({ from, to });
     decorations.push(Decoration.replace(widget ? { widget } : {}).range(from, to));
   };
   const mark = (from: number, to: number, className: string): void => {
-    if (from < to) {
+    const key = `${className}:${from}:${to}`;
+    if (from < to && !seen.has(key)) {
+      seen.add(key);
       decorations.push(Decoration.mark({ class: className }).range(from, to));
     }
   };
@@ -65,11 +69,6 @@ function collect(state: EditorState, visible: readonly Range[]): { hidden: Range
       to: range.to,
       enter(ref) {
         const node = ref.node;
-        const key = `${node.name}:${node.from}:${node.to}`;
-        if (seen.has(key)) {
-          return false;
-        }
-        seen.add(key);
         const parts = children(node);
         const selected = active(state, node.from, node.to);
         if (/^ATXHeading[1-6]$/.test(node.name)) {
@@ -103,6 +102,11 @@ function collect(state: EditorState, visible: readonly Range[]): { hidden: Range
               hide(node.from, node.to, new PictureWidget(state.sliceDoc(open.to, close.from), address));
               return false;
             }
+            const linkKey = `link:${node.from}:${node.to}`;
+            if (open.to === close.from || seen.has(linkKey)) {
+              return undefined;
+            }
+            seen.add(linkKey);
             hide(node.from, open.to);
             hide(close.from, node.to);
             const attributes: Record<string, string> = {

@@ -71,6 +71,15 @@ const searchObjects = `SELECT search.rowid, search.kind, search.object_id,
  AND COALESCE(d.uuid,c.uuid,w.uuid) IS NOT NULL AND %s
  ORDER BY CASE WHEN linkwy_contains_fold(search.title,?)>0 THEN 0 ELSE 1 END, 9, search.rowid LIMIT ?`
 
+// A document hit needs only its posting rowid and rank from FTS. Read its owned
+// display fields from documents, avoiding the stored article text on each match.
+const searchDocumentHits = `SELECT search.rowid, 'document', d.id, d.uuid,
+ d.document_type, COALESCE(d.title,''), COALESCE(d.domain,''), '', bm25(search,10.0,2.0,1.0,1.0,4.0,1.0)
+ FROM search CROSS JOIN documents d
+ WHERE search MATCH ? AND search.rowid % ? = ? AND d.id = search.rowid / ?
+ AND d.user_id=? AND d.document_state<>'deleted' AND d.document_type=?
+ ORDER BY CASE WHEN linkwy_contains_fold(d.title,?)>0 THEN 0 ELSE 1 END, 9, search.rowid LIMIT ?`
+
 // Name candidates come from the owned source table, ordered by its primary key. Scanning the virtual
 // index and sorting joined rows would visit every matching title even when only eight are requested.
 const searchDocumentNames = `SELECT id*?+?, ?, id, uuid, document_type, COALESCE(title,''), COALESCE(domain,''), '', 0.0
@@ -107,6 +116,10 @@ func (r *SearchRepository) groupMatches(ctx context.Context, userID int, text st
 	args := []any{userID, kind, typ, typ, term, text, limit}
 	if !fullText {
 		query, args = searchNameQuery(userID, text, kind, typ, limit)
+	} else if kind == domain.SearchKindDocument {
+		offset := domain.SearchRowID(kind, 0)
+		span := domain.SearchRowID(kind, 1) - offset
+		query, args = searchDocumentHits, []any{term, span, offset, span, userID, typ, text, limit}
 	}
 	rows, err := r.orm.QueryContext(ctx, query, args...)
 	if err != nil {

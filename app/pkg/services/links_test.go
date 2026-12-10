@@ -1,6 +1,8 @@
 package services
 
 import (
+	"bytes"
+	"context"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -13,6 +15,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/wojtek534/linkwy/app/pkg/adapter"
 	"github.com/wojtek534/linkwy/app/pkg/domain"
 )
 
@@ -224,6 +227,7 @@ func TestMetadata_Describe_AsksThreeSitesAnotherWay(t *testing.T) {
 func TestLinks_PageCopyLifecycle(t *testing.T) {
 	body, err := os.ReadFile("testdata/page-copy/article.html")
 	require.NoError(t, err)
+	contentType := "text/html"
 	status := http.StatusOK
 	calls := 0
 	site := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -232,13 +236,14 @@ func TestLinks_PageCopyLifecycle(t *testing.T) {
 			return
 		}
 		calls++
-		w.Header().Set("Content-Type", "text/html")
+		w.Header().Set("Content-Type", contentType)
 		w.WriteHeader(status)
 		_, _ = w.Write(body)
 	}))
 	defer site.Close()
 	c := newLinksContainer(t, site)
 	ctx, id, repo := t.Context(), c.LocalUser.ID, c.Repository.DocumentRepository
+	c.Links.documents = &observeCopyStore{DocumentRepository: repo, t: t}
 	link, err := repo.CreateLink(ctx, id, domain.LinkCreateParams{Address: site.URL + "/article"})
 	require.NoError(t, err)
 	require.NoError(t, c.Links.fetch(ctx, linkFetch{UserID: id, UUID: link.UUID}))
@@ -264,9 +269,26 @@ func TestLinks_PageCopyLifecycle(t *testing.T) {
 	status = http.StatusOK
 	body, err = os.ReadFile("testdata/page-copy/windows1250.html")
 	require.NoError(t, err)
+	contentType = "text/html; charset=windows-1250"
+	body = bytes.ReplaceAll(body, []byte(`<meta charset="windows-1250">`), nil)
 	require.NoError(t, c.Links.fetch(ctx, linkFetch{UserID: id, UUID: link.UUID}))
 	row, err = repo.GetDocumentByUUID(ctx, id, link.UUID, domain.DocumentTypeLink)
 	require.NoError(t, err)
 	assert.Contains(t, row.Content, "Zażółć gęślą jaźń")
 	assert.NotEqual(t, original, row.Content)
+}
+
+// The first copy must reach storage before the pane can observe a completed fetch.
+type observeCopyStore struct {
+	adapter.DocumentRepository
+	t *testing.T
+}
+
+func (s *observeCopyStore) SetPageCopy(ctx context.Context, userID int, id uuid.UUID, markdown string) error {
+	record, err := s.GetDocumentByUUID(ctx, userID, id, domain.DocumentTypeLink)
+	require.NoError(s.t, err)
+	if record.Content == "" {
+		assert.Equal(s.t, domain.DocumentStateProcessing, record.DocumentState)
+	}
+	return s.DocumentRepository.SetPageCopy(ctx, userID, id, markdown)
 }

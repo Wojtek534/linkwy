@@ -41,6 +41,10 @@ var pageCopySlots = make(chan struct{}, 2)
 // PageCopy extracts an article from already fetched HTML, with no network access. It returns no copy
 // for a page that fails Readability's article check, and at most LinkCopyMax bytes of UTF-8 Markdown.
 func PageCopy(ctx context.Context, body []byte, address string) (string, error) {
+	return pageCopy(ctx, body, address, "")
+}
+
+func pageCopy(ctx context.Context, body []byte, address, contentType string) (string, error) {
 	ctx, cancel := context.WithTimeout(ctx, pageCopyTimeout)
 	defer cancel()
 	if err := ctx.Err(); err != nil {
@@ -65,7 +69,7 @@ func PageCopy(ctx context.Context, body []byte, address string) (string, error) 
 	done := make(chan result, 1)
 	go func() {
 		defer func() { <-pageCopySlots }()
-		text, err := extractPageCopy(ctx, body, target)
+		text, err := extractPageCopy(ctx, body, target, contentType)
 		done <- result{text, err}
 	}()
 	select {
@@ -79,8 +83,8 @@ func PageCopy(ctx context.Context, body []byte, address string) (string, error) 
 	}
 }
 
-func extractPageCopy(ctx context.Context, body []byte, address *url.URL) (string, error) {
-	reader, err := charset.NewReader(bytes.NewReader(body), "")
+func extractPageCopy(ctx context.Context, body []byte, address *url.URL, contentType string) (string, error) {
+	reader, err := charset.NewReader(bytes.NewReader(body), contentType)
 	if err != nil {
 		return "", fmt.Errorf("reading page charset: %w", err)
 	}
@@ -97,6 +101,9 @@ func extractPageCopy(ctx context.Context, body []byte, address *url.URL) (string
 	doc, err := html.Parse(bytes.NewReader(decoded))
 	if err != nil {
 		return "", fmt.Errorf("parsing page: %w", err)
+	}
+	if err := checkPageCopyTree(ctx, doc); err != nil {
+		return "", err
 	}
 	if !readability.CheckDocument(doc) {
 		return "", nil
@@ -154,6 +161,33 @@ func checkPageCopyHTML(ctx context.Context, body []byte) error {
 		if nodes > pageCopyNodes || depth > pageCopyDepth {
 			return ErrPageCopyLimit
 		}
+	}
+}
+
+// checkPageCopyTree validates the parser's actual element depth, including implied
+// elements. Parent and sibling links let the walk use constant auxiliary space.
+func checkPageCopyTree(ctx context.Context, root *html.Node) error {
+	depth := 0
+	for node := root; ; {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		if node.Type == html.ElementNode && depth > pageCopyDepth {
+			return ErrPageCopyLimit
+		}
+		if node.FirstChild != nil {
+			node = node.FirstChild
+			depth++
+			continue
+		}
+		for node != root && node.NextSibling == nil {
+			node = node.Parent
+			depth--
+		}
+		if node == root {
+			return nil
+		}
+		node = node.NextSibling
 	}
 }
 

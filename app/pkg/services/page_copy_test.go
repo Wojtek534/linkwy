@@ -10,6 +10,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"golang.org/x/net/html"
 
 	"github.com/wojtek534/linkwy/app/pkg/domain"
 )
@@ -137,4 +138,19 @@ func TestPageCopy_NormalizedLongAddresses(t *testing.T) {
 			}
 		})
 	}
+}
+
+// Exercise the tree boundary independently of the HTML tokenizer and article parser.
+func TestPageCopy_ParsedTreeDepth(t *testing.T) {
+	root := &html.Node{Type: html.DocumentNode}
+	parent := root
+	for range pageCopyDepth {
+		child := &html.Node{Type: html.ElementNode, Data: "section"}
+		parent.AppendChild(child)
+		parent = child
+	}
+	parent.AppendChild(&html.Node{Type: html.TextNode, Data: "Article"})
+	require.NoError(t, checkPageCopyTree(t.Context(), root))
+	parent.AppendChild(&html.Node{Type: html.ElementNode, Data: "p"})
+	require.ErrorIs(t, checkPageCopyTree(t.Context(), root), ErrPageCopyLimit)
 }

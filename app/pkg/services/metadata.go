@@ -38,9 +38,10 @@ func NewMetadata(fetcher *Fetcher) *Metadata {
 // Page is what was read of a link's page: its facts, and the page itself where one was fetched, for whoever
 // looks for the site's icon in it.
 type Page struct {
-	Facts   domain.LinkFacts
-	Body    []byte
-	Address string
+	Facts       domain.LinkFacts
+	Body        []byte
+	Address     string
+	ContentType string
 }
 
 // Describe fetches the page of an address and returns what it says.
@@ -70,6 +71,7 @@ func (m *Metadata) Describe(ctx context.Context, address string) (*Page, error) 
 	mediaType, _, _ := mime.ParseMediaType(contentType)
 	if mediaType == "text/html" || mediaType == "application/xhtml+xml" {
 		page.Body = fetched.Body
+		page.ContentType = contentType
 	}
 	return page, nil
 }

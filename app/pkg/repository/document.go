@@ -103,15 +103,22 @@ func (r *DocumentRepository) GetDocuments(ctx context.Context, userID int, filte
 // narrowed to and whichever page is asked for.
 func (r *DocumentRepository) CountDocuments(ctx context.Context, userID int, filter domain.DocumentFilter) (domain.DocumentCounts, error) {
 	var counts domain.DocumentCounts
-	for documentType, into := range map[domain.DocumentType]*int{domain.DocumentTypeLink: &counts.Links, domain.DocumentTypeNote: &counts.Notes} {
-		count, err := r.orm.Document.Query().
-			Where(listed(userID, filter)...).
-			Where(document.DocumentTypeEQ(documentType)).
-			Count(ctx)
-		if err != nil {
-			return domain.DocumentCounts{}, fmt.Errorf("counting the %ss of user %d: %w", documentType, userID, err)
+	var groups []struct {
+		DocumentType domain.DocumentType `json:"document_type"`
+		Count        int                 `json:"count"`
+	}
+	err := r.orm.Document.Query().Where(listed(userID, filter)...).
+		GroupBy(document.FieldDocumentType).Aggregate(ent.Count()).Scan(ctx, &groups)
+	if err != nil {
+		return counts, fmt.Errorf("counting the documents of user %d: %w", userID, err)
+	}
+	for _, group := range groups {
+		switch group.DocumentType {
+		case domain.DocumentTypeLink:
+			counts.Links = group.Count
+		case domain.DocumentTypeNote:
+			counts.Notes = group.Count
 		}
-		*into = count
 	}
 	return counts, nil
 }
@@ -290,8 +297,12 @@ func listed(userID int, filter domain.DocumentFilter) []predicate.Document {
 			})
 		} else {
 			where = append(where, func(s *sql.Selector) {
-				index := sql.Table("search")
-				indexed := sql.In(s.C(document.FieldID), sql.Select(index.C("object_id")).From(index).Where(sql.And(sql.EQ(index.C("user_id"), userID), sql.EQ(index.C("kind"), string(domain.SearchKindDocument)), sql.ExprP("search MATCH ?", searchPhrase(text)))))
+				// MATCH can supply rowids directly from its posting list. Reading unindexed
+				// fields would fetch the stored content of every hit. The outer query
+				// already restricts documents to their owner and live state.
+				offset := domain.SearchRowID(domain.SearchKindDocument, 0)
+				span := domain.SearchRowID(domain.SearchKindDocument, 1) - offset
+				indexed := sql.ExprP(s.C(document.FieldID)+" IN (SELECT rowid / ? FROM search WHERE search MATCH ? AND rowid % ? = ?)", span, searchPhrase(text), span, offset)
 				// The title path shares the short-query folding even when the index misses a newer case pair.
 				s.Where(sql.Or(indexed, sql.ExprP("linkwy_contains_fold("+s.C(document.FieldTitle)+",?)>0", text)))
 			})

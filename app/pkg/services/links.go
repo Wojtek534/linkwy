@@ -111,18 +111,12 @@ func (s *Links) fetch(ctx context.Context, task linkFetch) error {
 	if fetchErr != nil {
 		page = &Page{}
 	}
-	if err := s.documents.SetFetched(ctx, task.UserID, task.UUID, page.Facts); err != nil && !ent.IsNotFound(err) {
-		return err
-	}
-	if fetchErr != nil {
-		return fmt.Errorf("fetching the page of link %s: %w", task.UUID, fetchErr)
-	}
 	if len(page.Body) > 0 {
 		address := page.Address
 		if address == "" {
 			address = link.URL
 		}
-		markdownCopy, err := PageCopy(ctx, page.Body, address)
+		markdownCopy, err := pageCopy(ctx, page.Body, address, page.ContentType)
 		if err != nil {
 			logx.Warn("a page copy could not be extracted", logx.Err(err), "uuid", task.UUID)
 		} else if markdownCopy != "" {
@@ -130,6 +124,12 @@ func (s *Links) fetch(ctx context.Context, task linkFetch) error {
 				return err
 			}
 		}
+	}
+	if err := s.documents.SetFetched(ctx, task.UserID, task.UUID, page.Facts); err != nil && !ent.IsNotFound(err) {
+		return err
+	}
+	if fetchErr != nil {
+		return fmt.Errorf("fetching the page of link %s: %w", task.UUID, fetchErr)
 	}
 	useService := false
 	if setting, err := s.settings.GetUserSetting(ctx, task.UserID); err == nil {

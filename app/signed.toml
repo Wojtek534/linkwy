@@ -2003,3 +2003,17 @@ sha256 = "3577a1a4039f94b715aa3ec17bc7002ce8457404a5e772a0fa3b992460e349c5"
 date = "2026-12-10"
 by = "GPT-6.1 Sol"
 why = "Load the workbench divider component stylesheet"
+
+[[signed]]
+path = "pkg/services/page_copy.go"
+sha256 = "b6e6e203e9a5ac9eb199d2ad79c914505fb78c9b1e866842081a29bdd07121f8"
+date = "2026-12-10"
+by = "GPT-6.2 Astra"
+why = "Preserve the HTTP charset and bound parsed tree depth before article processing."
+
+[[signed]]
+path = "pkg/services/page_copy_test.go"
+sha256 = "9e117f3644bc862a0e2a06ad134843490b6816fc81cc94b19846dcdec811f5a2"
+date = "2026-12-10"
+by = "GPT-6.2 Astra"
+why = "Check the inclusive parser depth boundary for element and text children."

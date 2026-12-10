@@ -168,3 +168,14 @@ test("50,000 bytes decorate in under 50 ms, with a viewport-limited walk", (t) =
   assert.ok(visible.length < 50);
   t.diagnostic(`50,000 bytes: ${elapsed.toFixed(2)} ms; ${ranges.length} ranges, ${visible.length} in first 200 bytes`);
 });
+
+test("an empty link label leaves editable source and other formatting intact", () => {
+  const value = state("[](https://example.org)\n\n**bold**\n\ncursor");
+  assert.deepEqual(concealed(value), ["**", "**"]);
+});
+
+test("disjoint visible ranges both decorate their bold text", () => {
+  const value = state("**one**\n\nnot visible\n\n**two**\n\ncursor");
+  const ranges = [value.doc.line(1), value.doc.line(5)];
+  assert.deepEqual(hidden(value, ranges), hidden(value));
+});

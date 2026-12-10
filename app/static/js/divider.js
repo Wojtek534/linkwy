@@ -54,7 +54,7 @@ for (const handle of document.querySelectorAll("[data-divider]")) {
     const available =
       key === "lw-pane-width"
         ? Math.min(innerWidth / 2, innerWidth - sideWidth - PAGE_MIN)
-        : innerWidth - PAGE_MIN - paneMinimum;
+        : Math.max(low, innerWidth - PAGE_MIN - paneMinimum);
     const upper = Math.max(0, Math.min(high, available));
     return [Math.min(low, upper), upper];
   }
@@ -82,8 +82,15 @@ for (const handle of document.querySelectorAll("[data-divider]")) {
   /** keeps only a deliberate resize @param {number} value the requested size @returns {void} */
   function resize(value) {
     const [minimum, maximum] = bounds();
-    requested = Math.round(Math.max(minimum, Math.min(maximum, value)));
+    requested = Math.max(low, Math.round(Math.max(minimum, Math.min(maximum, value))));
     keep(key, String(requested));
+    draw();
+  }
+
+  /** restores the preferred default even while CSS must draw it narrower @returns {void} */
+  function reset() {
+    requested = start;
+    keep(key, String(start));
     draw();
   }
 
@@ -97,7 +104,9 @@ for (const handle of document.querySelectorAll("[data-divider]")) {
     } else if (event.key === "End") {
       next = maximum;
     } else if (event.key === "Enter") {
-      next = start;
+      event.preventDefault();
+      reset();
+      return;
     } else if (event.key === decrease) {
       next += isReverse ? KEY_STEP : -KEY_STEP;
     } else if (event.key === increase) {
@@ -108,7 +117,7 @@ for (const handle of document.querySelectorAll("[data-divider]")) {
     event.preventDefault();
     resize(next);
   });
-  handle.addEventListener("dblclick", () => resize(start));
+  handle.addEventListener("dblclick", reset);
   handle.addEventListener("pointerdown", (event) => {
     if (event.button !== 0 || (isShell && !matchMedia(DESKTOP).matches)) {
       return;
