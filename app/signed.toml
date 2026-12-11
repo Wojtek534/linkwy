@@ -2108,3 +2108,10 @@ sha256 = "46e0449edb0988301be2b72601fa3cf41cab8dbe203038fae67192612ba0fb32"
 date = "2026-12-11"
 by = "Claude Opus 5.5"
 why = "Editions step 12: Table 8 cases 2 and 3, the kept failures and the field caps"
+
+[[signed]]
+path = "pkg/handlers/auth_test.go"
+sha256 = "fa2d80954675922735ba80ebde83a9c2802350bfaa50071d82e87c2ca737e4fe"
+date = "2026-12-11"
+by = "Claude Opus 5.5"
+why = "Editions step 12: the equal-work test takes turns and compares the fastest tries, steady on Linux runners"

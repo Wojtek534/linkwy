@@ -336,20 +336,27 @@ func TestAuth_UnknownAccountGetsEqualWork(t *testing.T) {
 			Post(url.Values{"email": {email}, "password": {"incorrect fixture"}}).Do()
 		return r, time.Since(start)
 	}
-	median := func(ip, email string) (string, time.Duration) {
-		var page string
-		took := make([]time.Duration, 0, 4)
-		for range 4 {
-			r, d := try(ip, email)
+	// The two senders take turns, so that neither series alone pays the first requests' warming. A known
+	// account's first failures also write its failure count, which costs a disk write of varying length; the
+	// fastest of each sender's four tries is the derivation's own cost, since noise only ever adds time.
+	var knownPage, unknownPage string
+	var knownTook, unknownTook []time.Duration
+	for range 4 {
+		for _, sender := range []struct {
+			ip, email string
+			page      *string
+			took      *[]time.Duration
+		}{
+			{"192.0.2.10:1", "known@example.org", &knownPage, &knownTook},
+			{"192.0.2.11:1", "unknown@example.org", &unknownPage, &unknownTook},
+		} {
+			r, d := try(sender.ip, sender.email)
 			require.Equal(t, http.StatusUnauthorized, r.Code)
-			page = nonce.ReplaceAllString(strings.ReplaceAll(r.Body.String(), email, "{email}"), "")
-			took = append(took, d)
+			*sender.page = nonce.ReplaceAllString(strings.ReplaceAll(r.Body.String(), sender.email, "{email}"), "")
+			*sender.took = append(*sender.took, d)
 		}
-		slices.Sort(took)
-		return page, (took[1] + took[2]) / 2
 	}
-	knownPage, known := median("192.0.2.10:1", "known@example.org")
-	unknownPage, unknown := median("192.0.2.11:1", "unknown@example.org")
+	known, unknown := slices.Min(knownTook), slices.Min(unknownTook)
 	assert.Equal(t, knownPage, unknownPage, "the page says nothing of whether the account exists")
 	// Both run one Argon2id derivation; a missing account must not answer in a fraction of the time.
 	assert.Greater(t, unknown, known/2, "an unknown account answers as slowly as a known one")
