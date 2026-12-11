@@ -189,6 +189,8 @@ The Mac login item records the bundle’s executable as Linkwy. When Start at lo
 
 Run `make image` followed by `make image-check` to test the local build. Both use the current commit for the version unless you supply `VERSION` to both targets. For a deployment, set `LINKWY_IMAGE_DIGEST` to the 64 hexadecimal digits of the published image digest and run `docker compose up -d` from the repository root. The Compose service uses a read-only root and publishes its port on loopback for the host’s HTTPS proxy.
 
+Behind that proxy every request arrives from the proxy's address, so sign-in failures and the rate limit would count every visitor as one. Set `LW_HTTP_TRUSTED_PROXIES` to the address, or the CIDR range, the proxy connects from, comma-separated for several, up to 16: `docker network inspect` shows the gateway of the Compose network. A request from a named proxy is counted by the nearest address in its `X-Forwarded-For` header that is no named proxy; every other request by its connection. Loopback and private addresses are believed only when named. The desktop believes no header.
+
 ## Styles
 
 Every colour, size and radius is a CSS variable, in three tiers on the Peak Warden Color Standard's grammar: the raw colours in `styles/tokens/primitives.css`; the colours by their role in `semantic.css`, once for Linkwy Light and once for Linkwy Dark; and each component's own, in the component's file. `scales.css` holds type, space, shape, icons and motion; `objects.css` the thirteen colours an object can carry, set on the markup as `data-color`. The dark mode is the class `theme-dark` on `<html>`, never a `dark:` variant.
