@@ -11,6 +11,8 @@ import (
 	"net/http/cookiejar"
 	"net/http/httptest"
 	"net/url"
+	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -63,6 +65,23 @@ func (b loginBrowser) visit(t *testing.T, path string, fields url.Values) loginP
 	body, err := io.ReadAll(resp.Body)
 	require.NoError(t, err)
 	return loginPage{resp.StatusCode, resp.Header.Get("Location"), string(body)}
+}
+
+// post sends a form from a goroutine of its own and returns the status, or 0 where the request failed.
+func (b loginBrowser) post(path string, fields url.Values) int {
+	req, err := http.NewRequest(http.MethodPost, b.base+path, strings.NewReader(fields.Encode()))
+	if err != nil {
+		return 0
+	}
+	req.Header.Set("Accept", "text/html")
+	req.Header.Set("Sec-Fetch-Site", "same-origin")
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	resp, err := b.client.Do(req)
+	if err != nil {
+		return 0
+	}
+	_ = resp.Body.Close()
+	return resp.StatusCode
 }
 
 func (p loginPage) doc(t *testing.T) *goquery.Document {
@@ -301,4 +320,121 @@ func TestAuth_AccountLockNeedsOperatorReset(t *testing.T) {
 	_, err = operator.ResetPassword(t.Context(), email, replacement)
 	require.NoError(t, err)
 	assert.Equal(t, continuePath, try("192.0.2.2:1234", replacement).Header().Get("Location"))
+}
+
+// Table 8 case 2: an unknown address and a wrong password get the same answer, cost the same derivation and
+// count the same against the sender.
+func TestAuth_UnknownAccountGetsEqualWork(t *testing.T) {
+	router, c, _ := newRouter(t, domain.EditionServer)
+	hash, err := services.HashAccountPassword("a unique fixture credential")
+	require.NoError(t, err)
+	c.ORM.User.Create().SetEmail("known@example.org").SetPassword(hash).SaveX(t.Context())
+	nonce := regexp.MustCompile(`nonce="[^"]*"`)
+	try := func(ip, email string) (*tests.Response, time.Duration) {
+		start := time.Now()
+		r := tests.NewRequest(t, router, signInPath).Host(serverHost).From(ip).Header("Sec-Fetch-Site", sameOrigin).
+			Post(url.Values{"email": {email}, "password": {"incorrect fixture"}}).Do()
+		return r, time.Since(start)
+	}
+	median := func(ip, email string) (string, time.Duration) {
+		var page string
+		took := make([]time.Duration, 0, 4)
+		for range 4 {
+			r, d := try(ip, email)
+			require.Equal(t, http.StatusUnauthorized, r.Code)
+			page = nonce.ReplaceAllString(strings.ReplaceAll(r.Body.String(), email, "{email}"), "")
+			took = append(took, d)
+		}
+		slices.Sort(took)
+		return page, (took[1] + took[2]) / 2
+	}
+	knownPage, known := median("192.0.2.10:1", "known@example.org")
+	unknownPage, unknown := median("192.0.2.11:1", "unknown@example.org")
+	assert.Equal(t, knownPage, unknownPage, "the page says nothing of whether the account exists")
+	// Both run one Argon2id derivation; a missing account must not answer in a fraction of the time.
+	assert.Greater(t, unknown, known/2, "an unknown account answers as slowly as a known one")
+	assert.Greater(t, known, unknown/2, "a known account answers as quickly as an unknown one")
+	// The fifth failure from either sender delays the next attempt alike.
+	r, _ := try("192.0.2.10:1", "known@example.org")
+	s, _ := try("192.0.2.11:1", "unknown@example.org")
+	assert.Equal(t, r.Code, s.Code)
+	assert.Equal(t, nonce.ReplaceAllString(strings.ReplaceAll(r.Body.String(), "known@example.org", ""), ""), nonce.ReplaceAllString(strings.ReplaceAll(s.Body.String(), "unknown@example.org", ""), ""))
+}
+
+// Decision 17 and SY22: a sign-in that succeeds clears none of the sender's failures, and an address or a code
+// longer than any account can hold is refused as a failure.
+func TestAuth_SuccessKeepsTheSendersFailuresAndFieldsAreCapped(t *testing.T) {
+	router, c, _ := newRouter(t, domain.EditionServer)
+	operator := services.NewOperatorAccounts(c.Database.DB)
+	const email = "own@example.org"
+	const pass = "an account of the sender's own"
+	_, err := operator.CreateFirst(t.Context(), "Own", email, pass)
+	require.NoError(t, err)
+	const ip = "192.0.2.20:1"
+	try := func(email, password string) *tests.Response {
+		return tests.NewRequest(t, router, signInPath).Host(serverHost).From(ip).Header("Sec-Fetch-Site", sameOrigin).
+			Post(url.Values{"email": {email}, "password": {password}}).Do()
+	}
+	for range 3 {
+		require.Equal(t, http.StatusUnauthorized, try("victim@example.org", "a guessed password").Code)
+	}
+	require.Equal(t, continuePath, try(email, pass).Header().Get("Location"), "the sender's own account still signs in")
+	long := strings.Repeat("a", maxEmailBytes) + "@example.org"
+	r := try(long, "a guessed password")
+	assert.Equal(t, http.StatusUnauthorized, r.Code)
+	assert.NotContains(t, r.Body.String(), long, "the address is not repeated")
+	// Three failures, the success, then the long address: the fifth failure delays the next attempt.
+	require.Equal(t, http.StatusUnauthorized, try("victim@example.org", "a guessed password").Code)
+	assert.Equal(t, http.StatusUnauthorized, try(email, pass).Code, "the success did not clear the four failures before it")
+
+	// A code longer than a recovery code is refused before it is looked up.
+	fresh, freshC, _ := newRouter(t, domain.EditionServer)
+	_, err = services.NewOperatorAccounts(freshC.Database.DB).CreateFirst(t.Context(), "Own", email, pass)
+	require.NoError(t, err)
+	server := httptest.NewTLSServer(fresh)
+	t.Cleanup(server.Close)
+	b := newLoginBrowser(t, server)
+	require.Equal(t, continuePath, b.visit(t, signInPath, url.Values{"email": {email}, "password": {pass}}).location)
+	assert.Equal(t, http.StatusUnauthorized, b.visit(t, continuePath, url.Values{"code": {strings.Repeat("A", maxCodeBytes+1)}}).status)
+	owner := freshC.ORM.User.Query().OnlyX(t.Context())
+	assert.Equal(t, 1, owner.FailedSignIns, "the long code counts against the account")
+}
+
+// Table 8 case 3: two exchanges that present the same authenticator code at once open one session, never two.
+func TestAuth_ConcurrentAuthenticatorCodeSucceedsOnce(t *testing.T) {
+	router, c, _ := newRouter(t, domain.EditionServer)
+	server := httptest.NewTLSServer(router)
+	t.Cleanup(server.Close)
+	const email = "twice@example.org"
+	const pass = "a code presented twice fixture"
+	_, err := services.NewOperatorAccounts(c.Database.DB).CreateFirst(t.Context(), "Twice", email, pass)
+	require.NoError(t, err)
+	enrol := newLoginBrowser(t, server)
+	require.Equal(t, continuePath, enrol.visit(t, signInPath, url.Values{"email": {email}, "password": {pass}}).location)
+	link := enrol.visit(t, continuePath, nil).doc(t).Find("a[href^='otpauth://']").AttrOr("href", "")
+	uri, err := url.Parse(link)
+	require.NoError(t, err)
+	key := uri.Query().Get("secret")
+	require.Equal(t, http.StatusOK, enrol.visit(t, continuePath, url.Values{"code": {clientCode(t, key)}}).status)
+	// Enrolment spent the current step; take it back so the same code is new to both exchanges below.
+	c.ORM.User.Update().Where(user.Email(email)).SetSecondFactorLastStep(0).ExecX(t.Context())
+
+	for round := range 3 {
+		first, second := newLoginBrowser(t, server), newLoginBrowser(t, server)
+		for _, b := range []loginBrowser{first, second} {
+			require.Equal(t, continuePath, b.visit(t, signInPath, url.Values{"email": {email}, "password": {pass}}).location)
+		}
+		code := clientCode(t, key)
+		start := make(chan struct{})
+		out := make(chan int, 2)
+		for _, b := range []loginBrowser{first, second} {
+			go func() {
+				<-start
+				out <- b.post(continuePath, url.Values{"code": {code}})
+			}()
+		}
+		close(start)
+		assert.ElementsMatch(t, []int{http.StatusSeeOther, http.StatusUnauthorized}, []int{<-out, <-out}, "round %d", round)
+		c.ORM.User.Update().Where(user.Email(email)).SetSecondFactorLastStep(0).SetFailedSignIns(0).ClearLastFailedSignInAt().ExecX(t.Context())
+	}
 }

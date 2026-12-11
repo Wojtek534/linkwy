@@ -135,13 +135,16 @@ func (h *SettingsBackups) Restore(ctx echo.Context) error {
 		}
 		return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.BackupRestore, ctx.Param("name")))
 	}
-	result, err := h.backups.Restore(ctx.Request().Context(), contextx.User(ctx).ID, ctx.Param("name"), ctx.FormValue(fieldBackupVersion))
+	owner := contextx.User(ctx)
+	result, err := h.backups.Restore(ctx.Request().Context(), owner.ID, ctx.Param("name"), ctx.FormValue(fieldBackupVersion))
 	if errors.Is(err, services.ErrBackupChanged) {
 		return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.BackupRestore, ctx.Param("name")))
 	}
 	if err != nil {
+		logx.Ctx(ctx).Warn("a backup was not restored", "backup", ctx.Param("name"), "user", owner.UUID.String(), "remote_ip", ctx.RealIP(), logx.Err(err))
 		return backupError(err)
 	}
+	logx.Ctx(ctx).Info("a backup was restored", "backup", ctx.Param("name"), "links", result.Written.Counts.Links, "notes", result.Written.Counts.Notes, "user", owner.UUID.String(), "remote_ip", ctx.RealIP())
 	return h.transfer.archiveResult(ctx, result, true, "")
 }
 

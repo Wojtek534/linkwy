@@ -37,6 +37,10 @@ const (
 	nextKey          = "auth.next"
 	enrolKey         = "auth.enrol"
 	refusal          = "We couldn’t verify those details. Check them and try again in a moment."
+	// The longest address an account can hold (the user schema's 254) and the longest code: a recovery code
+	// is 26 characters, an authenticator's six; anything longer is refused before it is read further (SY22).
+	maxEmailBytes = 254
+	maxCodeBytes  = 26
 )
 
 // Auth serves the server's credential exchange. Pending sessions are owned and revocable,
@@ -220,6 +224,12 @@ func (h *Auth) Password(ctx echo.Context) error {
 	email := strings.ToLower(strings.TrimSpace(req.PostForm.Get("email")))
 	next := authReturn(req.PostForm.Get("next"))
 	refused := authReply{stage: passwordStage, email: email, next: next, message: refusal, status: http.StatusUnauthorized, event: "sign-in refused"}
+	if len(email) > maxEmailBytes {
+		// No account has such an address; it counts as a failure and is answered as one, unrepeated.
+		h.sources.fail(ctx.RealIP(), h.now())
+		refused.email = ""
+		return h.refused(ctx, refused)
+	}
 	if !h.sources.allowed(ctx.RealIP(), h.now()) {
 		return h.refused(ctx, refused)
 	}
@@ -261,11 +271,7 @@ func (h *Auth) Password(ctx echo.Context) error {
 				return authReply{}, err
 			}
 		}
-		reply, err := h.advance(x, stage, next)
-		if err == nil && stage == "" {
-			h.sources.clear(x.ip)
-		}
-		return reply, err
+		return h.advance(x, stage, next)
 	})
 }
 

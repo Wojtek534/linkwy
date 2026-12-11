@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -35,6 +36,8 @@ const (
 	maxImportMB = 2048
 	// A theme's or an icon pack's archive is held in memory as it is read: 64 MB at most.
 	maxAppearanceMB = 64
+	// A host names a handful of proxies; more is a mistake in the setting.
+	maxTrustedProxies = 16
 )
 
 // Config is every setting Linkwy starts with.
@@ -73,10 +76,39 @@ func (c UploadConfig) AppearanceBytes() int64 {
 	return int64(c.AppearanceMB) * megabyte
 }
 
-// HTTPConfig says where Linkwy listens.
+// HTTPConfig says where Linkwy listens, and which proxies in front of a server it believes.
 type HTTPConfig struct {
 	Host string `mapstructure:"host"`
 	Port int    `mapstructure:"port"`
+	// TrustedProxies is a comma-separated list of the addresses or CIDR ranges of the proxies a server takes
+	// the sender's address from, in their X-Forwarded-For header. Empty believes no header.
+	TrustedProxies string `mapstructure:"trusted_proxies"`
+}
+
+// Proxies returns the ranges http.trusted_proxies names, a single address as a range of one, and fails on an
+// entry that names none or on more than 16. A desktop believes no proxy, whatever the setting holds.
+func (c Config) Proxies() ([]netip.Prefix, error) {
+	if c.Edition != domain.EditionServer || strings.TrimSpace(c.HTTP.TrustedProxies) == "" {
+		return nil, nil
+	}
+	entries := strings.Split(c.HTTP.TrustedProxies, ",")
+	if len(entries) > maxTrustedProxies {
+		return nil, fmt.Errorf("http.trusted_proxies names %d proxies, more than %d", len(entries), maxTrustedProxies)
+	}
+	ranges := make([]netip.Prefix, 0, len(entries))
+	for _, entry := range entries {
+		entry = strings.TrimSpace(entry)
+		prefix, err := netip.ParsePrefix(entry)
+		if err != nil {
+			addr, addrErr := netip.ParseAddr(entry)
+			if addrErr != nil || addr.Zone() != "" {
+				return nil, fmt.Errorf("http.trusted_proxies entry %q is no address or CIDR range", entry)
+			}
+			prefix = netip.PrefixFrom(addr, addr.BitLen())
+		}
+		ranges = append(ranges, prefix.Masked())
+	}
+	return ranges, nil
 }
 
 // LogConfig says how much Linkwy logs.
@@ -116,6 +148,9 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("http.port %d is no port", c.HTTP.Port)
 	}
 	if _, err := c.LogLevel(); err != nil {
+		return Config{}, err
+	}
+	if _, err := c.Proxies(); err != nil {
 		return Config{}, err
 	}
 	if c.Upload.ImportMB < 1 || c.Upload.ImportMB > maxImportMB {

@@ -2052,3 +2052,59 @@ sha256 = "d3d132f36574d8f3b8deba492ef714e6b2d9607d0c37208a570a67551b5b542f"
 date = "2026-12-11"
 by = "Claude Opus 5.5"
 why = "Reading step 12: a first start reaches the note display migration"
+
+[[signed]]
+path = "pkg/handlers/router.go"
+sha256 = "b0c70b8e3faa5fa418560a64aed1a90ae19416060202f7e866578ac93b319285"
+date = "2026-12-11"
+by = "Claude Opus 5.5"
+why = "Editions step 12: a server takes the sender from X-Forwarded-For only from a proxy its host names (decision 17)"
+
+[[signed]]
+path = "pkg/handlers/router_test.go"
+sha256 = "2601b00a91b58583880ce8702cfc9f4c7942ca4954e97121a4a44721241174d9"
+date = "2026-12-11"
+by = "Claude Opus 5.5"
+why = "Editions step 12: tests of the named proxy and of a desktop cookie that is no API key"
+
+[[signed]]
+path = "pkg/handlers/auth_throttle.go"
+sha256 = "12eafd65037d9a8f944ea98af4db04d7c534e60f569629c3197ecc3c62042294"
+date = "2026-12-11"
+by = "Claude Opus 5.5"
+why = "Editions step 12: a success clears none of the sender's failures (decision 17)"
+
+[[signed]]
+path = "pkg/handlers/auth.go"
+sha256 = "485809c61b862cc4280d3e289d75c85b77bcb018c889272b7a842f4de04b3f35"
+date = "2026-12-11"
+by = "Claude Opus 5.5"
+why = "Editions step 12: no clear on success; the sign-in address capped at 254 bytes (SY22)"
+
+[[signed]]
+path = "pkg/handlers/auth_factors.go"
+sha256 = "324e4ce3d9922f2f59dc3be12c7d4b6913ad0e572723d4935729eb401cfb9967"
+date = "2026-12-11"
+by = "Claude Opus 5.5"
+why = "Editions step 12: no clear on success; a code capped at 26 bytes (SY22)"
+
+[[signed]]
+path = "pkg/handlers/auth_test.go"
+sha256 = "4c928c6590bd1adac4ece376b3208caf63d28f2d1c08a7c52e8be6afd515ad74"
+date = "2026-12-11"
+by = "Claude Opus 5.5"
+why = "Editions step 12: Table 8 cases 2 and 3, the kept failures and the field caps"
+
+[[signed]]
+path = "pkg/middleware/rate_limit.go"
+sha256 = "57cb192ca5dff4a14c1b439cca91e08409c4003687ea4fbede31d25641a24d4c"
+date = "2026-12-11"
+by = "Claude Opus 5.5"
+why = "Editions step 12: the comment names the router's sender address"
+
+[[signed]]
+path = "pkg/handlers/auth_test.go"
+sha256 = "46e0449edb0988301be2b72601fa3cf41cab8dbe203038fae67192612ba0fb32"
+date = "2026-12-11"
+by = "Claude Opus 5.5"
+why = "Editions step 12: Table 8 cases 2 and 3, the kept failures and the field caps"

@@ -16,8 +16,9 @@ const (
 	rateLimitExpires = 3 * time.Minute // how long a sender's count is kept after its last request
 )
 
-// RateLimit holds every sender to a number of requests a second, counted by the address the connection comes
-// from — never by a header its sender wrote.
+// RateLimit holds every sender to a number of requests a second, counted by the sender's address as the router
+// finds it: the connection's, or the forwarded address of a proxy the host names — never by a header any other
+// sender wrote.
 func RateLimit() echo.MiddlewareFunc {
 	return echomw.RateLimiterWithConfig(echomw.RateLimiterConfig{
 		Store: echomw.NewRateLimiterMemoryStoreWithConfig(echomw.RateLimiterMemoryStoreConfig{

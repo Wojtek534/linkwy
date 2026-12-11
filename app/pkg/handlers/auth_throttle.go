@@ -25,6 +25,9 @@ func accountDelayed(owner *ent.User, now time.Time) bool {
 	return owner.FailedSignIns >= 100 || (owner.LastFailedSignInAt != nil && (failureWindow{owner.FailedSignIns, *owner.LastFailedSignInAt}).wait(now) > 0)
 }
 
+// sourceFailures counts each sender's failed sign-ins for 15 minutes from the last. A success clears nothing:
+// one sender may stand for many people behind a proxy, and an account of one's own must not buy more guesses
+// at another's (decision 17).
 type sourceFailures struct {
 	mu    sync.Mutex
 	byIP  map[string]failureWindow
@@ -72,12 +75,6 @@ func (s *sourceFailures) fail(ip string, now time.Time) {
 		return
 	}
 	s.byIP[ip] = failureWindow{min(w.count+1, 100), now}
-}
-
-func (s *sourceFailures) clear(ip string) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	delete(s.byIP, ip)
 }
 
 func (h *Auth) failed(x *authExchange, reply authReply) (authReply, error) {

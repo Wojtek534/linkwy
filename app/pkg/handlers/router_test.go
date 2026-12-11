@@ -486,3 +486,65 @@ func TestRouter_RestrictedAccountsCannotOpenPrivateRoutes(t *testing.T) {
 		}
 	}
 }
+
+// It needs the database: a server believes X-Forwarded-For only from a proxy its host names (decision 17).
+func TestRouter_TakesTheSenderFromANamedProxyAlone(t *testing.T) {
+	sender := Route{Method: http.MethodGet, Path: "/sender", Name: "sender", Guard: GuardOpen, Handler: func(ctx echo.Context) error {
+		return ctx.String(http.StatusOK, ctx.RealIP())
+	}}
+	cases := []struct {
+		name    string
+		edition domain.Edition
+		proxies string
+		from    string
+		header  string
+		want    string
+	}{
+		{name: "no proxy named: the connection", edition: domain.EditionServer, from: "172.18.0.2:4000", header: "203.0.113.9", want: "172.18.0.2"},
+		{name: "a named proxy: the address it forwards", edition: domain.EditionServer, proxies: "172.18.0.2", from: "172.18.0.2:4000", header: "203.0.113.9", want: "203.0.113.9"},
+		{name: "a named proxy: the nearest address that is no proxy", edition: domain.EditionServer, proxies: "172.18.0.0/16", from: "172.18.0.2:4000", header: "198.51.100.7, 203.0.113.9, 172.18.0.3", want: "203.0.113.9"},
+		{name: "a sender that is no named proxy: the connection", edition: domain.EditionServer, proxies: "172.18.0.2", from: "10.0.0.5:4000", header: "203.0.113.9", want: "10.0.0.5"},
+		{name: "a neighbour on the private network is not believed", edition: domain.EditionServer, proxies: "172.18.0.2", from: "192.168.1.20:4000", header: "203.0.113.9", want: "192.168.1.20"},
+		{name: "the desktop believes no header", edition: domain.EditionDesktop, proxies: "127.0.0.1", from: "127.0.0.1:4000", header: "203.0.113.9", want: "127.0.0.1"},
+	}
+	for _, tt := range cases {
+		t.Run(tt.name, func(t *testing.T) {
+			c, _ := tests.NewContainer(t, tt.edition)
+			c.Config.HTTP.TrustedProxies = tt.proxies
+			router, err := NewRouter(c, sender)
+			require.NoError(t, err)
+			request := tests.NewRequest(t, router, "/sender").From(tt.from).Header(echo.HeaderXForwardedFor, tt.header)
+			if tt.edition == domain.EditionServer {
+				request.Host(serverHost)
+			}
+			got := request.Do()
+			require.Equal(t, http.StatusOK, got.Code)
+			assert.Equal(t, tt.want, got.Body.String())
+		})
+	}
+}
+
+func TestNewRouter_RefusesAProxyThatIsNoAddress(t *testing.T) {
+	c, _ := tests.NewContainer(t, domain.EditionServer)
+	c.Config.HTTP.TrustedProxies = "proxy.local"
+	_, err := NewRouter(c)
+	require.EqualError(t, err, `http.trusted_proxies entry "proxy.local" is no address or CIDR range`)
+}
+
+// It needs the database: Table 8 case 6 — on the desktop, where every page request is the local user's, a
+// cookie never stands in for an API key.
+func TestRouter_DesktopCookieIsNoAPIKey(t *testing.T) {
+	ran := 0
+	router, c, _ := newRouter(t, domain.EditionDesktop, probe(http.MethodGet, "/api/v1/probe", GuardAPIKey, &ran))
+	session := signIn(t, c, c.LocalUser)
+	for _, cookies := range [][]*http.Cookie{nil, {session}, {session, {Name: "linkwy-browser", Value: "a browser grant"}, {Name: "linkwy-native-window", Value: "a window token"}}} {
+		request := tests.NewRequest(t, router, "/api/v1/probe")
+		for _, cookie := range cookies {
+			request.Cookie(cookie)
+		}
+		response := request.Do()
+		assert.Equal(t, http.StatusUnauthorized, response.Code)
+		assert.Equal(t, "Bearer", response.Header().Get("WWW-Authenticate"))
+	}
+	assert.Zero(t, ran)
+}

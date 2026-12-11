@@ -115,6 +115,9 @@ func (h *Auth) Verify(ctx echo.Context) error {
 			return result, err
 		}
 		code := strings.TrimSpace(req.PostForm.Get("code"))
+		if len(code) > maxCodeBytes {
+			return h.failed(x, refused)
+		}
 		if reply.stage == factorStage {
 			ok, err := h.spendFactor(x, code)
 			if err != nil {
@@ -123,7 +126,6 @@ func (h *Auth) Verify(ctx echo.Context) error {
 			if !ok {
 				return h.failed(x, refused)
 			}
-			h.sources.clear(x.ip)
 			return h.advance(x, "", reply.next)
 		}
 		step, ok := services.AuthenticatorStep(reply.key, code, x.now, -1)
@@ -147,7 +149,6 @@ func (h *Auth) Verify(ctx echo.Context) error {
 		}
 		result, err := h.advance(x, "", reply.next)
 		result.stage, result.codes, result.event = codesStage, codes, "authenticator confirmed"
-		h.sources.clear(x.ip)
 		return result, err
 	})
 }
