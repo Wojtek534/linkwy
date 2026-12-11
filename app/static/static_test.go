@@ -14,7 +14,7 @@ import (
 // A file that is changed, added or dropped without this list fails the test: nothing is vendored unseen.
 func vendored() map[string]string {
 	return map[string]string{
-		"vendor/editor.min.js":           "13045f26566459a1e19cc0324736056a54ce2a261311493454e02575c0499fc3",
+		"vendor/editor.min.js":           "4b91702e477dea01c3551302e82cbb791d80e812352affbd9fdba0ae3c5c2c01",
 		"vendor/htmx.min.js":             "d6fdc75f204e6bdefa99b69bf1e6d4ac69b8a364f77929f45c13476b4000f717",
 		"vendor/alpine-csp.min.js":       "48c170c92032e527cbae71b8ce75cf1f96ca06fa869a6120ef0fe438d8e92c36",
 		"vendor/alpine-persist.min.js":   "a5dcd888712ef90663b9aedb131515344cf7a7842cd520e75240824a2d105da4",

@@ -8,6 +8,7 @@ import { highlightActiveLine, keymap } from "@codemirror/view";
 import { GFM } from "@lezer/markdown";
 import { basicSetup, EditorView } from "codemirror";
 import { keep, kept } from "../../static/js/storage.js";
+import { blockMenu } from "./blocks.ts";
 import { noteCaret } from "./caret.ts";
 import { livePreview } from "./live.ts";
 
@@ -51,6 +52,7 @@ export function mountEditors(root: ParentNode = document): void {
             ? basicSetup
             : [history(), keymap.of([...defaultKeymap, ...historyKeymap]), noteCaret(), highlightActiveLine()],
           isCss ? css() : markdown({ extensions: [GFM] }),
+          isCss ? [] : blockMenu(),
           isCss ? [] : mode.of(initialMode === "live" ? livePreview() : []),
           EditorView.editable.of(!frame.hasAttribute("data-readonly")),
           EditorView.domEventHandlers({
@@ -140,7 +142,57 @@ export function mountEditors(root: ParentNode = document): void {
 const liveTheme = EditorView.theme({
   "&": { border: "0", borderRadius: "0", backgroundColor: "transparent", fontSize: "var(--font-size-base)" },
   ".cm-scroller": { fontFamily: "var(--font-text)", lineHeight: "var(--line-height-text)" },
-  ".cm-content": { padding: "0", minHeight: "24rem" },
+  ".cm-content": { padding: "0", marginLeft: "var(--space-12)", minHeight: "24rem" },
+  "@media (min-width: 840px)": { ".cm-scroller": { marginLeft: "calc(-1 * var(--space-12))" } },
+  ".cm-block-anchor": { display: "inline-block", position: "relative", width: "0", height: "0" },
+  ".cm-block-controls": {
+    position: "absolute",
+    right: "var(--space-1)",
+    top: "-1em",
+    display: "flex",
+    backgroundColor: "var(--color-surface)",
+    borderRadius: "var(--radius-sm)",
+  },
+  ".cm-block-controls button": {
+    width: "var(--space-6)",
+    height: "var(--space-6)",
+    padding: "0",
+    border: "0",
+    borderRadius: "var(--radius-sm)",
+    backgroundColor: "transparent",
+    color: "var(--color-content-muted)",
+    font: "inherit",
+    cursor: "pointer",
+    lineHeight: "1",
+  },
+  ".cm-block-controls button:hover": { backgroundColor: "var(--color-surface-hover)", color: "var(--color-content)" },
+  ".cm-block-controls button:active": { backgroundColor: "var(--color-surface-active)" },
+  ".cm-block-controls button:focus-visible": { outline: "1px solid var(--color-focus)" },
+  ".cm-block-controls [draggable]": { cursor: "grab" },
+  ".cm-block-drop-before": { boxShadow: "0 -2px var(--color-accent)" },
+  ".cm-block-drop-after": { boxShadow: "0 2px var(--color-accent)" },
+  ".cm-tooltip.cm-tooltip-autocomplete": {
+    backgroundColor: "var(--color-surface-raised)",
+    color: "var(--color-content)",
+    border: "1px solid var(--color-line)",
+    borderRadius: "var(--radius-lg)",
+    boxShadow: "var(--shadow-md)",
+    fontFamily: "var(--font-text)",
+    fontSize: "var(--font-size-sm)",
+    maxWidth: "100%",
+  },
+  ".cm-tooltip.cm-tooltip-autocomplete > ul": { fontFamily: "var(--font-text)", maxHeight: "20rem" },
+  ".cm-tooltip.cm-tooltip-autocomplete > ul > li": {
+    padding: "var(--space-1) var(--space-3)",
+    minHeight: "var(--space-6)",
+  },
+  ".cm-tooltip-autocomplete > ul > li:hover": { backgroundColor: "var(--color-surface-hover)" },
+  ".cm-tooltip-autocomplete > ul > li[aria-selected]": {
+    backgroundColor: "var(--color-accent-subtle)",
+    color: "var(--color-content)",
+    outline: "1px solid var(--color-focus)",
+    outlineOffset: "-1px",
+  },
   "&[data-editor-mode=source] .cm-scroller": {
     fontFamily: "var(--font-monospace)",
     fontSize: "var(--font-size-sm)",
