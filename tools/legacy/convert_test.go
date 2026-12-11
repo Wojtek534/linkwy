@@ -51,7 +51,7 @@ func TestConvert_MapsLibrary(t *testing.T) {
 		name      string
 		got, want any
 	}{
-		{"manifest", a.Manifest, domain.ArchiveManifest{Format: 1, Edition: domain.EditionServer, AppVersion: "legacy-export 1", WrittenAt: day.UTC()}},
+		{"manifest", a.Manifest, domain.ArchiveManifest{Format: domain.ArchiveFormat, Edition: domain.EditionServer, AppVersion: "legacy-export 1", WrittenAt: day.UTC()}},
 		{"link", a.Links, []domain.ArchiveLink{{UUID: sampleID(1), URL: "https://iris.example/test", Title: "Iris", Heading: "Flower", Description: "Field notes", Edited: true, Order: 8, State: "active", Source: "import", CreatedAt: day, UpdatedAt: day, LastUsedAt: &day, Catalogs: place(9, 5), Tags: place(7, 3)}}},
 		{"note", a.Notes, []domain.ArchiveNote{{UUID: sampleID(2), Title: "Seasons", Content: "## Spring\n\n芽", State: "active", Source: "import", Order: 4, CreatedAt: day, UpdatedAt: day, Catalogs: place(8, 2), Tags: place(7, 2)}}},
 		{"tags", a.Tags, []domain.ArchiveTag{{UUID: sampleID(7), Name: "Blue", Description: "Leaf", Color: "blue", Order: 6, Source: "default", CreatedAt: day, UpdatedAt: day}}},

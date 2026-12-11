@@ -200,7 +200,7 @@
     },
     "checks": {
       "make -C app check": "PASS on retry. One first-run existing server test failed temporary log folder cleanup.",
-      "tagged_lint": "golangci-lint run --config ../../peakwarden-hub/golangci.yml --build-tags imagecheck ./cmd/linkwy: 0 issues.",
+      "tagged_lint": "golangci-lint run --build-tags imagecheck ./cmd/linkwy, on the studio configuration: 0 issues.",
       "git diff --check": "PASS",
       "restore_negative_control": "PASS: a temporary Go overlay substituted a newer backup after the password change. The restored-password assertion failed as expected, 18.528s."
     },
