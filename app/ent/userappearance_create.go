@@ -174,6 +174,62 @@ func (_c *UserAppearanceCreate) SetNillableIconPack(v *string) *UserAppearanceCr
 	return _c
 }
 
+// SetNoteWidth sets the "note_width" field.
+func (_c *UserAppearanceCreate) SetNoteWidth(v domain.NoteWidth) *UserAppearanceCreate {
+	_c.mutation.SetNoteWidth(v)
+	return _c
+}
+
+// SetNillableNoteWidth sets the "note_width" field if the given value is not nil.
+func (_c *UserAppearanceCreate) SetNillableNoteWidth(v *domain.NoteWidth) *UserAppearanceCreate {
+	if v != nil {
+		_c.SetNoteWidth(*v)
+	}
+	return _c
+}
+
+// SetNoteSpacing sets the "note_spacing" field.
+func (_c *UserAppearanceCreate) SetNoteSpacing(v domain.NoteSpacing) *UserAppearanceCreate {
+	_c.mutation.SetNoteSpacing(v)
+	return _c
+}
+
+// SetNillableNoteSpacing sets the "note_spacing" field if the given value is not nil.
+func (_c *UserAppearanceCreate) SetNillableNoteSpacing(v *domain.NoteSpacing) *UserAppearanceCreate {
+	if v != nil {
+		_c.SetNoteSpacing(*v)
+	}
+	return _c
+}
+
+// SetNoteHeadings sets the "note_headings" field.
+func (_c *UserAppearanceCreate) SetNoteHeadings(v domain.NoteHeadings) *UserAppearanceCreate {
+	_c.mutation.SetNoteHeadings(v)
+	return _c
+}
+
+// SetNillableNoteHeadings sets the "note_headings" field if the given value is not nil.
+func (_c *UserAppearanceCreate) SetNillableNoteHeadings(v *domain.NoteHeadings) *UserAppearanceCreate {
+	if v != nil {
+		_c.SetNoteHeadings(*v)
+	}
+	return _c
+}
+
+// SetNoteCode sets the "note_code" field.
+func (_c *UserAppearanceCreate) SetNoteCode(v domain.NoteCode) *UserAppearanceCreate {
+	_c.mutation.SetNoteCode(v)
+	return _c
+}
+
+// SetNillableNoteCode sets the "note_code" field if the given value is not nil.
+func (_c *UserAppearanceCreate) SetNillableNoteCode(v *domain.NoteCode) *UserAppearanceCreate {
+	if v != nil {
+		_c.SetNoteCode(*v)
+	}
+	return _c
+}
+
 // SetUser sets the "user" edge to the User entity.
 func (_c *UserAppearanceCreate) SetUser(v *User) *UserAppearanceCreate {
 	return _c.SetUserID(v.ID)
@@ -296,6 +352,26 @@ func (_c *UserAppearanceCreate) check() error {
 			return &ValidationError{Name: "icon_pack", err: fmt.Errorf(`ent: validator failed for field "UserAppearance.icon_pack": %w`, err)}
 		}
 	}
+	if v, ok := _c.mutation.NoteWidth(); ok {
+		if err := userappearance.NoteWidthValidator(v); err != nil {
+			return &ValidationError{Name: "note_width", err: fmt.Errorf(`ent: validator failed for field "UserAppearance.note_width": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.NoteSpacing(); ok {
+		if err := userappearance.NoteSpacingValidator(v); err != nil {
+			return &ValidationError{Name: "note_spacing", err: fmt.Errorf(`ent: validator failed for field "UserAppearance.note_spacing": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.NoteHeadings(); ok {
+		if err := userappearance.NoteHeadingsValidator(v); err != nil {
+			return &ValidationError{Name: "note_headings", err: fmt.Errorf(`ent: validator failed for field "UserAppearance.note_headings": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.NoteCode(); ok {
+		if err := userappearance.NoteCodeValidator(v); err != nil {
+			return &ValidationError{Name: "note_code", err: fmt.Errorf(`ent: validator failed for field "UserAppearance.note_code": %w`, err)}
+		}
+	}
 	if len(_c.mutation.UserIDs()) == 0 {
 		return &ValidationError{Name: "user", err: errors.New(`ent: missing required edge "UserAppearance.user"`)}
 	}
@@ -368,6 +444,22 @@ func (_c *UserAppearanceCreate) createSpec() (*UserAppearance, *sqlgraph.CreateS
 	if value, ok := _c.mutation.IconPack(); ok {
 		_spec.SetField(userappearance.FieldIconPack, field.TypeString, value)
 		_node.IconPack = value
+	}
+	if value, ok := _c.mutation.NoteWidth(); ok {
+		_spec.SetField(userappearance.FieldNoteWidth, field.TypeEnum, value)
+		_node.NoteWidth = value
+	}
+	if value, ok := _c.mutation.NoteSpacing(); ok {
+		_spec.SetField(userappearance.FieldNoteSpacing, field.TypeEnum, value)
+		_node.NoteSpacing = value
+	}
+	if value, ok := _c.mutation.NoteHeadings(); ok {
+		_spec.SetField(userappearance.FieldNoteHeadings, field.TypeEnum, value)
+		_node.NoteHeadings = value
+	}
+	if value, ok := _c.mutation.NoteCode(); ok {
+		_spec.SetField(userappearance.FieldNoteCode, field.TypeEnum, value)
+		_node.NoteCode = value
 	}
 	if nodes := _c.mutation.UserIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

@@ -726,6 +726,166 @@ func IconPackContainsFold(v string) predicate.UserAppearance {
 	return predicate.UserAppearance(sql.FieldContainsFold(FieldIconPack, v))
 }
 
+// NoteWidthEQ applies the EQ predicate on the "note_width" field.
+func NoteWidthEQ(v domain.NoteWidth) predicate.UserAppearance {
+	vc := v
+	return predicate.UserAppearance(sql.FieldEQ(FieldNoteWidth, vc))
+}
+
+// NoteWidthNEQ applies the NEQ predicate on the "note_width" field.
+func NoteWidthNEQ(v domain.NoteWidth) predicate.UserAppearance {
+	vc := v
+	return predicate.UserAppearance(sql.FieldNEQ(FieldNoteWidth, vc))
+}
+
+// NoteWidthIn applies the In predicate on the "note_width" field.
+func NoteWidthIn(vs ...domain.NoteWidth) predicate.UserAppearance {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.UserAppearance(sql.FieldIn(FieldNoteWidth, v...))
+}
+
+// NoteWidthNotIn applies the NotIn predicate on the "note_width" field.
+func NoteWidthNotIn(vs ...domain.NoteWidth) predicate.UserAppearance {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.UserAppearance(sql.FieldNotIn(FieldNoteWidth, v...))
+}
+
+// NoteWidthIsNil applies the IsNil predicate on the "note_width" field.
+func NoteWidthIsNil() predicate.UserAppearance {
+	return predicate.UserAppearance(sql.FieldIsNull(FieldNoteWidth))
+}
+
+// NoteWidthNotNil applies the NotNil predicate on the "note_width" field.
+func NoteWidthNotNil() predicate.UserAppearance {
+	return predicate.UserAppearance(sql.FieldNotNull(FieldNoteWidth))
+}
+
+// NoteSpacingEQ applies the EQ predicate on the "note_spacing" field.
+func NoteSpacingEQ(v domain.NoteSpacing) predicate.UserAppearance {
+	vc := v
+	return predicate.UserAppearance(sql.FieldEQ(FieldNoteSpacing, vc))
+}
+
+// NoteSpacingNEQ applies the NEQ predicate on the "note_spacing" field.
+func NoteSpacingNEQ(v domain.NoteSpacing) predicate.UserAppearance {
+	vc := v
+	return predicate.UserAppearance(sql.FieldNEQ(FieldNoteSpacing, vc))
+}
+
+// NoteSpacingIn applies the In predicate on the "note_spacing" field.
+func NoteSpacingIn(vs ...domain.NoteSpacing) predicate.UserAppearance {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.UserAppearance(sql.FieldIn(FieldNoteSpacing, v...))
+}
+
+// NoteSpacingNotIn applies the NotIn predicate on the "note_spacing" field.
+func NoteSpacingNotIn(vs ...domain.NoteSpacing) predicate.UserAppearance {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.UserAppearance(sql.FieldNotIn(FieldNoteSpacing, v...))
+}
+
+// NoteSpacingIsNil applies the IsNil predicate on the "note_spacing" field.
+func NoteSpacingIsNil() predicate.UserAppearance {
+	return predicate.UserAppearance(sql.FieldIsNull(FieldNoteSpacing))
+}
+
+// NoteSpacingNotNil applies the NotNil predicate on the "note_spacing" field.
+func NoteSpacingNotNil() predicate.UserAppearance {
+	return predicate.UserAppearance(sql.FieldNotNull(FieldNoteSpacing))
+}
+
+// NoteHeadingsEQ applies the EQ predicate on the "note_headings" field.
+func NoteHeadingsEQ(v domain.NoteHeadings) predicate.UserAppearance {
+	vc := v
+	return predicate.UserAppearance(sql.FieldEQ(FieldNoteHeadings, vc))
+}
+
+// NoteHeadingsNEQ applies the NEQ predicate on the "note_headings" field.
+func NoteHeadingsNEQ(v domain.NoteHeadings) predicate.UserAppearance {
+	vc := v
+	return predicate.UserAppearance(sql.FieldNEQ(FieldNoteHeadings, vc))
+}
+
+// NoteHeadingsIn applies the In predicate on the "note_headings" field.
+func NoteHeadingsIn(vs ...domain.NoteHeadings) predicate.UserAppearance {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.UserAppearance(sql.FieldIn(FieldNoteHeadings, v...))
+}
+
+// NoteHeadingsNotIn applies the NotIn predicate on the "note_headings" field.
+func NoteHeadingsNotIn(vs ...domain.NoteHeadings) predicate.UserAppearance {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.UserAppearance(sql.FieldNotIn(FieldNoteHeadings, v...))
+}
+
+// NoteHeadingsIsNil applies the IsNil predicate on the "note_headings" field.
+func NoteHeadingsIsNil() predicate.UserAppearance {
+	return predicate.UserAppearance(sql.FieldIsNull(FieldNoteHeadings))
+}
+
+// NoteHeadingsNotNil applies the NotNil predicate on the "note_headings" field.
+func NoteHeadingsNotNil() predicate.UserAppearance {
+	return predicate.UserAppearance(sql.FieldNotNull(FieldNoteHeadings))
+}
+
+// NoteCodeEQ applies the EQ predicate on the "note_code" field.
+func NoteCodeEQ(v domain.NoteCode) predicate.UserAppearance {
+	vc := v
+	return predicate.UserAppearance(sql.FieldEQ(FieldNoteCode, vc))
+}
+
+// NoteCodeNEQ applies the NEQ predicate on the "note_code" field.
+func NoteCodeNEQ(v domain.NoteCode) predicate.UserAppearance {
+	vc := v
+	return predicate.UserAppearance(sql.FieldNEQ(FieldNoteCode, vc))
+}
+
+// NoteCodeIn applies the In predicate on the "note_code" field.
+func NoteCodeIn(vs ...domain.NoteCode) predicate.UserAppearance {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.UserAppearance(sql.FieldIn(FieldNoteCode, v...))
+}
+
+// NoteCodeNotIn applies the NotIn predicate on the "note_code" field.
+func NoteCodeNotIn(vs ...domain.NoteCode) predicate.UserAppearance {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.UserAppearance(sql.FieldNotIn(FieldNoteCode, v...))
+}
+
+// NoteCodeIsNil applies the IsNil predicate on the "note_code" field.
+func NoteCodeIsNil() predicate.UserAppearance {
+	return predicate.UserAppearance(sql.FieldIsNull(FieldNoteCode))
+}
+
+// NoteCodeNotNil applies the NotNil predicate on the "note_code" field.
+func NoteCodeNotNil() predicate.UserAppearance {
+	return predicate.UserAppearance(sql.FieldNotNull(FieldNoteCode))
+}
+
 // HasUser applies the HasEdge predicate on the "user" edge.
 func HasUser() predicate.UserAppearance {
 	return predicate.UserAppearance(func(s *sql.Selector) {

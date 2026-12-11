@@ -137,6 +137,120 @@ func QuickCSS(p AppearanceParams) (string, error) {
 	return css.String(), nil
 }
 
+// NoteWidth is how wide a note's column stands, in its reading view, its editor and Read.
+type NoteWidth string
+
+// The column widths; the start, Normal, is the empty value, which a column keeps as nothing.
+const (
+	NoteWidthNarrow NoteWidth = "narrow"
+	NoteWidthNormal NoteWidth = ""
+	NoteWidthWide   NoteWidth = "wide"
+	NoteWidthFull   NoteWidth = "full"
+)
+
+// NoteWidths lists every NoteWidth, in display order.
+var NoteWidths = []NoteWidth{NoteWidthNarrow, NoteWidthNormal, NoteWidthWide, NoteWidthFull}
+
+// Values returns every NoteWidth but the start, which is how a schema's column lists them.
+func (NoteWidth) Values() []string {
+	return storedValues(NoteWidths)
+}
+
+// NoteSpacing is how far apart a note's lines stand.
+type NoteSpacing string
+
+// The line spacings; the start, Normal, is the empty value.
+const (
+	NoteSpacingTight  NoteSpacing = "tight"
+	NoteSpacingNormal NoteSpacing = ""
+	NoteSpacingLoose  NoteSpacing = "loose"
+)
+
+// NoteSpacings lists every NoteSpacing, in display order.
+var NoteSpacings = []NoteSpacing{NoteSpacingTight, NoteSpacingNormal, NoteSpacingLoose}
+
+// Values returns every NoteSpacing but the start, which is how a schema's column lists them.
+func (NoteSpacing) Values() []string {
+	return storedValues(NoteSpacings)
+}
+
+// NoteHeadings is how large a note's headings are drawn.
+type NoteHeadings string
+
+// The heading sizes; the start, Normal, is the empty value.
+const (
+	NoteHeadingsSmall  NoteHeadings = "small"
+	NoteHeadingsNormal NoteHeadings = ""
+	NoteHeadingsLarge  NoteHeadings = "large"
+)
+
+// NoteHeadingSizes lists every NoteHeadings, in display order.
+var NoteHeadingSizes = []NoteHeadings{NoteHeadingsSmall, NoteHeadingsNormal, NoteHeadingsLarge}
+
+// Values returns every NoteHeadings but the start, which is how a schema's column lists them.
+func (NoteHeadings) Values() []string {
+	return storedValues(NoteHeadingSizes)
+}
+
+// NoteCode is how a note's fenced code block is drawn: framed by its edge and surface, or plain on the page.
+type NoteCode string
+
+// The code block styles; the start, Framed, is the empty value.
+const (
+	NoteCodeFramed NoteCode = ""
+	NoteCodePlain  NoteCode = "plain"
+)
+
+// NoteCodeStyles lists every NoteCode, in display order.
+var NoteCodeStyles = []NoteCode{NoteCodeFramed, NoteCodePlain}
+
+// Values returns every NoteCode but the start, which is how a schema's column lists them.
+func (NoteCode) Values() []string {
+	return storedValues(NoteCodeStyles)
+}
+
+// The checks a note display setting can fail.
+var (
+	// ErrNoteWidth says the column width is none of the NoteWidths.
+	ErrNoteWidth = errors.New("the note's column width is narrow, normal, wide or full")
+	// ErrNoteSpacing says the line spacing is none of the NoteSpacings.
+	ErrNoteSpacing = errors.New("the note's line spacing is tight, normal or loose")
+	// ErrNoteHeadings says the heading size is none of the NoteHeadingSizes.
+	ErrNoteHeadings = errors.New("the note's headings are small, normal or large")
+	// ErrNoteCode says the code block style is none of the NoteCodeStyles.
+	ErrNoteCode = errors.New("the note's code blocks are framed or plain")
+)
+
+// NoteDisplay is how a note's Markdown is shown, never its text: the column's width, the line spacing, the
+// headings' size and the code blocks' style. Its zero value is the four starts.
+type NoteDisplay struct {
+	Width    NoteWidth
+	Spacing  NoteSpacing
+	Headings NoteHeadings
+	Code     NoteCode
+}
+
+// Validate reports the first setting that is none of its choices. Each is one word of a fixed list, printed
+// as an attribute the stylesheets read, so no value reaches a stylesheet.
+func (d NoteDisplay) Validate() error {
+	switch {
+	case !slices.Contains(NoteWidths, d.Width):
+		return ErrNoteWidth
+	case !slices.Contains(NoteSpacings, d.Spacing):
+		return ErrNoteSpacing
+	case !slices.Contains(NoteHeadingSizes, d.Headings):
+		return ErrNoteHeadings
+	case !slices.Contains(NoteCodeStyles, d.Code):
+		return ErrNoteCode
+	}
+	return nil
+}
+
+// storedValues returns the list's words but the empty start, which a column keeps as nothing.
+func storedValues[T ~string](list []T) []string {
+	return slices.DeleteFunc(Values(list), func(value string) bool { return value == "" })
+}
+
 // isHexColor reports whether value is # and three, six or eight hexadecimal digits.
 func isHexColor(value string) bool {
 	if len(value) > accentMax || !strings.HasPrefix(value, "#") {

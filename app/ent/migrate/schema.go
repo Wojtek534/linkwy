@@ -692,6 +692,10 @@ var (
 		{Name: "font_size", Type: field.TypeInt, Nullable: true},
 		{Name: "snippets", Type: field.TypeJSON, Nullable: true},
 		{Name: "icon_pack", Type: field.TypeString, Size: 150, Default: "linkwy"},
+		{Name: "note_width", Type: field.TypeEnum, Nullable: true, Enums: []string{"narrow", "wide", "full"}},
+		{Name: "note_spacing", Type: field.TypeEnum, Nullable: true, Enums: []string{"tight", "loose"}},
+		{Name: "note_headings", Type: field.TypeEnum, Nullable: true, Enums: []string{"small", "large"}},
+		{Name: "note_code", Type: field.TypeEnum, Nullable: true, Enums: []string{"plain"}},
 		{Name: "user_id", Type: field.TypeInt, Unique: true},
 	}
 	// UserAppearancesTable holds the schema information for the "user_appearances" table.
@@ -702,7 +706,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "user_appearances_users_appearance",
-				Columns:    []*schema.Column{UserAppearancesColumns[12]},
+				Columns:    []*schema.Column{UserAppearancesColumns[16]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},

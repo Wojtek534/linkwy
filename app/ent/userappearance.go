@@ -44,6 +44,14 @@ type UserAppearance struct {
 	Snippets []string `json:"snippets,omitempty"`
 	// IconPack holds the value of the "icon_pack" field.
 	IconPack string `json:"icon_pack,omitempty"`
+	// A note display setting: the column's width; empty is Normal.
+	NoteWidth domain.NoteWidth `json:"note_width,omitempty"`
+	// A note display setting: the line spacing; empty is Normal.
+	NoteSpacing domain.NoteSpacing `json:"note_spacing,omitempty"`
+	// A note display setting: the headings' size; empty is Normal.
+	NoteHeadings domain.NoteHeadings `json:"note_headings,omitempty"`
+	// A note display setting: the code blocks' style; empty is Framed.
+	NoteCode domain.NoteCode `json:"note_code,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the UserAppearanceQuery when eager-loading is set.
 	Edges        UserAppearanceEdges `json:"edges"`
@@ -79,7 +87,7 @@ func (*UserAppearance) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case userappearance.FieldID, userappearance.FieldUserID, userappearance.FieldFontSize:
 			values[i] = new(sql.NullInt64)
-		case userappearance.FieldMode, userappearance.FieldTheme, userappearance.FieldAccentColor, userappearance.FieldFontInterface, userappearance.FieldFontText, userappearance.FieldFontMonospace, userappearance.FieldIconPack:
+		case userappearance.FieldMode, userappearance.FieldTheme, userappearance.FieldAccentColor, userappearance.FieldFontInterface, userappearance.FieldFontText, userappearance.FieldFontMonospace, userappearance.FieldIconPack, userappearance.FieldNoteWidth, userappearance.FieldNoteSpacing, userappearance.FieldNoteHeadings, userappearance.FieldNoteCode:
 			values[i] = new(sql.NullString)
 		case userappearance.FieldCreatedAt, userappearance.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -179,6 +187,30 @@ func (_m *UserAppearance) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.IconPack = value.String
 			}
+		case userappearance.FieldNoteWidth:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field note_width", values[i])
+			} else if value.Valid {
+				_m.NoteWidth = domain.NoteWidth(value.String)
+			}
+		case userappearance.FieldNoteSpacing:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field note_spacing", values[i])
+			} else if value.Valid {
+				_m.NoteSpacing = domain.NoteSpacing(value.String)
+			}
+		case userappearance.FieldNoteHeadings:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field note_headings", values[i])
+			} else if value.Valid {
+				_m.NoteHeadings = domain.NoteHeadings(value.String)
+			}
+		case userappearance.FieldNoteCode:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field note_code", values[i])
+			} else if value.Valid {
+				_m.NoteCode = domain.NoteCode(value.String)
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -257,6 +289,18 @@ func (_m *UserAppearance) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("icon_pack=")
 	builder.WriteString(_m.IconPack)
+	builder.WriteString(", ")
+	builder.WriteString("note_width=")
+	builder.WriteString(fmt.Sprintf("%v", _m.NoteWidth))
+	builder.WriteString(", ")
+	builder.WriteString("note_spacing=")
+	builder.WriteString(fmt.Sprintf("%v", _m.NoteSpacing))
+	builder.WriteString(", ")
+	builder.WriteString("note_headings=")
+	builder.WriteString(fmt.Sprintf("%v", _m.NoteHeadings))
+	builder.WriteString(", ")
+	builder.WriteString("note_code=")
+	builder.WriteString(fmt.Sprintf("%v", _m.NoteCode))
 	builder.WriteByte(')')
 	return builder.String()
 }

@@ -9,7 +9,7 @@ import (
 )
 
 // UserAppearance is how a user made Linkwy look: the mode, the theme, the quick settings laid over it, the CSS
-// snippets switched on and the icon pack.
+// snippets switched on, the icon pack and how a note is displayed.
 type UserAppearance struct {
 	ent.Schema
 }
@@ -57,6 +57,22 @@ func (UserAppearance) Fields() []ent.Field {
 			Default(domain.DefaultIconPack).
 			NotEmpty().
 			MaxLen(maxNameLen),
+		field.Enum("note_width").
+			GoType(domain.NoteWidth("")).
+			Comment("A note display setting: the column's width; empty is Normal.").
+			Optional(),
+		field.Enum("note_spacing").
+			GoType(domain.NoteSpacing("")).
+			Comment("A note display setting: the line spacing; empty is Normal.").
+			Optional(),
+		field.Enum("note_headings").
+			GoType(domain.NoteHeadings("")).
+			Comment("A note display setting: the headings' size; empty is Normal.").
+			Optional(),
+		field.Enum("note_code").
+			GoType(domain.NoteCode("")).
+			Comment("A note display setting: the code blocks' style; empty is Framed.").
+			Optional(),
 	}
 }
 

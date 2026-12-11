@@ -2017,3 +2017,38 @@ sha256 = "9e117f3644bc862a0e2a06ad134843490b6816fc81cc94b19846dcdec811f5a2"
 date = "2026-12-10"
 by = "GPT-6.2 Astra"
 why = "Check the inclusive parser depth boundary for element and text children."
+
+[[signed]]
+path = "ent/schema/user_appearance.go"
+sha256 = "f85b56bffd53c17793b893765e048a25a29178dce2534eebb29c6041687412b2"
+date = "2026-12-11"
+by = "Claude Opus 5.5"
+why = "Reading step 12: the four note display columns of user_appearances and their migration"
+
+[[signed]]
+path = "ent/migrate/migrations/20261211111833_note_display.sql"
+sha256 = "a8c01a580dc37c1525db4b4d814fae85076d0000cbc41324c7587fee6b70bd96"
+date = "2026-12-11"
+by = "Claude Opus 5.5"
+why = "Reading step 12: the four note display columns of user_appearances and their migration"
+
+[[signed]]
+path = "ent/migrate/migrations/atlas.sum"
+sha256 = "513d0791812869a0e5dbd5dc2ef3fe721f2fa0c0ec37d257806a1c30ec137d28"
+date = "2026-12-11"
+by = "Claude Opus 5.5"
+why = "Reading step 12: the four note display columns of user_appearances and their migration"
+
+[[signed]]
+path = "pkg/services/database_migrate_test.go"
+sha256 = "51d948d1bffac2d98496dcf4ebb31cba24a8760173d5c0b96cbb85e38b9f4aa2"
+date = "2026-12-11"
+by = "Claude Opus 5.5"
+why = "Reading step 12: the four note display columns of user_appearances and their migration"
+
+[[signed]]
+path = "pkg/services/database_test.go"
+sha256 = "d3d132f36574d8f3b8deba492ef714e6b2d9607d0c37208a570a67551b5b542f"
+date = "2026-12-11"
+by = "Claude Opus 5.5"
+why = "Reading step 12: a first start reaches the note display migration"

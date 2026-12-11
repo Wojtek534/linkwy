@@ -80,6 +80,36 @@ func (r *AppearanceRepository) SetQuick(ctx context.Context, userID int, params 
 	})
 }
 
+// SetNote keeps a note's display settings, each checked first; one at its start is cleared, so a column holds
+// nothing for its start and a reset clears all four.
+func (r *AppearanceRepository) SetNote(ctx context.Context, userID int, display domain.NoteDisplay) error {
+	if err := display.Validate(); err != nil {
+		return fmt.Errorf("checking the note display of user %d: %w", userID, err)
+	}
+	return r.update(ctx, userID, "note display", func(update *ent.UserAppearanceUpdateOne) {
+		if display.Width == domain.NoteWidthNormal {
+			update.ClearNoteWidth()
+		} else {
+			update.SetNoteWidth(display.Width)
+		}
+		if display.Spacing == domain.NoteSpacingNormal {
+			update.ClearNoteSpacing()
+		} else {
+			update.SetNoteSpacing(display.Spacing)
+		}
+		if display.Headings == domain.NoteHeadingsNormal {
+			update.ClearNoteHeadings()
+		} else {
+			update.SetNoteHeadings(display.Headings)
+		}
+		if display.Code == domain.NoteCodeFramed {
+			update.ClearNoteCode()
+		} else {
+			update.SetNoteCode(display.Code)
+		}
+	})
+}
+
 // SetSnippets keeps the snippets switched on, in the order given.
 func (r *AppearanceRepository) SetSnippets(ctx context.Context, userID int, names []string) error {
 	if len(names) > domain.AppearanceSnippetsMax {

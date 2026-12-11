@@ -204,6 +204,86 @@ func (_u *UserAppearanceUpdate) SetNillableIconPack(v *string) *UserAppearanceUp
 	return _u
 }
 
+// SetNoteWidth sets the "note_width" field.
+func (_u *UserAppearanceUpdate) SetNoteWidth(v domain.NoteWidth) *UserAppearanceUpdate {
+	_u.mutation.SetNoteWidth(v)
+	return _u
+}
+
+// SetNillableNoteWidth sets the "note_width" field if the given value is not nil.
+func (_u *UserAppearanceUpdate) SetNillableNoteWidth(v *domain.NoteWidth) *UserAppearanceUpdate {
+	if v != nil {
+		_u.SetNoteWidth(*v)
+	}
+	return _u
+}
+
+// ClearNoteWidth clears the value of the "note_width" field.
+func (_u *UserAppearanceUpdate) ClearNoteWidth() *UserAppearanceUpdate {
+	_u.mutation.ClearNoteWidth()
+	return _u
+}
+
+// SetNoteSpacing sets the "note_spacing" field.
+func (_u *UserAppearanceUpdate) SetNoteSpacing(v domain.NoteSpacing) *UserAppearanceUpdate {
+	_u.mutation.SetNoteSpacing(v)
+	return _u
+}
+
+// SetNillableNoteSpacing sets the "note_spacing" field if the given value is not nil.
+func (_u *UserAppearanceUpdate) SetNillableNoteSpacing(v *domain.NoteSpacing) *UserAppearanceUpdate {
+	if v != nil {
+		_u.SetNoteSpacing(*v)
+	}
+	return _u
+}
+
+// ClearNoteSpacing clears the value of the "note_spacing" field.
+func (_u *UserAppearanceUpdate) ClearNoteSpacing() *UserAppearanceUpdate {
+	_u.mutation.ClearNoteSpacing()
+	return _u
+}
+
+// SetNoteHeadings sets the "note_headings" field.
+func (_u *UserAppearanceUpdate) SetNoteHeadings(v domain.NoteHeadings) *UserAppearanceUpdate {
+	_u.mutation.SetNoteHeadings(v)
+	return _u
+}
+
+// SetNillableNoteHeadings sets the "note_headings" field if the given value is not nil.
+func (_u *UserAppearanceUpdate) SetNillableNoteHeadings(v *domain.NoteHeadings) *UserAppearanceUpdate {
+	if v != nil {
+		_u.SetNoteHeadings(*v)
+	}
+	return _u
+}
+
+// ClearNoteHeadings clears the value of the "note_headings" field.
+func (_u *UserAppearanceUpdate) ClearNoteHeadings() *UserAppearanceUpdate {
+	_u.mutation.ClearNoteHeadings()
+	return _u
+}
+
+// SetNoteCode sets the "note_code" field.
+func (_u *UserAppearanceUpdate) SetNoteCode(v domain.NoteCode) *UserAppearanceUpdate {
+	_u.mutation.SetNoteCode(v)
+	return _u
+}
+
+// SetNillableNoteCode sets the "note_code" field if the given value is not nil.
+func (_u *UserAppearanceUpdate) SetNillableNoteCode(v *domain.NoteCode) *UserAppearanceUpdate {
+	if v != nil {
+		_u.SetNoteCode(*v)
+	}
+	return _u
+}
+
+// ClearNoteCode clears the value of the "note_code" field.
+func (_u *UserAppearanceUpdate) ClearNoteCode() *UserAppearanceUpdate {
+	_u.mutation.ClearNoteCode()
+	return _u
+}
+
 // Mutation returns the UserAppearanceMutation object of the builder.
 func (_u *UserAppearanceUpdate) Mutation() *UserAppearanceMutation {
 	return _u.mutation
@@ -287,6 +367,26 @@ func (_u *UserAppearanceUpdate) check() error {
 			return &ValidationError{Name: "icon_pack", err: fmt.Errorf(`ent: validator failed for field "UserAppearance.icon_pack": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.NoteWidth(); ok {
+		if err := userappearance.NoteWidthValidator(v); err != nil {
+			return &ValidationError{Name: "note_width", err: fmt.Errorf(`ent: validator failed for field "UserAppearance.note_width": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.NoteSpacing(); ok {
+		if err := userappearance.NoteSpacingValidator(v); err != nil {
+			return &ValidationError{Name: "note_spacing", err: fmt.Errorf(`ent: validator failed for field "UserAppearance.note_spacing": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.NoteHeadings(); ok {
+		if err := userappearance.NoteHeadingsValidator(v); err != nil {
+			return &ValidationError{Name: "note_headings", err: fmt.Errorf(`ent: validator failed for field "UserAppearance.note_headings": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.NoteCode(); ok {
+		if err := userappearance.NoteCodeValidator(v); err != nil {
+			return &ValidationError{Name: "note_code", err: fmt.Errorf(`ent: validator failed for field "UserAppearance.note_code": %w`, err)}
+		}
+	}
 	if _u.mutation.UserCleared() && len(_u.mutation.UserIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "UserAppearance.user"`)
 	}
@@ -366,6 +466,30 @@ func (_u *UserAppearanceUpdate) sqlSave(ctx context.Context) (_node int, err err
 	}
 	if value, ok := _u.mutation.IconPack(); ok {
 		_spec.SetField(userappearance.FieldIconPack, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.NoteWidth(); ok {
+		_spec.SetField(userappearance.FieldNoteWidth, field.TypeEnum, value)
+	}
+	if _u.mutation.NoteWidthCleared() {
+		_spec.ClearField(userappearance.FieldNoteWidth, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.NoteSpacing(); ok {
+		_spec.SetField(userappearance.FieldNoteSpacing, field.TypeEnum, value)
+	}
+	if _u.mutation.NoteSpacingCleared() {
+		_spec.ClearField(userappearance.FieldNoteSpacing, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.NoteHeadings(); ok {
+		_spec.SetField(userappearance.FieldNoteHeadings, field.TypeEnum, value)
+	}
+	if _u.mutation.NoteHeadingsCleared() {
+		_spec.ClearField(userappearance.FieldNoteHeadings, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.NoteCode(); ok {
+		_spec.SetField(userappearance.FieldNoteCode, field.TypeEnum, value)
+	}
+	if _u.mutation.NoteCodeCleared() {
+		_spec.ClearField(userappearance.FieldNoteCode, field.TypeEnum)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -562,6 +686,86 @@ func (_u *UserAppearanceUpdateOne) SetNillableIconPack(v *string) *UserAppearanc
 	return _u
 }
 
+// SetNoteWidth sets the "note_width" field.
+func (_u *UserAppearanceUpdateOne) SetNoteWidth(v domain.NoteWidth) *UserAppearanceUpdateOne {
+	_u.mutation.SetNoteWidth(v)
+	return _u
+}
+
+// SetNillableNoteWidth sets the "note_width" field if the given value is not nil.
+func (_u *UserAppearanceUpdateOne) SetNillableNoteWidth(v *domain.NoteWidth) *UserAppearanceUpdateOne {
+	if v != nil {
+		_u.SetNoteWidth(*v)
+	}
+	return _u
+}
+
+// ClearNoteWidth clears the value of the "note_width" field.
+func (_u *UserAppearanceUpdateOne) ClearNoteWidth() *UserAppearanceUpdateOne {
+	_u.mutation.ClearNoteWidth()
+	return _u
+}
+
+// SetNoteSpacing sets the "note_spacing" field.
+func (_u *UserAppearanceUpdateOne) SetNoteSpacing(v domain.NoteSpacing) *UserAppearanceUpdateOne {
+	_u.mutation.SetNoteSpacing(v)
+	return _u
+}
+
+// SetNillableNoteSpacing sets the "note_spacing" field if the given value is not nil.
+func (_u *UserAppearanceUpdateOne) SetNillableNoteSpacing(v *domain.NoteSpacing) *UserAppearanceUpdateOne {
+	if v != nil {
+		_u.SetNoteSpacing(*v)
+	}
+	return _u
+}
+
+// ClearNoteSpacing clears the value of the "note_spacing" field.
+func (_u *UserAppearanceUpdateOne) ClearNoteSpacing() *UserAppearanceUpdateOne {
+	_u.mutation.ClearNoteSpacing()
+	return _u
+}
+
+// SetNoteHeadings sets the "note_headings" field.
+func (_u *UserAppearanceUpdateOne) SetNoteHeadings(v domain.NoteHeadings) *UserAppearanceUpdateOne {
+	_u.mutation.SetNoteHeadings(v)
+	return _u
+}
+
+// SetNillableNoteHeadings sets the "note_headings" field if the given value is not nil.
+func (_u *UserAppearanceUpdateOne) SetNillableNoteHeadings(v *domain.NoteHeadings) *UserAppearanceUpdateOne {
+	if v != nil {
+		_u.SetNoteHeadings(*v)
+	}
+	return _u
+}
+
+// ClearNoteHeadings clears the value of the "note_headings" field.
+func (_u *UserAppearanceUpdateOne) ClearNoteHeadings() *UserAppearanceUpdateOne {
+	_u.mutation.ClearNoteHeadings()
+	return _u
+}
+
+// SetNoteCode sets the "note_code" field.
+func (_u *UserAppearanceUpdateOne) SetNoteCode(v domain.NoteCode) *UserAppearanceUpdateOne {
+	_u.mutation.SetNoteCode(v)
+	return _u
+}
+
+// SetNillableNoteCode sets the "note_code" field if the given value is not nil.
+func (_u *UserAppearanceUpdateOne) SetNillableNoteCode(v *domain.NoteCode) *UserAppearanceUpdateOne {
+	if v != nil {
+		_u.SetNoteCode(*v)
+	}
+	return _u
+}
+
+// ClearNoteCode clears the value of the "note_code" field.
+func (_u *UserAppearanceUpdateOne) ClearNoteCode() *UserAppearanceUpdateOne {
+	_u.mutation.ClearNoteCode()
+	return _u
+}
+
 // Mutation returns the UserAppearanceMutation object of the builder.
 func (_u *UserAppearanceUpdateOne) Mutation() *UserAppearanceMutation {
 	return _u.mutation
@@ -656,6 +860,26 @@ func (_u *UserAppearanceUpdateOne) check() error {
 	if v, ok := _u.mutation.IconPack(); ok {
 		if err := userappearance.IconPackValidator(v); err != nil {
 			return &ValidationError{Name: "icon_pack", err: fmt.Errorf(`ent: validator failed for field "UserAppearance.icon_pack": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.NoteWidth(); ok {
+		if err := userappearance.NoteWidthValidator(v); err != nil {
+			return &ValidationError{Name: "note_width", err: fmt.Errorf(`ent: validator failed for field "UserAppearance.note_width": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.NoteSpacing(); ok {
+		if err := userappearance.NoteSpacingValidator(v); err != nil {
+			return &ValidationError{Name: "note_spacing", err: fmt.Errorf(`ent: validator failed for field "UserAppearance.note_spacing": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.NoteHeadings(); ok {
+		if err := userappearance.NoteHeadingsValidator(v); err != nil {
+			return &ValidationError{Name: "note_headings", err: fmt.Errorf(`ent: validator failed for field "UserAppearance.note_headings": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.NoteCode(); ok {
+		if err := userappearance.NoteCodeValidator(v); err != nil {
+			return &ValidationError{Name: "note_code", err: fmt.Errorf(`ent: validator failed for field "UserAppearance.note_code": %w`, err)}
 		}
 	}
 	if _u.mutation.UserCleared() && len(_u.mutation.UserIDs()) > 0 {
@@ -754,6 +978,30 @@ func (_u *UserAppearanceUpdateOne) sqlSave(ctx context.Context) (_node *UserAppe
 	}
 	if value, ok := _u.mutation.IconPack(); ok {
 		_spec.SetField(userappearance.FieldIconPack, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.NoteWidth(); ok {
+		_spec.SetField(userappearance.FieldNoteWidth, field.TypeEnum, value)
+	}
+	if _u.mutation.NoteWidthCleared() {
+		_spec.ClearField(userappearance.FieldNoteWidth, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.NoteSpacing(); ok {
+		_spec.SetField(userappearance.FieldNoteSpacing, field.TypeEnum, value)
+	}
+	if _u.mutation.NoteSpacingCleared() {
+		_spec.ClearField(userappearance.FieldNoteSpacing, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.NoteHeadings(); ok {
+		_spec.SetField(userappearance.FieldNoteHeadings, field.TypeEnum, value)
+	}
+	if _u.mutation.NoteHeadingsCleared() {
+		_spec.ClearField(userappearance.FieldNoteHeadings, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.NoteCode(); ok {
+		_spec.SetField(userappearance.FieldNoteCode, field.TypeEnum, value)
+	}
+	if _u.mutation.NoteCodeCleared() {
+		_spec.ClearField(userappearance.FieldNoteCode, field.TypeEnum)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &UserAppearance{config: _u.config}

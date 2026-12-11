@@ -17,6 +17,8 @@ type AppearanceRepository interface {
 	SetTheme(ctx context.Context, userID int, name string) error
 	// SetQuick keeps the quick settings; a zero value clears them all.
 	SetQuick(ctx context.Context, userID int, params domain.AppearanceParams) error
+	// SetNote keeps a note's display settings; a zero value returns all four to their starts.
+	SetNote(ctx context.Context, userID int, display domain.NoteDisplay) error
 	// SetSnippets keeps the snippets switched on, by file name, in the order they load.
 	SetSnippets(ctx context.Context, userID int, names []string) error
 	// SetIconPack keeps the icon pack's name; the caller has found the pack.

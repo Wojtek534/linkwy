@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/wojtek534/linkwy/app/ent/userappearance"
 	"github.com/wojtek534/linkwy/app/pkg/domain"
 	"github.com/wojtek534/linkwy/app/pkg/repository"
 	"github.com/wojtek534/linkwy/app/pkg/tests"
@@ -68,6 +69,64 @@ func TestAppearanceRepository_KeepsEachUsersOwn(t *testing.T) {
 	assert.Nil(t, cleared.FontSize, "a reset clears all five")
 }
 
+// It needs the database: a note's display settings start empty, are that user's alone, and return to their starts
+// when set to them or reset.
+func TestAppearanceRepository_KeepsEachUsersNoteDisplay(t *testing.T) {
+	c, _ := tests.NewContainer(t, domain.EditionServer)
+	ctx := t.Context()
+	appearance := c.Repository.AppearanceRepository
+	owner, err := c.ORM.User.Create().SetEmail("owner@example.com").Save(ctx)
+	require.NoError(t, err)
+	other, err := c.ORM.User.Create().SetEmail("other@example.com").Save(ctx)
+	require.NoError(t, err)
+
+	first, err := appearance.GetAppearance(ctx, owner.ID)
+	require.NoError(t, err)
+	assert.Equal(t, domain.NoteWidthNormal, first.NoteWidth)
+	assert.Equal(t, domain.NoteSpacingNormal, first.NoteSpacing)
+	assert.Equal(t, domain.NoteHeadingsNormal, first.NoteHeadings)
+	assert.Equal(t, domain.NoteCodeFramed, first.NoteCode)
+
+	require.NoError(t, appearance.SetNote(ctx, other.ID, domain.NoteDisplay{Width: domain.NoteWidthWide, Spacing: domain.NoteSpacingLoose, Headings: domain.NoteHeadingsSmall, Code: domain.NoteCodePlain}))
+	theirs, err := appearance.GetAppearance(ctx, other.ID)
+	require.NoError(t, err)
+	assert.Equal(t, domain.NoteWidthWide, theirs.NoteWidth)
+	assert.Equal(t, domain.NoteSpacingLoose, theirs.NoteSpacing)
+	assert.Equal(t, domain.NoteHeadingsSmall, theirs.NoteHeadings)
+	assert.Equal(t, domain.NoteCodePlain, theirs.NoteCode)
+
+	mine, err := appearance.GetAppearance(ctx, owner.ID)
+	require.NoError(t, err)
+	assert.Empty(t, mine.NoteWidth, "the second user's choice leaves the first's as it was")
+	assert.Empty(t, mine.NoteSpacing)
+	assert.Empty(t, mine.NoteHeadings)
+	assert.Empty(t, mine.NoteCode)
+
+	require.NoError(t, appearance.SetNote(ctx, other.ID, domain.NoteDisplay{Width: domain.NoteWidthFull}))
+	partly, err := appearance.GetAppearance(ctx, other.ID)
+	require.NoError(t, err)
+	assert.Equal(t, domain.NoteWidthFull, partly.NoteWidth)
+	assert.Empty(t, partly.NoteSpacing, "a setting at its start is cleared")
+	assert.Empty(t, partly.NoteCode)
+
+	require.NoError(t, appearance.SetNote(ctx, other.ID, domain.NoteDisplay{}))
+	var stored []struct {
+		Width    *string `sql:"note_width"`
+		Spacing  *string `sql:"note_spacing"`
+		Headings *string `sql:"note_headings"`
+		Code     *string `sql:"note_code"`
+	}
+	require.NoError(t, c.ORM.UserAppearance.Query().
+		Where(userappearance.UserID(other.ID)).
+		Select(userappearance.FieldNoteWidth, userappearance.FieldNoteSpacing, userappearance.FieldNoteHeadings, userappearance.FieldNoteCode).
+		Scan(ctx, &stored))
+	require.Len(t, stored, 1)
+	assert.Nil(t, stored[0].Width, "a reset leaves the column empty, not a word")
+	assert.Nil(t, stored[0].Spacing)
+	assert.Nil(t, stored[0].Headings)
+	assert.Nil(t, stored[0].Code)
+}
+
 // It needs the database: a value the schema or a stylesheet could not take is refused before anything is written.
 func TestAppearanceRepository_RefusesWhatItCannotKeep(t *testing.T) {
 	c, _ := tests.NewContainer(t, domain.EditionServer)
@@ -92,10 +151,12 @@ func TestAppearanceRepository_RefusesWhatItCannotKeep(t *testing.T) {
 	require.ErrorIs(t, appearance.SetSnippets(ctx, owner.ID, many), repository.ErrAppearanceSnippets)
 	require.ErrorIs(t, appearance.SetQuick(ctx, owner.ID, domain.AppearanceParams{AccentColor: "red; }"}), domain.ErrAccentColor)
 	require.ErrorIs(t, appearance.SetQuick(ctx, owner.ID, domain.AppearanceParams{FontSize: 99}), domain.ErrFontSize)
+	require.ErrorIs(t, appearance.SetNote(ctx, owner.ID, domain.NoteDisplay{Width: domain.NoteWidthWide, Code: "boxed"}), domain.ErrNoteCode)
 
 	kept, err := appearance.GetAppearance(ctx, owner.ID)
 	require.NoError(t, err)
 	assert.Equal(t, domain.AppearanceModeSystem, kept.Mode)
 	assert.Equal(t, domain.DefaultTheme, kept.Theme)
 	assert.Empty(t, kept.AccentColor)
+	assert.Empty(t, kept.NoteWidth, "a refused display writes none of its four")
 }

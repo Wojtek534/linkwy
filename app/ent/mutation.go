@@ -16437,6 +16437,10 @@ type UserAppearanceMutation struct {
 	snippets       *[]string
 	appendsnippets []string
 	icon_pack      *string
+	note_width     *domain.NoteWidth
+	note_spacing   *domain.NoteSpacing
+	note_headings  *domain.NoteHeadings
+	note_code      *domain.NoteCode
 	clearedFields  map[string]struct{}
 	user           *int
 	cleareduser    bool
@@ -17090,6 +17094,202 @@ func (m *UserAppearanceMutation) ResetIconPack() {
 	m.icon_pack = nil
 }
 
+// SetNoteWidth sets the "note_width" field.
+func (m *UserAppearanceMutation) SetNoteWidth(dw domain.NoteWidth) {
+	m.note_width = &dw
+}
+
+// NoteWidth returns the value of the "note_width" field in the mutation.
+func (m *UserAppearanceMutation) NoteWidth() (r domain.NoteWidth, exists bool) {
+	v := m.note_width
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNoteWidth returns the old "note_width" field's value of the UserAppearance entity.
+// If the UserAppearance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserAppearanceMutation) OldNoteWidth(ctx context.Context) (v domain.NoteWidth, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNoteWidth is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNoteWidth requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNoteWidth: %w", err)
+	}
+	return oldValue.NoteWidth, nil
+}
+
+// ClearNoteWidth clears the value of the "note_width" field.
+func (m *UserAppearanceMutation) ClearNoteWidth() {
+	m.note_width = nil
+	m.clearedFields[userappearance.FieldNoteWidth] = struct{}{}
+}
+
+// NoteWidthCleared returns if the "note_width" field was cleared in this mutation.
+func (m *UserAppearanceMutation) NoteWidthCleared() bool {
+	_, ok := m.clearedFields[userappearance.FieldNoteWidth]
+	return ok
+}
+
+// ResetNoteWidth resets all changes to the "note_width" field.
+func (m *UserAppearanceMutation) ResetNoteWidth() {
+	m.note_width = nil
+	delete(m.clearedFields, userappearance.FieldNoteWidth)
+}
+
+// SetNoteSpacing sets the "note_spacing" field.
+func (m *UserAppearanceMutation) SetNoteSpacing(ds domain.NoteSpacing) {
+	m.note_spacing = &ds
+}
+
+// NoteSpacing returns the value of the "note_spacing" field in the mutation.
+func (m *UserAppearanceMutation) NoteSpacing() (r domain.NoteSpacing, exists bool) {
+	v := m.note_spacing
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNoteSpacing returns the old "note_spacing" field's value of the UserAppearance entity.
+// If the UserAppearance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserAppearanceMutation) OldNoteSpacing(ctx context.Context) (v domain.NoteSpacing, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNoteSpacing is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNoteSpacing requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNoteSpacing: %w", err)
+	}
+	return oldValue.NoteSpacing, nil
+}
+
+// ClearNoteSpacing clears the value of the "note_spacing" field.
+func (m *UserAppearanceMutation) ClearNoteSpacing() {
+	m.note_spacing = nil
+	m.clearedFields[userappearance.FieldNoteSpacing] = struct{}{}
+}
+
+// NoteSpacingCleared returns if the "note_spacing" field was cleared in this mutation.
+func (m *UserAppearanceMutation) NoteSpacingCleared() bool {
+	_, ok := m.clearedFields[userappearance.FieldNoteSpacing]
+	return ok
+}
+
+// ResetNoteSpacing resets all changes to the "note_spacing" field.
+func (m *UserAppearanceMutation) ResetNoteSpacing() {
+	m.note_spacing = nil
+	delete(m.clearedFields, userappearance.FieldNoteSpacing)
+}
+
+// SetNoteHeadings sets the "note_headings" field.
+func (m *UserAppearanceMutation) SetNoteHeadings(dh domain.NoteHeadings) {
+	m.note_headings = &dh
+}
+
+// NoteHeadings returns the value of the "note_headings" field in the mutation.
+func (m *UserAppearanceMutation) NoteHeadings() (r domain.NoteHeadings, exists bool) {
+	v := m.note_headings
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNoteHeadings returns the old "note_headings" field's value of the UserAppearance entity.
+// If the UserAppearance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserAppearanceMutation) OldNoteHeadings(ctx context.Context) (v domain.NoteHeadings, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNoteHeadings is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNoteHeadings requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNoteHeadings: %w", err)
+	}
+	return oldValue.NoteHeadings, nil
+}
+
+// ClearNoteHeadings clears the value of the "note_headings" field.
+func (m *UserAppearanceMutation) ClearNoteHeadings() {
+	m.note_headings = nil
+	m.clearedFields[userappearance.FieldNoteHeadings] = struct{}{}
+}
+
+// NoteHeadingsCleared returns if the "note_headings" field was cleared in this mutation.
+func (m *UserAppearanceMutation) NoteHeadingsCleared() bool {
+	_, ok := m.clearedFields[userappearance.FieldNoteHeadings]
+	return ok
+}
+
+// ResetNoteHeadings resets all changes to the "note_headings" field.
+func (m *UserAppearanceMutation) ResetNoteHeadings() {
+	m.note_headings = nil
+	delete(m.clearedFields, userappearance.FieldNoteHeadings)
+}
+
+// SetNoteCode sets the "note_code" field.
+func (m *UserAppearanceMutation) SetNoteCode(dc domain.NoteCode) {
+	m.note_code = &dc
+}
+
+// NoteCode returns the value of the "note_code" field in the mutation.
+func (m *UserAppearanceMutation) NoteCode() (r domain.NoteCode, exists bool) {
+	v := m.note_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNoteCode returns the old "note_code" field's value of the UserAppearance entity.
+// If the UserAppearance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserAppearanceMutation) OldNoteCode(ctx context.Context) (v domain.NoteCode, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNoteCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNoteCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNoteCode: %w", err)
+	}
+	return oldValue.NoteCode, nil
+}
+
+// ClearNoteCode clears the value of the "note_code" field.
+func (m *UserAppearanceMutation) ClearNoteCode() {
+	m.note_code = nil
+	m.clearedFields[userappearance.FieldNoteCode] = struct{}{}
+}
+
+// NoteCodeCleared returns if the "note_code" field was cleared in this mutation.
+func (m *UserAppearanceMutation) NoteCodeCleared() bool {
+	_, ok := m.clearedFields[userappearance.FieldNoteCode]
+	return ok
+}
+
+// ResetNoteCode resets all changes to the "note_code" field.
+func (m *UserAppearanceMutation) ResetNoteCode() {
+	m.note_code = nil
+	delete(m.clearedFields, userappearance.FieldNoteCode)
+}
+
 // ClearUser clears the "user" edge to the User entity.
 func (m *UserAppearanceMutation) ClearUser() {
 	m.cleareduser = true
@@ -17151,7 +17351,7 @@ func (m *UserAppearanceMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *UserAppearanceMutation) Fields() []string {
-	fields := make([]string, 0, 12)
+	fields := make([]string, 0, 16)
 	if m.created_at != nil {
 		fields = append(fields, userappearance.FieldCreatedAt)
 	}
@@ -17188,6 +17388,18 @@ func (m *UserAppearanceMutation) Fields() []string {
 	if m.icon_pack != nil {
 		fields = append(fields, userappearance.FieldIconPack)
 	}
+	if m.note_width != nil {
+		fields = append(fields, userappearance.FieldNoteWidth)
+	}
+	if m.note_spacing != nil {
+		fields = append(fields, userappearance.FieldNoteSpacing)
+	}
+	if m.note_headings != nil {
+		fields = append(fields, userappearance.FieldNoteHeadings)
+	}
+	if m.note_code != nil {
+		fields = append(fields, userappearance.FieldNoteCode)
+	}
 	return fields
 }
 
@@ -17220,6 +17432,14 @@ func (m *UserAppearanceMutation) Field(name string) (ent.Value, bool) {
 		return m.Snippets()
 	case userappearance.FieldIconPack:
 		return m.IconPack()
+	case userappearance.FieldNoteWidth:
+		return m.NoteWidth()
+	case userappearance.FieldNoteSpacing:
+		return m.NoteSpacing()
+	case userappearance.FieldNoteHeadings:
+		return m.NoteHeadings()
+	case userappearance.FieldNoteCode:
+		return m.NoteCode()
 	}
 	return nil, false
 }
@@ -17253,6 +17473,14 @@ func (m *UserAppearanceMutation) OldField(ctx context.Context, name string) (ent
 		return m.OldSnippets(ctx)
 	case userappearance.FieldIconPack:
 		return m.OldIconPack(ctx)
+	case userappearance.FieldNoteWidth:
+		return m.OldNoteWidth(ctx)
+	case userappearance.FieldNoteSpacing:
+		return m.OldNoteSpacing(ctx)
+	case userappearance.FieldNoteHeadings:
+		return m.OldNoteHeadings(ctx)
+	case userappearance.FieldNoteCode:
+		return m.OldNoteCode(ctx)
 	}
 	return nil, fmt.Errorf("unknown UserAppearance field %s", name)
 }
@@ -17346,6 +17574,34 @@ func (m *UserAppearanceMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetIconPack(v)
 		return nil
+	case userappearance.FieldNoteWidth:
+		v, ok := value.(domain.NoteWidth)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNoteWidth(v)
+		return nil
+	case userappearance.FieldNoteSpacing:
+		v, ok := value.(domain.NoteSpacing)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNoteSpacing(v)
+		return nil
+	case userappearance.FieldNoteHeadings:
+		v, ok := value.(domain.NoteHeadings)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNoteHeadings(v)
+		return nil
+	case userappearance.FieldNoteCode:
+		v, ok := value.(domain.NoteCode)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNoteCode(v)
+		return nil
 	}
 	return fmt.Errorf("unknown UserAppearance field %s", name)
 }
@@ -17409,6 +17665,18 @@ func (m *UserAppearanceMutation) ClearedFields() []string {
 	if m.FieldCleared(userappearance.FieldSnippets) {
 		fields = append(fields, userappearance.FieldSnippets)
 	}
+	if m.FieldCleared(userappearance.FieldNoteWidth) {
+		fields = append(fields, userappearance.FieldNoteWidth)
+	}
+	if m.FieldCleared(userappearance.FieldNoteSpacing) {
+		fields = append(fields, userappearance.FieldNoteSpacing)
+	}
+	if m.FieldCleared(userappearance.FieldNoteHeadings) {
+		fields = append(fields, userappearance.FieldNoteHeadings)
+	}
+	if m.FieldCleared(userappearance.FieldNoteCode) {
+		fields = append(fields, userappearance.FieldNoteCode)
+	}
 	return fields
 }
 
@@ -17440,6 +17708,18 @@ func (m *UserAppearanceMutation) ClearField(name string) error {
 		return nil
 	case userappearance.FieldSnippets:
 		m.ClearSnippets()
+		return nil
+	case userappearance.FieldNoteWidth:
+		m.ClearNoteWidth()
+		return nil
+	case userappearance.FieldNoteSpacing:
+		m.ClearNoteSpacing()
+		return nil
+	case userappearance.FieldNoteHeadings:
+		m.ClearNoteHeadings()
+		return nil
+	case userappearance.FieldNoteCode:
+		m.ClearNoteCode()
 		return nil
 	}
 	return fmt.Errorf("unknown UserAppearance nullable field %s", name)
@@ -17484,6 +17764,18 @@ func (m *UserAppearanceMutation) ResetField(name string) error {
 		return nil
 	case userappearance.FieldIconPack:
 		m.ResetIconPack()
+		return nil
+	case userappearance.FieldNoteWidth:
+		m.ResetNoteWidth()
+		return nil
+	case userappearance.FieldNoteSpacing:
+		m.ResetNoteSpacing()
+		return nil
+	case userappearance.FieldNoteHeadings:
+		m.ResetNoteHeadings()
+		return nil
+	case userappearance.FieldNoteCode:
+		m.ResetNoteCode()
 		return nil
 	}
 	return fmt.Errorf("unknown UserAppearance field %s", name)

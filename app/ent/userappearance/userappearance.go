@@ -40,6 +40,14 @@ const (
 	FieldSnippets = "snippets"
 	// FieldIconPack holds the string denoting the icon_pack field in the database.
 	FieldIconPack = "icon_pack"
+	// FieldNoteWidth holds the string denoting the note_width field in the database.
+	FieldNoteWidth = "note_width"
+	// FieldNoteSpacing holds the string denoting the note_spacing field in the database.
+	FieldNoteSpacing = "note_spacing"
+	// FieldNoteHeadings holds the string denoting the note_headings field in the database.
+	FieldNoteHeadings = "note_headings"
+	// FieldNoteCode holds the string denoting the note_code field in the database.
+	FieldNoteCode = "note_code"
 	// EdgeUser holds the string denoting the user edge name in mutations.
 	EdgeUser = "user"
 	// Table holds the table name of the userappearance in the database.
@@ -68,6 +76,10 @@ var Columns = []string{
 	FieldFontSize,
 	FieldSnippets,
 	FieldIconPack,
+	FieldNoteWidth,
+	FieldNoteSpacing,
+	FieldNoteHeadings,
+	FieldNoteCode,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -116,6 +128,46 @@ func ModeValidator(m domain.AppearanceMode) error {
 		return nil
 	default:
 		return fmt.Errorf("userappearance: invalid enum value for mode field: %q", m)
+	}
+}
+
+// NoteWidthValidator is a validator for the "note_width" field enum values. It is called by the builders before save.
+func NoteWidthValidator(nw domain.NoteWidth) error {
+	switch nw {
+	case "narrow", "wide", "full":
+		return nil
+	default:
+		return fmt.Errorf("userappearance: invalid enum value for note_width field: %q", nw)
+	}
+}
+
+// NoteSpacingValidator is a validator for the "note_spacing" field enum values. It is called by the builders before save.
+func NoteSpacingValidator(ns domain.NoteSpacing) error {
+	switch ns {
+	case "tight", "loose":
+		return nil
+	default:
+		return fmt.Errorf("userappearance: invalid enum value for note_spacing field: %q", ns)
+	}
+}
+
+// NoteHeadingsValidator is a validator for the "note_headings" field enum values. It is called by the builders before save.
+func NoteHeadingsValidator(nh domain.NoteHeadings) error {
+	switch nh {
+	case "small", "large":
+		return nil
+	default:
+		return fmt.Errorf("userappearance: invalid enum value for note_headings field: %q", nh)
+	}
+}
+
+// NoteCodeValidator is a validator for the "note_code" field enum values. It is called by the builders before save.
+func NoteCodeValidator(nc domain.NoteCode) error {
+	switch nc {
+	case "plain":
+		return nil
+	default:
+		return fmt.Errorf("userappearance: invalid enum value for note_code field: %q", nc)
 	}
 }
 
@@ -180,6 +232,26 @@ func ByFontSize(opts ...sql.OrderTermOption) OrderOption {
 // ByIconPack orders the results by the icon_pack field.
 func ByIconPack(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldIconPack, opts...).ToFunc()
+}
+
+// ByNoteWidth orders the results by the note_width field.
+func ByNoteWidth(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldNoteWidth, opts...).ToFunc()
+}
+
+// ByNoteSpacing orders the results by the note_spacing field.
+func ByNoteSpacing(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldNoteSpacing, opts...).ToFunc()
+}
+
+// ByNoteHeadings orders the results by the note_headings field.
+func ByNoteHeadings(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldNoteHeadings, opts...).ToFunc()
+}
+
+// ByNoteCode orders the results by the note_code field.
+func ByNoteCode(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldNoteCode, opts...).ToFunc()
 }
 
 // ByUserField orders the results by user field.

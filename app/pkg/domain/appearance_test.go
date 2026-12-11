@@ -65,3 +65,43 @@ func TestQuickCSS_WritesOnlyWhatIsSet(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, ":root {\n  font-size: 14px;\n}\n", size)
 }
+
+func TestNoteDisplay_Validate(t *testing.T) {
+	tests := []struct {
+		name    string
+		display NoteDisplay
+		wantErr error
+	}{
+		{name: "the four starts", display: NoteDisplay{}},
+		{name: "every setting off its start", display: NoteDisplay{Width: NoteWidthFull, Spacing: NoteSpacingLoose, Headings: NoteHeadingsSmall, Code: NoteCodePlain}},
+		{name: "the other ends", display: NoteDisplay{Width: NoteWidthNarrow, Spacing: NoteSpacingTight, Headings: NoteHeadingsLarge}},
+		{name: "a wide column alone", display: NoteDisplay{Width: NoteWidthWide}},
+		{name: "a start written as its word", display: NoteDisplay{Width: "normal"}, wantErr: ErrNoteWidth},
+		{name: "a width as a size", display: NoteDisplay{Width: "56rem"}, wantErr: ErrNoteWidth},
+		{name: "a width in capitals", display: NoteDisplay{Width: "Wide"}, wantErr: ErrNoteWidth},
+		{name: "a spacing as a number", display: NoteDisplay{Spacing: "1.8"}, wantErr: ErrNoteSpacing},
+		{name: "a spacing that closes its attribute", display: NoteDisplay{Spacing: `loose" onclick="x`}, wantErr: ErrNoteSpacing},
+		{name: "headings of an unknown size", display: NoteDisplay{Headings: "huge"}, wantErr: ErrNoteHeadings},
+		{name: "code blocks of an unknown style", display: NoteDisplay{Code: "framed"}, wantErr: ErrNoteCode},
+		{name: "code blocks with a space", display: NoteDisplay{Code: "plain "}, wantErr: ErrNoteCode},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := tt.display.Validate()
+			if tt.wantErr == nil {
+				require.NoError(t, err)
+				return
+			}
+			require.ErrorIs(t, err, tt.wantErr)
+		})
+	}
+}
+
+func TestNoteDisplay_ValuesLeaveOutTheStart(t *testing.T) {
+	assert.Equal(t, []string{"narrow", "wide", "full"}, NoteWidth("").Values())
+	assert.Equal(t, []string{"tight", "loose"}, NoteSpacing("").Values())
+	assert.Equal(t, []string{"small", "large"}, NoteHeadings("").Values())
+	assert.Equal(t, []string{"plain"}, NoteCode("").Values())
+	assert.Len(t, NoteWidths, 4, "the start stays a choice to show")
+	assert.NoError(t, NoteDisplay{}.Validate(), "the zero value is the four starts")
+}

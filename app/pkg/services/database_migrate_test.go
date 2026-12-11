@@ -133,3 +133,55 @@ func TestMigrate_FoldsLinkwyPDIntoTheDefault(t *testing.T) {
 		})
 	}
 }
+
+// It needs the database: a library at the first migration is copied aside, then gains the four note display
+// columns, and every account reads its four starts with the rest of its appearance as it was.
+func TestMigrate_AddsNoteDisplayAtItsStarts(t *testing.T) {
+	const initial = "20261128204300_initial.sql"
+	statement, err := migrations.Files.ReadFile(initial)
+	require.NoError(t, err)
+	dir := t.TempDir()
+	first := fstest.MapFS{initial: {Data: statement}}
+	database, err := OpenDatabase(t.Context(), dir, first)
+	require.NoError(t, err)
+	accounts := []struct {
+		id    int
+		uuid  string
+		email string
+		theme string
+	}{
+		{id: 1, uuid: "00000000-0000-0000-0000-000000000001", email: "owner@example.com", theme: "Linkwy"},
+		{id: 2, uuid: "00000000-0000-0000-0000-000000000002", email: "other@example.com", theme: "Nord"},
+	}
+	for _, account := range accounts {
+		_, err = database.DB.ExecContext(t.Context(), `INSERT INTO users (id, created_at, updated_at, uuid, email) VALUES (?, datetime('now'), datetime('now'), ?, ?)`, account.id, account.uuid, account.email)
+		require.NoError(t, err)
+		_, err = database.DB.ExecContext(t.Context(), `INSERT INTO user_appearances (created_at, updated_at, mode, theme, font_size, user_id) VALUES (datetime('now'), datetime('now'), 'dark', ?, 18, ?)`, account.theme, account.id)
+		require.NoError(t, err)
+	}
+	require.NoError(t, database.Close())
+
+	database, err = OpenDatabase(t.Context(), dir, migrations.Files)
+	require.NoError(t, err)
+	defer func() { assert.NoError(t, database.Close()) }()
+	assert.FileExists(t, database.Path+backupInfix+"20261128204300", "the program copies the library before it migrates")
+	rows, err := database.DB.QueryContext(t.Context(), `SELECT theme, mode, font_size, note_width, note_spacing, note_headings, note_code FROM user_appearances ORDER BY user_id`)
+	require.NoError(t, err)
+	defer func() { assert.NoError(t, rows.Close()) }()
+	var themes []string
+	for rows.Next() {
+		var theme, mode string
+		var size int
+		var width, spacing, headings, code *string
+		require.NoError(t, rows.Scan(&theme, &mode, &size, &width, &spacing, &headings, &code))
+		themes = append(themes, theme)
+		assert.Equal(t, "dark", mode)
+		assert.Equal(t, 18, size)
+		assert.Nil(t, width, "each account starts on Normal")
+		assert.Nil(t, spacing)
+		assert.Nil(t, headings)
+		assert.Nil(t, code, "and on Framed")
+	}
+	require.NoError(t, rows.Err())
+	assert.Equal(t, []string{"Linkwy", "Nord"}, themes, "every row is kept")
+}
