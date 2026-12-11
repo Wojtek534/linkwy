@@ -122,6 +122,8 @@ export function insertBlock(
   } else {
     const block = blockAt(state, line.from);
     if (block?.name.startsWith("SetextHeading") && block.from === line.from) {
+      const underline = state.doc.lineAt(block.to);
+      insert += state.sliceDoc(line.to, underline.from - 1);
       to = block.to;
     }
   }

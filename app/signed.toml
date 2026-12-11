@@ -2171,3 +2171,17 @@ sha256 = "c2f1e5b7544f140716769b29942646e3fc23f573c9ebc1b3160ed0249c0753ed"
 date = "2026-12-11"
 by = "GPT-6.1 Sol"
 why = "Prove scoped confirmation, stale previews and private failure rollback"
+
+[[signed]]
+path = "pkg/services/profile.go"
+sha256 = "b22bf9b8295590a427c704b98ead9a639a857049e422bcbe7ad69a331d8b0af5"
+date = "2026-12-11"
+by = "GPT-6.2 Astra"
+why = "round-trip compressible profiles and accurately preview folder collisions"
+
+[[signed]]
+path = "pkg/services/profile_test.go"
+sha256 = "36bf744a4e9903a4b189cd4062c6ed9c8c7562f7a6bbb088c10eeae7b8b50a66"
+date = "2026-12-11"
+by = "GPT-6.2 Astra"
+why = "round-trip compressible profiles and accurately preview folder collisions"

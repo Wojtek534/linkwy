@@ -3,6 +3,7 @@ package services
 import (
 	"archive/zip"
 	"bytes"
+	"compress/flate"
 	"context"
 	"database/sql"
 	"encoding/json"
@@ -281,16 +282,7 @@ func (s *Profiles) WriteProfile(ctx context.Context, owner *ent.User, w io.Write
 		budget -= int64(len(content))
 		p.Snippets = append(p.Snippets, domain.ArchiveFile{Name: name, Data: content})
 	}
-	var output bytes.Buffer
-	packed := zip.NewWriter(&output)
-	write := func(name string, data []byte) error {
-		file, err := packed.Create(name)
-		if err != nil {
-			return err
-		}
-		_, err = file.Write(data)
-		return err
-	}
+	var entries []ZipEntry
 	for _, document := range []struct {
 		name  string
 		value any
@@ -299,9 +291,7 @@ func (s *Profiles) WriteProfile(ctx context.Context, owner *ent.User, w io.Write
 		if err != nil {
 			return err
 		}
-		if err := write(document.name, data); err != nil {
-			return err
-		}
+		entries = append(entries, ZipEntry{Name: document.name, Data: data})
 	}
 	for _, group := range []struct {
 		name    string
@@ -309,25 +299,51 @@ func (s *Profiles) WriteProfile(ctx context.Context, owner *ent.User, w io.Write
 	}{{domain.ProfileThemesDir, p.Themes}, {domain.ProfilePacksDir, p.IconPacks}} {
 		for _, folder := range group.folders {
 			for _, file := range folder.Files {
-				if err := write(group.name+"/"+folder.Name+"/"+file.Name, file.Data); err != nil {
-					return err
-				}
+				entries = append(entries, ZipEntry{Name: group.name + "/" + folder.Name + "/" + file.Name, Data: file.Data})
 			}
 		}
 	}
 	for _, file := range p.Snippets {
-		if err := write(domain.ProfileSnippetsDir+"/"+file.Name, file.Data); err != nil {
+		entries = append(entries, ZipEntry{Name: domain.ProfileSnippetsDir + "/" + file.Name, Data: file.Data})
+	}
+	var unpacked int64
+	for _, entry := range entries {
+		unpacked += int64(len(entry.Data))
+	}
+	var output bytes.Buffer
+	packed := zip.NewWriter(&output)
+	if err := writeProfileEntries(packed, entries); err != nil {
+		return err
+	}
+	if unpacked > int64(output.Len())*s.limits.Ratio {
+		// Literal-only deflate fits the reader's expansion budget even for repetitive stylesheets.
+		output.Reset()
+		packed = zip.NewWriter(&output)
+		packed.RegisterCompressor(zip.Deflate, func(w io.Writer) (io.WriteCloser, error) {
+			return flate.NewWriter(w, flate.HuffmanOnly)
+		})
+		if err := writeProfileEntries(packed, entries); err != nil {
 			return err
 		}
-	}
-	if err := packed.Close(); err != nil {
-		return err
 	}
 	if _, err := s.ReadProfile(bytes.NewReader(output.Bytes()), int64(output.Len())); err != nil {
 		return err
 	}
 	_, err = w.Write(output.Bytes())
 	return err
+}
+
+func writeProfileEntries(packed *zip.Writer, entries []ZipEntry) error {
+	for _, entry := range entries {
+		file, err := packed.Create(entry.Name)
+		if err != nil {
+			return err
+		}
+		if _, err := file.Write(entry.Data); err != nil {
+			return err
+		}
+	}
+	return packed.Close()
 }
 
 // ProfilePreview is the effective choices and an explicit account of files and fallbacks.
@@ -375,6 +391,10 @@ func (s *Profiles) PreviewProfile(ctx context.Context, owner *ent.User, p *domai
 				folders := p.Themes
 				if kind == AppearanceIcons {
 					folders = p.IconPacks
+				}
+				if found {
+					preview.Files = append(preview.Files, action+label+"/"+name)
+					action = "Skip incoming "
 				}
 				for _, folder := range folders {
 					for _, file := range folder.Files {

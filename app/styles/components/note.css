@@ -309,6 +309,14 @@
   }
 }
 
+/* Wide needs 56 rem for the column and 16 rem on each side for a centred layout. */
+@container (76rem <= width < 88rem) {
+  [data-note-width="wide"] .lw-note [data-part="toc"] {
+    position: static;
+    width: auto;
+  }
+}
+
 .lw-note [data-part="actions"] { align-items: center; flex-wrap: wrap; }
 .lw-note [data-note-preview][aria-pressed="true"] { background-color: var(--color-accent-subtle); }
 

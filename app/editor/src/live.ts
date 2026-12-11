@@ -75,7 +75,16 @@ export function liveMarkup(
         const parts = children(node);
         const selected = active(state, node.from, node.to);
         if (/^(ATXHeading[1-6]|SetextHeading[12])$/.test(node.name)) {
-          line(node.from, `cm-live-h${node.name.slice(-1)}`);
+          const heading = `cm-live-h${node.name.slice(-1)}`;
+          if (node.name.startsWith("Setext")) {
+            const first = state.doc.lineAt(Math.max(node.from, range.from)).number;
+            const last = Math.min(state.doc.lineAt(node.to).number - 1, state.doc.lineAt(range.to).number);
+            for (let n = first; n <= last; n++) {
+              line(state.doc.line(n).from, heading);
+            }
+          } else {
+            line(node.from, heading);
+          }
           if (!selected) {
             for (const part of parts.filter((part) => part.name === "HeaderMark")) {
               hide(part.from, part.to + (state.sliceDoc(part.to, part.to + 1) === " " ? 1 : 0));

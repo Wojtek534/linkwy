@@ -205,3 +205,19 @@ test("Setext headings hide their underline off the selection and preserve it on 
   }
   assert.deepEqual(concealed(state("sssx\n\n---\n\ncursor")), ["---"]);
 });
+
+test("multiline Setext headings style the visible continuation at either level", () => {
+  for (const underline of ["---", "==="]) {
+    const value = state(`First\nSecond\nThird\n${underline}\n\ncursor`);
+    for (const range of [{ from: 0, to: value.doc.length }, value.doc.line(2)]) {
+      const starts: number[] = [];
+      const heading = underline === "---" ? "cm-live-h2" : "cm-live-h1";
+      liveMarkup(value, [range]).decorations.between(0, value.doc.length, (from, _to, mark) => {
+        if (mark.spec.class === heading) {
+          starts.push(from);
+        }
+      });
+      assert.deepEqual(starts, range.from ? [6] : [0, 6, 13]);
+    }
+  }
+});

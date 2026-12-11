@@ -58,6 +58,11 @@ test("formatting changes a marked line once, keeps content and indentation, and 
   }
   const indented = state("  - [x] Title");
   assert.equal(indented.update(insertBlock(indented, "h2", "replace")).state.doc.toString(), "  ## Title");
+  const multiline = state("First\nSecond\nThird\n---\n\nKeep");
+  assert.equal(
+    multiline.update(insertBlock(multiline, "h2", "replace")).state.doc.toString(),
+    "## First\nSecond\nThird\n\nKeep",
+  );
   const setext = state("Title\n---\n\nKeep");
   assert.equal(setext.update(insertBlock(setext, "h2", "replace")).state.doc.toString(), "## Title\n\nKeep");
 });

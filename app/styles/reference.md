@@ -987,7 +987,7 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-note` | `data-stylesheet`: — | `styles/components/editor.css` |
 | `.lw-icon` | `data-part`: `chip`, `saved`; `data-state`: `saving`, `failed` | `styles/components/note.css` |
 | `.lw-markdown` | — | `styles/components/note.css` |
-| `.lw-note` | `data-autosave`: —; `data-note-preview`: —; `data-note-width`: `full`; `data-part`: `head`, `row`, `title`, `actions`, `meta`, `chips`, `chip`, `mark`, `layout`, `toc`, `title-field`, `saved`, `save`, `error`, `form`, `hidden`, `title-label`; `data-state`: `saving`, `failed` | `styles/components/note.css` |
+| `.lw-note` | `data-autosave`: —; `data-note-preview`: —; `data-note-width`: `wide`, `full`; `data-part`: `head`, `row`, `title`, `actions`, `meta`, `chips`, `chip`, `mark`, `layout`, `toc`, `title-field`, `saved`, `save`, `error`, `form`, `hidden`, `title-label`; `data-state`: `saving`, `failed` | `styles/components/note.css` |
 | `.lw-pane` | — | `styles/components/note.css` |
 | `.lw-button` | `data-part`: `bar`; `data-variant`: `accent` | `styles/components/creator.css` |
 | `.lw-checkbox` | `data-part`: `template`, `control`, `text` | `styles/components/creator.css` |

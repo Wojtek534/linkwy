@@ -98,6 +98,38 @@ func TestProfiles_RoundTripAndApplyToAnotherAccount(t *testing.T) {
 	require.ErrorIs(t, s.ApplyProfile(ctx, other, p, preview.Stamp), domain.ErrProfile)
 }
 
+func TestProfiles_ExportCompressibleSnippet(t *testing.T) {
+	c := newArchiveContainer(t, domain.EditionServer)
+	owner := newAccount(t, c, "compressible@example.org")
+	fillProfileLibrary(t, c, owner)
+	data := []byte(strings.Repeat(".wide { color: inherit; }\n", 15000))
+	require.NoError(t, ScanCSS(string(data)))
+	require.NoError(t, c.Appearance.WriteFile(c.Appearance.Own(owner.UUID), AppearanceSnippets, data, "wide.css"))
+	_, profile := exportedProfile(t, c, owner)
+	require.Len(t, profile.Snippets, 1)
+	assert.Equal(t, data, profile.Snippets[0].Data)
+}
+
+func TestProfiles_FolderCollisionSkipsIncomingFiles(t *testing.T) {
+	c := newArchiveContainer(t, domain.EditionServer)
+	source := newAccount(t, c, "sender@example.org")
+	target := newAccount(t, c, "receiver@example.org")
+	fillProfileLibrary(t, c, source)
+	fillProfileLibrary(t, c, target)
+	require.NoError(t, c.Appearance.WriteFile(c.Appearance.Own(source.UUID), AppearanceThemes, []byte(".extra {}"), "Dusk", "extra.css"))
+	_, profile := exportedProfile(t, c, source)
+	service := NewProfiles(c)
+	preview, err := service.PreviewProfile(t.Context(), target, profile)
+	require.NoError(t, err)
+	assert.Contains(t, preview.Files, "Keep installed themes/Dusk")
+	assert.Contains(t, preview.Files, "Skip incoming themes/Dusk/extra.css")
+	assert.Contains(t, preview.Files, "Keep installed icon-packs/Lines")
+	assert.Contains(t, preview.Files, "Skip incoming icon-packs/Lines/catalog.svg")
+	require.NoError(t, service.ApplyProfile(t.Context(), target, profile, preview.Stamp))
+	_, _, err = c.Appearance.ReadFile(c.Appearance.Own(target.UUID), AppearanceThemes, CSSMaxBytes, "Dusk", "extra.css")
+	assert.ErrorIs(t, err, fs.ErrNotExist)
+}
+
 func TestProfiles_SelectedOwnedFilesAndFallbacks(t *testing.T) {
 	c := newArchiveContainer(t, domain.EditionServer)
 	owner := newAccount(t, c, "selected@example.org")
