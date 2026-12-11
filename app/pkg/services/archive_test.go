@@ -121,6 +121,7 @@ func fillLibrary(t *testing.T, c *Container, owner *ent.User) {
 	groups := []domain.DashboardGroup{{Kind: domain.PinTypeWorkpod, Visible: true}, {Kind: domain.PinTypeNote}, {Kind: domain.PinTypeLink, Visible: true}, {Kind: domain.PinTypeCatalog, Visible: true}, {Kind: domain.PinTypeWorkspace}}
 	require.NoError(t, c.Repository.PinRepository.SaveDashboard(ctx, id, groups))
 	require.NoError(t, c.Repository.AppearanceRepository.SetMode(ctx, id, domain.AppearanceModeDark))
+	require.NoError(t, c.Repository.AppearanceRepository.SetNote(ctx, id, domain.NoteDisplay{Width: domain.NoteWidthWide, Spacing: domain.NoteSpacingLoose, Headings: domain.NoteHeadingsSmall, Code: domain.NoteCodePlain}))
 	require.NoError(t, c.Repository.AppearanceRepository.SetQuick(ctx, id, domain.AppearanceParams{AccentColor: "#147187", FontText: "IBM Plex Sans", FontSize: 15}))
 	require.NoError(t, c.Repository.AppearanceRepository.SetSnippets(ctx, id, []string{"wide.css"}))
 	require.NoError(t, c.Repository.UserSettingRepository.SetIconService(ctx, id, true))

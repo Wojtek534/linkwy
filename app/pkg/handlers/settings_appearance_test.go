@@ -151,3 +151,48 @@ func TestAppearanceThemes_InstallChooseQuickAndReset(t *testing.T) {
 	_, found := c.Appearance.Find(owner.UUID, services.AppearanceThemes, "Remote")
 	assert.False(t, found)
 }
+
+// It needs the database: a plain form saves account choices, which another session reads on every page.
+func TestAppearanceNote_ChoicesResetAndAccountIsolation(t *testing.T) {
+	router, c, logs := newRouter(t, domain.EditionServer)
+	owner, err := c.ORM.User.Create().SetEmail("note-display@example.com").Save(t.Context())
+	require.NoError(t, err)
+	other, err := c.ORM.User.Create().SetEmail("other-display@example.com").Save(t.Context())
+	require.NoError(t, err)
+	cookie := signIn(t, c, owner)
+	send := func(path string, values url.Values) *tests.Response {
+		return tests.NewRequest(t, router, path).Host(serverHost).Cookie(cookie).Header("Sec-Fetch-Site", sameOrigin).Post(values).Do()
+	}
+	chosen := url.Values{"note_width": {"wide"}, "note_spacing": {"loose"}, "note_headings": {"small"}, "note_code": {"plain"}}
+	require.Equal(t, http.StatusSeeOther, send("/settings/appearance/note", chosen).Code, logs.String())
+	second := signIn(t, c, owner)
+	page := tests.NewRequest(t, router, "/settings/appearance").Host(serverHost).Cookie(second).Do()
+	require.Equal(t, http.StatusOK, page.Code, logs.String())
+	for name, value := range chosen {
+		assert.Equal(t, value[0], page.Document().Find("html").AttrOr(strings.ReplaceAll("data-"+name, "_", "-"), ""))
+		assert.Equal(t, value[0], page.Document().Find(`select[name="`+name+`"] option[selected]`).AttrOr("value", ""))
+	}
+	assert.Equal(t, 1, page.Document().Find(`#appearance-notes .lw-markdown pre`).Length())
+	for _, field := range []string{"note_width", "note_spacing", "note_headings", "note_code"} {
+		t.Run(field, func(t *testing.T) {
+			bad := url.Values{"note_width": {"wide"}, "note_spacing": {"loose"}, "note_headings": {"small"}, "note_code": {"plain"}}
+			bad.Set(field, "normal")
+			assert.Equal(t, http.StatusUnprocessableEntity, send("/settings/appearance/note", bad).Code)
+			kept, err := c.Repository.AppearanceRepository.GetAppearance(t.Context(), owner.ID)
+			require.NoError(t, err)
+			assert.Equal(t, domain.NoteDisplay{Width: domain.NoteWidthWide, Spacing: domain.NoteSpacingLoose, Headings: domain.NoteHeadingsSmall, Code: domain.NoteCodePlain}, noteOf(kept))
+		})
+	}
+	kept, err := c.Repository.AppearanceRepository.GetAppearance(t.Context(), other.ID)
+	require.NoError(t, err)
+	assert.Equal(t, domain.NoteDisplay{}, noteOf(kept))
+	require.Equal(t, http.StatusSeeOther, send("/settings/appearance/note/reset", url.Values{}).Code)
+	kept, err = c.Repository.AppearanceRepository.GetAppearance(t.Context(), owner.ID)
+	require.NoError(t, err)
+	assert.Equal(t, domain.NoteDisplay{}, noteOf(kept))
+	require.Equal(t, http.StatusSeeOther, send("/settings/appearance/note", url.Values{"note_width": {("narrow")}}).Code)
+	require.Equal(t, http.StatusSeeOther, send("/settings/appearance/note", url.Values{}).Code)
+	kept, err = c.Repository.AppearanceRepository.GetAppearance(t.Context(), owner.ID)
+	require.NoError(t, err)
+	assert.Equal(t, domain.NoteDisplay{}, noteOf(kept))
+}

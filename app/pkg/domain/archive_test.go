@@ -101,6 +101,10 @@ func TestArchive_Validate_RefusesWhatNoLibraryHolds(t *testing.T) {
 			a.Pins = append(a.Pins, twice)
 		}, want: "pinned twice"},
 		{name: "an accent that is no colour", change: func(a *Archive) { a.Settings.Appearance.AccentColor = "red; } body { display: none" }, want: "appearance"},
+		{name: "an unknown note width", change: func(a *Archive) { a.Settings.Appearance.NoteWidth = "normal" }, want: "note display"},
+		{name: "an unknown note spacing", change: func(a *Archive) { a.Settings.Appearance.NoteSpacing = "enormous" }, want: "note display"},
+		{name: "an unknown note heading", change: func(a *Archive) { a.Settings.Appearance.NoteHeadings = "tiny" }, want: "note display"},
+		{name: "a note code injection", change: func(a *Archive) { a.Settings.Appearance.NoteCode = "plain; }" }, want: "note display"},
 		{name: "a theme named by a path", change: func(a *Archive) { a.Settings.Appearance.Theme = "../Night" }, want: "plain name"},
 		{name: "a snippet that is no stylesheet", change: func(a *Archive) { a.Settings.Appearance.Snippets = []string{"run.js"} }, want: ".css"},
 		{name: "half a Dashboard", change: func(a *Archive) { a.Settings.Dashboard = []ArchiveDashboardGroup{{Kind: PinTypeLink}} }, want: "Dashboard"},

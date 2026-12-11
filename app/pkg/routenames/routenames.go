@@ -111,6 +111,16 @@ const (
 const (
 	// Settings leads to the first page of Settings.
 	Settings = "settings"
+	// SettingsProfileExport downloads a look-only profile.
+	SettingsProfileExport = "settings.account.profile.export"
+	// SettingsProfileImport validates a look-only upload.
+	SettingsProfileImport = "settings.account.profile.import"
+	// SettingsProfilePreview shows a waiting profile's changes.
+	SettingsProfilePreview = "settings.account.profile.preview"
+	// SettingsProfileApply applies a confirmed look-only profile.
+	SettingsProfileApply = "settings.account.profile.apply"
+	// SettingsProfileCancel discards a waiting profile.
+	SettingsProfileCancel = "settings.account.profile.cancel"
 	// SettingsAccount is the user's own account.
 	SettingsAccount = "settings.account"
 	// SettingsAccountName updates the signed-in user's name.
@@ -267,6 +277,11 @@ const (
 const (
 	// SettingsAppearanceTheme chooses the account's theme.
 	SettingsAppearanceTheme = "settings.appearance.theme"
+	// SettingsAppearanceNote saves the four note display choices.
+	SettingsAppearanceNote = "settings.appearance.note"
+	// SettingsAppearanceNoteReset clears the four note display choices.
+	SettingsAppearanceNoteReset = "settings.appearance.note.reset"
+
 	// SettingsAppearanceQuick saves the five quick settings.
 	SettingsAppearanceQuick = "settings.appearance.quick"
 	// SettingsAppearanceQuickReset clears all quick settings.

@@ -141,7 +141,7 @@ export function mountEditors(root: ParentNode = document): void {
 /** Live and Source share the reading column; all rendered Markdown styling stays in the shadow sheet. */
 const liveTheme = EditorView.theme({
   "&": { border: "0", borderRadius: "0", backgroundColor: "transparent", fontSize: "var(--font-size-base)" },
-  ".cm-scroller": { fontFamily: "var(--font-text)", lineHeight: "var(--line-height-text)" },
+  ".cm-scroller": { fontFamily: "var(--font-text)", lineHeight: "var(--note-leading)" },
   ".cm-content": { padding: "0", marginLeft: "var(--space-12)", minHeight: "24rem" },
   "@media (min-width: 840px)": { ".cm-scroller": { marginLeft: "calc(-1 * var(--space-12))" } },
   ".cm-block-anchor": { display: "inline-block", position: "relative", width: "0", height: "0" },
@@ -196,7 +196,7 @@ const liveTheme = EditorView.theme({
   "&[data-editor-mode=source] .cm-scroller": {
     fontFamily: "var(--font-monospace)",
     fontSize: "var(--font-size-sm)",
-    lineHeight: "var(--line-height-code)",
+    lineHeight: "var(--note-source-leading)",
   },
   ".cm-line": { padding: "0", overflowWrap: "anywhere" },
   ".cm-line + .cm-line": { marginTop: "var(--space-1)" },
@@ -207,10 +207,10 @@ const liveTheme = EditorView.theme({
   },
   "&.cm-focused": { outline: "none" },
   ".cm-activeLine": { backgroundColor: "var(--color-surface-hover)" },
-  ".cm-live-h1": { fontSize: "var(--font-size-h1)" },
-  ".cm-live-h2": { fontSize: "var(--font-size-h2)" },
-  ".cm-live-h3": { fontSize: "var(--font-size-h3)" },
-  ".cm-live-h4, .cm-live-h5, .cm-live-h6": { fontSize: "var(--font-size-h4)" },
+  ".cm-live-h1": { fontSize: "var(--note-h1)" },
+  ".cm-live-h2": { fontSize: "var(--note-h2)" },
+  ".cm-live-h3": { fontSize: "var(--note-h3)" },
+  ".cm-live-h4, .cm-live-h5, .cm-live-h6": { fontSize: "var(--note-h4)" },
   ".cm-live-strong": { color: "var(--color-content)", fontWeight: "var(--font-weight-semibold)" },
   ".cm-live-em": { fontStyle: "italic" },
   ".cm-live-strike": { textDecoration: "line-through", color: "var(--color-content-muted)" },
@@ -243,26 +243,26 @@ const liveTheme = EditorView.theme({
   ".cm-live-block, .cm-live-table": {
     fontFamily: "var(--font-monospace)",
     fontSize: "var(--font-size-sm)",
-    lineHeight: "var(--line-height-code)",
+    lineHeight: "var(--note-source-leading)",
   },
   ".cm-line.cm-live-fence": { height: "0", minHeight: "0", lineHeight: "0", fontSize: "0", margin: "0" },
   ".cm-live-block.cm-live-block-start": {
-    borderTop: "1px solid var(--color-line)",
+    borderTop: "1px solid var(--note-code-edge)",
     borderTopLeftRadius: "var(--radius-lg)",
     borderTopRightRadius: "var(--radius-lg)",
     paddingTop: "var(--space-2)",
   },
   ".cm-live-block.cm-live-block-end": {
-    borderBottom: "1px solid var(--color-line)",
+    borderBottom: "1px solid var(--note-code-edge)",
     borderBottomLeftRadius: "var(--radius-lg)",
     borderBottomRightRadius: "var(--radius-lg)",
     paddingBottom: "var(--space-2)",
   },
   ".cm-live-block": {
-    backgroundColor: "var(--color-surface-inset)",
+    backgroundColor: "var(--note-code-surface)",
     padding: "0 var(--space-3)",
-    borderLeft: "1px solid var(--color-line)",
-    borderRight: "1px solid var(--color-line)",
+    borderLeft: "1px solid var(--note-code-edge)",
+    borderRight: "1px solid var(--note-code-edge)",
   },
 });
 

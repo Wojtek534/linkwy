@@ -209,6 +209,10 @@ type ArchiveAppearance struct {
 	FontSize      int            `json:"font_size"`
 	Snippets      []string       `json:"snippets"`
 	IconPack      string         `json:"icon_pack"`
+	NoteWidth     NoteWidth      `json:"note_width"`
+	NoteSpacing   NoteSpacing    `json:"note_spacing"`
+	NoteHeadings  NoteHeadings   `json:"note_headings"`
+	NoteCode      NoteCode       `json:"note_code"`
 }
 
 // ArchiveServices is the two services' switches. No key is ever part of an archive.

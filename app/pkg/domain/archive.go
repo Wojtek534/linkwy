@@ -531,6 +531,9 @@ func checkArchiveSettings(a *Archive) error {
 	if err := (AppearanceParams{AccentColor: look.AccentColor, FontInterface: look.FontInterface, FontText: look.FontText, FontMonospace: look.FontMonospace, FontSize: look.FontSize}).Validate(); err != nil {
 		return archiveRefusal("its appearance: %s", err)
 	}
+	if err := (NoteDisplay{Width: look.NoteWidth, Spacing: look.NoteSpacing, Headings: look.NoteHeadings, Code: look.NoteCode}).Validate(); err != nil {
+		return archiveRefusal("its note display: %s", err)
+	}
 	names := append([]string{look.Theme, look.IconPack}, look.Snippets...)
 	if len(look.Snippets) > AppearanceSnippetsMax {
 		return archiveRefusal("its appearance switches on more than %d snippets", AppearanceSnippetsMax)

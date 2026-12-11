@@ -170,6 +170,10 @@ DESKTOP_OUT = build/linkwy-desktop-$(DESKTOP_GOOS)-$(DESKTOP_GOARCH)$(if $(filte
 # A Windows program opens a console unless it is linked as a window's.
 DESKTOP_LDFLAGS = $(if $(filter windows,$(DESKTOP_GOOS)),-H windowsgui) -X 'main.version=$(VERSION)'
 DESKTOP_CGO = $(if $(filter darwin,$(DESKTOP_GOOS)),1,0)
+# The Windows program's icon: go-winres writes the mark of cmd/desktop/winres into a resource go build links,
+# its group numbered 3, the number the window loads its icon by. The tool runs for this machine, whatever GOOS the
+# build targets. Pinned; added on the owner's word (GO28).
+GO_WINRES = github.com/tc-hib/go-winres@v0.3.3
 
 # Production and inspector builds have separate durable bundle paths. The raw production binary
 # remains available under its architecture-specific name to the existing CI and packaging targets.
@@ -179,6 +183,9 @@ DESKTOP_TAGS = -tags production
 .PHONY: desktop
 desktop: css
 	@test -n "$(filter darwin windows,$(DESKTOP_GOOS))" || { echo "make desktop: the desktop app is built for macOS and Windows, not for $(DESKTOP_GOOS)" >&2; exit 1; }
+ifeq ($(DESKTOP_GOOS),windows)
+	cd cmd/desktop && env -u GOOS -u GOARCH go run $(GO_WINRES) make --in winres/winres.json --arch $(DESKTOP_GOARCH) --out rsrc
+endif
 	GOOS=$(DESKTOP_GOOS) GOARCH=$(DESKTOP_GOARCH) CGO_ENABLED=$(DESKTOP_CGO) go build -trimpath $(DESKTOP_TAGS) -ldflags "$(DESKTOP_LDFLAGS)" -o "$(DESKTOP_OUT)" ./cmd/desktop
 ifeq ($(DESKTOP_GOOS),darwin)
 	@mkdir -p "$(DESKTOP_BUNDLE)/Contents/MacOS" "$(DESKTOP_BUNDLE)/Contents/Resources"

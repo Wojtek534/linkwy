@@ -832,11 +832,45 @@ Everything here is versioned with the app: a name that is renamed or removed is 
 
 | Variable | Value |
 |---|---|
-| `--note-measure` | `44rem` |
 | `--note-toc-width` | `13rem` |
 | `--note-content` | `var(--color-content)` — `#242529` |
 | `--note-muted` | `var(--color-content-muted)` — `#58585a` |
 | `--note-line` | `var(--color-line)` — `#c0c7d3` |
+| `--note-measure` | `44rem` |
+| `--note-leading` | `var(--line-height-text)` — `1.5` |
+| `--note-source-leading` | `var(--line-height-code)` — `1.6` |
+| `--note-h1` | `var(--font-size-h1)` — `1.5rem` |
+| `--note-h2` | `var(--font-size-h2)` — `1.25rem` |
+| `--note-h3` | `var(--font-size-h3)` — `1.125rem` |
+| `--note-h4` | `var(--font-size-h4)` — `1rem` |
+| `--note-code-edge` | `var(--color-line)` — `#c0c7d3` |
+| `--note-code-surface` | `var(--color-surface-inset)` — `#f9fafb` |
+| `--note-measure` | `44rem` |
+| `--note-measure` | `36rem` |
+| `--note-measure` | `56rem` |
+| `--note-measure` | `100%` |
+| `--note-leading` | `var(--line-height-text)` — `1.5` |
+| `--note-source-leading` | `var(--line-height-code)` — `1.6` |
+| `--note-leading` | `calc(var(--line-height-text) * 0.875)` |
+| `--note-source-leading` | `calc(var(--line-height-code) * 0.875)` |
+| `--note-leading` | `calc(var(--line-height-text) * 1.25)` |
+| `--note-source-leading` | `calc(var(--line-height-code) * 1.25)` |
+| `--note-h1` | `var(--font-size-h1)` — `1.5rem` |
+| `--note-h2` | `var(--font-size-h2)` — `1.25rem` |
+| `--note-h3` | `var(--font-size-h3)` — `1.125rem` |
+| `--note-h4` | `var(--font-size-h4)` — `1rem` |
+| `--note-h1` | `calc(var(--font-size-h1) * 0.875)` |
+| `--note-h2` | `calc(var(--font-size-h2) * 0.875)` |
+| `--note-h3` | `calc(var(--font-size-h3) * 0.875)` |
+| `--note-h4` | `calc(var(--font-size-h4) * 0.875)` |
+| `--note-h1` | `calc(var(--font-size-h1) * 1.25)` |
+| `--note-h2` | `calc(var(--font-size-h2) * 1.25)` |
+| `--note-h3` | `calc(var(--font-size-h3) * 1.25)` |
+| `--note-h4` | `calc(var(--font-size-h4) * 1.25)` |
+| `--note-code-edge` | `var(--color-line)` — `#c0c7d3` |
+| `--note-code-surface` | `var(--color-surface-inset)` — `#f9fafb` |
+| `--note-code-edge` | `transparent` |
+| `--note-code-surface` | `var(--color-surface)` — `#f9fafb` |
 
 ## Variables of `styles/components/creator.css`
 
@@ -952,7 +986,9 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-editor` | `data-part`: `label`, `source`; `data-stylesheet`: — | `styles/components/editor.css` |
 | `.lw-note` | `data-stylesheet`: — | `styles/components/editor.css` |
 | `.lw-icon` | `data-part`: `chip`, `saved`; `data-state`: `saving`, `failed` | `styles/components/note.css` |
-| `.lw-note` | `data-autosave`: —; `data-note-preview`: —; `data-part`: `head`, `row`, `title`, `actions`, `meta`, `chips`, `chip`, `mark`, `layout`, `toc`, `title-field`, `saved`, `save`, `error`, `form`, `hidden`, `title-label`; `data-state`: `saving`, `failed` | `styles/components/note.css` |
+| `.lw-markdown` | — | `styles/components/note.css` |
+| `.lw-note` | `data-autosave`: —; `data-note-preview`: —; `data-note-width`: `full`; `data-part`: `head`, `row`, `title`, `actions`, `meta`, `chips`, `chip`, `mark`, `layout`, `toc`, `title-field`, `saved`, `save`, `error`, `form`, `hidden`, `title-label`; `data-state`: `saving`, `failed` | `styles/components/note.css` |
+| `.lw-pane` | — | `styles/components/note.css` |
 | `.lw-button` | `data-part`: `bar`; `data-variant`: `accent` | `styles/components/creator.css` |
 | `.lw-checkbox` | `data-part`: `template`, `control`, `text` | `styles/components/creator.css` |
 | `.lw-creator` | `data-done`: —; `data-folded`: —; `data-part`: `brand`, `steps`, `title`, `lead`, `groups`, `group`, `group-head`, `group-box`, `group-name`, `group-desc`, `group-count`, `templates`, `template`, `control`, `icon`, `text`, `rules`, `bar`, `total`, `space`, `marker`, `group-text`, `body`; `data-variant`: `accent` | `styles/components/creator.css` |

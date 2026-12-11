@@ -2052,3 +2052,122 @@ sha256 = "d3d132f36574d8f3b8deba492ef714e6b2d9607d0c37208a570a67551b5b542f"
 date = "2026-12-11"
 by = "Claude Opus 5.5"
 why = "Reading step 12: a first start reaches the note display migration"
+
+[[signed]]
+path = "pkg/domain/archive.go"
+sha256 = "f7c3913b962bb3f8dde5246c1122ab4c8907c943f5fcc3e793414d669b41561b"
+date = "2026-12-11"
+by = "GPT-6.1 Sol"
+why = "Keep validated note display choices in archive settings and preserve empty defaults."
+
+[[signed]]
+path = "pkg/domain/archive_records.go"
+sha256 = "d857a354ffeac4bf69b135c63b5c0a02554bf90a0972f301496446e2ab335f0e"
+date = "2026-12-11"
+by = "GPT-6.1 Sol"
+why = "Keep validated note display choices in archive settings and preserve empty defaults."
+
+[[signed]]
+path = "pkg/domain/archive_test.go"
+sha256 = "e2cf1c4422e963b3c1931788ca7fff10b73c7ee902a65db7be4796d9fb7d2f3c"
+date = "2026-12-11"
+by = "GPT-6.1 Sol"
+why = "Keep validated note display choices in archive settings and preserve empty defaults."
+
+[[signed]]
+path = "pkg/repository/archive.go"
+sha256 = "f854e0c1a8ee66031311939ac909e4f8d79cd2eff455cf4eab43202979e3b1ba"
+date = "2026-12-11"
+by = "GPT-6.1 Sol"
+why = "Keep validated note display choices in archive settings and preserve empty defaults."
+
+[[signed]]
+path = "pkg/repository/archive_import.go"
+sha256 = "3ae1e23cdbee214f291e107765a93735a3a38e706d61b87e7583bce71f54aea0"
+date = "2026-12-11"
+by = "GPT-6.1 Sol"
+why = "Keep validated note display choices in archive settings and preserve empty defaults."
+
+[[signed]]
+path = "pkg/services/archive_read_test.go"
+sha256 = "363a4a1a7d1c1225a0a6358f66034c49ac9c59d04162e89168b8d0d89d0f260a"
+date = "2026-12-11"
+by = "GPT-6.1 Sol"
+why = "Keep validated note display choices in archive settings and preserve empty defaults."
+
+[[signed]]
+path = "pkg/services/profile.go"
+sha256 = "eb016910be39e54735b9bdf5df24a51c1483ea559f38bd2e5efdc8cf0fc43136"
+date = "2026-12-11"
+by = "GPT-6.1 Sol"
+why = "Validate and move only the selected account appearance through profile archives"
+
+[[signed]]
+path = "pkg/services/profile_test.go"
+sha256 = "c1b06d74b9406b6a3058049226816dd39fcce7062f47244336729914ed2ffe65"
+date = "2026-12-11"
+by = "GPT-6.1 Sol"
+why = "Prove profile isolation, byte preservation, fallbacks and hostile input refusals"
+
+[[signed]]
+path = "pkg/services/archive.go"
+sha256 = "95bf7326978900833542f68fb18a4f7c3fbac62081e3f161395a3c2c59b2a9db"
+date = "2026-12-11"
+by = "GPT-6.1 Sol"
+why = "Keep concurrent snippet installs from replacing an existing file"
+
+[[signed]]
+path = "pkg/services/icon_packs.go"
+sha256 = "a3f539296948069fa572c2e9a69714232b690737f6f832d1c49fe2029203a6d5"
+date = "2026-12-11"
+by = "GPT-6.1 Sol"
+why = "Serialize icon-pack installs before checking existing names"
+
+[[signed]]
+path = "layout.toml"
+sha256 = "07f4a54ed3dcc39fb9b97d3bc84ae77de809c0f95a46bc3854653d96255810da"
+date = "2026-12-11"
+by = "GPT-6.1 Sol"
+why = "Protect the profile service and tests at flagship tier"
+
+[[signed]]
+path = "pkg/handlers/settings_account.go"
+sha256 = "25f836b8e10c15091d74df483c3756a043e8d2e6d4221270556728405e56eae3"
+date = "2026-12-11"
+by = "GPT-6.1 Sol"
+why = "Guard profile export, upload preview, one-time apply and cancellation by account"
+
+[[signed]]
+path = "pkg/handlers/settings_account_test.go"
+sha256 = "45c0ea682ea11038a2f6601e8f4e5a603916353ff3022dcbf184c5c3db3f1ee1"
+date = "2026-12-11"
+by = "GPT-6.1 Sol"
+why = "Prove profile routes enforce account ownership, forgery checks and one-time confirmation"
+
+[[signed]]
+path = "pkg/services/profile_test.go"
+sha256 = "7491598ffaa342212d76722dc0008ec1fa307c4333b6bb27ddffdbcb6fd24068"
+date = "2026-12-11"
+by = "GPT-6.1 Sol"
+why = "Prove profile isolation, byte preservation, fallbacks and concurrent install safety"
+
+[[signed]]
+path = "pkg/handlers/settings_account_test.go"
+sha256 = "3a688f78e0336c5b4a516b457ac23b162e0ec21d5598f0276d8d17694ec21446"
+date = "2026-12-11"
+by = "GPT-6.1 Sol"
+why = "Prove scoped, forgery-checked, one-time profile confirmation and stale previews"
+
+[[signed]]
+path = "pkg/handlers/settings_account.go"
+sha256 = "8e2d4e59cb9909bacd12c6a8c6cf01d677f3544b0e2cc78e3615cf3ccfdc73f1"
+date = "2026-12-11"
+by = "GPT-6.1 Sol"
+why = "Guard profile actions and keep system failure details out of the upload form"
+
+[[signed]]
+path = "pkg/handlers/settings_account_test.go"
+sha256 = "c2f1e5b7544f140716769b29942646e3fc23f573c9ebc1b3160ed0249c0753ed"
+date = "2026-12-11"
+by = "GPT-6.1 Sol"
+why = "Prove scoped confirmation, stale previews and private failure rollback"

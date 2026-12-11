@@ -65,7 +65,7 @@ func (l *look) of(ctx echo.Context) page.Look {
 // theme is not Linkwy's own and still stands; the quick settings', where any is set; each snippet switched
 // on that is still there.
 func (l *look) build(ctx echo.Context, owner *ent.User, appearance *ent.UserAppearance) page.Look {
-	shown := page.Look{Mode: string(appearance.Mode)}
+	shown := page.Look{Mode: string(appearance.Mode), Note: noteOf(appearance)}
 	if appearance.Theme != domain.DefaultTheme {
 		if scope, ok := l.store.Find(owner.UUID, services.AppearanceThemes, appearance.Theme); ok {
 			if stamp, err := l.themeStamp(scope, appearance.Theme); err == nil {
@@ -187,4 +187,9 @@ func (l *look) swatchesAddress(ctx echo.Context) string {
 		all.WriteString(theme.name + "\x00" + theme.stamp + "\n")
 	}
 	return stamped(address(ctx, routenames.AppearanceSwatches), sumOf(all.String()))
+}
+
+// noteOf returns the four stored display choices, including their empty starts.
+func noteOf(appearance *ent.UserAppearance) domain.NoteDisplay {
+	return domain.NoteDisplay{Width: appearance.NoteWidth, Spacing: appearance.NoteSpacing, Headings: appearance.NoteHeadings, Code: appearance.NoteCode}
 }

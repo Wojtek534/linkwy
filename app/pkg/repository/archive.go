@@ -413,6 +413,7 @@ func (e *archiveExport) settings(ctx context.Context) error {
 		}
 		e.archive.Settings.Appearance = domain.ArchiveAppearance{
 			Mode: look.Mode, Theme: look.Theme, AccentColor: look.AccentColor, FontInterface: look.FontInterface, FontText: look.FontText,
+			NoteWidth: look.NoteWidth, NoteSpacing: look.NoteSpacing, NoteHeadings: look.NoteHeadings, NoteCode: look.NoteCode,
 			FontMonospace: look.FontMonospace, FontSize: size, Snippets: append([]string{}, look.Snippets...), IconPack: look.IconPack,
 		}
 	}

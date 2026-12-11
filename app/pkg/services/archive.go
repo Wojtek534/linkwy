@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"net/http"
 	"strings"
 	"time"
@@ -301,6 +302,13 @@ func (s *Archives) installSnippet(own AppearanceScope, snippet domain.ArchiveFil
 	if err := snippetFile(snippet.Name); err != nil {
 		return err
 	}
+	// A concurrent install must never replace a file that arrived after its preview.
+	if _, err := s.store.Stamp(own, AppearanceSnippets, snippet.Name); err == nil {
+		return ErrSnippetExists
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+
 	if err := ScanCSS(string(snippet.Data)); err != nil {
 		return err
 	}

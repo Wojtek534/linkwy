@@ -15,7 +15,7 @@
 
   color: var(--markdown-content);
   font-size: var(--font-size-base);
-  line-height: var(--line-height-text);
+  line-height: var(--note-leading);
   overflow-wrap: anywhere;
 }
 
@@ -32,12 +32,12 @@
 }
 
 .lw-markdown h2 {
-  font-size: var(--font-size-h2);
+  font-size: var(--note-h2);
   font-weight: var(--font-weight-semibold);
 }
 
 .lw-markdown h3 {
-  font-size: var(--font-size-h3);
+  font-size: var(--note-h3);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -92,9 +92,9 @@
 .lw-markdown pre {
   padding: 0.625rem 0.875rem;
   overflow-x: auto;
-  border: 1px solid var(--markdown-line);
+  border: 1px solid var(--note-code-edge);
   border-radius: var(--radius-lg);
-  background-color: var(--markdown-inset);
+  background-color: var(--note-code-surface);
   color: var(--color-content-secondary);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-code);
@@ -169,3 +169,6 @@
   border: 1px dashed var(--markdown-line);
   border-radius: var(--radius-sm);
 }
+
+.lw-markdown h1 { font-size: var(--note-h1); font-weight: var(--font-weight-semibold); }
+.lw-markdown h4, .lw-markdown h5, .lw-markdown h6 { font-size: var(--note-h4); font-weight: var(--font-weight-semibold); }

@@ -163,6 +163,13 @@ edit = "signed"
 tier = "flagship"
 
 [[path]]
+match = "pkg/services/profile*.go"
+role = "code"
+writer = "hand"
+edit = "signed"
+tier = "flagship"
+
+[[path]]
 match = "pkg/services/archive.go"
 role = "code"
 writer = "hand"

@@ -1,8 +1,9 @@
 # app/.gitignore — what git never tracks in the app; the repository's own list stands at its root.
 
-# Built by a command: the program, and the CSS Tailwind compiles.
+# Built by a command: the program, the CSS Tailwind compiles and the Windows program's icon resource.
 /build/
 /static/css/
+/cmd/desktop/rsrc_windows_*.syso
 
 # Fetched by a command: Tailwind's binary.
 /.tools/

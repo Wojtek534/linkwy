@@ -521,6 +521,26 @@ func (i *archiveImport) settings(ctx context.Context) error {
 	} else {
 		update.SetFontSize(chosen.Appearance.FontSize)
 	}
+	if chosen.Appearance.NoteWidth == "" {
+		update.ClearNoteWidth()
+	} else {
+		update.SetNoteWidth(chosen.Appearance.NoteWidth)
+	}
+	if chosen.Appearance.NoteSpacing == "" {
+		update.ClearNoteSpacing()
+	} else {
+		update.SetNoteSpacing(chosen.Appearance.NoteSpacing)
+	}
+	if chosen.Appearance.NoteHeadings == "" {
+		update.ClearNoteHeadings()
+	} else {
+		update.SetNoteHeadings(chosen.Appearance.NoteHeadings)
+	}
+	if chosen.Appearance.NoteCode == "" {
+		update.ClearNoteCode()
+	} else {
+		update.SetNoteCode(chosen.Appearance.NoteCode)
+	}
 	if err := update.Exec(ctx); err != nil {
 		return fmt.Errorf("the appearance: %w", err)
 	}

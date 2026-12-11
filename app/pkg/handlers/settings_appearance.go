@@ -63,6 +63,8 @@ func (h *Appearance) Routes() []Route {
 	routes := []Route{
 		{Method: http.MethodGet, Path: "/settings/appearance", Name: routenames.SettingsAppearance, Guard: GuardUser, Handler: h.Show},
 		{Method: http.MethodPost, Path: "/settings/appearance/theme", Name: routenames.SettingsAppearanceTheme, Guard: GuardUser, Handler: h.Choose},
+		{Method: http.MethodPost, Path: "/settings/appearance/note", Name: routenames.SettingsAppearanceNote, Guard: GuardUser, Handler: h.Note},
+		{Method: http.MethodPost, Path: "/settings/appearance/note/reset", Name: routenames.SettingsAppearanceNoteReset, Guard: GuardUser, Handler: h.ResetNote},
 		{Method: http.MethodPost, Path: "/settings/appearance/quick", Name: routenames.SettingsAppearanceQuick, Guard: GuardUser, Handler: h.Quick},
 		{Method: http.MethodPost, Path: "/settings/appearance/quick/reset", Name: routenames.SettingsAppearanceQuickReset, Guard: GuardUser, Handler: h.Reset},
 		{Method: http.MethodGet, Path: "/settings/appearance/themes", Name: routenames.SettingsAppearanceThemes, Guard: GuardUser, Handler: h.Manage},
@@ -86,7 +88,7 @@ func (h *Appearance) Routes() []Route {
 // Show renders the account's mode, installed themes and five quick settings.
 func (h *Appearance) Show(ctx echo.Context) error { return h.renderAppearance(ctx, nil, nil) }
 
-func (h *Appearance) renderAppearance(ctx echo.Context, sent *quickForm, failed map[string]string) error {
+func (h *Appearance) renderAppearance(ctx echo.Context, sent *quickForm, failed map[string]string, sentNotes ...*noteForm) error {
 	lib, err := h.shell.load(ctx)
 	if err != nil {
 		return err
@@ -134,6 +136,10 @@ func (h *Appearance) renderAppearance(ctx echo.Context, sent *quickForm, failed 
 	mode := webcomponents.NewSection("appearance-mode", "Mode").Add(webcomponents.KindModeControl, webcomponents.NewModeControl("appearance-mode-choice", string(kept.Mode)).AsThumbnails().WithSave(address(ctx, routenames.SettingsAppearanceMode), contextx.CSRFToken(ctx)))
 	theme := webcomponents.NewSection("appearance-themes", "Theme").Add(webcomponents.KindThemeSelect, choice.WithManage("Manage themes", address(ctx, routenames.SettingsAppearanceThemes)))
 	quickSection := webcomponents.NewSection("appearance-quick", "Quick settings").WithText("Override the theme on this account. Empty values keep the theme's defaults.").Add(webcomponents.KindForm, quick).Add(webcomponents.KindForm, webcomponents.NewForm(address(ctx, routenames.SettingsAppearanceQuickReset), contextx.CSRFToken(ctx), "Reset to default"))
+	notes, err := h.noteSection(ctx, noteOf(kept), failed, sentNotes...)
+	if err != nil {
+		return err
+	}
 	snippets, err := h.snippetSection(ctx, failed)
 	if err != nil {
 		return err
@@ -142,7 +148,7 @@ func (h *Appearance) renderAppearance(ctx echo.Context, sent *quickForm, failed 
 	if err != nil {
 		return err
 	}
-	return h.shell.renderStatus(ctx, lib, placeView{Heading: webcomponents.NewHeading("Appearance"), Tabs: settingsTabs(ctx, routenames.SettingsAppearance), Swatches: len(themes) > 1, Body: []webcomponents.Part{{Kind: webcomponents.KindSection, Component: mode}, {Kind: webcomponents.KindSection, Component: theme}, {Kind: webcomponents.KindSection, Component: quickSection}, {Kind: webcomponents.KindSection, Component: snippets}, {Kind: webcomponents.KindSection, Component: icons}}}, statusOf(failed))
+	return h.shell.renderStatus(ctx, lib, placeView{Heading: webcomponents.NewHeading("Appearance"), Tabs: settingsTabs(ctx, routenames.SettingsAppearance), Swatches: len(themes) > 1, Body: []webcomponents.Part{{Kind: webcomponents.KindSection, Component: mode}, {Kind: webcomponents.KindSection, Component: theme}, {Kind: webcomponents.KindSection, Component: quickSection}, {Kind: webcomponents.KindSection, Component: notes}, {Kind: webcomponents.KindSection, Component: snippets}, {Kind: webcomponents.KindSection, Component: icons}}}, statusOf(failed))
 }
 
 // Choose finds a theme in this account's scopes before keeping its name.
@@ -227,4 +233,86 @@ func (h *Appearance) themeService(ctx echo.Context) *services.Themes {
 		return h.shared
 	}
 	return h.themes
+}
+
+// noteForm is the four fixed choices, kept separate from quick settings.
+type noteForm struct {
+	Width    domain.NoteWidth    `form:"note_width" label:"Column width" kind:"select"`
+	Spacing  domain.NoteSpacing  `form:"note_spacing" label:"Line spacing" kind:"select"`
+	Headings domain.NoteHeadings `form:"note_headings" label:"Headings" kind:"select"`
+	Code     domain.NoteCode     `form:"note_code" label:"Code blocks" kind:"select"`
+}
+
+func (h *Appearance) noteSection(ctx echo.Context, kept domain.NoteDisplay, failed map[string]string, sent ...*noteForm) (*webcomponents.Section, error) {
+	options := map[string][]webcomponents.Option{}
+	for _, group := range []struct {
+		name   string
+		values []string
+		start  string
+	}{
+		{"note_width", domain.Values(domain.NoteWidths), "Normal"},
+		{"note_spacing", domain.Values(domain.NoteSpacings), "Normal"},
+		{"note_headings", domain.Values(domain.NoteHeadingSizes), "Normal"},
+		{"note_code", domain.Values(domain.NoteCodeStyles), "Framed"},
+	} {
+		for _, value := range group.values {
+			label := group.start
+			if value != "" {
+				label = strings.ToUpper(value[:1]) + value[1:]
+			}
+			options[group.name] = append(options[group.name], webcomponents.Option{Value: value, Label: label})
+		}
+	}
+	values := noteForm{kept.Width, kept.Spacing, kept.Headings, kept.Code}
+	if len(sent) > 0 {
+		values = *sent[0]
+	}
+	choices, err := webcomponents.NewForm(address(ctx, routenames.SettingsAppearanceNote), contextx.CSRFToken(ctx), "Save note settings").From(values, failed, options)
+	if err != nil {
+		return nil, domain.NewInternalError(err)
+	}
+	sample, err := services.RenderMarkdown("## A place for ideas\n\nKeep a thought, then give it room to grow. These choices change how your notes look.\n\n### A small example\n\n```go\nmessage := \"Hello, Linkwy\"\n```")
+	if err != nil {
+		return nil, domain.NewInternalError(err)
+	}
+	choices.Add(webcomponents.KindMarkdown, webcomponents.NewMarkdown(sample.HTML))
+	return webcomponents.NewSection("appearance-notes", "Notes").WithText("Choose how notes look in reading, editing and Read. The sample previews your choices before you save.").Add(webcomponents.KindForm, choices).Add(webcomponents.KindForm, webcomponents.NewForm(address(ctx, routenames.SettingsAppearanceNoteReset), contextx.CSRFToken(ctx), "Reset to default")), nil
+}
+
+// Note validates all four choices before keeping them together for this account.
+func (h *Appearance) Note(ctx echo.Context) error {
+	var values noteForm
+	if _, err := form.Submit(ctx, &values); err != nil {
+		return domain.NewValidationError("The note settings could not be read.")
+	}
+	chosen := domain.NoteDisplay{Width: values.Width, Spacing: values.Spacing, Headings: values.Headings, Code: values.Code}
+	failed := map[string]string{}
+	for _, field := range []struct {
+		name    string
+		display domain.NoteDisplay
+	}{
+		{"note_width", domain.NoteDisplay{Width: chosen.Width}},
+		{"note_spacing", domain.NoteDisplay{Spacing: chosen.Spacing}},
+		{"note_headings", domain.NoteDisplay{Headings: chosen.Headings}},
+		{"note_code", domain.NoteDisplay{Code: chosen.Code}},
+	} {
+		if err := field.display.Validate(); err != nil {
+			failed[field.name] = err.Error()
+		}
+	}
+	if len(failed) > 0 {
+		return h.renderAppearance(ctx, nil, failed, &values)
+	}
+	if err := h.appearance.SetNote(ctx.Request().Context(), contextx.User(ctx).ID, chosen); err != nil {
+		return domain.NewDatabaseError(err)
+	}
+	return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.SettingsAppearance))
+}
+
+// ResetNote restores the four starts without changing the account's other settings.
+func (h *Appearance) ResetNote(ctx echo.Context) error {
+	if err := h.appearance.SetNote(ctx.Request().Context(), contextx.User(ctx).ID, domain.NoteDisplay{}); err != nil {
+		return domain.NewDatabaseError(err)
+	}
+	return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.SettingsAppearance))
 }

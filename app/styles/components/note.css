@@ -5,7 +5,6 @@
  */
 
 .lw-note {
-  --note-measure: 44rem;
   --note-toc-width: 13rem;
   --note-content: var(--color-content);
   --note-muted: var(--color-content-muted);
@@ -312,3 +311,61 @@
 
 .lw-note [data-part="actions"] { align-items: center; flex-wrap: wrap; }
 .lw-note [data-note-preview][aria-pressed="true"] { background-color: var(--color-accent-subtle); }
+
+/* Fixed choices become inherited variables, shared by Markdown and the shadow editor. */
+:root {
+ --note-measure: 44rem;
+ --note-leading: var(--line-height-text);
+ --note-source-leading: var(--line-height-code);
+ --note-h1: var(--font-size-h1);
+ --note-h2: var(--font-size-h2);
+ --note-h3: var(--font-size-h3);
+ --note-h4: var(--font-size-h4);
+ --note-code-edge: var(--color-line);
+ --note-code-surface: var(--color-surface-inset);
+}
+[data-note-width=""] { --note-measure: 44rem; }
+[data-note-width="narrow"] { --note-measure: 36rem; }
+[data-note-width="wide"] { --note-measure: 56rem; }
+[data-note-width="full"] { --note-measure: 100%; }
+[data-note-spacing=""] { --note-leading: var(--line-height-text); --note-source-leading: var(--line-height-code); }
+[data-note-spacing="tight"] {
+ --note-leading: calc(var(--line-height-text) * 0.875);
+ --note-source-leading: calc(var(--line-height-code) * 0.875);
+}
+[data-note-spacing="loose"] {
+ --note-leading: calc(var(--line-height-text) * 1.25);
+ --note-source-leading: calc(var(--line-height-code) * 1.25);
+}
+[data-note-headings=""] { --note-h1: var(--font-size-h1); --note-h2: var(--font-size-h2); --note-h3: var(--font-size-h3); --note-h4: var(--font-size-h4); }
+[data-note-headings="small"] {
+ --note-h1: calc(var(--font-size-h1) * 0.875);
+ --note-h2: calc(var(--font-size-h2) * 0.875);
+ --note-h3: calc(var(--font-size-h3) * 0.875);
+ --note-h4: calc(var(--font-size-h4) * 0.875);
+}
+[data-note-headings="large"] {
+ --note-h1: calc(var(--font-size-h1) * 1.25);
+ --note-h2: calc(var(--font-size-h2) * 1.25);
+ --note-h3: calc(var(--font-size-h3) * 1.25);
+ --note-h4: calc(var(--font-size-h4) * 1.25);
+}
+[data-note-code=""] { --note-code-edge: var(--color-line); --note-code-surface: var(--color-surface-inset); }
+[data-note-code="plain"] {
+ --note-code-edge: transparent;
+ --note-code-surface: var(--color-surface);
+}
+#appearance-notes .lw-markdown {
+ width: 100%;
+ max-width: var(--note-measure);
+ margin-inline: auto;
+}
+/* Full keeps the contents in flow, inside the page. */
+[data-note-width="full"] .lw-note [data-part="toc"] {
+ position: static;
+ width: auto;
+}
+
+.lw-pane .lw-markdown { max-width: var(--note-measure); margin-inline: auto; }
+
+.lw-note textarea { line-height: var(--note-source-leading); }

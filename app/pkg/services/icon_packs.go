@@ -32,6 +32,9 @@ const (
 // ErrIconPack is what every refusal of an icon pack's install wraps.
 var ErrIconPack = errors.New("the icon pack is refused")
 
+// iconPackWrites serializes installs so two uploads cannot replace each other's new pack.
+var iconPackWrites sync.Mutex
+
 // IconPack is one installed icon pack: its manifest, where it stands and how many drawings it holds.
 type IconPack struct {
 	Manifest Manifest
@@ -71,6 +74,8 @@ func NewIconPacks(store *AppearanceStore, builtIn *Icons, appearance adapter.App
 // and on a name the user already has a pack by — Linkwy's own among them — and with ErrManifest on a
 // manifest that is none; nothing is kept from a pack that was refused.
 func (p *IconPacks) Install(user uuid.UUID, scope AppearanceScope, entries []ZipEntry) (Manifest, error) {
+	iconPackWrites.Lock()
+	defer iconPackWrites.Unlock()
 	manifest, err := InstallManifest(entries)
 	if err != nil {
 		return Manifest{}, err

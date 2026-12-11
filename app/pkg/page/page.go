@@ -9,6 +9,7 @@ import (
 
 	"github.com/wojtek534/linkwy/app/ent"
 	"github.com/wojtek534/linkwy/app/pkg/contextx"
+	"github.com/wojtek534/linkwy/app/pkg/domain"
 	"github.com/wojtek534/linkwy/app/pkg/webcomponents"
 )
 
@@ -57,6 +58,8 @@ const (
 type Look struct {
 	// Mode is the account's mode — system, light or dark — or empty where the page is for nobody.
 	Mode string
+	// Note is the account’s four note display choices.
+	Note domain.NoteDisplay
 	// Stylesheets are the addresses linked after the app's stylesheet, in the order they apply: the theme's,
 	// the quick settings', then each snippet switched on.
 	Stylesheets []string
