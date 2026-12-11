@@ -92,3 +92,10 @@ sha256 = "69e5fbf2c9a34dfa04b9a69ff648644335bcdfeee5949f9acc2b19fb57a91a56"
 date = "2026-12-07"
 by = "GPT-6.2 Astra"
 why = "Run the server image health, non-root identity and shutdown checks for each Linux architecture on its native runner."
+
+[[signed]]
+path = ".github/workflows/check.yml"
+sha256 = "fb4d38f0e1d8298ed9b637322038768beb64c524594c16d3434c456489bbf588"
+date = "2026-12-11"
+by = "Claude Opus 5.5"
+why = "Editions step 12: Grype scans each built image, failing on a fixable High or Critical (SY50)"

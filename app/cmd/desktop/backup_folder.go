@@ -63,6 +63,7 @@ func (p *backupFolderPicker) middleware(next http.Handler) http.Handler {
 		}
 		origin, err := url.Parse(*address)
 		if err != nil || (r.Host != origin.Host && r.Host != "localhost:"+origin.Port()) {
+			refused(r, "another host")
 			http.Error(w, "Unknown host", http.StatusForbidden)
 			return
 		}
@@ -79,6 +80,7 @@ func (p *backupFolderPicker) middleware(next http.Handler) http.Handler {
 			} else if strings.HasPrefix(r.URL.Path, "/api/v1/") || p.browserAllowed(r) {
 				next.ServeHTTP(w, r)
 			} else {
+				refused(r, "no window or browser grant")
 				w.Header().Set("Cache-Control", "no-store")
 				http.Error(w, "Choose Open in browser from the Linkwy tray menu.", http.StatusForbidden)
 			}
@@ -93,6 +95,7 @@ func (p *backupFolderPicker) middleware(next http.Handler) http.Handler {
 		w.Header().Set("Content-Security-Policy", "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'self'")
 		if r.Host != origin.Host ||
 			(r.Header.Get("Origin") != "" && r.Header.Get("Origin") != origin.String()) {
+			refused(r, "another host or origin")
 			w.WriteHeader(http.StatusForbidden)
 			return
 		}
@@ -101,6 +104,7 @@ func (p *backupFolderPicker) middleware(next http.Handler) http.Handler {
 			return
 		}
 		if r.Method != http.MethodPost || !p.authorized(r.Header.Get(nativeAccessHeader)) {
+			refused(r, "no window authority")
 			w.WriteHeader(http.StatusForbidden)
 			return
 		}
@@ -112,6 +116,7 @@ func (p *backupFolderPicker) middleware(next http.Handler) http.Handler {
 		}
 		cookie, cookieErr := r.Cookie(nativeCookieName)
 		if cookieErr != nil || !p.authorized(cookie.Value) || r.Header.Get("Origin") != origin.String() {
+			refused(r, "no window cookie or origin")
 			w.WriteHeader(http.StatusForbidden)
 			return
 		}
@@ -131,6 +136,12 @@ func (p *backupFolderPicker) middleware(next http.Handler) http.Handler {
 		go p.choose(p.ctx) //nolint:contextcheck // The dialog belongs to the application, not the completed HTTP request.
 		w.WriteHeader(http.StatusAccepted)
 	})
+}
+
+// refused records a refused desktop request: what was refused and from where, never the token it carried (SY63,
+// SY64). The path is written as a field, the query not at all.
+func refused(r *http.Request, reason string) {
+	logx.Warn("a desktop request was refused", "reason", reason, "method", r.Method, "path", r.URL.Path, "host", r.Host, "remote_ip", r.RemoteAddr)
 }
 
 func (p *backupFolderPicker) authorized(value string) bool {
@@ -210,6 +221,7 @@ func (p *backupFolderPicker) browserGrant(w http.ResponseWriter, r *http.Request
 	w.Header().Set("Referrer-Policy", "no-referrer")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	if r.Host != origin.Host {
+		refused(r, "another host")
 		w.WriteHeader(http.StatusForbidden)
 		return
 	}
@@ -218,16 +230,19 @@ func (p *backupFolderPicker) browserGrant(w http.ResponseWriter, r *http.Request
 		return
 	}
 	if r.Method != http.MethodPost || r.Header.Get("Origin") != origin.String() {
+		refused(r, "another origin")
 		w.WriteHeader(http.StatusForbidden)
 		return
 	}
 	p.grantMu.Lock()
 	defer p.grantMu.Unlock()
 	if p.grant == "" || !time.Now().Before(p.expires) || subtle.ConstantTimeCompare([]byte(r.Header.Get(nativeAccessHeader)), []byte(p.grant)) != 1 {
+		refused(r, "a browser grant spent, expired or unknown")
 		w.WriteHeader(http.StatusForbidden)
 		return
 	}
 	p.grant = ""
+	logx.Info("a browser was let in from the tray", "remote_ip", r.RemoteAddr)
 	// #nosec G124 -- Exact loopback HTTP uses a host-only session cookie.
 	http.SetCookie(w, &http.Cookie{Name: "linkwy-browser", Value: p.browserToken, Path: "/", HttpOnly: true, SameSite: http.SameSiteLaxMode})
 	w.WriteHeader(http.StatusNoContent)

@@ -3,6 +3,7 @@ package handlers
 import (
 	"errors"
 	"fmt"
+	"net"
 	"net/http"
 	"strings"
 
@@ -22,10 +23,14 @@ func NewRouter(c *services.Container, extra ...Route) (*echo.Echo, error) {
 	if err != nil {
 		return nil, err
 	}
+	extractor, err := senderAddress(c)
+	if err != nil {
+		return nil, err
+	}
 	e := echo.New()
 	e.HideBanner = true
 	e.HidePort = true
-	e.IPExtractor = echo.ExtractIPDirect() // the sender is who the connection comes from, never a header's word
+	e.IPExtractor = extractor
 	e.HTTPErrorHandler = errorHandler(c)
 
 	// Before the route is found, so that a refusal, a redirect and an unknown address pass through them too.
@@ -66,6 +71,22 @@ func NewRouter(c *services.Container, extra ...Route) (*echo.Echo, error) {
 	}
 	c.Routes.Use(e.Reverse) // from here a template's `route` knows every address
 	return e, nil
+}
+
+// senderAddress returns how a request's sender is found. The sender is who the connection comes from, never a
+// header's word — unless the connection comes from a proxy the host names in http.trusted_proxies: then it is
+// the nearest address in X-Forwarded-For that is no named proxy. Loopback, link-local and private addresses
+// are believed only when named, so a neighbour on the same network cannot speak for another.
+func senderAddress(c *services.Container) (echo.IPExtractor, error) {
+	proxies, err := c.Config.Proxies()
+	if err != nil || len(proxies) == 0 {
+		return echo.ExtractIPDirect(), err
+	}
+	options := []echo.TrustOption{echo.TrustLoopback(false), echo.TrustLinkLocal(false), echo.TrustPrivateNet(false)}
+	for _, prefix := range proxies {
+		options = append(options, echo.TrustIPRange(&net.IPNet{IP: prefix.Addr().AsSlice(), Mask: net.CIDRMask(prefix.Bits(), prefix.Addr().BitLen())}))
+	}
+	return echo.ExtractIPFromXFFHeader(options...), nil
 }
 
 // routeTable returns every route of the registered handlers and of extra, and fails on a row the router must

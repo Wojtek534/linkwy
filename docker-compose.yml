@@ -15,6 +15,9 @@ services:
       LW_HTTP_PORT: ${LW_HTTP_PORT:-8080}
       LW_LOG_LEVEL: ${LW_LOG_LEVEL:-info}
       LW_BACKUP_DIR: ${LW_BACKUP_DIR:-}
+      # The address the host's HTTPS proxy reaches the container from, often the network's gateway such as
+      # 172.18.0.1; only its X-Forwarded-For is believed. Empty: each sign-in counts against the proxy's address.
+      LW_HTTP_TRUSTED_PROXIES: ${LW_HTTP_TRUSTED_PROXIES:-}
       # Other config/config.yaml keys accept LW_ overrides in a host-only Compose override.
     volumes:
       - data:/data

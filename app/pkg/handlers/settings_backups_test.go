@@ -15,7 +15,7 @@ import (
 )
 
 func TestSettingsBackups_DesktopFolderBackupAndRestore(t *testing.T) {
-	router, c, _ := newRouter(t, domain.EditionDesktop)
+	router, c, log := newRouter(t, domain.EditionDesktop)
 	folder := t.TempDir()
 	post := func(path string, values url.Values) *tests.Response {
 		return tests.NewRequest(t, router, path).Header("Sec-Fetch-Site", sameOrigin).Post(values).Do()
@@ -54,6 +54,8 @@ func TestSettingsBackups_DesktopFolderBackupAndRestore(t *testing.T) {
 	response = post(path+"/restore", backupConfirmationFields(t, ask.Body.String()))
 	require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 	assert.Equal(t, 1, c.ORM.Document.Query().CountX(t.Context()))
+	assert.Contains(t, log.String(), `"msg":"a backup was restored"`, "a restore leaves a security event (SY63)")
+	assert.Contains(t, log.String(), c.LocalUser.UUID.String())
 	aside, err := filepath.Glob(filepath.Join(c.DataDir, "linkwy.db.bak-*"))
 	require.NoError(t, err)
 	require.Len(t, aside, 1)

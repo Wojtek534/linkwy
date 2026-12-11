@@ -62,10 +62,15 @@ func TestLoad_ReadsDefaultsUnderVariables(t *testing.T) {
 			env:     map[string]string{"LW_EDITION": "cloud"},
 			wantErr: `edition "cloud" is not one of desktop, server`,
 		},
+		{
+			name:    "a proxy that is no address",
+			env:     map[string]string{"LW_EDITION": "server", "LW_HTTP_TRUSTED_PROXIES": "10.0.0.1, proxy.local"},
+			wantErr: `http.trusted_proxies entry "proxy.local" is no address or CIDR range`,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			for _, key := range []string{"LW_EDITION", "LW_DATA_DIR", "LW_HTTP_HOST", "LW_HTTP_PORT", "LW_LOG_LEVEL", "LW_UPLOAD_IMPORT_MB", "LW_UPLOAD_APPEARANCE_MB"} {
+			for _, key := range []string{"LW_EDITION", "LW_DATA_DIR", "LW_HTTP_HOST", "LW_HTTP_PORT", "LW_LOG_LEVEL", "LW_UPLOAD_IMPORT_MB", "LW_UPLOAD_APPEARANCE_MB", "LW_HTTP_TRUSTED_PROXIES"} {
 				t.Setenv(key, "")
 			}
 			for key, value := range tt.env {
@@ -136,4 +141,37 @@ func TestLoad_BackupFolderFromEnvironment(t *testing.T) {
 	c, err := Load()
 	require.NoError(t, err)
 	assert.Equal(t, "/tmp/server-backups", c.Backup.Dir)
+}
+
+func TestConfig_Proxies(t *testing.T) {
+	tests := []struct {
+		name    string
+		edition domain.Edition
+		setting string
+		want    []string
+		wantErr string
+	}{
+		{name: "no setting believes no proxy", edition: domain.EditionServer},
+		{name: "an address and a range", edition: domain.EditionServer, setting: " 172.18.0.2 ,10.1.2.3/8,::1", want: []string{"172.18.0.2/32", "10.0.0.0/8", "::1/128"}},
+		{name: "the desktop believes no proxy", edition: domain.EditionDesktop, setting: "127.0.0.1"},
+		{name: "an empty entry", edition: domain.EditionServer, setting: "10.0.0.1,", wantErr: `http.trusted_proxies entry "" is no address or CIDR range`},
+		{name: "a zoned address", edition: domain.EditionServer, setting: "fe80::1%eth0", wantErr: `http.trusted_proxies entry "fe80::1%eth0" is no address or CIDR range`},
+		{name: "too many proxies", edition: domain.EditionServer, setting: "1.1.1.1,1.1.1.2,1.1.1.3,1.1.1.4,1.1.1.5,1.1.1.6,1.1.1.7,1.1.1.8,1.1.1.9,1.1.1.10,1.1.1.11,1.1.1.12,1.1.1.13,1.1.1.14,1.1.1.15,1.1.1.16,1.1.1.17", wantErr: "http.trusted_proxies names 17 proxies, more than 16"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			c := Config{Edition: tt.edition, HTTP: HTTPConfig{TrustedProxies: tt.setting}}
+			got, err := c.Proxies()
+			if tt.wantErr != "" {
+				require.EqualError(t, err, tt.wantErr)
+				return
+			}
+			require.NoError(t, err)
+			var names []string
+			for _, prefix := range got {
+				names = append(names, prefix.String())
+			}
+			assert.Equal(t, tt.want, names)
+		})
+	}
 }
