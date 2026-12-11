@@ -1,13 +1,13 @@
 {{- /* components/pane — one item opened beside the library: its name, site and description, what it belongs to, its facts and its actions, the one that deletes set apart. Printed from webcomponents.Pane; static/js/library.js closes it. */ -}}
 {{ define "pane" -}}
-<aside class="lw-pane" id="{{ .ID }}" data-pane-item{{ if .Standalone }} data-standalone{{ end }}{{ if .Reload }} hx-get="{{ .Reload }}" hx-trigger="every 3s" hx-swap="outerHTML"{{ end }} {{ if .Standalone }}aria-label="{{ .Name }}"{{ else }}aria-labelledby="{{ .TitleID }}"{{ end }}>
+<aside class="lw-pane" id="{{ .ID }}" data-pane-item tabindex="-1"{{ if .Standalone }} data-standalone{{ end }}{{ if .Reload }} hx-get="{{ .Reload }}" hx-trigger="every 3s" hx-swap="outerHTML"{{ end }} {{ if .Standalone }}aria-label="{{ .Name }}"{{ else }}aria-labelledby="{{ .TitleID }}"{{ end }}>
   <header data-part="head">
-    {{ if .Tabs }}<div data-pane-tabs>{{ template "tabs" .Tabs }}</div>{{ else }}<span data-part="type">{{ .Type }}</span>{{ end }}
     {{ if not .Standalone }}
     <button class="lw-button" data-variant="neutral" data-size="square" type="button" data-pane-close aria-label="Close details" title="Close details">
       <span data-part="icon">{{ icon "close" "sm" }}</span>
     </button>
     {{ end }}
+    {{ if .Tabs }}<div data-pane-tabs>{{ template "tabs" .Tabs }}</div>{{ else }}<span data-part="type">{{ .Type }}</span>{{ end }}
   </header>
   <div data-part="item">
     {{ if not .Standalone }}<span data-part="icon">

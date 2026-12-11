@@ -4,7 +4,7 @@
 // Read by: static/js/app.js; templates/components/menu.gohtml names its hook.
 
 const MENU = "[data-menu]"; // a menu's list
-const ITEM = '[role="menuitem"]'; // an entry of a menu's list
+const ITEM = '[role="menuitem"], [role="menuitemradio"]'; // an entry of a menu's list
 
 /**
  * the menu a key was pressed in: the one that holds the focus, or the one the focused button has just opened
@@ -25,7 +25,7 @@ document.addEventListener("keydown", (event) => {
   }
   const items = [];
   for (const item of menu.querySelectorAll(ITEM)) {
-    if (item instanceof HTMLElement) {
+    if (item instanceof HTMLElement && !item.closest("[hidden]")) {
       items.push(item);
     }
   }

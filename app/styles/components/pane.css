@@ -24,7 +24,7 @@
 .lw-pane [data-part="head"] {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: var(--space-3);
   color: var(--pane-muted);
   font-size: var(--font-size-sm);
 }
@@ -132,7 +132,7 @@
   background-color: var(--object-color, var(--pane-muted));
 }
 
-.lw-pane [data-part="actions"] {
+.lw-pane > [data-part="actions"] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -164,3 +164,6 @@
 .lw-pane [data-part="reading"] > form { margin-top: var(--space-3); }
 .lw-pane .lw-markdown { width: 100%; }
 .lw-pane[data-standalone] { max-width: 72ch; align-self: center; }
+
+.lw-pane:focus { outline: none; }
+.lw-pane[data-focus-origin="keyboard"]:focus-visible { outline: 1px solid var(--color-focus); outline-offset: 2px; }

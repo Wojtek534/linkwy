@@ -30,6 +30,8 @@ const (
 // Done, the Live/Source switch, what a save refused, and the editor inside the form that saves.
 // Ctrl+E — ⌘E on a Mac — swaps the two.
 type Note struct {
+	// Preview is the address that renders unsaved Markdown in the reading pane.
+	Preview string
 	// ID is the note's id, from which its parts' ids are made.
 	ID string
 	// View is the view shown: reading or editing.

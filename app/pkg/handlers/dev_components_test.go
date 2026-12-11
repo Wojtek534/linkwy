@@ -454,7 +454,7 @@ var devShellWants = []devWant{
 	{"the icon picker beside its form's colour picker, in its colour", `form.lw-form > .lw-colorpicker + fieldset.lw-iconpicker[data-picker][data-iconpicker][data-color="red"] > legend`, 1},
 	{"its filter, shown by the script, with its label", `.lw-iconpicker [data-part="filter"][hidden] > label[for] + [data-part="search"] > input[type="search"][aria-controls]`, 3},
 	{"its None first, then the pack's icons, each named", `.lw-iconpicker [data-part="grid"] > [data-part="option"]:first-child > input[value=""] + label[for]`, 3},
-	{"the pack's icons, the marks left out", `.lw-iconpicker [data-part="option"] > input[type="radio"][name="icon"][data-pack="Linkwy"] + label > svg.lw-icon + [data-part="label"]`, 264},
+	{"the pack's icons, the marks left out", `.lw-iconpicker [data-part="option"] > input[type="radio"][name="icon"][data-pack="Linkwy"] + label > svg.lw-icon + [data-part="label"]`, 267},
 	{"the icon chosen", `.lw-iconpicker input[value="images"][checked]`, 2},
 	{"the preview, in the colour and with the icon chosen", `.lw-iconpicker [data-part="preview"][data-color="red"] > [data-part="preview-icon"] > svg[data-icon="images"]`, 1},
 	{"the fallback the fold and the preview show with None", `.lw-iconpicker > [data-part="preview"] + template[data-part="fallback"]`, 3},

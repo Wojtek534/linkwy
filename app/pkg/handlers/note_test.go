@@ -37,9 +37,9 @@ func TestNote_CreateReadEditAndVersionedSave(t *testing.T) {
 	assert.Equal(t, "1", form.Find(`input[name="version"]`).AttrOr("value", ""))
 	assert.Contains(t, form.Find("textarea").Text(), "    code")
 	assert.Equal(t, 1, edit.Document().Find(`button[data-part="save"]`).Length())
-	assert.Equal(t, "live", form.Find("[data-editor]").AttrOr("data-editor-mode", ""))
+	assert.Equal(t, "source", form.Find("[data-editor]").AttrOr("data-editor-mode", ""))
 	assert.False(t, form.Find("textarea").Is("[hidden]"), "the form works before the editor loads")
-	assert.Equal(t, 1, edit.Document().Find("[data-editor-switch][hidden]").Length())
+	assert.Equal(t, 1, edit.Document().Find("[data-editor-switch]").Length())
 	assert.Equal(t, 2, edit.Document().Find("[data-editor-choice]").Length())
 	assert.Equal(t, 0, edit.Document().Find("style, [style]").Length())
 	save := url.Values{"title": {"Revised"}, "content": {strings.Repeat("x", 50000)}, "version": {"1"}}
@@ -109,4 +109,36 @@ func TestNote_ReadPane(t *testing.T) {
 		assert.Equal(t, "Details", response.Document().Find(`.lw-tabs [aria-current="page"] [data-part="label"]`).Text())
 		assert.Zero(t, response.Document().Find(".lw-markdown").Length())
 	}
+}
+
+func TestNote_PreviewDoesNotSave(t *testing.T) {
+	router, c, _ := newRouter(t, domain.EditionDesktop)
+	note, err := c.Repository.DocumentRepository.CreateNote(t.Context(), c.LocalUser.ID, domain.NoteParams{Title: "Saved", Content: "saved text"})
+	require.NoError(t, err)
+	own := "/note/" + note.UUID.String()
+	testsTable := []struct {
+		name, title, content string
+		status               int
+	}{
+		{name: "unsaved and sanitized", title: "Unsaved", content: "sssx\n---\n\n**latest**\n\n<script>unsafe()</script>", status: http.StatusOK},
+		{name: "content cap", title: "Draft", content: strings.Repeat("x", 50001), status: http.StatusBadRequest},
+		{name: "title cap", title: strings.Repeat("x", 251), content: "words", status: http.StatusBadRequest},
+	}
+	for _, tt := range testsTable {
+		t.Run(tt.name, func(t *testing.T) {
+			response := post(t, router, own+"/preview", url.Values{"title": {tt.title}, "content": {tt.content}})
+			require.Equal(t, tt.status, response.Code, response.Body.String())
+			if tt.status == http.StatusOK {
+				assert.Equal(t, "latest", response.Document().Find(".lw-markdown strong").Text())
+				assert.Equal(t, "sssx", response.Document().Find(".lw-markdown h3").Text())
+				assert.Zero(t, response.Document().Find("script").Length())
+				assert.Contains(t, response.Document().Text(), "<script>unsafe()</script>")
+			}
+		})
+	}
+	record, err := c.Repository.DocumentRepository.GetDocumentByUUID(t.Context(), c.LocalUser.ID, note.UUID, domain.DocumentTypeNote)
+	require.NoError(t, err)
+	assert.Equal(t, "Saved", record.Title)
+	assert.Equal(t, "saved text", record.Content)
+	assert.Equal(t, 1, record.Version)
 }

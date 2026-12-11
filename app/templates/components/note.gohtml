@@ -16,11 +16,8 @@
       <h1 data-part="title" id="{{ .TitleID }}">{{ .Heading }}</h1>
       {{- end }}
       <div data-part="actions">
-        {{- if and .Editing (not .Stylesheet) }}
-        <div data-part="editor-switch" data-editor-switch role="group" aria-label="Editor mode" hidden>
-          <button type="button" data-editor-choice="live" aria-pressed="true">Live</button>
-          <button type="button" data-editor-choice="source" aria-pressed="false">Source</button>
-        </div>
+        {{- if .Preview }}
+        <button class="lw-button" data-variant="neutral" type="button" data-note-preview aria-pressed="false" aria-controls="pane">{{ icon "book-open" "sm" }}<span>Preview</span></button>
         {{- end }}
         {{- if and .Editing (not .Stylesheet) }}
         <p data-part="saved" role="status" data-state="saved">{{ icon "check" "sm" }}<span>Saved</span></p>
@@ -46,7 +43,7 @@
     {{- end }}
   </header>
   {{- if .Editing }}
-  <form id="{{ .ID }}-form" data-part="form" method="post" action="{{ if .Save }}{{ .Save }}{{ else }}{{ .Toggle }}{{ end }}"{{ if .Save }} data-note-save{{ end }}{{ if .Stylesheet }} enctype="multipart/form-data"{{ end }}>
+  <form id="{{ .ID }}-form" data-part="form" method="post" action="{{ if .Save }}{{ .Save }}{{ else }}{{ .Toggle }}{{ end }}"{{ if .Save }} data-note-save{{ end }}{{ if .Preview }} hx-post="{{ .Preview }}" hx-trigger="note-preview" hx-target="#pane-region" hx-swap="innerHTML" hx-sync="this:replace" hx-request='{"timeout":5000}'{{ end }}{{ if .Stylesheet }} enctype="multipart/form-data"{{ end }}>
     {{- if .CSRF }}<input type="hidden" name="_csrf" value="{{ .CSRF }}">{{ end }}
     {{- if .TextError }}<p data-part="error" id="{{ .ID }}-text-error" role="alert">{{ icon "danger" "sm" }}<span>{{ .TextError }}</span></p>{{ end }}
     {{ template "editor" .Editor }}

@@ -6,7 +6,7 @@ import { markdown } from "@codemirror/lang-markdown";
 import { ensureSyntaxTree } from "@codemirror/language";
 import { EditorSelection, EditorState } from "@codemirror/state";
 import { GFM } from "@lezer/markdown";
-import { hidden } from "../src/live.ts";
+import { hidden, liveMarkup } from "../src/live.ts";
 import { safeAddress, taskTransaction } from "../src/live-widgets.ts";
 
 const SOURCE = [
@@ -178,4 +178,30 @@ test("disjoint visible ranges both decorate their bold text", () => {
   const value = state("**one**\n\nnot visible\n\n**two**\n\ncursor");
   const ranges = [value.doc.line(1), value.doc.line(5)];
   assert.deepEqual(hidden(value, ranges), hidden(value));
+});
+
+test("Setext headings hide their underline off the selection and preserve it on either heading line", () => {
+  for (const underline of ["---", "==="]) {
+    const source = `sssx\n${underline}\n\ncursor`;
+    const value = state(source);
+    assert.deepEqual(concealed(value), [underline]);
+    const classes: string[] = [];
+    liveMarkup(value, [{ from: 0, to: value.doc.length }]).decorations.between(
+      0,
+      value.doc.length,
+      (_from, _to, mark) => {
+        if (typeof mark.spec.class === "string") {
+          classes.push(mark.spec.class);
+        }
+      },
+    );
+    assert.ok(classes.includes(underline === "---" ? "cm-live-h2" : "cm-live-h1"));
+    assert.ok(classes.includes("cm-live-fence"));
+    assert.ok(!classes.includes("cm-live-rule"));
+    for (const anchor of [0, source.indexOf(underline)]) {
+      assert.deepEqual(hidden(value.update({ selection: { anchor } }).state), []);
+    }
+    assert.equal(value.doc.toString(), source);
+  }
+  assert.deepEqual(concealed(state("sssx\n\n---\n\ncursor")), ["---"]);
 });

@@ -4,10 +4,11 @@ import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { css } from "@codemirror/lang-css";
 import { markdown } from "@codemirror/lang-markdown";
 import { Compartment } from "@codemirror/state";
-import { drawSelection, highlightActiveLine, keymap } from "@codemirror/view";
+import { highlightActiveLine, keymap } from "@codemirror/view";
 import { GFM } from "@lezer/markdown";
 import { basicSetup, EditorView } from "codemirror";
 import { keep, kept } from "../../static/js/storage.js";
+import { noteCaret } from "./caret.ts";
 import { livePreview } from "./live.ts";
 
 /** Replaces each fallback textarea only after its CodeMirror editor has been constructed successfully. */
@@ -30,25 +31,25 @@ export function mountEditors(root: ParentNode = document): void {
       const note = frame.closest("[data-note]");
       const controls = note?.querySelector("[data-editor-switch]");
       const setMode = (value: string): void => {
-        const choice = value === "source" ? "source" : "live";
+        const choice = value === "live" ? "live" : "source";
         frame.dataset.editorMode = choice;
         view.dom.dataset.editorMode = choice;
         view.dispatch({ effects: mode.reconfigure(choice === "live" ? livePreview() : []) });
         for (const button of controls?.querySelectorAll("[data-editor-choice]") ?? []) {
           button.setAttribute(
-            "aria-pressed",
+            "aria-checked",
             String(button instanceof HTMLElement && button.dataset.editorChoice === choice),
           );
         }
       };
-      const initialMode = kept("lw-note-editor") === "source" ? "source" : "live";
+      const initialMode = kept("lw-note-editor") === "live" ? "live" : "source";
       const view = new EditorView({
         doc: source.value,
         parent: shadow,
         extensions: [
           isCss
             ? basicSetup
-            : [history(), keymap.of([...defaultKeymap, ...historyKeymap]), drawSelection(), highlightActiveLine()],
+            : [history(), keymap.of([...defaultKeymap, ...historyKeymap]), noteCaret(), highlightActiveLine()],
           isCss ? css() : markdown({ extensions: [GFM] }),
           isCss ? [] : mode.of(initialMode === "live" ? livePreview() : []),
           EditorView.editable.of(!frame.hasAttribute("data-readonly")),
@@ -113,7 +114,11 @@ export function mountEditors(root: ParentNode = document): void {
       if (!isCss) {
         setMode(initialMode);
         if (controls instanceof HTMLElement) {
-          controls.hidden = false;
+          for (const option of controls.querySelectorAll("[data-editor-option]")) {
+            if (option instanceof HTMLElement) {
+              option.hidden = false;
+            }
+          }
         }
         frame.addEventListener("editor-mode", (event) => {
           if (event instanceof CustomEvent && (event.detail === "live" || event.detail === "source")) {
@@ -149,7 +154,7 @@ const liveTheme = EditorView.theme({
     lineHeight: "var(--line-height-heading)",
   },
   "&.cm-focused": { outline: "none" },
-  ".cm-activeLine": { backgroundColor: "var(--color-surface-hover)", boxShadow: "inset 1px 0 0 var(--color-accent)" },
+  ".cm-activeLine": { backgroundColor: "var(--color-surface-hover)" },
   ".cm-live-h1": { fontSize: "var(--font-size-h1)" },
   ".cm-live-h2": { fontSize: "var(--font-size-h2)" },
   ".cm-live-h3": { fontSize: "var(--font-size-h3)" },

@@ -58,6 +58,17 @@ document.addEventListener(
 
 // A press outside an open dropdown closes it.
 document.addEventListener("click", (event) => {
+  const trigger = event.target instanceof Element ? event.target.closest("[data-dropdown] > summary") : null;
+  const dropdown = trigger?.parentElement;
+  if (dropdown instanceof HTMLDetailsElement && !event.defaultPrevented) {
+    // Native toggle is queued: placing in that later event can expose the unplaced panel for one paint.
+    event.preventDefault();
+    dropdown.open = !dropdown.open;
+    if (dropdown.open) {
+      closeOthers(dropdown);
+      place(dropdown);
+    }
+  }
   const inside = event.target instanceof Element ? event.target.closest(OPEN_DROPDOWN) : null;
   closeOthers(inside);
 });

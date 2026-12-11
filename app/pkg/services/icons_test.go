@@ -15,7 +15,7 @@ const plusDrawing = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
 func TestNewIcons_ReadsTheBuiltInPack(t *testing.T) {
 	icons, err := NewIcons(data.Files, BuiltInIconPack)
 	require.NoError(t, err)
-	assert.Len(t, icons.Names(), 90)
+	assert.Len(t, icons.Names(), 91)
 
 	drawing, err := icons.Icon("plus", "")
 	require.NoError(t, err)

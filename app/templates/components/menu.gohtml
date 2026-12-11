@@ -1,6 +1,11 @@
 {{- /* components/menu — a short list of places and actions: what a dropdown opens. Printed from webcomponents.Menu; static/js/menu.js adds the arrow keys, and static/js/bulk.js sends the ticked rows with an action on them. */ -}}
 {{ define "menu" -}}
-<ul class="lw-menu" data-menu role="menu">
+<ul class="lw-menu" data-menu role="menu"{{ if .EditorModes }} data-editor-switch{{ end }}>
+  {{- if .EditorModes }}
+  <li role="none" data-editor-option hidden><button data-part="item" role="menuitemradio" type="button" data-editor-choice="source" aria-checked="true">Markdown</button></li>
+  <li role="none" data-editor-option hidden><button data-part="item" role="menuitemradio" type="button" data-editor-choice="live" aria-checked="false">Live</button></li>
+  <li data-part="separator" role="separator" data-editor-option hidden></li>
+  {{- end }}
   {{- $csrf := .CSRF }}
   {{- range .Items }}
   {{- if .Separator }}
@@ -10,13 +15,13 @@
     <form method="post" action="{{ .Action }}"{{ if .Bulk }} data-bulk{{ end }}>
       <input type="hidden" name="_csrf" value="{{ $csrf }}">
       <button data-part="item" role="menuitem" type="submit"{{ if .Danger }} data-variant="danger"{{ end }}>
-        {{- if .Icon }}{{ icon .Icon "sm" }}{{ end }}<span>{{ .Label }}</span></button>
+        {{- if .Icon }}{{ if .IconMark }}<span data-part="icon">{{ icon .Icon "sm" }}{{ icon .IconMark "sm" }}</span>{{ else }}{{ icon .Icon "sm" }}{{ end }}{{ end }}<span>{{ .Label }}</span></button>
     </form>
   </li>
   {{- else }}
   <li role="none">
     <a data-part="item" role="menuitem" href="{{ .Href }}"{{ if .Current }} aria-current="true"{{ end }}>
-      {{- if .Icon }}{{ icon .Icon "sm" }}{{ end }}<span>{{ .Label }}</span>
+      {{- if .Icon }}{{ if .IconMark }}<span data-part="icon">{{ icon .Icon "sm" }}{{ icon .IconMark "sm" }}</span>{{ else }}{{ icon .Icon "sm" }}{{ end }}{{ end }}<span>{{ .Label }}</span>
       {{- if .Current }}<span data-part="check">{{ icon "check" "sm" }}</span>{{ end }}</a>
   </li>
   {{- end }}

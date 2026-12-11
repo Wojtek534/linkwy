@@ -27,8 +27,11 @@ function active(state: EditorState, from: number, to: number): boolean {
   return state.selection.ranges.some((selection) => selection.from <= end && selection.to >= start);
 }
 
-/** One shared walk produces the testable hidden intervals and the actual decorations. */
-function collect(state: EditorState, visible: readonly Range[]): { hidden: Range[]; decorations: DecorationSet } {
+/** Visible Markdown markup and hidden source intervals from one parser walk. */
+export function liveMarkup(
+  state: EditorState,
+  visible: readonly Range[],
+): { hidden: Range[]; decorations: DecorationSet } {
   const concealed: Range[] = [];
   const decorations: StateRange<Decoration>[] = [];
   const seen = new Set<string>();
@@ -71,11 +74,14 @@ function collect(state: EditorState, visible: readonly Range[]): { hidden: Range
         const node = ref.node;
         const parts = children(node);
         const selected = active(state, node.from, node.to);
-        if (/^ATXHeading[1-6]$/.test(node.name)) {
+        if (/^(ATXHeading[1-6]|SetextHeading[12])$/.test(node.name)) {
           line(node.from, `cm-live-h${node.name.slice(-1)}`);
           if (!selected) {
             for (const part of parts.filter((part) => part.name === "HeaderMark")) {
               hide(part.from, part.to + (state.sliceDoc(part.to, part.to + 1) === " " ? 1 : 0));
+              if (node.name.startsWith("Setext")) {
+                line(part.from, "cm-live-fence");
+              }
             }
           }
         } else if (["StrongEmphasis", "Emphasis", "Strikethrough", "InlineCode"].includes(node.name)) {
@@ -177,7 +183,7 @@ function collect(state: EditorState, visible: readonly Range[]): { hidden: Range
 
 /** The ranges Live conceals, pure over the parsed state; tests may constrain the visible window. */
 export function hidden(state: EditorState, visible: readonly Range[] = [{ from: 0, to: state.doc.length }]): Range[] {
-  return collect(state, visible).hidden;
+  return liveMarkup(state, visible).hidden;
 }
 
 /** Live's viewport-only view plugin, rebuilt on parsing, typing, selection and scrolling. */
@@ -186,7 +192,7 @@ export function livePreview(): Extension {
     class {
       decorations: DecorationSet;
       constructor(view: EditorView) {
-        this.decorations = collect(view.state, view.visibleRanges).decorations;
+        this.decorations = liveMarkup(view.state, view.visibleRanges).decorations;
       }
       update(update: ViewUpdate): void {
         if (
@@ -195,7 +201,7 @@ export function livePreview(): Extension {
           update.viewportChanged ||
           syntaxTree(update.startState) !== syntaxTree(update.state)
         ) {
-          this.decorations = collect(update.state, update.view.visibleRanges).decorations;
+          this.decorations = liveMarkup(update.state, update.view.visibleRanges).decorations;
         }
       }
     },

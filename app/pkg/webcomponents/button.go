@@ -30,6 +30,8 @@ const (
 
 // Button is an action. Its label says what it does, as a verb and its object.
 type Button struct {
+	// IconMark is a component direction mark beside the leading icon.
+	IconMark string
 	// Label is the button's words; a square button keeps them as its accessible name and its tooltip.
 	Label string
 	// Icon is the name of the icon before the label, or the only thing a square button shows.

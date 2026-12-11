@@ -17,7 +17,7 @@ type Editor struct {
 	// Language names what the source is written in where it is not Markdown — "css" — for the script that
 	// mounts the editor; the text area then checks no spelling.
 	Language string
-	// Mode is the Markdown editor mode, live by default; CSS ignores it.
+	// Mode is the Markdown editor mode, source by default; CSS ignores it.
 	Mode string
 	// ReadOnly says the source is shown and cannot be changed here: a theme the program ships.
 	ReadOnly bool
@@ -25,7 +25,7 @@ type Editor struct {
 
 // NewEditor returns the frame of the source, read at the version.
 func NewEditor(id, name, label, source, version string) *Editor {
-	return &Editor{ID: id, Name: name, Label: label, Source: source, Version: version, Mode: "live"}
+	return &Editor{ID: id, Name: name, Label: label, Source: source, Version: version, Mode: "source"}
 }
 
 // WithLanguage names the language of the source where it is not Markdown: "css".

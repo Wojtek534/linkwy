@@ -71,3 +71,7 @@
   margin: var(--space-1) 0;
   background-color: var(--menu-line);
 }
+
+.lw-menu [data-part="icon"] { display: inline-flex; align-items: center; }
+.lw-menu [hidden] { display: none; }
+.lw-menu [aria-checked="true"] { background-color: var(--color-accent-subtle); }

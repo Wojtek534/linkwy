@@ -257,6 +257,8 @@ const (
 	NoteSave = "note.save"
 	// NotePane opens a note in the detail pane.
 	NotePane = "note.pane"
+	// NotePreview renders unsaved Markdown without storing it.
+	NotePreview = "note.preview"
 	// NoteDelete confirms and deletes a note.
 	NoteDelete = "note.delete"
 )

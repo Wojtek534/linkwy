@@ -27,7 +27,7 @@ func TestNote_AnotherUsersNoteIsNotFound(t *testing.T) {
 		assert.Equal(t, http.StatusNotFound, response.Code, "GET %s", path)
 		assert.NotContains(t, response.Body.String(), "Secret source")
 	}
-	for _, path := range []string{own + "/save", own + "/delete"} {
+	for _, path := range []string{own + "/save", own + "/delete", own + "/preview"} {
 		response := tests.NewRequest(t, router, path).Host(serverHost).Cookie(cookie).Header("Sec-Fetch-Site", sameOrigin).Post(url.Values{"title": {"Taken"}, "content": {"taken"}, "version": {"1"}, "confirmed": {"1"}}).Do()
 		assert.Equal(t, http.StatusNotFound, response.Code, "POST %s", path)
 	}

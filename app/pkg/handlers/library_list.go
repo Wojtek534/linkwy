@@ -189,12 +189,40 @@ func sortMenu(ctx echo.Context, current domain.DocumentSort, csrf string) *webco
 			value = ""
 		}
 		if sort == current {
-			menu.AddCurrent(sort.Label(), withQuery(ctx, querySort, value), "")
+			menu.AddCurrent(sort.Label(), withQuery(ctx, querySort, value), sortIcon(sort))
 		} else {
-			menu.AddLink(sort.Label(), withQuery(ctx, querySort, value), "")
+			menu.AddLink(sort.Label(), withQuery(ctx, querySort, value), sortIcon(sort))
 		}
+		menu.Items[len(menu.Items)-1].IconMark = sortMark(sort)
 	}
-	return webcomponents.NewDropdown(webcomponents.NewButton(current.Label()).WithIconAfter("dropdown-arrow"), menu).WithAlignEnd()
+	trigger := webcomponents.NewButton(current.Label()).WithIcon(sortIcon(current)).WithIconAfter("dropdown-arrow")
+	trigger.IconMark = sortMark(current)
+	return webcomponents.NewDropdown(trigger, menu).WithAlignEnd()
+}
+
+// sortIcon pairs a sort's subject with its direction mark, using the shipped interface set.
+func sortIcon(order domain.DocumentSort) string {
+	switch order {
+	case domain.DocumentSortNameAsc, domain.DocumentSortNameDesc:
+		return "arrow-down-a-z"
+	case domain.DocumentSortSiteAsc, domain.DocumentSortSiteDesc:
+		return "globe"
+	case domain.DocumentSortUsed:
+		return "cron"
+	default:
+		return "calendar"
+	}
+}
+
+func sortMark(order domain.DocumentSort) string {
+	switch order {
+	case domain.DocumentSortOldest, domain.DocumentSortNameAsc, domain.DocumentSortSiteAsc:
+		return "arrowup"
+	case domain.DocumentSortUsed:
+		return ""
+	default:
+		return "arrowdown"
+	}
 }
 
 // bulkMenu returns the menu of what is done with the rows ticked in the list.

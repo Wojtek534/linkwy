@@ -2,6 +2,8 @@ package webcomponents
 
 // MenuItem is one entry of a menu: a link to a place, an action that is sent, or the rule between two groups.
 type MenuItem struct {
+	// IconMark is a component direction mark beside the leading icon.
+	IconMark string
 	// Label is the entry's words.
 	Label string
 	// Icon is the name of the icon before the label, where it has one.
@@ -23,6 +25,8 @@ type MenuItem struct {
 // Menu is a short list of places and actions, each on a row of its own: what a dropdown opens. Its entries are
 // reached with no script; the page's script adds the arrow keys.
 type Menu struct {
+	// EditorModes offers the note editor's remembered Markdown and Live choices.
+	EditorModes bool
 	// Items are the entries, in the order they are shown.
 	Items []MenuItem
 	// CSRF is the request's forgery token, which every action of the menu sends back.

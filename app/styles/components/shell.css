@@ -267,3 +267,14 @@ html[data-desktop="windows"] .lw-titlebar :is(a, button, details) {
 .lw-shell:has(> [data-pane]:not([hidden])) { --shell-side-drawn: min(var(--shell-side-width), max(200px, calc(100vw - 640px))); }
 .lw-shell:has(> [data-sidebar][data-folded]) { --shell-side-drawn: 44px; }
 .lw-shell > .lw-sidebar { --sidebar-width: var(--shell-side-drawn); }
+
+/* A note preview remains alongside its source on a wide screen and follows it on a phone. */
+@media (width < 48rem) {
+  .lw-shell:has([data-note-preview]) > [data-pane]:not([hidden]) {
+    display: block;
+    width: 100%;
+    border-left: 0;
+    border-top: 1px solid var(--shell-line);
+    overflow: visible;
+  }
+}

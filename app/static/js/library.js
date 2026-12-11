@@ -120,6 +120,7 @@ function closePane(region) {
   const list = document.querySelector(`[data-library][data-pane-target="#${region.id}"]`);
   const current = list?.querySelector(`${ROW}[aria-current="true"] [data-part="name"]`);
   region.replaceChildren();
+  document.dispatchEvent(new Event("pane-closed"));
   const column = paneColumn(region);
   if (column !== region) {
     showPane(column, false);
@@ -138,9 +139,15 @@ function closePane(region) {
  */
 async function switchPaneTab(tab, region) {
   const current = new URL(tab.href).searchParams.get("tab") === "read" ? "read" : "details";
+  if (current === "read" && document.querySelector("[data-note-preview]")) {
+    keep(TAB_KEY, current);
+    document.dispatchEvent(new Event("pane-read"));
+    return;
+  }
   try {
     await htmx.ajax("GET", tab.href, { target: region, swap: "innerHTML" });
     keep(TAB_KEY, current);
+    document.dispatchEvent(new Event("pane-tab"));
     const selected = region.querySelector('[data-pane-tabs] [aria-current="page"]');
     if (selected instanceof HTMLElement) {
       selected.focus();
@@ -216,9 +223,10 @@ document.addEventListener("click", async (event) => {
     closePane(into);
     return;
   }
-  const title = into.querySelector('[data-part="title"]');
+  const title = into.querySelector("[data-pane-item]");
   if (title instanceof HTMLElement) {
-    title.focus();
+    title.dataset.focusOrigin = event.detail === 0 ? "keyboard" : "pointer";
+    title.focus({ preventScroll: true });
   }
 });
 

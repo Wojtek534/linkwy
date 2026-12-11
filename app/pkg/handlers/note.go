@@ -51,6 +51,7 @@ func (h *Note) Routes() []Route {
 		{Method: http.MethodPost, Path: "/note", Name: routenames.NoteCreate, Guard: GuardUser, Handler: h.Create},
 		{Method: http.MethodGet, Path: one, Name: routenames.Note, Guard: GuardUser, Handler: h.Page},
 		{Method: http.MethodPost, Path: one + "/save", Name: routenames.NoteSave, Guard: GuardUser, Handler: h.Save},
+		{Method: http.MethodPost, Path: one + "/preview", Name: routenames.NotePreview, Guard: GuardUser, Handler: h.Preview},
 		{Method: http.MethodGet, Path: one + "/pane", Name: routenames.NotePane, Guard: GuardUser, Handler: h.Pane},
 		{Method: http.MethodPost, Path: one + "/delete", Name: routenames.NoteDelete, Guard: GuardUser, Handler: h.Delete},
 	}
@@ -152,6 +153,8 @@ func (h *Note) render(ctx echo.Context, record *ent.Document, editing bool, fail
 	menu.AddSeparator().AddDanger("Delete note", address(ctx, routenames.NoteDelete, record.UUID), "trash")
 	note.WithActions(webcomponents.NewDropdown(webcomponents.NewButton("More actions").AsSquare("ellipsis-horizontal"), menu))
 	if editing {
+		menu.EditorModes = true
+		note.Preview = address(ctx, routenames.NotePreview, record.UUID)
 		note.AsEditing(webcomponents.NewEditor("note-editor", "content", "The note's Markdown", record.Content, strconv.Itoa(record.Version))).WithToggle(page).WithSave(address(ctx, routenames.NoteSave, record.UUID), contextx.CSRFToken(ctx)).WithErrors(failed["title"], failed["content"])
 	} else {
 		rendered, err := services.RenderMarkdown(record.Content)
@@ -178,7 +181,7 @@ func (h *Note) render(ctx echo.Context, record *ent.Document, editing bool, fail
 	for _, tag := range tags {
 		note.AddChip(webcomponents.NoteChip{Label: tag.Name, Href: address(ctx, routenames.LibraryTag, tag.UUID), Color: string(tag.Color)})
 	}
-	return h.shell.renderStatus(ctx, lib, placeView{Heading: webcomponents.NewHeading(title).WithIcon(iconNote, ""), Note: note}, status)
+	return h.shell.renderStatus(ctx, lib, placeView{Heading: webcomponents.NewHeading(title).WithIcon(iconNote, ""), Note: note, Pane: editing}, status)
 }
 
 // Save performs an atomic version check. Script requests get JSON; a plain form returns to reading.
@@ -224,6 +227,35 @@ func (h *Note) Save(ctx echo.Context) error {
 
 func wantsNoteJSON(ctx echo.Context) bool {
 	return strings.Contains(ctx.Request().Header.Get("Accept"), "application/json")
+}
+
+// Preview renders the caller's unsaved text through the reading sanitizer, without storing it.
+func (h *Note) Preview(ctx echo.Context) error {
+	record, err := h.find(ctx)
+	if err != nil {
+		return err
+	}
+	var title noteTitleForm
+	submitted, err := form.Submit(ctx, &title)
+	if err != nil {
+		return domain.NewValidationError("The preview could not be read.")
+	}
+	content := ctx.FormValue("content")
+	failed := submitted.Errors()
+	noteLimits(title.Title, content, failed)
+	if len(failed) > 0 {
+		return domain.NewValidationError("The preview needs a title under 250 bytes and Markdown under 50,000 bytes.")
+	}
+	rendered, err := services.RenderMarkdown(content)
+	if err != nil {
+		return domain.NewInternalError(err)
+	}
+	paneAddress := address(ctx, routenames.NotePane, record.UUID)
+	pane := webcomponents.NewPane(paneID+"-item", "Note", named(title.Title, webcomponents.NoteUntitled), address(ctx, routenames.Note, record.UUID), contextx.CSRFToken(ctx)).WithTabs("read", paneAddress, paneReadAddress(paneAddress)).WithRead(webcomponents.NewMarkdown(rendered.HTML))
+	if err := h.shell.renderer.RenderPart(ctx, webcomponents.KindPane, pane); err != nil {
+		return domain.NewInternalError(err)
+	}
+	return nil
 }
 
 // Pane returns the note's facts and existing catalog and tag pickers as a part.

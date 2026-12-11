@@ -872,8 +872,9 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-autocomplete` | `data-part`: `control` | `styles/components/autocomplete.css` |
 | `.lw-form` | `data-part`: `summary`, `summary-title`, `actions` | `styles/components/form.css` |
 | `.lw-dropdown` | `data-align`: `end`; `data-part`: `panel`; `data-placed`: — | `styles/components/dropdown.css` |
+| `.lw-picker` | `data-part`: `panel` | `styles/components/dropdown.css` |
 | `.lw-icon` | `data-part`: `item`; `data-variant`: `danger` | `styles/components/menu.css` |
-| `.lw-menu` | `data-part`: `item`, `check`, `separator`; `data-variant`: `danger` | `styles/components/menu.css` |
+| `.lw-menu` | `data-part`: `item`, `check`, `separator`, `icon`; `data-variant`: `danger` | `styles/components/menu.css` |
 | `.lw-dialog` | `data-part`: `title`, `text`, `actions` | `styles/components/dialog.css` |
 | `.lw-form` | `data-part`: `text`, `actions` | `styles/components/dialog.css` |
 | `.lw-confirm` | `data-part`: `actions` | `styles/components/confirm.css` |
@@ -916,7 +917,7 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-divider` | `data-divider`: `down`; `data-dragging`: —; `data-part`: `grip`, `value`; `data-reverse`: — | `styles/components/divider.css` |
 | `.lw-shell` | `data-folded`: —; `data-key`: `lw-sidebar-width`, `lw-pane-width`; `data-pane`: —; `data-sidebar`: — | `styles/components/divider.css` |
 | `.lw-markdown` | — | `styles/components/pane.css` |
-| `.lw-pane` | `data-pane-tabs`: —; `data-part`: `head`, `item`, `icon`, `title`, `site`, `description`, `facts`, `fact`, `none`, `chip`, `mark`, `actions`, `delete`, `reading`; `data-standalone`: — | `styles/components/pane.css` |
+| `.lw-pane` | `data-focus-origin`: `keyboard`; `data-pane-tabs`: —; `data-part`: `head`, `item`, `icon`, `title`, `site`, `description`, `facts`, `fact`, `none`, `chip`, `mark`, `actions`, `delete`, `reading`; `data-standalone`: — | `styles/components/pane.css` |
 | `.lw-picker` | `data-depth`: `1`, `2`, `3`, `4`; `data-part`: `title`, `filter`, `search`, `options`, `option`, `mark`, `nomatch`, `actions` | `styles/components/picker.css` |
 | `.lw-sortable` | `data-dragging`: —; `data-part`: `item`, `handle`, `icon`, `label`, `note`; `data-sortable-item`: — | `styles/components/sortable.css` |
 | `.lw-table` | `data-dragging`: —; `data-part`: `handle`; `data-sortable-item`: — | `styles/components/sortable.css` |
@@ -929,7 +930,7 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-mode` | `data-folded`: —; `data-part`: `foot-row` | `styles/components/sidebar.css` |
 | `.lw-sidebar` | `data-folded`: —; `data-part`: `head`, `link`, `twist`, `new`, `more`, `places`, `items`, `children`, `item`, `icon`, `label`, `count`, `title`, `section`, `opened`, `closed`, `foot`, `foot-row`, `space`; `data-sidebar-fold`: — | `styles/components/sidebar.css` |
 | `.lw-bottombar` | `data-part`: `backdrop` | `styles/components/shell.css` |
-| `.lw-shell` | `data-drawer`: `open`; `data-folded`: —; `data-pane`: —; `data-pane-region`: —; `data-part`: `column`, `skip`, `backdrop`, `main`, `footer`, `links`, `pane`, `pane-none`, `close`, `menu`; `data-sidebar`: — | `styles/components/shell.css` |
+| `.lw-shell` | `data-drawer`: `open`; `data-folded`: —; `data-note-preview`: —; `data-pane`: —; `data-pane-region`: —; `data-part`: `column`, `skip`, `backdrop`, `main`, `footer`, `links`, `pane`, `pane-none`, `close`, `menu`; `data-sidebar`: — | `styles/components/shell.css` |
 | `.lw-sidebar` | `data-drawer`: `open`; `data-part`: `close`, `menu` | `styles/components/shell.css` |
 | `.lw-titlebar` | `data-desktop`: `darwin`, `windows`; `data-part`: `close`, `menu` | `styles/components/shell.css` |
 | `.lw-bottombar` | `data-part`: `item`, `add` | `styles/components/bottombar.css` |
@@ -951,7 +952,7 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-editor` | `data-part`: `label`, `source`; `data-stylesheet`: — | `styles/components/editor.css` |
 | `.lw-note` | `data-stylesheet`: — | `styles/components/editor.css` |
 | `.lw-icon` | `data-part`: `chip`, `saved`; `data-state`: `saving`, `failed` | `styles/components/note.css` |
-| `.lw-note` | `data-autosave`: —; `data-editor-choice`: —; `data-part`: `head`, `row`, `title`, `actions`, `meta`, `chips`, `chip`, `mark`, `layout`, `toc`, `title-field`, `saved`, `save`, `error`, `form`, `hidden`, `editor-switch`, `title-label`; `data-state`: `saving`, `failed`; `data-stylesheet`: —; `data-view`: `editing` | `styles/components/note.css` |
+| `.lw-note` | `data-autosave`: —; `data-note-preview`: —; `data-part`: `head`, `row`, `title`, `actions`, `meta`, `chips`, `chip`, `mark`, `layout`, `toc`, `title-field`, `saved`, `save`, `error`, `form`, `hidden`, `title-label`; `data-state`: `saving`, `failed` | `styles/components/note.css` |
 | `.lw-button` | `data-part`: `bar`; `data-variant`: `accent` | `styles/components/creator.css` |
 | `.lw-checkbox` | `data-part`: `template`, `control`, `text` | `styles/components/creator.css` |
 | `.lw-creator` | `data-done`: —; `data-folded`: —; `data-part`: `brand`, `steps`, `title`, `lead`, `groups`, `group`, `group-head`, `group-box`, `group-name`, `group-desc`, `group-count`, `templates`, `template`, `control`, `icon`, `text`, `rules`, `bar`, `total`, `space`, `marker`, `group-text`, `body`; `data-variant`: `accent` | `styles/components/creator.css` |
@@ -965,6 +966,6 @@ An object's colour is `data-color` on its markup; what stands under it reads `--
 
 ## Icons
 
-The 90 icons of the Linkwy pack. A file of this name in the pack in use replaces the drawing.
+The 91 icons of the Linkwy pack. A file of this name in the pack in use replaces the drawing.
 
-`activate`, `arrow-down-a-z`, `arrowdown`, `arrowleft`, `arrowup`, `arrowupdown`, `audio`, `book`, `book-open`, `breadcrumbs-arrow`, `calendar-arrow-down`, `calendar-arrow-up`, `catalog`, `certificate`, `check`, `checkcheck`, `clipboard`, `close`, `console`, `cron`, `danger`, `darktheme`, `dashboard`, `database`, `development`, `document`, `download`, `dropdown-arrow`, `edit`, `ellipsis-horizontal`, `external`, `file`, `filter-plus`, `folder-open`, `font`, `globe`, `image`, `images`, `import`, `info`, `json`, `king`, `license`, `lighttheme`, `link`, `list-minus`, `lock`, `log`, `logo`, `logo-reverse`, `logout`, `makefile`, `menu`, `next`, `nodata`, `note`, `pdf`, `pin`, `pin-slash`, `plus`, `previous`, `profile`, `readme`, `refresh`, `rotate`, `save`, `search`, `setting`, `sortable`, `stacks`, `stream`, `success`, `svg`, `table`, `tag`, `text`, `toggleleft`, `toml`, `trash`, `tune`, `users`, `verified-user`, `video`, `view-list`, `warning`, `workpod`, `workspace`, `xml`, `yaml`, `zip`
+`activate`, `arrow-down-a-z`, `arrowdown`, `arrowleft`, `arrowup`, `arrowupdown`, `audio`, `book`, `book-open`, `breadcrumbs-arrow`, `calendar`, `calendar-arrow-down`, `calendar-arrow-up`, `catalog`, `certificate`, `check`, `checkcheck`, `clipboard`, `close`, `console`, `cron`, `danger`, `darktheme`, `dashboard`, `database`, `development`, `document`, `download`, `dropdown-arrow`, `edit`, `ellipsis-horizontal`, `external`, `file`, `filter-plus`, `folder-open`, `font`, `globe`, `image`, `images`, `import`, `info`, `json`, `king`, `license`, `lighttheme`, `link`, `list-minus`, `lock`, `log`, `logo`, `logo-reverse`, `logout`, `makefile`, `menu`, `next`, `nodata`, `note`, `pdf`, `pin`, `pin-slash`, `plus`, `previous`, `profile`, `readme`, `refresh`, `rotate`, `save`, `search`, `setting`, `sortable`, `stacks`, `stream`, `success`, `svg`, `table`, `tag`, `text`, `toggleleft`, `toml`, `trash`, `tune`, `users`, `verified-user`, `video`, `view-list`, `warning`, `workpod`, `workspace`, `xml`, `yaml`, `zip`
