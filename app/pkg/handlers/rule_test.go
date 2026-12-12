@@ -72,7 +72,7 @@ func TestRule_ViewsSaveAndActions(t *testing.T) {
 	assert.Contains(t, settings.Find("main").Text(), "Read")
 	assert.Len(t, uniqueRuleIDs(settings), settings.Find("main [id]").Length(), "no duplicate IDs across target groups")
 	require.Equal(t, http.StatusSeeOther, post(t, router, "/rule/apply", url.Values{"kind": {"catalog"}, "target": {catalog.UUID.String()}}).Code)
-	require.Equal(t, http.StatusOK, post(t, router, own+"/delete", nil).Code)
+	require.Equal(t, http.StatusOK, tests.NewRequest(t, router, own+"/delete?confirmed=1").Do().Code)
 	require.Equal(t, http.StatusSeeOther, post(t, router, own+"/delete", url.Values{"confirmed": {"1"}}).Code)
 	_, err = c.Repository.RuleRepository.GetRuleByUUID(ctx, owner, record.UUID)
 	assert.True(t, ent.IsNotFound(err))

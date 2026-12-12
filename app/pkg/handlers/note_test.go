@@ -67,9 +67,9 @@ func TestNote_CreateReadEditAndVersionedSave(t *testing.T) {
 	pane := tests.NewRequest(t, router, own+"/pane").Do()
 	require.Equal(t, http.StatusOK, pane.Code)
 	assert.Contains(t, pane.Body.String(), "Untitled note")
-	require.Equal(t, http.StatusOK, post(t, router, own+"/delete", nil).Code)
-	require.Equal(t, http.StatusSeeOther, post(t, router, own+"/delete", url.Values{"confirmed": {"1"}}).Code)
-	assert.Equal(t, http.StatusNotFound, tests.NewRequest(t, router, own).Do().Code)
+
+	require.Equal(t, http.StatusSeeOther, post(t, router, own+"/delete", nil).Code)
+	assert.Contains(t, tests.NewRequest(t, router, own).Do().Body.String(), "In the Trash")
 }
 
 // Browser form encoding expands LF to CRLF. Normalize before checking the byte cap on both endpoints.
@@ -141,4 +141,28 @@ func TestNote_PreviewDoesNotSave(t *testing.T) {
 	assert.Equal(t, "Saved", record.Title)
 	assert.Equal(t, "saved text", record.Content)
 	assert.Equal(t, 1, record.Version)
+}
+
+// A new note keeps the originating filter and commits its filing with its contents.
+func TestNote_AddFromCatalog(t *testing.T) {
+	router, c, _ := newRouter(t, domain.EditionDesktop)
+	s := seed(t, c, c.LocalUser)
+	back := "/library/catalog/" + s.root.UUID.String() + "?sort=name"
+	page := tests.NewRequest(t, router, back).Do().Document()
+	href := page.Find(".lw-titlebar a[href^='/note/new']").AttrOr("href", "")
+	require.NotEmpty(t, href)
+	form := tests.NewRequest(t, router, href).Do().Document().Find("main form.lw-form")
+	require.Equal(t, s.root.UUID.String(), form.Find("select[name=catalog] option[selected]").AttrOr("value", ""))
+	action := form.AttrOr("action", "")
+	fields := url.Values{"title": {"New capture"}, "catalog": {s.root.UUID.String()}, "tag": {s.tag.UUID.String()}}
+	response := post(t, router, action, fields)
+	require.Equal(t, http.StatusSeeOther, response.Code)
+	require.Equal(t, back, param(response.Header().Get("Location"), "result", ""))
+	for _, path := range []string{back, "/library/tag/" + s.tag.UUID.String()} {
+		assert.Contains(t, tests.NewRequest(t, router, path).Do().Document().Find("[data-row]").Text(), "New capture")
+	}
+	fields.Set("tag", s.root.UUID.String())
+	fields.Set("title", "No partial note")
+	require.Equal(t, http.StatusNotFound, post(t, router, action, fields).Code)
+	assert.NotContains(t, tests.NewRequest(t, router, "/library").Do().Body.String(), "No partial note")
 }

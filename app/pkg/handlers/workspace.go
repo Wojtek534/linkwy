@@ -75,16 +75,17 @@ func (h *Workspace) Board(ctx echo.Context) error {
 		return workpodError(err)
 	}
 	heading := webcomponents.NewHeading(named(record.Name, untitledWorkspace)).WithIcon(iconWorkspace, string(record.Color))
+	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink("Edit workspace", withBack(address(ctx, routenames.WorkspaceEdit, record.UUID), cleanPlace(ctx))).AsButton())
 	if err := h.shell.addPagePin(ctx, heading, domain.PinTypeWorkspace, record.UUID); err != nil {
 		return err
 	}
-	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink("Edit workspace", address(ctx, routenames.WorkspaceEdit, record.UUID)).AsButton())
+
 	label, arrange := "Arrange", address(ctx, routenames.Workspace, record.UUID)+"?arrange=1"
 	if ctx.QueryParam("arrange") == "1" {
 		label, arrange = "Done arranging", address(ctx, routenames.Workspace, record.UUID)
 	}
 	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink(label, arrange).AsButton())
-	menu := webcomponents.NewMenu(contextx.CSRFToken(ctx)).AddDanger("Delete workspace", address(ctx, routenames.WorkspaceDelete, record.UUID), "trash")
+	menu := webcomponents.NewMenu(contextx.CSRFToken(ctx)).AddLink("Add a workpod", param(cleanPlace(ctx), "add_workpod", "1")+"#workspace-add", "plus").AddSeparator().AddDanger("Delete workspace", address(ctx, routenames.WorkspaceDelete, record.UUID), "trash")
 	heading.AddAction(webcomponents.KindDropdown, webcomponents.NewDropdown(webcomponents.NewButton("Workspace actions").AsSquare("ellipsis-horizontal"), menu))
 	board := webcomponents.NewWorkspaceBoard("workspace-board", named(record.Name, untitledWorkspace)).WithEmpty(webcomponents.NewEmptyState("No workpods on this board yet", "Choose a workpod below, or create one here."))
 	if ctx.QueryParam("arrange") == "1" {
@@ -96,6 +97,9 @@ func (h *Workspace) Board(ctx echo.Context) error {
 	forms, err := h.addForms(ctx, record, cards)
 	if err != nil {
 		return err
+	}
+	if ctx.QueryParam("add_workpod") == "1" {
+		forms.AsOpen()
 	}
 	body := []webcomponents.Part{{Kind: webcomponents.KindWorkspaceBoard, Component: board}, {Kind: webcomponents.KindFold, Component: forms}}
 	return h.shell.render(ctx, lib, placeView{Heading: heading, Body: body})

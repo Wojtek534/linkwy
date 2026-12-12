@@ -37,7 +37,7 @@ func (h *Workpod) documentWorkpods(ctx echo.Context, save bool) error {
 		if err := h.workpods.SetDocumentWorkpods(ctx.Request().Context(), contextx.User(ctx).ID, id, ids); err != nil {
 			return workpodError(err)
 		}
-		return ctx.Redirect(http.StatusSeeOther, backOf(ctx))
+		return showResult(ctx, backOf(ctx), "Saved "+nounCount(len(ids), "workpod")+" for this item")
 	}
 	all, err := h.workpods.WorkpodChoices(ctx.Request().Context(), contextx.User(ctx).ID)
 	if err != nil {
@@ -82,25 +82,37 @@ func addWorkpodRelation(ctx echo.Context, repo adapter.WorkpodRepository, pane *
 
 func (h *Library) bulkWorkpod(ctx echo.Context, ids []uuid.UUID, back string) error {
 	owner := contextx.User(ctx).ID
-	for _, id := range ids {
-		if _, err := h.workpods.ListWorkpodsOfDocument(ctx.Request().Context(), owner, id); err != nil {
+	all, err := h.workpods.WorkpodChoices(ctx.Request().Context(), owner)
+	if err != nil {
+		return workpodError(err)
+	}
+	selected := ctx.Request().PostFormValue("workpod")
+	memberships := make(map[uuid.UUID]int)
+	for _, doc := range ids {
+		current, err := h.workpods.ListWorkpodsOfDocument(ctx.Request().Context(), owner, doc)
+		if err != nil {
 			return workpodError(err)
 		}
+		for _, entry := range current {
+			memberships[entry.UUID]++
+		}
 	}
-	if value := ctx.FormValue("workpod"); value != "" {
-		id, err := uuid.Parse(value)
+	if ctx.Request().Method == http.MethodPost && selected != "" {
+		id, err := uuid.Parse(selected)
 		if err != nil {
 			return domain.NewNotFoundError("workpod")
 		}
 		if err := h.workpods.AddDocuments(ctx.Request().Context(), owner, id, ids); err != nil {
 			return workpodError(err)
 		}
-		return ctx.Redirect(http.StatusSeeOther, back)
+		for _, pod := range all {
+			if pod.UUID == id {
+				return showResult(ctx, back, "Added "+nounCount(len(ids)-memberships[id], "item")+" to workpod “"+pod.Name+"”")
+			}
+		}
+		return showResult(ctx, back, "Added "+nounCount(len(ids)-memberships[id], "item")+" to the workpod")
 	}
-	all, err := h.workpods.WorkpodChoices(ctx.Request().Context(), owner)
-	if err != nil {
-		return workpodError(err)
-	}
+
 	lib, err := h.shell.load(ctx)
 	if err != nil {
 		return err
@@ -110,9 +122,7 @@ func (h *Library) bulkWorkpod(ctx echo.Context, ids []uuid.UUID, back string) er
 		options = append(options, webcomponents.Option{Value: record.UUID.String(), Label: record.Name})
 	}
 	asked := webcomponents.NewForm(address(ctx, routenames.LibraryBulk)+"?action="+bulkAddWorkpod, contextx.CSRFToken(ctx), "Add to workpod").WithHidden(fieldBack, back).WithCancel("Cancel", back)
-	for _, id := range ids {
-		asked.WithHidden(fieldItem, id.String())
-	}
+	carrySelection(ctx, asked, ids)
 	asked.Add(webcomponents.KindSelect, webcomponents.NewSelect(webcomponents.NewField("workpod", "Workpod"), options...))
 	return h.shell.render(ctx, lib, placeView{Heading: webcomponents.NewHeading("Add " + nounCount(len(ids), "item") + " to a workpod"), Body: []webcomponents.Part{{Kind: webcomponents.KindForm, Component: asked}}})
 }

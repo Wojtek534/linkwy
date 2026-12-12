@@ -68,19 +68,16 @@ func (h *Workpod) Order(ctx echo.Context) error {
 	return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Workpod, record.UUID))
 }
 
-// Delete confirms a workpod by name before moving it to the Trash.
+// Delete moves the workpod to the Trash and offers Undo.
 func (h *Workpod) Delete(ctx echo.Context) error {
 	record, err := h.find(ctx)
 	if err != nil {
 		return err
 	}
-	if ctx.FormValue(fieldConfirmed) == confirmedYes {
-		if err := h.workpods.MarkWorkpodDeleted(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID); err != nil {
-			return workpodError(err)
-		}
-		return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Workpods)+"?deleted="+string(domain.TrashKindWorkpod)+"."+record.UUID.String())
+	if err := h.workpods.MarkWorkpodDeleted(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID); err != nil {
+		return workpodError(err)
 	}
-	return h.confirmRemoval(ctx, "Delete workpod", "Delete “"+record.Name+"”?", "Its links and notes stay in your library.", address(ctx, routenames.WorkpodDelete, record.UUID), address(ctx, routenames.Workpod, record.UUID))
+	return h.shell.moved(ctx, returnTo(ctx, address(ctx, routenames.Workpods)), domain.TrashKindWorkpod, record.UUID, 0)
 }
 
 // RemoveLine confirms permanent header removal, or removes only a link's or note's membership.
@@ -107,13 +104,16 @@ func (h *Workpod) RemoveLine(ctx echo.Context) error {
 	if line == nil {
 		return domain.NewNotFoundError("line")
 	}
-	if line.Edges.Document.DocumentType == domain.DocumentTypeHeader && ctx.FormValue(fieldConfirmed) != confirmedYes {
+	if line.Edges.Document.DocumentType == domain.DocumentTypeHeader && !confirmed(ctx) {
 		return h.confirmRemoval(ctx, "Remove header", "Remove “"+line.Edges.Document.Title+"”?", "This header is deleted permanently.", address(ctx, routenames.WorkpodLineRemove, record.UUID, id), address(ctx, routenames.Workpod, record.UUID))
+	}
+	if ctx.Request().Method != http.MethodPost {
+		return domain.NewNotFoundError("header")
 	}
 	if err := h.workpods.RemoveLine(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID, id); err != nil {
 		return workpodError(err)
 	}
-	return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Workpod, record.UUID))
+	return showResult(ctx, address(ctx, routenames.Workpod, record.UUID), "Removed "+string(line.Edges.Document.DocumentType)+" “"+named(line.Edges.Document.Title, line.Edges.Document.URL)+"”")
 }
 
 func (h *Workpod) confirmRemoval(ctx echo.Context, title, question, explanation, action, back string) error {

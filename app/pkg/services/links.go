@@ -60,6 +60,11 @@ func NewLinks(documents adapter.DocumentRepository, settings adapter.UserSetting
 // the committed UUID; a caller needing an ORM entity loads it separately after the save succeeds. A check that
 // could not be made does not stop the save: the service that did not answer is the user's own, and optional.
 func (s *Links) Save(ctx context.Context, userID int, raw string, source domain.DocumentSource) (uuid.UUID, error) {
+	return s.SaveIn(ctx, userID, raw, source, domain.Filing{})
+}
+
+// SaveIn saves a link and its selected memberships together.
+func (s *Links) SaveIn(ctx context.Context, userID int, raw string, source domain.DocumentSource, filing domain.Filing) (uuid.UUID, error) {
 	address, err := domain.NormalizeAddress(raw)
 	if err != nil {
 		return uuid.Nil, err
@@ -71,7 +76,7 @@ func (s *Links) Save(ctx context.Context, userID int, raw string, source domain.
 	if err != nil {
 		logx.Warn("a link was saved unchecked: its check could not be made", logx.Err(err), "user_id", userID)
 	}
-	return s.saveLink(ctx, userID, domain.LinkCreateParams{Address: address, Source: source, Trusted: verdict.Trusted})
+	return s.saveLink(ctx, userID, domain.LinkCreateParams{Address: address, Source: source, Trusted: verdict.Trusted, Filing: filing})
 }
 
 // Refetch queues the fetch again for the user's links among ids, and returns how many it queued.

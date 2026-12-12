@@ -1,5 +1,5 @@
 // @ts-check
-// static/js/library.js — sets a list's display mode, and with Details whether a row opens its item in the detail pane, keeping both in the browser; shows the pane's column only while an item stands in it; opens an item in the pane from its row at desktop width, closes the pane, and ticks every row from the list's head.
+// static/js/library.js — sets a list's display mode, and with Details whether a row opens its item in the detail pane, keeping both in the browser; shows the pane's column only while an item stands in it; opens an item in the pane from its row at desktop width, and closes the pane.
 // Written by: hand.
 // Read by: static/js/app.js; templates/components/library.gohtml, librarybar.gohtml, row.gohtml and pane.gohtml name its hooks, and templates/layouts/app.gohtml the pane's column.
 
@@ -119,6 +119,7 @@ function markCurrent(list, current) {
 function closePane(region) {
   const list = document.querySelector(`[data-library][data-pane-target="#${region.id}"]`);
   const current = list?.querySelector(`${ROW}[aria-current="true"] [data-part="name"]`);
+  setPaneAddress(null);
   region.replaceChildren();
   document.dispatchEvent(new Event("pane-closed"));
   const column = paneColumn(region);
@@ -205,7 +206,7 @@ document.addEventListener("click", async (event) => {
   ) {
     return;
   }
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !opensInPane()) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || (!opensInPane() && event.isTrusted)) {
     return;
   }
   const into = paneRegion(row);
@@ -223,6 +224,7 @@ document.addEventListener("click", async (event) => {
     closePane(into);
     return;
   }
+  setPaneAddress(row.dataset.id ?? null);
   const title = into.querySelector("[data-pane-item]");
   if (title instanceof HTMLElement) {
     title.dataset.focusOrigin = event.detail === 0 ? "keyboard" : "pointer";
@@ -233,7 +235,7 @@ document.addEventListener("click", async (event) => {
 // Escape closes the pane the focus is in, unless a dropdown or a dialog inside it is open: Escape is theirs first.
 document.addEventListener("keydown", (event) => {
   const target = event.target;
-  if (event.key !== "Escape" || !(target instanceof Element) || target.closest("details[open], dialog[open]")) {
+  if (event.defaultPrevented || event.key !== "Escape" || !(target instanceof Element) || target.closest("details[open], dialog[open]")) {
     return;
   }
   const region = target.closest("[data-pane-region]");
@@ -243,8 +245,7 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-// A mode chosen in a list's bar is the list's from then on, for its source. The box in a list's head ticks or
-// clears every row of the list.
+// A mode chosen in a list's bar is the list's from then on, for its source.
 document.addEventListener("change", (event) => {
   const box = event.target;
   const bar = box instanceof HTMLInputElement ? box.closest("[data-library-bar]") : null;
@@ -256,13 +257,33 @@ document.addEventListener("change", (event) => {
     }
     return;
   }
-  if (!(box instanceof HTMLInputElement) || !box.matches("[data-select-all]")) {
+});
+
+/**
+ * @param {string | null} id the open row, or null when closed
+ * @returns {void}
+ */
+function setPaneAddress(id) {
+  const url = new URL(location.href);
+  if (id) url.searchParams.set("item", id);
+  else url.searchParams.delete("item");
+  url.searchParams.sort();
+  history.replaceState(history.state, "", url);
+  document.dispatchEvent(new Event("pane-address"));
+}
+
+window.addEventListener("load", () => {
+  const id = new URL(location.href).searchParams.get("item");
+  if (!id || !document.querySelector("[data-library][data-pane-target]")) return;
+  const row = document.querySelector(`[data-library] [data-row][data-id="${CSS.escape(id)}"]`);
+  if (!(row instanceof HTMLElement)) {
+    setPaneAddress(null);
     return;
   }
-  const list = box.closest("[data-library]");
-  for (const row of list?.querySelectorAll(`${ROW} [data-part="select"] input`) ?? []) {
-    if (row instanceof HTMLInputElement) {
-      row.checked = box.checked;
-    }
+  if (!paneRegion(row)) {
+    const link = row.querySelector('[data-part="name"]');
+    if (link instanceof HTMLAnchorElement) location.replace(link.href);
+    return;
   }
+  row.click();
 });

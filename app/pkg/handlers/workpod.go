@@ -46,6 +46,7 @@ func (h *Workpod) Routes() []Route {
 		{Method: http.MethodGet, Path: one + "/header/:header/edit", Name: routenames.WorkpodHeaderEdit, Guard: GuardUser, Handler: h.EditHeader},
 		{Method: http.MethodPost, Path: one + "/header/:header", Name: routenames.WorkpodHeaderUpdate, Guard: GuardUser, Handler: h.UpdateHeader},
 		{Method: http.MethodPost, Path: one + "/order", Name: routenames.WorkpodOrder, Guard: GuardUser, Handler: h.Order},
+		{Method: http.MethodGet, Path: one + "/line/:line/remove", Name: routenames.WorkpodLineRemove + ".view", Guard: GuardUser, Handler: h.RemoveLine},
 		{Method: http.MethodPost, Path: one + "/line/:line/remove", Name: routenames.WorkpodLineRemove, Guard: GuardUser, Handler: h.RemoveLine},
 		{Method: http.MethodPost, Path: one + "/delete", Name: routenames.WorkpodDelete, Guard: GuardUser, Handler: h.Delete},
 		{Method: http.MethodGet, Path: "/document/:" + paramUUID + "/workpods", Name: routenames.DocumentWorkpods, Guard: GuardUser, Handler: h.DocumentWorkpods},
@@ -78,10 +79,15 @@ func (h *Workpod) find(ctx echo.Context) (*ent.Workpod, error) {
 }
 
 func workpodMenu(ctx echo.Context, record *ent.Workpod) *webcomponents.Dropdown {
-	menu := webcomponents.NewMenu(contextx.CSRFToken(ctx)).AddLink("Edit", address(ctx, routenames.WorkpodEdit, record.UUID), "edit").AddLink("Tags", address(ctx, routenames.WorkpodTags, record.UUID), iconTag)
-	menu.AddLink("Export", address(ctx, routenames.ExportWorkpod, record.UUID), "download")
+	menu := webcomponents.NewMenu(contextx.CSRFToken(ctx)).AddLink("Edit", withBack(address(ctx, routenames.WorkpodEdit, record.UUID), cleanPlace(ctx)), "edit")
 	addPinMenu(ctx, menu, domain.PinTypeWorkpod, record.UUID)
-	menu.AddSeparator().AddDanger("Delete workpod", address(ctx, routenames.WorkpodDelete, record.UUID), "trash")
+	menu.AddLink("Tags", address(ctx, routenames.WorkpodTags, record.UUID), iconTag)
+	menu.AddLink("Export", address(ctx, routenames.ExportWorkpod, record.UUID), "download")
+	remove := address(ctx, routenames.WorkpodDelete, record.UUID)
+	if ctx.Path() == "/workpod" {
+		remove = withBack(remove, cleanPlace(ctx))
+	}
+	menu.AddSeparator().AddDanger("Delete workpod", remove, "trash")
 	return webcomponents.NewDropdown(webcomponents.NewButton("Actions of "+record.Name).AsSquare("ellipsis-horizontal"), menu).WithAlignEnd()
 }
 
@@ -175,6 +181,11 @@ func (h *Workpod) lineMenu(ctx echo.Context, record *ent.Workpod, line *ent.Docu
 		addPinMenu(ctx, menu, domain.PinType(doc.DocumentType), doc.UUID)
 		menu.AddLink("Open its page", address(ctx, route, doc.UUID), "external").AddLink("Add to workpod", withBack(address(ctx, routenames.DocumentWorkpods, doc.UUID), ctx.Request().URL.RequestURI()), iconWorkpod)
 	}
-	menu.AddDanger("Remove from workpod", address(ctx, routenames.WorkpodLineRemove, record.UUID, line.UUID), "trash")
+	remove := address(ctx, routenames.WorkpodLineRemove, record.UUID, line.UUID)
+	if doc.DocumentType == domain.DocumentTypeHeader {
+		menu.AddSeparator().AddLink("Remove header", remove, "trash")
+	} else {
+		menu.AddDanger("Remove from workpod", remove, "trash")
+	}
 	return webcomponents.NewDropdown(webcomponents.NewButton("Actions of "+named(doc.Title, doc.URL)).AsSquare("ellipsis-horizontal"), menu).WithAlignEnd()
 }

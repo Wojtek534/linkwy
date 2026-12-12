@@ -53,7 +53,7 @@ func (c *RulesList) AddRule(rule Rule) *RulesList {
 		toggle = "Resume rule"
 	}
 	menu := NewMenu(c.csrf).AddLink("Edit", rule.Edit, "edit").AddAction(toggle, rule.Toggle, "toggleleft").
-		AddSeparator().AddDanger("Delete rule", rule.Delete, "trash")
+		AddSeparator().AddLink("Delete rule", rule.Delete, "trash")
 	c.Table.AddRow(
 		MonoCell(rule.Pattern),
 		MutedCell(rule.Match),

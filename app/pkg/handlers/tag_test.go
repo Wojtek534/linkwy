@@ -73,7 +73,7 @@ func TestTag_FormsSettingsAndFiling(t *testing.T) {
 		require.Equal(t, http.StatusOK, post(t, router, "/library/bulk?action="+action, url.Values{"item": {link.UUID.String()}}).Code, "asks for a tag")
 		require.Equal(t, http.StatusSeeOther, post(t, router, "/library/bulk?action="+action, url.Values{"item": {link.UUID.String()}, "tag": {second.UUID.String()}}).Code)
 	}
-	confirmation := post(t, router, "/tag/"+first.UUID.String()+"/delete", nil)
+	confirmation := tests.NewRequest(t, router, "/tag/"+first.UUID.String()+"/delete?confirmed=1").Do()
 	require.Equal(t, http.StatusOK, confirmation.Code)
 	assert.Contains(t, confirmation.Body.String(), "Delete “Read”?")
 	assert.Contains(t, confirmation.Body.String(), "1 link, 1 note")

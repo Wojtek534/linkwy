@@ -179,3 +179,7 @@
     white-space: nowrap;
   }
 }
+
+.lw-table tr[data-highlight] {
+  background: var(--color-selection, var(--color-accent-subtle));
+}

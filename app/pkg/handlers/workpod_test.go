@@ -40,7 +40,7 @@ func TestWorkpod_FormsLinesAndPickers(t *testing.T) {
 		require.Equal(t, http.StatusOK, get(path).Code)
 		response := post(t, router, path, url.Values{"workpod": {pod.UUID.String()}})
 		require.Equal(t, http.StatusSeeOther, response.Code)
-		assert.Equal(t, own, response.Header().Get("Location"))
+		assert.Equal(t, own, param(response.Header().Get("Location"), "result", ""))
 	}
 	require.Equal(t, http.StatusOK, get(own+"/header/new").Code)
 	require.Equal(t, http.StatusUnprocessableEntity, post(t, router, own+"/header", url.Values{"title": {" "}}).Code)
@@ -87,15 +87,15 @@ func TestWorkpod_FormsLinesAndPickers(t *testing.T) {
 	require.Equal(t, http.StatusSeeOther, post(t, router, own+"/tags", url.Values{"tag": {tag.UUID.String()}}).Code)
 	assert.Equal(t, 1, get(own+"/tags").Document().Find("input[checked][value='"+tag.UUID.String()+"']").Length())
 	remove := own + "/line/" + lines[3].UUID.String() + "/remove"
-	require.Equal(t, http.StatusOK, post(t, router, remove, nil).Code, "a permanent header removal first confirms")
+	require.Equal(t, http.StatusOK, get(remove+"?confirmed=1").Code, "a permanent header removal first confirms")
 	require.Equal(t, http.StatusSeeOther, post(t, router, remove, url.Values{"confirmed": {"1"}}).Code)
 	exists, err := c.ORM.Document.Query().Where(document.ID(header.ID)).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, exists)
 	require.Equal(t, http.StatusSeeOther, post(t, router, own+"/line/"+lines[0].UUID.String()+"/remove", nil).Code)
 	assert.Contains(t, get("/library").Body.String(), "First link")
-	require.Equal(t, http.StatusOK, post(t, router, own+"/delete", nil).Code)
-	require.Equal(t, http.StatusSeeOther, post(t, router, own+"/delete", url.Values{"confirmed": {"1"}}).Code)
+
+	require.Equal(t, http.StatusSeeOther, post(t, router, own+"/delete", nil).Code)
 	require.Equal(t, http.StatusNotFound, get(own).Code)
 	assert.Contains(t, get("/library").Body.String(), "Project note")
 }

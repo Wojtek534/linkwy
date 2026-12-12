@@ -12,6 +12,20 @@
   <div data-part="results" id="{{ .ResultsID }}" role="listbox" aria-label="Results">
     <p data-part="hint">{{ .Hint }}</p>
   </div>
+  <button type="button" class="lw-button" data-hook="shortcuts">Keyboard shortcuts</button>
+</dialog>
+<dialog class="lw-dialog" data-shortcut-sheet aria-labelledby="{{ .ID }}-shortcuts-title">
+  <h2 data-part="title" id="{{ .ID }}-shortcuts-title">Keyboard shortcuts</h2>
+  <div data-part="text">
+    <p><kbd>⌘ K</kbd> or <kbd>Ctrl K</kbd> opens search. Use ↑ and ↓ to choose a result and Enter to open it.</p>
+    <p><kbd>Esc</kbd> closes the current menu, search, details pane or phone drawer.</p>
+    <p><kbd>⌘ E</kbd> or <kbd>Ctrl E</kbd> edits the open note.</p>
+    <p>In the Live editor, ⌘-click or Ctrl-click opens a link in a new tab.</p>
+    <p>Type <kbd>/</kbd> at the start of a line or after a space to open the block menu. Use ↑ and ↓ to choose, Enter to insert, or Esc to close.</p>
+    <p><kbd>Option ↑</kbd> or <kbd>Option ↓</kbd> moves a block. Use Alt on other keyboards.</p>
+    <p>On a divider, ← and → move 16 pixels, Home and End go to the limits, and Enter resets it.</p>
+  </div>
+  <form method="dialog"><button class="lw-button" type="submit">Close</button></form>
 </dialog>
 {{- end }}
 

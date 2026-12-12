@@ -23,6 +23,8 @@ type DocumentRepository interface {
 	// CreateLink saves a link that waits for its page to be fetched; domain.ErrLinkExists where its user has
 	// the address already.
 	CreateLink(ctx context.Context, userID int, params domain.LinkCreateParams) (*ent.Document, error)
+	// MatchingIDs returns a snapshot of every owned document in a filter.
+	MatchingIDs(context.Context, int, domain.DocumentFilter) ([]uuid.UUID, error)
 	// GetDocuments returns one page of the list the filter names.
 	GetDocuments(ctx context.Context, userID int, filter domain.DocumentFilter) ([]*ent.Document, error)
 	// CountDocuments returns how many links and notes the filter's list holds, its type and page aside.

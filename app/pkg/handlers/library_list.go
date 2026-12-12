@@ -63,6 +63,9 @@ func listOf(ctx echo.Context, filter domain.DocumentFilter) (domain.DocumentFilt
 func withQuery(ctx echo.Context, name, value string) string {
 	query := url.Values{}
 	for key, values := range ctx.QueryParams() {
+		if key == "item" || key == "result" || key == "highlight" {
+			continue
+		}
 		if key != queryPage || name == queryPage {
 			query[key] = values
 		}
@@ -100,6 +103,9 @@ func (h *Library) fillList(ctx echo.Context, heading *webcomponents.Heading, sou
 	if err != nil {
 		return placeView{}, err
 	}
+	if ctx.Request().Header.Get("X-Linkwy-Selection") == "all" {
+		return placeView{selection: &filter}, nil
+	}
 	owner := contextx.User(ctx).ID
 	counts, err := h.documents.CountDocuments(ctx.Request().Context(), owner, filter)
 	if err != nil {
@@ -109,7 +115,7 @@ func (h *Library) fillList(ctx echo.Context, heading *webcomponents.Heading, sou
 		empty = webcomponents.NewEmptyState("Nothing matches this search", "Try another word or clear the search to see this source again.")
 	}
 	view := newLibraryPlaceOf(heading, source, empty)
-	view.Search = searchOf(ctx, filter.Text)
+	view.Search = searchOf(ctx, filter.Text, heading.Title)
 	if counts.Total() == 0 {
 		return view, nil
 	}
@@ -141,7 +147,7 @@ func (h *Library) fillList(ctx echo.Context, heading *webcomponents.Heading, sou
 		return placeView{}, domain.NewInternalError(nil)
 	}
 	for _, record := range documents {
-		row := newRow(ctx, record, csrf)
+		row := documentRow(ctx, record, csrf, len(tags[record.UUID]) > 0)
 		for _, tag := range tags[record.UUID] {
 			row.AddTag(tag.Name, address(ctx, routenames.LibraryTag, tag.UUID), string(tag.Color))
 		}
@@ -159,6 +165,7 @@ func (h *Library) fillList(ctx echo.Context, heading *webcomponents.Heading, sou
 	case domain.DocumentTypeHeader:
 		total = 0
 	}
+	list.Total = total
 	page := max(filter.Page, 1)
 	from := (page-1)*domain.DocumentPageSize + 1
 	if total > domain.DocumentPageSize {
@@ -232,7 +239,7 @@ func bulkMenu(ctx echo.Context, csrf string) *webcomponents.Dropdown {
 		AddBulk("Add to workpod", bulk+"?action="+bulkAddWorkpod, iconWorkpod, false).
 		AddBulk("Add to catalog", bulk+"?action="+bulkAddCatalog, iconCatalog, false).
 		AddBulk("Remove from catalog", bulk+"?action="+bulkRemoveCatalog, iconCatalog, false).
-		AddBulk("Add tag", bulk+"?action="+bulkAddTag, iconTag, false).
+		AddBulk("Add tags", bulk+"?action="+bulkAddTag, iconTag, false).
 		AddBulk("Remove tag", bulk+"?action="+bulkRemoveTag, iconTag, false).
 		AddBulk(actionRefetch, bulk+"?action="+bulkRefetch, "refresh", false).
 		AddSeparator().
@@ -243,32 +250,43 @@ func bulkMenu(ctx echo.Context, csrf string) *webcomponents.Dropdown {
 // newRow returns the row of a link or a note in a list: its name, which leads to its own page, its words, its
 // site and the day it was saved, and for a link the pane it opens in and the menu of what is done with it.
 func newRow(ctx echo.Context, record *ent.Document, csrf string) *webcomponents.Row {
+	return documentRow(ctx, record, csrf, false)
+}
+
+func documentRow(ctx echo.Context, record *ent.Document, csrf string, tagged bool) *webcomponents.Row {
 	saved := record.CreatedAt.Format(dateLayout)
-	back := ctx.Request().URL.RequestURI()
+	back := cleanPlace(ctx)
 	menu := webcomponents.NewMenu(csrf)
-	addPinMenu(ctx, menu, domain.PinType(record.DocumentType), record.UUID)
 	isNote := record.DocumentType == domain.DocumentTypeNote
+	page, edit := address(ctx, routenames.Link, record.UUID), address(ctx, routenames.LinkEdit, record.UUID)
 	if isNote {
-		menu.AddLink(actionEdit, address(ctx, routenames.Note, record.UUID)+"?view=edit", "edit")
+		page = address(ctx, routenames.Note, record.UUID)
+		edit = page + "?view=edit"
 	}
+	menu.AddLink(actionOpenPage, withBack(page, back), "external").AddLink(actionEdit, withBack(edit, back), "edit")
+	addPinMenu(ctx, menu, domain.PinType(record.DocumentType), record.UUID)
 	menu.AddLink("Add to workpod", withBack(address(ctx, routenames.DocumentWorkpods, record.UUID), back), iconWorkpod).
 		AddLink("Add to catalog", withBack(address(ctx, routenames.DocumentCatalogs, record.UUID), back), iconCatalog).
 		AddLink("Add tags", withBack(address(ctx, routenames.DocumentTags, record.UUID), back), iconTag)
+	remove := func(action string) string {
+		return withBack(address(ctx, routenames.LibraryBulk)+"?action="+action+"&item="+record.UUID.String(), back)
+	}
+	if len(record.Edges.CatalogLinks) > 0 {
+		menu.AddLink("Remove from catalog", remove(bulkRemoveCatalog), iconCatalog)
+	}
+	if tagged {
+		menu.AddLink("Remove tag", remove(bulkRemoveTag), iconTag)
+	}
 	if isNote {
 		name := named(record.Title, untitledNote)
-		menu.AddDanger("Delete note", address(ctx, routenames.NoteDelete, record.UUID), "trash")
+		menu.AddSeparator().AddDanger("Delete note", withBack(address(ctx, routenames.NoteDelete, record.UUID), back), "trash")
 		return markRowPin(webcomponents.NewRow(record.UUID.String(), webcomponents.ItemNote, name, address(ctx, routenames.Note, record.UUID)).
 			WithDescription(record.Description).WithDate(saved).
 			WithPane(withBack(address(ctx, routenames.NotePane, record.UUID), back)).
 			WithActions(webcomponents.NewDropdown(webcomponents.NewButton("Actions of "+name).AsSquare("ellipsis-horizontal"), menu)), pinState(ctx, domain.PinTypeNote, record.UUID))
 	}
-	page := address(ctx, routenames.Link, record.UUID)
 	name := named(record.Title, record.URL)
-	menu.AddLink(actionOpenPage, page, "external").
-		AddLink(actionEdit, address(ctx, routenames.LinkEdit, record.UUID), "edit").
-		AddAction(actionRefetch, address(ctx, routenames.LinkRefetch, record.UUID), "refresh").
-		AddSeparator().
-		AddDanger(actionDelete, address(ctx, routenames.LinkDelete, record.UUID), "trash")
+	menu.AddAction(actionRefetch, withBack(address(ctx, routenames.LinkRefetch, record.UUID), back), "refresh").AddSeparator().AddDanger("Delete link", withBack(address(ctx, routenames.LinkDelete, record.UUID), back), "trash")
 	return markRowPin(webcomponents.NewRow(record.UUID.String(), webcomponents.ItemLink, name, page).
 		WithPane(withBack(address(ctx, routenames.LinkPane, record.UUID), back)).
 		WithDescription(record.Description).WithSite(record.Domain, saved).
@@ -277,7 +295,7 @@ func newRow(ctx echo.Context, record *ent.Document, csrf string) *webcomponents.
 
 // withBack carries a list address through a pane or picker request, including its filters and order.
 func withBack(path, back string) string {
-	return path + "?back=" + url.QueryEscape(back)
+	return param(path, fieldBack, back)
 }
 
 // day writes a time as the day it fell on, or as never where there is none.

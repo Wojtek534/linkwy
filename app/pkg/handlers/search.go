@@ -99,10 +99,10 @@ type sourceSearch struct {
 	Clear  *webcomponents.Link
 }
 
-func searchOf(ctx echo.Context, text string) *sourceSearch {
-	search := &sourceSearch{Action: ctx.Request().URL.Path, Field: webcomponents.NewField("q", "Search in this source").WithType(webcomponents.FieldSearch).WithValue(text), Submit: webcomponents.NewButton("Search").AsSubmit("", "")}
+func searchOf(ctx echo.Context, text, source string) *sourceSearch {
+	search := &sourceSearch{Action: ctx.Request().URL.Path, Field: webcomponents.NewField("q", "Search names, descriptions and addresses in "+source).WithType(webcomponents.FieldSearch).WithValue(text), Submit: webcomponents.NewButton("Search").AsSubmit("", "")}
 	for key, values := range ctx.QueryParams() {
-		if key == "q" || key == queryPage {
+		if key == "q" || key == queryPage || key == "result" || key == "item" || key == "highlight" {
 			continue
 		}
 		for _, value := range values {

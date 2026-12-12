@@ -64,36 +64,76 @@ func trashIn(ctx context.Context, orm *ent.Client, userID int, kind domain.Trash
 // Restore atomically transitions a deleted object; a losing repeated or raced request changes nothing.
 func (r *TrashRepository) Restore(ctx context.Context, userID int, kind domain.TrashKind, id uuid.UUID) error {
 	return NewWorkspaceRepository(r.orm).change(ctx, func(orm *ent.Client) error {
-		record, err := trashIn(ctx, orm, userID, kind, id)
+		return restoreOne(ctx, orm, userID, kind, id)
+	})
+}
+
+func restoreOne(ctx context.Context, orm *ent.Client, userID int, kind domain.TrashKind, id uuid.UUID) error {
+	record, err := trashIn(ctx, orm, userID, kind, id)
+	if err != nil {
+		return err
+	}
+	n := 0
+	switch kind {
+	case domain.TrashKindLink, domain.TrashKindNote:
+		if kind == domain.TrashKindLink {
+
+			exists, readErr := orm.Document.Query().Where(document.UserID(userID), document.DocumentTypeEQ(domain.DocumentTypeLink), document.URL(record.Address), document.DocumentStateNEQ(domain.DocumentStateDeleted)).Exist(ctx)
+			if readErr != nil {
+				return fmt.Errorf("checking restored link address: %w", readErr)
+			}
+			if exists {
+				return domain.ErrLinkExists
+			}
+		}
+		n, err = orm.Document.Update().Where(document.UserID(userID), document.ID(record.ID), document.DocumentStateEQ(domain.DocumentStateDeleted)).SetDocumentState(domain.DocumentStateActive).ClearDeletedAt().Save(ctx)
+	case domain.TrashKindWorkpod:
+		n, err = orm.Workpod.Update().Where(workpod.UserID(userID), workpod.ID(record.ID), workpod.WorkpodStateEQ(domain.WorkpodStateDeleted)).SetWorkpodState(domain.WorkpodStateActive).ClearDeletedAt().Save(ctx)
+	case domain.TrashKindWorkspace:
+		n, err = orm.Workspace.Update().Where(workspace.UserID(userID), workspace.ID(record.ID), workspace.WorkspaceStateEQ(domain.WorkspaceStateDeleted)).SetWorkspaceState(domain.WorkspaceStateActive).ClearDeletedAt().Save(ctx)
+	case domain.TrashKindCatalog:
+		return restoreCatalog(ctx, orm, userID, record)
+	}
+	if err != nil {
+		return fmt.Errorf("restoring deleted object: %w", err)
+	}
+	if n != 1 {
+		return &ent.NotFoundError{}
+	}
+	return nil
+}
+
+// MoveDocuments returns exactly the live, owned rows moved by this transaction.
+func (r *TrashRepository) MoveDocuments(ctx context.Context, userID int, ids []uuid.UUID) ([]uuid.UUID, error) {
+	var moved []uuid.UUID
+	err := NewWorkspaceRepository(r.orm).change(ctx, func(orm *ent.Client) error {
+		rows, err := orm.Document.Query().Where(document.UserID(userID), document.UUIDIn(ids...), document.DocumentTypeIn(domain.DocumentTypeLink, domain.DocumentTypeNote), document.DocumentStateNEQ(domain.DocumentStateDeleted)).Select(document.FieldUUID).All(ctx)
 		if err != nil {
 			return err
 		}
-		n := 0
-		switch kind {
-		case domain.TrashKindLink, domain.TrashKindNote:
-			if kind == domain.TrashKindLink {
-
-				exists, readErr := orm.Document.Query().Where(document.UserID(userID), document.DocumentTypeEQ(domain.DocumentTypeLink), document.URL(record.Address), document.DocumentStateNEQ(domain.DocumentStateDeleted)).Exist(ctx)
-				if readErr != nil {
-					return fmt.Errorf("checking restored link address: %w", readErr)
-				}
-				if exists {
-					return domain.ErrLinkExists
-				}
-			}
-			n, err = orm.Document.Update().Where(document.UserID(userID), document.ID(record.ID), document.DocumentStateEQ(domain.DocumentStateDeleted)).SetDocumentState(domain.DocumentStateActive).ClearDeletedAt().Save(ctx)
-		case domain.TrashKindWorkpod:
-			n, err = orm.Workpod.Update().Where(workpod.UserID(userID), workpod.ID(record.ID), workpod.WorkpodStateEQ(domain.WorkpodStateDeleted)).SetWorkpodState(domain.WorkpodStateActive).ClearDeletedAt().Save(ctx)
-		case domain.TrashKindWorkspace:
-			n, err = orm.Workspace.Update().Where(workspace.UserID(userID), workspace.ID(record.ID), workspace.WorkspaceStateEQ(domain.WorkspaceStateDeleted)).SetWorkspaceState(domain.WorkspaceStateActive).ClearDeletedAt().Save(ctx)
-		case domain.TrashKindCatalog:
-			return restoreCatalog(ctx, orm, userID, record)
+		for _, row := range rows {
+			moved = append(moved, row.UUID)
 		}
-		if err != nil {
-			return fmt.Errorf("restoring deleted object: %w", err)
-		}
-		if n != 1 {
+		n, err := NewDocumentRepository(orm).MarkDeleted(ctx, userID, moved)
+		if err == nil && n != len(moved) {
 			return &ent.NotFoundError{}
+		}
+		return err
+	})
+	return moved, err
+}
+
+// RestoreDocuments rolls the entire selection back if any row cannot be restored.
+func (r *TrashRepository) RestoreDocuments(ctx context.Context, userID int, ids []uuid.UUID) error {
+	return NewWorkspaceRepository(r.orm).change(ctx, func(orm *ent.Client) error {
+		for _, id := range ids {
+			item, err := orm.Document.Query().Where(document.UserID(userID), document.UUID(id), document.DocumentTypeIn(domain.DocumentTypeLink, domain.DocumentTypeNote)).Select(document.FieldDocumentType).Only(ctx)
+			if err != nil {
+				return err
+			}
+			if err := restoreOne(ctx, orm, userID, domain.TrashKind(item.DocumentType), id); err != nil {
+				return err
+			}
 		}
 		return nil
 	})

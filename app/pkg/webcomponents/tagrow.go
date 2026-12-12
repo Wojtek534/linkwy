@@ -30,7 +30,7 @@ func NewTagTable(id, caption string, tags []TagRow, orderAction, csrf string, ed
 	for i, tag := range tags {
 		menu := MoveMenu(orderAction, tag.ID, csrf, i > 0, i < len(tags)-1)
 		menu.Items = append([]MenuItem{{Label: "Edit", Href: edit(tag), Icon: "edit"}}, menu.Items...)
-		menu.AddSeparator().AddDanger("Delete tag", deleteAction(tag), "trash")
+		menu.AddSeparator().AddLink("Delete tag", deleteAction(tag), "trash")
 		table.AddSortableRow(tag.ID,
 			PartCell(KindTagRow, &tag),
 			MutedCell(tag.UsedBy),

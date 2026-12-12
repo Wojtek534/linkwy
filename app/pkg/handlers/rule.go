@@ -48,6 +48,7 @@ func (h *Rule) Routes() []Route {
 		{Method: http.MethodGet, Path: one + "/edit", Name: routenames.RuleEdit, Guard: GuardUser, Handler: h.Edit},
 		{Method: http.MethodPost, Path: one, Name: routenames.RuleUpdate, Guard: GuardUser, Handler: h.Update},
 		{Method: http.MethodPost, Path: one + "/toggle", Name: routenames.RuleToggle, Guard: GuardUser, Handler: h.Toggle},
+		{Method: http.MethodGet, Path: one + "/delete", Name: routenames.RuleDelete + ".view", Guard: GuardUser, Handler: h.Delete},
 		{Method: http.MethodPost, Path: one + "/delete", Name: routenames.RuleDelete, Guard: GuardUser, Handler: h.Delete},
 		{Method: http.MethodPost, Path: "/library/catalog/:" + paramUUID + "/rules/from-sites", Name: routenames.RulesFromSites, Guard: GuardUser, Handler: h.FromSites},
 		{Method: http.MethodPost, Path: "/rule/apply", Name: routenames.RuleApply, Guard: GuardUser, Handler: h.Apply},
@@ -109,9 +110,9 @@ func (h *Rule) Create(ctx echo.Context) error {
 		return err
 	}
 	if len(failed) == 0 {
-		_, err = h.rules.CreateRule(ctx.Request().Context(), contextx.User(ctx).ID, domain.RuleParams{Target: target, Pattern: values.Pattern})
+		created, err := h.rules.CreateRule(ctx.Request().Context(), contextx.User(ctx).ID, domain.RuleParams{Target: target, Pattern: values.Pattern})
 		if err == nil {
-			return ctx.Redirect(http.StatusSeeOther, ruleSource(ctx, target))
+			return showResult(ctx, param(ruleSource(ctx, target), "highlight", created.UUID.String()), "Created rule “"+created.MatchPattern+"”")
 		}
 		if ent.IsNotFound(err) {
 			return tagError(err)
@@ -165,7 +166,7 @@ func makeRulesList(ctx echo.Context, repo adapter.RuleRepository, target domain.
 		if record.MatchType == domain.RuleMatchTypeURL {
 			match = "Address"
 		}
-		list.AddRule(webcomponents.Rule{ID: record.UUID.String(), Pattern: record.MatchPattern, Match: match, Active: record.IsActive, Created: record.CreatedAt.Format(dateLayout), Edit: address(ctx, routenames.RuleEdit, record.UUID), Toggle: address(ctx, routenames.RuleToggle, record.UUID), Delete: address(ctx, routenames.RuleDelete, record.UUID)})
+		list.AddRule(webcomponents.Rule{ID: record.UUID.String(), Pattern: record.MatchPattern, Match: match, Active: record.IsActive, Created: record.CreatedAt.Format(dateLayout), Edit: withBack(address(ctx, routenames.RuleEdit, record.UUID), cleanPlace(ctx)), Toggle: address(ctx, routenames.RuleToggle, record.UUID), Delete: withBack(address(ctx, routenames.RuleDelete, record.UUID), cleanPlace(ctx))})
 	}
 	return list, nil
 }
@@ -204,17 +205,17 @@ func (h *Rule) Delete(ctx echo.Context) error {
 	if err != nil {
 		return err
 	}
-	if ctx.FormValue(fieldConfirmed) == confirmedYes {
+	if confirmed(ctx) {
 		if err := h.rules.DeleteRule(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID); err != nil {
 			return tagError(err)
 		}
-		return ctx.Redirect(http.StatusSeeOther, ruleSource(ctx, target))
+		return showResult(ctx, returnTo(ctx, ruleSource(ctx, target)), "Deleted rule “"+record.MatchPattern+"”")
 	}
 	lib, err := h.shell.load(ctx)
 	if err != nil {
 		return err
 	}
-	asked := webcomponents.NewForm(address(ctx, routenames.RuleDelete, record.UUID), contextx.CSRFToken(ctx), "Delete rule").WithHidden(fieldConfirmed, confirmedYes).AsDanger().WithCancel("Keep it", ruleSource(ctx, target))
+	asked := webcomponents.NewForm(carry(ctx, address(ctx, routenames.RuleDelete, record.UUID)), contextx.CSRFToken(ctx), "Delete rule").WithHidden(fieldConfirmed, confirmedYes).AsDanger().WithCancel("Keep it", returnTo(ctx, ruleSource(ctx, target)))
 	return h.shell.render(ctx, lib, placeView{Heading: webcomponents.NewHeading("Delete rule"), Body: []webcomponents.Part{
 		{Kind: webcomponents.KindMessage, Component: webcomponents.NewMessage("Delete “"+record.MatchPattern+"”?", "Items already filed by this rule stay where they are.").WithVariant(webcomponents.MessageWarning)},
 		{Kind: webcomponents.KindForm, Component: asked},
@@ -243,7 +244,7 @@ func (h *Rule) Update(ctx echo.Context) error {
 	if len(failed) == 0 {
 		_, err = h.rules.UpdateRule(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID, values.Pattern)
 		if err == nil {
-			return ctx.Redirect(http.StatusSeeOther, ruleSource(ctx, target))
+			return showResult(ctx, returnTo(ctx, ruleSource(ctx, target)), "Saved rule “"+record.MatchPattern+"”")
 		}
 		if errors.Is(err, domain.ErrRuleExists) {
 			failed["pattern"] = "This target already has this pattern."
@@ -261,7 +262,7 @@ func (h *Rule) renderEdit(ctx echo.Context, record *ent.Rule, target domain.Rule
 	if err != nil {
 		return err
 	}
-	asked, err := webcomponents.NewForm(address(ctx, routenames.RuleUpdate, record.UUID), contextx.CSRFToken(ctx), "Save rule").WithCancel("Cancel", ruleSource(ctx, target)).From(values, failed, nil)
+	asked, err := webcomponents.NewForm(carry(ctx, address(ctx, routenames.RuleUpdate, record.UUID)), contextx.CSRFToken(ctx), "Save rule").WithCancel("Cancel", returnTo(ctx, ruleSource(ctx, target))).From(values, failed, nil)
 	if err != nil {
 		return domain.NewInternalError(err)
 	}

@@ -62,11 +62,6 @@
     display: none;
   }
 
-  /* A phone's rows have no box to tick, so the menu of what is done with the ticked rows is not shown there. */
-  .lw-heading .lw-dropdown:has(form[data-bulk]) {
-    display: none;
-  }
-
   .lw-library[data-mode="cards"] > [data-part="rows"] {
     display: block;
     padding-top: 0;
@@ -92,4 +87,28 @@
       display: none;
     }
   }
+}
+
+.lw-selection {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.lw-selection [hidden] { display: none; }
+@media (width < 48rem) {
+  .lw-selection:has(span[role="status"]:not(:empty)) {
+    position: fixed;
+    inset: auto 0 calc(3.5rem + env(safe-area-inset-bottom));
+    z-index: 20;
+    justify-content: center;
+    background: var(--color-surface);
+    padding: var(--space-2);
+  }
+  body:has(.lw-selection) .lw-library { padding-bottom: 6rem; }
+  body:has(.lw-selection) .lw-library .lw-row [data-part="select"] {
+    display: flex;
+    grid-area: icon;
+  }
+  body:has(.lw-selection) .lw-library .lw-row [data-part="icon"] { display: none; }
 }

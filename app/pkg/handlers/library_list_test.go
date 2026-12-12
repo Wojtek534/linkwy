@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -49,8 +50,8 @@ func TestLibrary_RowMenusAndPickerReturns(t *testing.T) {
 		id   uuid.UUID
 		menu []string
 	}{
-		{link.UUID, []string{"Pin", "Add to workpod", "Add to catalog", "Add tags", "Open its page", "Edit", "Fetch the page again", "Delete"}},
-		{note.UUID, []string{"Pin", "Edit", "Add to workpod", "Add to catalog", "Add tags", "Delete note"}},
+		{link.UUID, []string{"Open its page", "Edit", "Pin", "Add to workpod", "Add to catalog", "Add tags", "Remove from catalog", "Fetch the page again", "Delete link"}},
+		{note.UUID, []string{"Open its page", "Edit", "Pin", "Add to workpod", "Add to catalog", "Add tags", "Remove from catalog", "Delete note"}},
 	} {
 		row := list.Find("[data-row][data-id='" + test.id.String() + "']")
 		require.Equal(t, test.menu, texts(row.Find("[role=menuitem] > span")))
@@ -66,11 +67,11 @@ func TestLibrary_RowMenusAndPickerReturns(t *testing.T) {
 				require.NotEmpty(t, action)
 				result := post(t, router, action, url.Values{"catalog": {catalog.UUID.String()}})
 				require.Equal(t, http.StatusSeeOther, result.Code)
-				assert.Equal(t, back, result.Header().Get("Location"))
+				assert.Equal(t, param(back, "result", ""), param(result.Header().Get("Location"), "result", ""))
 			}
 			result := post(t, router, path, url.Values{"back": {"//elsewhere.invalid/"}})
 			require.Equal(t, http.StatusSeeOther, result.Code)
-			assert.Equal(t, "/library", result.Header().Get("Location"))
+			assert.Equal(t, "/library", param(result.Header().Get("Location"), "result", ""))
 		}
 	}
 }
@@ -92,12 +93,53 @@ func TestLibrary_BulkHeadingsCountSelectedRows(t *testing.T) {
 		{bulkRemoveCatalog, "Remove 1 item from a catalog", "Remove 3 items from a catalog"},
 		{bulkAddTag, "Add a tag to 1 item", "Add a tag to 3 items"},
 		{bulkRemoveTag, "Remove a tag from 1 item", "Remove a tag from 3 items"},
-		{bulkDelete, "Delete 1 item", "Delete 3 items"},
+		{bulkAddWorkpod, "Add 1 item to a workpod", "Add 3 items to a workpod"},
 	} {
 		for count, want := range map[int]string{1: test.one, 3: test.three} {
-			result := post(t, router, "/library/bulk?action="+test.action, url.Values{"item": ids[:count]})
+			result := tests.NewRequest(t, router, "/library/bulk?action="+test.action+"&"+url.Values{"item": ids[:count]}.Encode()).Do()
 			require.Equal(t, http.StatusOK, result.Code)
 			assert.Equal(t, want, result.Document().Find("h1").Text())
 		}
 	}
+}
+
+// A selection of every match freezes its scope before the subsequent POST.
+func TestLibrary_AllMatchingSelection(t *testing.T) {
+	router, c, _ := newRouter(t, domain.EditionDesktop)
+	create := func(title string) {
+		_, err := c.Repository.DocumentRepository.CreateNote(t.Context(), c.LocalUser.ID, domain.NoteParams{Title: title})
+		require.NoError(t, err)
+	}
+	for range domain.DocumentPageSize + 1 {
+		create("Matching note")
+	}
+	create("Excluded")
+	path := "/library?q=Matching&type=note"
+	snap := tests.NewRequest(t, router, path).Header("X-Linkwy-Selection", "all").Do()
+	require.Equal(t, http.StatusOK, snap.Code)
+	var picked struct {
+		Selection string
+		Count     int
+	}
+	require.NoError(t, json.Unmarshal(snap.Body.Bytes(), &picked))
+	require.Equal(t, domain.DocumentPageSize+1, picked.Count)
+	require.NotEmpty(t, picked.Selection)
+	create("Matching later")
+	values := url.Values{"selection": {picked.Selection}, "back": {path}}
+	chooser := tests.NewRequest(t, router, "/library/bulk?action=add-tag&"+values.Encode()).Do()
+	require.Equal(t, http.StatusOK, chooser.Code)
+	assert.Equal(t, picked.Selection, chooser.Document().Find("main input[name=selection]").AttrOr("value", ""))
+	response := post(t, router, "/library/bulk?action=delete", values)
+	require.Equal(t, http.StatusSeeOther, response.Code)
+	remaining, err := c.Repository.DocumentRepository.GetDocuments(t.Context(), c.LocalUser.ID, domain.DocumentFilter{})
+	require.NoError(t, err)
+	require.Len(t, remaining, 2)
+	assert.ElementsMatch(t, []string{"Matching later", "Excluded"}, []string{remaining[0].Title, remaining[1].Title})
+	landing := tests.NewRequest(t, router, response.Header().Get("Location")).Do().Document()
+	undo := landing.Find("[data-toast] form").AttrOr("action", "")
+	require.NotEmpty(t, undo)
+	require.Equal(t, http.StatusSeeOther, post(t, router, undo, nil).Code)
+	counts, err := c.Repository.DocumentRepository.CountDocuments(t.Context(), c.LocalUser.ID, domain.DocumentFilter{})
+	require.NoError(t, err)
+	assert.Equal(t, domain.DocumentPageSize+3, counts.Total())
 }

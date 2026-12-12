@@ -1,7 +1,9 @@
 package handlers
 
 import (
+	"net/http"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/google/uuid"
@@ -68,9 +70,10 @@ type places struct {
 // placeView is what the page of a place prints: the head that names it, the tabs of its views where it has
 // more than one, and its body. A place that lists links and notes has the detail pane's column beside it.
 type placeView struct {
-	Creator *webcomponents.Creator
-	Toasts  []*webcomponents.Toast
-	Search  *sourceSearch
+	selection *domain.DocumentFilter
+	Creator   *webcomponents.Creator
+	Toasts    []*webcomponents.Toast
+	Search    *sourceSearch
 	// Note is the Note component on its dedicated page, which supplies its own H1.
 	Note    *webcomponents.Note
 	Heading *webcomponents.Heading
@@ -172,6 +175,14 @@ func (s *shell) load(ctx echo.Context) (*places, error) {
 // render prints a place of the library beside the sidebar that lists the user's places, under the bar of the
 // open tabs, with the bar a phone shows at its foot.
 func (s *shell) render(ctx echo.Context, lib *places, view placeView) error {
+	// Settings opens on its first tab. Keep the section name in the heading and Account on the tab.
+	if view.Tabs != nil && view.Tabs.Label == "Settings" {
+		if len(view.Tabs.Items) > 0 && view.Tabs.Items[0].Current && view.Heading.Title == view.Tabs.Items[0].Label {
+			view.Heading.Title = view.Tabs.Label
+		}
+		view.Heading.AddAction(webcomponents.KindButton, webcomponents.NewButton("Keyboard shortcuts").WithHook("shortcuts", "open"))
+	}
+
 	for _, record := range lib.catalogs {
 		view.objectIcons = append(view.objectIcons, s.icons.Object(ctx, record.Icon, iconCatalog))
 	}
@@ -214,10 +225,7 @@ func (s *shell) print(ctx echo.Context, view placeView, sidebar *webcomponents.S
 	p.Data = view
 	p.Look = s.look.of(ctx)
 	p.Toasts = append(p.Toasts, view.Toasts...)
-	toast, err := s.deletionToast(ctx)
-	if err != nil {
-		return err
-	}
+	toast := takeResult(ctx)
 	if toast != nil {
 		p.Toasts = append(p.Toasts, toast)
 	}
@@ -264,22 +272,65 @@ func inSettings(ctx echo.Context) bool {
 	return strings.HasPrefix(ctx.Request().URL.Path, address(ctx, routenames.Settings)+"/")
 }
 
-func (s *shell) deletionToast(ctx echo.Context) (*webcomponents.Toast, error) {
-	parts := strings.SplitN(ctx.QueryParam("deleted"), ".", 2)
-	if len(parts) != 2 {
-		return nil, nil
+// A short-lived receipt keeps private names and the Undo target out of bookmarks.
+// Each redirect gets its own key so concurrent tabs cannot consume each other's result.
+type receipt struct {
+	owner   int
+	expires time.Time
+	toast   *webcomponents.Toast
+}
+
+var results = struct {
+	sync.Mutex
+	pending map[string]receipt
+}{pending: make(map[string]receipt)}
+
+func redirectToast(ctx echo.Context, back string, toast *webcomponents.Toast) error {
+	key := uuid.NewString()
+	now := time.Now()
+	results.Lock()
+	for id, r := range results.pending {
+		if now.After(r.expires) || len(results.pending) >= 1024 {
+			delete(results.pending, id)
+		}
 	}
-	kind := domain.TrashKind(parts[0])
-	id, err := uuid.Parse(parts[1])
-	if err != nil || !kind.IsValid() {
-		return nil, nil
+	results.pending[key] = receipt{contextx.User(ctx).ID, now.Add(time.Minute), toast}
+	results.Unlock()
+	return ctx.Redirect(http.StatusSeeOther, param(back, "result", key))
+}
+
+func takeResult(ctx echo.Context) *webcomponents.Toast {
+	key := ctx.QueryParam("result")
+	if key == "" {
+		return nil
 	}
-	_, err = s.trash.GetDeleted(ctx.Request().Context(), contextx.User(ctx).ID, kind, id)
-	if ent.IsNotFound(err) {
-		return nil, nil
+	results.Lock()
+	defer results.Unlock()
+	r, ok := results.pending[key]
+	if !ok || r.owner != contextx.User(ctx).ID {
+		return nil
 	}
+	delete(results.pending, key)
+	if time.Now().After(r.expires) {
+		return nil
+	}
+	return r.toast
+}
+
+func showResult(ctx echo.Context, back, message string) error {
+	return redirectToast(ctx, back, webcomponents.NewToast(message))
+}
+
+func (s *shell) moved(ctx echo.Context, back string, kind domain.TrashKind, id uuid.UUID, children int) error {
+	item, err := s.trash.GetDeleted(ctx.Request().Context(), contextx.User(ctx).ID, kind, id)
 	if err != nil {
-		return nil, domain.NewDatabaseError(err)
+		return workpodError(err)
 	}
-	return webcomponents.NewToast("Deleted").WithVariant(webcomponents.ToastInfo).WithAction("Undo", address(ctx, routenames.TrashRestore, string(kind), id)), nil
+	name := strings.ToUpper(string(kind)[:1]) + string(kind)[1:] + " “" + item.Name + "”"
+	if children > 0 {
+		name += " and " + nounCount(children, "subcatalog")
+	}
+	back = param(back, "item", "")
+	undo := withBack(address(ctx, routenames.TrashRestore, string(kind), id), back)
+	return redirectToast(ctx, back, webcomponents.NewToast(name+" moved to the Trash").WithAction("Undo", undo))
 }

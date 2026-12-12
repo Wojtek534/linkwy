@@ -182,3 +182,11 @@ document.body.addEventListener("htmx:beforeSwap", (event) => {
     event.preventDefault();
   }
 });
+
+for (const button of document.querySelectorAll('[data-hook="shortcuts"]')) {
+  const sheet = document.querySelector("[data-shortcut-sheet]");
+  if (button instanceof HTMLButtonElement && sheet instanceof HTMLDialogElement) {
+    button.hidden = false;
+    button.addEventListener("click", () => sheet.showModal());
+  }
+}

@@ -75,7 +75,7 @@ func (h *Workpod) save(ctx echo.Context, record *ent.Workpod) error {
 	if err != nil {
 		return workpodError(err)
 	}
-	return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Workpod, record.UUID))
+	return afterSave(ctx, address(ctx, routenames.Workpod, record.UUID), "Saved workpod “"+record.Name+"”")
 }
 
 func (h *Workpod) renderForm(ctx echo.Context, record *ent.Workpod, values workpodForm, failed map[string]string) error {
@@ -87,7 +87,7 @@ func (h *Workpod) renderForm(ctx echo.Context, record *ent.Workpod, values workp
 	if record != nil {
 		title, action, back = "Edit workpod", address(ctx, routenames.WorkpodUpdate, record.UUID), address(ctx, routenames.Workpod, record.UUID)
 	}
-	asked, err := webcomponents.NewForm(action, contextx.CSRFToken(ctx), "Save workpod").WithCancel("Cancel", back).From(struct {
+	asked, err := webcomponents.NewForm(carry(ctx, action), contextx.CSRFToken(ctx), "Save workpod").WithCancel("Cancel", returnTo(ctx, back)).From(struct {
 		Name string `form:"name" label:"Name" validate:"required,max=150"`
 	}{Name: values.Name}, failed, nil)
 	if err != nil {

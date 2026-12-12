@@ -10,7 +10,6 @@ import (
 	"github.com/wojtek534/linkwy/app/pkg/contextx"
 	"github.com/wojtek534/linkwy/app/pkg/domain"
 	"github.com/wojtek534/linkwy/app/pkg/routenames"
-	"github.com/wojtek534/linkwy/app/pkg/webcomponents"
 )
 
 func orderSelection(ctx echo.Context, current []uuid.UUID) ([]uuid.UUID, error) {
@@ -112,22 +111,14 @@ func (h *Workspace) RemoveCard(ctx echo.Context) error {
 	return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Workspace, record.UUID))
 }
 
-// Delete confirms the named workspace before moving it to the Trash, preserving its workpods.
+// Delete moves the workspace to the Trash and offers Undo.
 func (h *Workspace) Delete(ctx echo.Context) error {
 	record, err := h.find(ctx)
 	if err != nil {
 		return err
 	}
-	if ctx.FormValue(fieldConfirmed) == confirmedYes {
-		if err := h.workspaces.MarkWorkspaceDeleted(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID); err != nil {
-			return workpodError(err)
-		}
-		return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Workpods)+"?deleted="+string(domain.TrashKindWorkspace)+"."+record.UUID.String())
+	if err := h.workspaces.MarkWorkspaceDeleted(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID); err != nil {
+		return workpodError(err)
 	}
-	lib, err := h.shell.load(ctx)
-	if err != nil {
-		return err
-	}
-	asked := webcomponents.NewForm(address(ctx, routenames.WorkspaceDelete, record.UUID), contextx.CSRFToken(ctx), "Delete workspace").WithHidden(fieldConfirmed, confirmedYes).AsDanger().WithCancel("Keep it", address(ctx, routenames.Workspace, record.UUID))
-	return h.shell.render(ctx, lib, placeView{Heading: webcomponents.NewHeading("Delete workspace"), Body: []webcomponents.Part{{Kind: webcomponents.KindMessage, Component: webcomponents.NewMessage("Delete “"+named(record.Name, untitledWorkspace)+"”?", "Its workpods stay in All workpods.").WithVariant(webcomponents.MessageWarning)}, {Kind: webcomponents.KindForm, Component: asked}}})
+	return h.shell.moved(ctx, returnTo(ctx, address(ctx, routenames.Workpods)), domain.TrashKindWorkspace, record.UUID, 0)
 }

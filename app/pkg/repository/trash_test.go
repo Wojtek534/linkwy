@@ -161,3 +161,24 @@ func TestTrash_RestoreResavedLinkKeepsOriginalDeleted(t *testing.T) {
 	assert.NotEqual(t, original.ID, replacement.ID)
 	assert.Equal(t, 1, c.ORM.Document.Query().Where(document.UserID(owner.ID), document.URL(original.URL), document.DocumentStateNEQ(domain.DocumentStateDeleted)).CountX(ctx))
 }
+
+// An address conflict must leave even the earlier rows of the batch in the Trash.
+func TestTrash_SelectionUndoRollsBackOnConflict(t *testing.T) {
+	c, owner, other := twoUsers(t)
+	ctx := t.Context()
+	docs, trash := c.Repository.DocumentRepository, c.Repository.TrashRepository
+	note, err := docs.CreateNote(ctx, owner.ID, domain.NoteParams{Title: "Keep together"})
+	require.NoError(t, err)
+	foreign, err := docs.CreateNote(ctx, other.ID, domain.NoteParams{Title: "Other"})
+	require.NoError(t, err)
+	link, err := docs.CreateLink(ctx, owner.ID, domain.LinkCreateParams{Address: "https://batch.invalid/"})
+	require.NoError(t, err)
+	moved, err := trash.MoveDocuments(ctx, owner.ID, []uuid.UUID{note.UUID, foreign.UUID, link.UUID})
+	require.NoError(t, err)
+	require.ElementsMatch(t, []uuid.UUID{note.UUID, link.UUID}, moved)
+	_, err = docs.CreateLink(ctx, owner.ID, domain.LinkCreateParams{Address: link.URL})
+	require.NoError(t, err)
+	require.ErrorIs(t, trash.RestoreDocuments(ctx, owner.ID, []uuid.UUID{note.UUID, link.UUID}), domain.ErrLinkExists)
+	assert.NotNil(t, c.ORM.Document.GetX(ctx, note.ID).DeletedAt)
+	assert.Nil(t, c.ORM.Document.GetX(ctx, foreign.ID).DeletedAt)
+}

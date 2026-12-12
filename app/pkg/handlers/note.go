@@ -94,11 +94,11 @@ func (h *Note) Create(ctx echo.Context) error {
 	if len(failed) > 0 {
 		return h.renderNew(ctx, values, failed)
 	}
-	record, err := h.documents.CreateNote(ctx.Request().Context(), contextx.User(ctx).ID, domain.NoteParams{Title: values.Title, Content: values.Content})
+	record, err := h.documents.CreateNote(ctx.Request().Context(), contextx.User(ctx).ID, domain.NoteParams{Title: values.Title, Content: values.Content, Filing: filingOf(ctx)})
 	if err != nil {
 		return tagError(err)
 	}
-	return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Note, record.UUID)+"?view=edit")
+	return afterSave(ctx, address(ctx, routenames.Note, record.UUID)+"?view=edit", "Created note “"+named(record.Title, untitledNote)+"”")
 }
 
 func (h *Note) renderNew(ctx echo.Context, values noteNewForm, failed map[string]string) error {
@@ -106,10 +106,11 @@ func (h *Note) renderNew(ctx echo.Context, values noteNewForm, failed map[string
 	if err != nil {
 		return err
 	}
-	asked, err := webcomponents.NewForm(address(ctx, routenames.NoteCreate), contextx.CSRFToken(ctx), "Create note").WithCancel("Cancel", address(ctx, routenames.Library)).From(values, failed, nil)
+	asked, err := webcomponents.NewForm(carry(ctx, address(ctx, routenames.NoteCreate)), contextx.CSRFToken(ctx), "Create note").WithCancel("Cancel", backOf(ctx)).From(values, failed, nil)
 	if err != nil {
 		return domain.NewInternalError(err)
 	}
+	filingFields(ctx, lib, asked)
 	return h.shell.renderStatus(ctx, lib, placeView{Heading: webcomponents.NewHeading("New note"), Body: []webcomponents.Part{{Kind: webcomponents.KindForm, Component: asked}}}, statusOf(failed))
 }
 
@@ -120,6 +121,9 @@ func (h *Note) find(ctx echo.Context) (*ent.Document, error) {
 	}
 	record, err := h.documents.GetDocumentByUUID(ctx.Request().Context(), contextx.User(ctx).ID, id, domain.DocumentTypeNote)
 	if err != nil {
+		if ent.IsNotFound(err) {
+			return nil, domain.NewNotFoundError("note")
+		}
 		return nil, tagError(err)
 	}
 	return record, nil
@@ -129,7 +133,7 @@ func (h *Note) find(ctx echo.Context) (*ent.Document, error) {
 func (h *Note) Page(ctx echo.Context) error {
 	record, err := h.find(ctx)
 	if err != nil {
-		return err
+		return h.shell.trashedPage(ctx, domain.TrashKindNote, err)
 	}
 	switch ctx.QueryParam("view") {
 	case "", "edit":
@@ -148,14 +152,17 @@ func (h *Note) render(ctx echo.Context, record *ent.Document, editing bool, fail
 	page := address(ctx, routenames.Note, record.UUID)
 	trail := webcomponents.NewTrail().Add(filterAll.title, address(ctx, routenames.Library)).Add(title, page)
 	note := webcomponents.NewNote("note", record.Title).WithTrail(trail)
-	menu := webcomponents.NewMenu(contextx.CSRFToken(ctx)).AddLink("Add to catalog", address(ctx, routenames.DocumentCatalogs, record.UUID), iconCatalog).AddLink("Add tags", address(ctx, routenames.DocumentTags, record.UUID), iconTag)
+	menu := webcomponents.NewMenu(contextx.CSRFToken(ctx))
 	addPinMenu(ctx, menu, domain.PinTypeNote, record.UUID)
-	menu.AddSeparator().AddDanger("Delete note", address(ctx, routenames.NoteDelete, record.UUID), "trash")
+	menu.AddLink("Add to workpod", withBack(address(ctx, routenames.DocumentWorkpods, record.UUID), page), iconWorkpod).
+		AddLink("Add to catalog", withBack(address(ctx, routenames.DocumentCatalogs, record.UUID), page), iconCatalog).
+		AddLink("Add tags", withBack(address(ctx, routenames.DocumentTags, record.UUID), page), iconTag).
+		AddSeparator().AddDanger("Delete note", carry(ctx, address(ctx, routenames.NoteDelete, record.UUID)), "trash")
 	note.WithActions(webcomponents.NewDropdown(webcomponents.NewButton("More actions").AsSquare("ellipsis-horizontal"), menu))
 	if editing {
 		menu.EditorModes = true
 		note.Preview = address(ctx, routenames.NotePreview, record.UUID)
-		note.AsEditing(webcomponents.NewEditor("note-editor", "content", "The note's Markdown", record.Content, strconv.Itoa(record.Version))).WithToggle(page).WithSave(address(ctx, routenames.NoteSave, record.UUID), contextx.CSRFToken(ctx)).WithErrors(failed["title"], failed["content"])
+		note.AsEditing(webcomponents.NewEditor("note-editor", "content", "The note's Markdown", record.Content, strconv.Itoa(record.Version))).WithToggle(returnTo(ctx, page)).WithSave(carry(ctx, address(ctx, routenames.NoteSave, record.UUID)), contextx.CSRFToken(ctx)).WithErrors(failed["title"], failed["content"])
 	} else {
 		rendered, err := services.RenderMarkdown(record.Content)
 		if err != nil {
@@ -215,7 +222,7 @@ func (h *Note) Save(ctx echo.Context) error {
 			if wantsNoteJSON(ctx) {
 				return ctx.JSON(http.StatusOK, map[string]any{"version": saved.Version, "title": named(saved.Title, webcomponents.NoteUntitled)})
 			}
-			return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Note, record.UUID))
+			return afterSave(ctx, address(ctx, routenames.Note, record.UUID), "Saved note “"+named(record.Title, untitledNote)+"”")
 		}
 	}
 	if wantsNoteJSON(ctx) {
@@ -282,7 +289,7 @@ func (h *Note) Pane(ctx echo.Context) error {
 		return err
 	}
 	csrf := contextx.CSRFToken(ctx)
-	pane := webcomponents.NewPane(paneID+"-item", "Note", named(record.Title, webcomponents.NoteUntitled), address(ctx, routenames.Note, record.UUID), csrf).WithEdit(address(ctx, routenames.Note, record.UUID)+"?view=edit").WithDelete("Delete note", address(ctx, routenames.NoteDelete, record.UUID)).AddFact("Created", record.CreatedAt.Format(dateLayout)).AddFact("Edited", record.UpdatedAt.Format(dateLayout))
+	pane := webcomponents.NewPane(paneID+"-item", "Note", named(record.Title, webcomponents.NoteUntitled), address(ctx, routenames.Note, record.UUID), csrf).WithEdit(carry(ctx, address(ctx, routenames.Note, record.UUID)+"?view=edit")).WithDelete("Delete note", carry(ctx, address(ctx, routenames.NoteDelete, record.UUID))).AddFact("Created", record.CreatedAt.Format(dateLayout)).AddFact("Edited", record.UpdatedAt.Format(dateLayout))
 	pane.WithTabs("details", paneAddress, paneReadAddress(paneAddress))
 	catalogs, err := h.catalogs.ListCatalogsOfDocument(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID)
 	if err != nil {
@@ -321,22 +328,14 @@ func (h *Note) Pane(ctx echo.Context) error {
 	return nil
 }
 
-// Delete confirms the named note, then moves it to the Trash without deleting its memberships.
+// Delete moves the note to the Trash and offers Undo.
 func (h *Note) Delete(ctx echo.Context) error {
 	record, err := h.find(ctx)
 	if err != nil {
 		return err
 	}
-	if ctx.FormValue(fieldConfirmed) == confirmedYes {
-		if _, err := h.documents.MarkDeleted(ctx.Request().Context(), contextx.User(ctx).ID, []uuid.UUID{record.UUID}); err != nil {
-			return tagError(err)
-		}
-		return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Library)+"?deleted="+string(domain.TrashKindNote)+"."+record.UUID.String())
+	if _, err := h.documents.MarkDeleted(ctx.Request().Context(), contextx.User(ctx).ID, []uuid.UUID{record.UUID}); err != nil {
+		return tagError(err)
 	}
-	lib, err := h.shell.load(ctx)
-	if err != nil {
-		return err
-	}
-	asked := webcomponents.NewForm(address(ctx, routenames.NoteDelete, record.UUID), contextx.CSRFToken(ctx), "Delete note").WithHidden(fieldConfirmed, confirmedYes).AsDanger().WithCancel("Keep it", address(ctx, routenames.Note, record.UUID))
-	return h.shell.render(ctx, lib, placeView{Heading: webcomponents.NewHeading("Delete note"), Body: []webcomponents.Part{{Kind: webcomponents.KindMessage, Component: webcomponents.NewMessage("Delete “"+named(record.Title, webcomponents.NoteUntitled)+"”?", "The note leaves every list, catalog and tag it stands in.").WithVariant(webcomponents.MessageWarning)}, {Kind: webcomponents.KindForm, Component: asked}}})
+	return h.shell.moved(ctx, returnTo(ctx, address(ctx, routenames.Library)), domain.TrashKindNote, record.UUID, 0)
 }

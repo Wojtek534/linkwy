@@ -43,6 +43,7 @@ func (h *Tag) Routes() []Route {
 		{Method: http.MethodGet, Path: one + "/edit", Name: routenames.TagEdit, Guard: GuardUser, Handler: h.Edit},
 		{Method: http.MethodPost, Path: one, Name: routenames.TagUpdate, Guard: GuardUser, Handler: h.Update},
 		{Method: http.MethodPost, Path: "/tag/order", Name: routenames.TagOrder, Guard: GuardUser, Handler: h.Order},
+		{Method: http.MethodGet, Path: one + "/delete", Name: routenames.TagDelete + ".view", Guard: GuardUser, Handler: h.Delete},
 		{Method: http.MethodPost, Path: one + "/delete", Name: routenames.TagDelete, Guard: GuardUser, Handler: h.Delete},
 		{Method: http.MethodGet, Path: "/document/:" + paramUUID + "/tags", Name: routenames.DocumentTags, Guard: GuardUser, Handler: h.DocumentTags},
 		{Method: http.MethodPost, Path: "/document/:" + paramUUID + "/tags", Name: routenames.DocumentTagsSave, Guard: GuardUser, Handler: h.SaveDocumentTags},
@@ -129,8 +130,10 @@ func (h *Tag) save(ctx echo.Context, record *ent.Tag) error {
 		return h.renderForm(ctx, record, values, submitted.Errors())
 	}
 	params := domain.TagParams{Icon: chosen, Name: values.Name, Description: values.Description, Color: domain.Color(values.Color)}
+	verb := "Saved"
 	if record == nil {
-		_, err = h.tags.CreateTag(ctx.Request().Context(), contextx.User(ctx).ID, params)
+		verb = "Created"
+		record, err = h.tags.CreateTag(ctx.Request().Context(), contextx.User(ctx).ID, params)
 	} else {
 		_, err = h.tags.UpdateTag(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID, params)
 	}
@@ -141,7 +144,7 @@ func (h *Tag) save(ctx echo.Context, record *ent.Tag) error {
 	if err != nil {
 		return tagError(err)
 	}
-	return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.SettingsTags))
+	return showResult(ctx, param(returnTo(ctx, address(ctx, routenames.SettingsTags)), "highlight", record.UUID.String()), verb+" tag “"+values.Name+"”")
 }
 
 func (h *Tag) renderForm(ctx echo.Context, record *ent.Tag, values tagForm, failed map[string]string) error {
@@ -153,7 +156,7 @@ func (h *Tag) renderForm(ctx echo.Context, record *ent.Tag, values tagForm, fail
 	if record != nil {
 		title, action = "Edit tag", address(ctx, routenames.TagUpdate, record.UUID)
 	}
-	asked := webcomponents.NewForm(action, contextx.CSRFToken(ctx), "Save tag").WithCancel("Cancel", address(ctx, routenames.SettingsTags))
+	asked := webcomponents.NewForm(carry(ctx, action), contextx.CSRFToken(ctx), "Save tag").WithCancel("Cancel", returnTo(ctx, address(ctx, routenames.SettingsTags)))
 	asked.Add(webcomponents.KindField, webcomponents.NewField("name", "Name").WithValue(values.Name).WithError(failed["name"]))
 	description := webcomponents.NewField("description", "Description").AsOptional().WithValue(values.Description).WithError(failed["description"])
 	asked.Add(webcomponents.KindTextArea, webcomponents.NewTextArea(description))
@@ -213,11 +216,11 @@ func (h *Tag) Delete(ctx echo.Context) error {
 	if err != nil {
 		return err
 	}
-	if ctx.FormValue(fieldConfirmed) == confirmedYes {
+	if confirmed(ctx) {
 		if err := h.tags.DeleteTag(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID); err != nil {
 			return tagError(err)
 		}
-		return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.SettingsTags))
+		return showResult(ctx, address(ctx, routenames.SettingsTags), "Deleted tag “"+record.Name+"”")
 	}
 	counts, err := h.tags.CountByTag(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID)
 	if err != nil {
@@ -227,7 +230,7 @@ func (h *Tag) Delete(ctx echo.Context) error {
 	if err != nil {
 		return err
 	}
-	asked := webcomponents.NewForm(address(ctx, routenames.TagDelete, record.UUID), contextx.CSRFToken(ctx), "Delete tag").WithHidden(fieldConfirmed, confirmedYes).AsDanger().WithCancel("Keep it", address(ctx, routenames.SettingsTags))
+	asked := webcomponents.NewForm(carry(ctx, address(ctx, routenames.TagDelete, record.UUID)), contextx.CSRFToken(ctx), "Delete tag").WithHidden(fieldConfirmed, confirmedYes).AsDanger().WithCancel("Keep it", returnTo(ctx, address(ctx, routenames.SettingsTags)))
 	message := fmt.Sprintf("%s, %s, %s and %s carry this tag. Deleting it also removes %s. Your items stay.",
 		nounCount(counts.Links, "link"), nounCount(counts.Notes, "note"), nounCount(counts.Catalogs, "catalog"), nounCount(counts.Workpods, "workpod"), nounCount(counts.Rules, "rule"))
 	return h.shell.render(ctx, lib, placeView{Heading: webcomponents.NewHeading("Delete tag"), Body: []webcomponents.Part{
@@ -259,7 +262,7 @@ func (h *Tag) documentTags(ctx echo.Context, save bool) error {
 		if err := h.tags.SetDocumentTags(ctx.Request().Context(), contextx.User(ctx).ID, id, ids); err != nil {
 			return tagError(err)
 		}
-		return ctx.Redirect(http.StatusSeeOther, backOf(ctx))
+		return showResult(ctx, backOf(ctx), "Saved "+nounCount(len(ids), "tag")+" for this item")
 	}
 	lib, err := h.shell.load(ctx)
 	if err != nil {

@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"fmt"
 	"net/http"
 	"slices"
 
@@ -82,17 +81,11 @@ func catalogIDs(ctx echo.Context, field string) ([]uuid.UUID, error) {
 	return ids, nil
 }
 
-// Delete confirms the catalog and its subtree counts before marking the whole subtree deleted.
+// Delete moves the catalog to the Trash and offers Undo.
 func (h *Catalog) Delete(ctx echo.Context) error {
 	record, err := h.find(ctx)
 	if err != nil {
 		return err
-	}
-	if ctx.FormValue(fieldConfirmed) == confirmedYes {
-		if err := h.catalogs.MarkCatalogDeleted(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID); err != nil {
-			return catalogError(err)
-		}
-		return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Library)+"?deleted="+string(domain.TrashKindCatalog)+"."+record.UUID.String())
 	}
 	lib, err := h.shell.load(ctx)
 	if err != nil {
@@ -106,17 +99,10 @@ func (h *Catalog) Delete(ctx echo.Context) error {
 			}
 		}
 	}
-	// Catalogs carry their own items; count distinct active documents throughout the subtree.
-	count, err := h.catalogs.CountDocumentsInCatalogs(ctx.Request().Context(), contextx.User(ctx).ID, ids)
-	if err != nil {
-		return err
+	if err := h.catalogs.MarkCatalogDeleted(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID); err != nil {
+		return catalogError(err)
 	}
-	asked := webcomponents.NewForm(address(ctx, routenames.CatalogDelete, record.UUID), contextx.CSRFToken(ctx), "Delete catalog").WithHidden(fieldConfirmed, confirmedYes).AsDanger().WithCancel("Keep it", address(ctx, routenames.LibraryCatalog, record.UUID))
-	view := placeView{Heading: webcomponents.NewHeading("Delete catalog"), Body: []webcomponents.Part{
-		{Kind: webcomponents.KindMessage, Component: webcomponents.NewMessage("Delete “"+record.Name+"”?", fmt.Sprintf("%s and %s are under it. The items stay in your library.", nounCount(len(ids)-1, "catalog"), nounCount(count, "item"))).WithVariant(webcomponents.MessageWarning)},
-		{Kind: webcomponents.KindForm, Component: asked},
-	}}
-	return h.shell.render(ctx, lib, view)
+	return h.shell.moved(ctx, returnTo(ctx, address(ctx, routenames.Library)), domain.TrashKindCatalog, record.UUID, len(ids)-1)
 }
 
 // Tags renders the picker of tags on an owned catalog.
@@ -179,7 +165,7 @@ func (h *Catalog) documentCatalogs(ctx echo.Context, save bool) error {
 		if err := h.catalogs.SetDocumentCatalogs(ctx.Request().Context(), contextx.User(ctx).ID, id, ids); err != nil {
 			return catalogError(err)
 		}
-		return ctx.Redirect(http.StatusSeeOther, backOf(ctx))
+		return showResult(ctx, backOf(ctx), "Saved "+nounCount(len(ids), "catalog")+" for this item")
 	}
 	lib, err := h.shell.load(ctx)
 	if err != nil {

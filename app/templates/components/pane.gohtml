@@ -51,11 +51,11 @@
     {{- end }}
   </dl>
   <div data-part="actions">
+    {{ if .Page }}{{ template "link" .Page }}{{ end }}
+    {{- if .Edit }}{{ template "link" .Edit }}{{ end }}
     {{- if .PinAction }}
     <form method="post" action="{{ .PinAction }}"><input type="hidden" name="_csrf" value="{{ .CSRF }}">{{ template "button" .Pin }}</form>
     {{- end }}
-    {{ if .Page }}{{ template "link" .Page }}{{ end }}
-    {{- if .Edit }}{{ template "link" .Edit }}{{ end }}
     {{- if .More }}{{ template "dropdown" .More }}{{ end }}
     {{- if .Delete }}
     <form data-part="delete" method="post" action="{{ .DeleteAction }}"><input type="hidden" name="_csrf" value="{{ .CSRF }}">{{ template "button" .Delete }}</form>

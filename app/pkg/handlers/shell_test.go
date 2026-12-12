@@ -143,7 +143,7 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 		{path: "/workpod", wantTitle: "All workpods", wantCurrent: "All workpods"},
 		{path: "/workpod/" + s.onBoard.UUID.String(), wantTitle: "Release", wantCurrent: "Release", wantTrail: []string{"All workpods", "Release"}, wantWords: "No items in this workpod yet", wantSource: "workpod-" + s.onBoard.UUID.String()},
 		{path: "/workpod/" + s.loose.UUID.String(), wantTitle: "Untitled workpod", wantTrail: []string{"All workpods", "Untitled workpod"}, wantWords: "No items in this workpod yet", wantSource: "workpod-" + s.loose.UUID.String()},
-		{path: "/settings/account", wantTitle: "Account", wantCurrent: "Settings", wantTab: "Account"},
+		{path: "/settings/account", wantTitle: "Settings", wantCurrent: "Settings", wantTab: "Account"},
 		{path: "/settings/appearance", wantTitle: "Appearance", wantCurrent: "Settings", wantTab: "Appearance"},
 		{path: "/settings/tags", wantTitle: "Tags", wantCurrent: "Settings", wantTab: "Tags"},
 		{path: "/settings/rules", wantTitle: "Rules", wantCurrent: "Settings", wantTab: "Rules", wantWords: "No rules yet"},
@@ -242,7 +242,16 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 			assert.Equal(t, http.StatusOK, tests.NewRequest(t, router, address).From(sender).Do().Code, "the link to %s", address)
 		}
 		for _, want := range []string{"/dashboard", "/library", "/library/unsorted", "/library/trash", "/library?type=link", "/library?type=note", "/library?without_tags=1", "/workpod", "/settings/account", "/settings/import-export", "/admin/task", "/link/new", "/note/new", "/catalog/new", "/workpod/new", "/workspace/new", catalog, tag, catalog + "?tab=rules"} {
-			assert.True(t, linked[want], "no page links %s", want)
+			found := linked[want]
+			if strings.HasSuffix(want, "/new") {
+				for path := range linked {
+					if strings.HasPrefix(path, want+"?add=1&") {
+						found = true
+						break
+					}
+				}
+			}
+			assert.True(t, found, "no page links %s", want)
 		}
 	})
 
@@ -283,10 +292,19 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 	})
 
 	t.Run("the Add menu and the phone's frame", func(t *testing.T) {
-		things := []string{"New link /link/new", "New note /note/new", "New catalog /catalog/new", "New workpod /workpod/new", "New workspace /workspace/new", "Import /import"}
+		things := []string{"New link /link/new", "New note /note/new", "New catalog /catalog/new", "New workpod /workpod/new", "New workspace /workspace/new", "New tag /tag/new", "Import /import"}
 		entries := func(menu *goquery.Selection) []string {
 			return menu.Find("a").Map(func(_ int, link *goquery.Selection) string {
-				return strings.TrimSpace(link.Text()) + " " + link.AttrOr("href", "")
+				href, err := url.Parse(link.AttrOr("href", ""))
+				require.NoError(t, err)
+				if href.Path != "/import" {
+					assert.Equal(t, catalog, href.Query().Get("back"))
+					assert.Equal(t, "1", href.Query().Get("add"))
+					if href.Path == "/link/new" || href.Path == "/note/new" {
+						assert.Equal(t, s.child.UUID.String(), href.Query().Get("catalog"))
+					}
+				}
+				return strings.TrimSpace(link.Text()) + " " + href.Path
 			})
 		}
 		document := tests.NewRequest(t, router, catalog).Do().Document()

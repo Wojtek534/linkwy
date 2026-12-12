@@ -100,8 +100,10 @@ func (h *Link) Create(ctx echo.Context) error {
 	if !submission.Valid() {
 		return h.renderNew(ctx, sent, submission.Errors())
 	}
-	id, err := h.links.Save(ctx.Request().Context(), contextx.User(ctx).ID, sent.Address, domain.DocumentSourceDefault)
+	id, err := h.links.SaveIn(ctx.Request().Context(), contextx.User(ctx).ID, sent.Address, domain.DocumentSourceDefault, filingOf(ctx))
 	switch {
+	case ent.IsNotFound(err):
+		return domain.NewNotFoundError("catalog or tag")
 	case errors.Is(err, domain.ErrAddressInvalid):
 		submission.SetError(fieldAddress, "Enter a web address, as https://example.com.")
 	case errors.Is(err, domain.ErrLinkExists):
@@ -111,7 +113,7 @@ func (h *Link) Create(ctx echo.Context) error {
 	case err != nil:
 		return domain.NewDatabaseError(err)
 	default:
-		return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Link, id))
+		return afterSave(ctx, address(ctx, routenames.Link, id), "Saved link “"+sent.Address+"”")
 	}
 	return h.renderNew(ctx, sent, submission.Errors())
 }
@@ -122,12 +124,13 @@ func (h *Link) renderNew(ctx echo.Context, values linkNewForm, failed map[string
 	if err != nil {
 		return err
 	}
-	asked, err := webcomponents.NewForm(address(ctx, routenames.LinkCreate), contextx.CSRFToken(ctx), "Save link").
-		WithCancel("Cancel", address(ctx, routenames.Library)).
+	asked, err := webcomponents.NewForm(carry(ctx, address(ctx, routenames.LinkCreate)), contextx.CSRFToken(ctx), "Save link").
+		WithCancel("Cancel", backOf(ctx)).
 		From(values, failed, nil)
 	if err != nil {
 		return domain.NewInternalError(err)
 	}
+	filingFields(ctx, lib, asked)
 	view := placeView{Heading: webcomponents.NewHeading(titleNewLink), Body: []webcomponents.Part{{Kind: webcomponents.KindForm, Component: asked}}}
 	return h.shell.renderStatus(ctx, lib, view, statusOf(failed))
 }
@@ -170,7 +173,7 @@ func (h *Link) heading(ctx echo.Context, record *ent.Document, title string) *we
 func (h *Link) Page(ctx echo.Context) error {
 	record, err := h.find(ctx)
 	if err != nil {
-		return err
+		return h.shell.trashedPage(ctx, domain.TrashKindLink, err)
 	}
 	lib, err := h.shell.load(ctx)
 	if err != nil {
@@ -190,17 +193,18 @@ func (h *Link) Page(ctx echo.Context) error {
 		return h.shell.render(ctx, lib, placeView{Heading: h.heading(ctx, record, named(record.Title, record.URL)), Body: []webcomponents.Part{{Kind: webcomponents.KindPane, Component: pane}}})
 	}
 	heading := h.heading(ctx, record, named(record.Title, record.URL))
+	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink(actionEdit, carry(ctx, address(ctx, routenames.LinkEdit, record.UUID))).AsButton())
 	if err := h.shell.addPagePin(ctx, heading, domain.PinTypeLink, record.UUID); err != nil {
 		return err
 	}
-	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink("Add to catalog", address(ctx, routenames.DocumentCatalogs, record.UUID)).AsButton())
-	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink(actionEdit, address(ctx, routenames.LinkEdit, record.UUID)).AsButton())
+	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink("Add to workpod", withBack(address(ctx, routenames.DocumentWorkpods, record.UUID), page)).AsButton())
+	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink("Add to catalog", withBack(address(ctx, routenames.DocumentCatalogs, record.UUID), page)).AsButton())
 	heading.AddAction(webcomponents.KindDropdown, webcomponents.NewDropdown(webcomponents.NewButton("More actions").AsSquare("ellipsis-horizontal"),
 		webcomponents.NewMenu(csrf).
-			AddLink("Add tags", address(ctx, routenames.DocumentTags, record.UUID), iconTag).
+			AddLink("Add tags", withBack(address(ctx, routenames.DocumentTags, record.UUID), page), iconTag).
 			AddAction(actionRefetch, address(ctx, routenames.LinkRefetch, record.UUID), "refresh").
 			AddSeparator().
-			AddDanger(actionDelete, address(ctx, routenames.LinkDelete, record.UUID), "trash")).WithAlignEnd())
+			AddDanger("Delete link", carry(ctx, address(ctx, routenames.LinkDelete, record.UUID)), "trash")).WithAlignEnd())
 	opens := webcomponents.NewLink(record.URL, record.URL).AsExternal().WithUsed(address(ctx, routenames.LinkUsed, record.UUID), csrf)
 	facts := webcomponents.NewKeyValue().AtMeasure().
 		AddControl("Address", "", webcomponents.KindLink, opens).
@@ -252,10 +256,10 @@ func (h *Link) Pane(ctx echo.Context) error {
 		WithDescription(record.Description).
 		AddFact("Created", record.CreatedAt.Format(dateLayout)).
 		AddFact("Last opened", day(record.LastUsedAt)).
-		WithEdit(address(ctx, routenames.LinkEdit, record.UUID)).
+		WithEdit(carry(ctx, address(ctx, routenames.LinkEdit, record.UUID))).
 		WithMore(webcomponents.NewDropdown(webcomponents.NewButton("More actions").AsSquare("ellipsis-horizontal"),
 			webcomponents.NewMenu(csrf).AddAction(actionRefetch, address(ctx, routenames.LinkRefetch, record.UUID), "refresh"))).
-		WithDelete("Delete link", address(ctx, routenames.LinkDelete, record.UUID))
+		WithDelete("Delete link", carry(ctx, address(ctx, routenames.LinkDelete, record.UUID)))
 	pane.WithTabs("details", paneAddress, paneReadAddress(paneAddress))
 	catalogs, err := h.catalogs.ListCatalogsOfDocument(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID)
 	if err != nil {
@@ -328,7 +332,7 @@ func (h *Link) Update(ctx echo.Context) error {
 	if _, err := h.documents.UpdateLink(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID, params); err != nil {
 		return domain.NewDatabaseError(err)
 	}
-	return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Link, record.UUID))
+	return afterSave(ctx, address(ctx, routenames.Link, record.UUID), "Saved link “"+named(record.Title, record.URL)+"”")
 }
 
 // renderEdit prints the page a link's words are edited on, with what was typed and what was wrong with it.
@@ -338,7 +342,7 @@ func (h *Link) renderEdit(ctx echo.Context, record *ent.Document, values linkEdi
 		return err
 	}
 	page := address(ctx, routenames.Link, record.UUID)
-	asked, err := webcomponents.NewForm(page, contextx.CSRFToken(ctx), "Save").WithCancel("Cancel", page).From(values, failed, nil)
+	asked, err := webcomponents.NewForm(carry(ctx, page), contextx.CSRFToken(ctx), "Save").WithCancel("Cancel", returnTo(ctx, page)).From(values, failed, nil)
 	if err != nil {
 		return domain.NewInternalError(err)
 	}
@@ -359,7 +363,7 @@ func (h *Link) Refetch(ctx echo.Context) error {
 	if ctx.QueryParam("view") == "read" {
 		page += "?view=read"
 	}
-	return ctx.Redirect(http.StatusSeeOther, page)
+	return afterSave(ctx, page, "Requested a refresh for “"+named(record.Title, record.URL)+"”")
 }
 
 // Used records that a link was opened, as the page's script tells it; it answers with no content.
@@ -374,32 +378,16 @@ func (h *Link) Used(ctx echo.Context) error {
 	return ctx.NoContent(http.StatusNoContent)
 }
 
-// Delete asks whether a link is to be deleted, naming it, and deletes it once the answer comes back confirmed;
-// it then leads to All items.
+// Delete moves the link to the Trash and offers Undo.
 func (h *Link) Delete(ctx echo.Context) error {
 	record, err := h.find(ctx)
 	if err != nil {
 		return err
 	}
-	if ctx.FormValue(fieldConfirmed) != confirmedYes {
-		lib, err := h.shell.load(ctx)
-		if err != nil {
-			return err
-		}
-		page := address(ctx, routenames.Link, record.UUID)
-		asked := webcomponents.NewForm(address(ctx, routenames.LinkDelete, record.UUID), contextx.CSRFToken(ctx), "Delete link").
-			WithHidden(fieldConfirmed, confirmedYes).AsDanger().WithCancel("Keep it", page)
-		view := placeView{Heading: h.heading(ctx, record, "Delete link"), Body: []webcomponents.Part{
-			{Kind: webcomponents.KindMessage, Component: webcomponents.NewMessage("Delete “"+named(record.Title, record.URL)+"”?",
-				"The link leaves every list, catalog and tag it stands in.").WithVariant(webcomponents.MessageWarning)},
-			{Kind: webcomponents.KindForm, Component: asked},
-		}}
-		return h.shell.render(ctx, lib, view)
-	}
 	if _, err := h.documents.MarkDeleted(ctx.Request().Context(), contextx.User(ctx).ID, []uuid.UUID{record.UUID}); err != nil {
 		return domain.NewDatabaseError(err)
 	}
-	return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Library)+"?deleted="+string(domain.TrashKindLink)+"."+record.UUID.String())
+	return h.shell.moved(ctx, returnTo(ctx, address(ctx, routenames.Library)), domain.TrashKindLink, record.UUID, 0)
 }
 
 // paneTab treats an unknown view as Details.

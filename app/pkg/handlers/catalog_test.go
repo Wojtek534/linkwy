@@ -72,8 +72,8 @@ func TestCatalog_FormsTreeAndFiling(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, catalogs, 1)
 	require.Equal(t, http.StatusSeeOther, post(t, router, "/library/bulk?action="+bulkAddCatalog, url.Values{"item": {link.UUID.String()}, "catalog": {root.UUID.String()}}).Code)
-	require.Equal(t, http.StatusOK, post(t, router, "/catalog/"+root.UUID.String()+"/delete", nil).Code)
-	require.Equal(t, http.StatusSeeOther, post(t, router, "/catalog/"+root.UUID.String()+"/delete", url.Values{"confirmed": {"1"}}).Code)
+
+	require.Equal(t, http.StatusSeeOther, post(t, router, "/catalog/"+root.UUID.String()+"/delete", nil).Code)
 	assert.Contains(t, tests.NewRequest(t, router, "/library/unsorted").Do().Body.String(), "Filed link")
 	_, err = c.Repository.CatalogRepository.GetCatalogByUUID(t.Context(), c.LocalUser.ID, parent.UUID)
 	assert.True(t, ent.IsNotFound(err))

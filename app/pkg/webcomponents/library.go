@@ -20,6 +20,8 @@ type Library struct {
 	Source string
 	// Mode is the display mode.
 	Mode string
+	// Total counts the matching items across pages.
+	Total int
 	// Rows are the items, in the source's order.
 	Rows []*Row
 	// PaneTarget is the selector of the region the detail pane is shown in; a list with none opens each item's

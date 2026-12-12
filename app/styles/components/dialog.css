@@ -89,3 +89,10 @@
     border-radius: var(--dialog-radius) var(--dialog-radius) 0 0;
   }
 }
+
+.lw-dialog[data-shortcut-sheet] [data-part="text"] {
+  overflow-y: auto;
+  display: grid;
+  gap: var(--space-3);
+}
+.lw-dialog[data-shortcut-sheet] form { padding: var(--space-3); }

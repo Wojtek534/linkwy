@@ -180,7 +180,7 @@ func (h *Catalog) save(ctx echo.Context, record *ent.Catalog) error {
 		}
 		return catalogError(err)
 	}
-	return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.LibraryCatalog, record.UUID))
+	return afterSave(ctx, address(ctx, routenames.LibraryCatalog, record.UUID), "Saved catalog “"+record.Name+"”")
 }
 
 // addColorPicker keeps a rejected colour linked to its radio group in the form's error summary.
@@ -233,7 +233,7 @@ func (h *Catalog) renderForm(ctx echo.Context, record *ent.Catalog, values catal
 	if record != nil {
 		title, action = "Edit catalog", address(ctx, routenames.CatalogUpdate, record.UUID)
 	}
-	asked := webcomponents.NewForm(action, contextx.CSRFToken(ctx), "Save catalog").WithCancel("Cancel", address(ctx, routenames.Library))
+	asked := webcomponents.NewForm(carry(ctx, action), contextx.CSRFToken(ctx), "Save catalog").WithCancel("Cancel", returnTo(ctx, address(ctx, routenames.Library)))
 	asked.Add(webcomponents.KindField, webcomponents.NewField("name", "Name").WithValue(values.Name).WithError(failed["name"]))
 	addColorPicker(asked, values.Color, failed["color"])
 	addIconPicker(ctx, h.shell.icons, asked, values.Icon, values.Emoji, values.Name, values.Color, iconCatalog, failed["icon"])

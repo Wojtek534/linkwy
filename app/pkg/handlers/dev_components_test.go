@@ -339,7 +339,7 @@ var devListWants = []devWant{
 	{"the item lists, each naming its source", "section.lw-library[data-library][aria-label]", 6},
 	{"the list in List", `section.lw-library[data-mode="list"]`, 1},
 	{"the list in Cards", `section.lw-library[data-mode="cards"]`, 2},
-	{"the head of the columns over every list with rows, with the box that ticks every row", `.lw-library > [data-part="head"] input[data-select-all][aria-label="Select all"]`, 5},
+	{"the head of the columns over every list with rows, with the box that ticks every row", `.lw-library > [data-part="head"] input[data-select-all][aria-label="Select all on this page"]`, 5},
 	{"the bar's three display modes, each with its label", `.lw-librarybar[data-library-bar^="library-headlines-"] [data-part="mode"] > input[type="radio"]`, 3},
 	{"the mode the list is printed in, checked", `.lw-librarybar input[value="headlines"][checked]`, 1},
 	{"Details, on until it is turned off, which names the pane its rows open in", `.lw-librarybar button[data-pane-toggle^="pane-region-"][aria-controls][aria-pressed="true"]`, 1},

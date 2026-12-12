@@ -6,76 +6,85 @@ import (
 	"github.com/labstack/echo/v4"
 
 	"github.com/wojtek534/linkwy/app/pkg/contextx"
+	"github.com/wojtek534/linkwy/app/pkg/domain"
 	"github.com/wojtek534/linkwy/app/pkg/routenames"
-	"github.com/wojtek534/linkwy/app/pkg/services"
 	"github.com/wojtek534/linkwy/app/pkg/webcomponents"
 )
 
-// addPage is one thing the Add menu makes: its route, its address, its words in the menu and the words of its
-// empty frame.
-type addPage struct {
-	name      string
-	path      string
-	label     string
-	icon      string
-	emptyText string
+// addPages lists the routes served by the individual creation handlers.
+var addPages = []struct{ name, label, icon string }{
+	{routenames.LinkNew, "New link", iconLink},
+	{routenames.NoteNew, "New note", iconNote},
+	{routenames.CatalogNew, "New catalog", iconCatalog},
+	{routenames.WorkpodNew, "New workpod", iconWorkpod},
+	{routenames.WorkspaceNew, "New workspace", iconWorkspace},
+	{routenames.TagNew, "New tag", iconTag},
 }
 
-// addPages lists the things the Add menu makes, in the menu's order.
-var addPages = []addPage{
-	{name: routenames.LinkNew, path: "/link/new", label: "New link", icon: iconLink, emptyText: "A link is saved from its address on this page."},
-	{name: routenames.NoteNew, path: "/note/new", label: "New note", icon: iconNote, emptyText: "A note is written on this page."},
-	{name: routenames.CatalogNew, path: "/catalog/new", label: "New catalog", icon: iconCatalog, emptyText: "A catalog is named, and placed under another, on this page."},
-	{name: routenames.WorkpodNew, path: "/workpod/new", label: "New workpod", icon: iconWorkpod, emptyText: "A workpod is named on this page."},
-	{name: routenames.WorkspaceNew, path: "/workspace/new", label: "New workspace", icon: iconWorkspace, emptyText: "A workspace is named on this page."},
-}
-
-// addMenu builds the menu of the things to make under its button: a link, a note, a catalog, a workpod, a
-// workspace, then Import, which opens the file form.
 func addMenu(ctx echo.Context, trigger *webcomponents.Button) *webcomponents.Dropdown {
 	menu := webcomponents.NewMenu(contextx.CSRFToken(ctx))
 	for _, p := range addPages {
-		menu.AddLink(p.label, address(ctx, p.name), p.icon)
+		path := address(ctx, p.name)
+		switch ctx.Path() {
+		case "/library/catalog/:uuid":
+			switch p.name {
+			case routenames.CatalogNew:
+				path = param(path, "parent", ctx.Param(paramUUID))
+			case routenames.LinkNew, routenames.NoteNew:
+				path = param(path, "catalog", ctx.Param(paramUUID))
+			}
+		case "/library/tag/:uuid":
+			if p.name == routenames.LinkNew || p.name == routenames.NoteNew {
+				path = param(path, "tag", ctx.Param(paramUUID))
+			}
+		}
+		menu.AddLink(p.label, addAddress(ctx, path), p.icon)
 	}
 	menu.AddSeparator().AddLink("Import", address(ctx, routenames.Import), "import")
 	return webcomponents.NewDropdown(trigger, menu)
 }
 
-// Add serves the pages the Add menu leads to, one for each thing it makes. Each answers as its frame alone
-// until its package builds its form, as the link's has.
-type Add struct {
-	shell *shell
+func addAddress(ctx echo.Context, path string) string {
+	return param(withBack(path, cleanPlace(ctx)), "add", "1")
 }
 
-func init() {
-	Register(new(Add))
+func cleanPlace(ctx echo.Context) string {
+	return param(param(ctx.Request().URL.RequestURI(), "result", ""), "highlight", "")
 }
 
-// Init takes what the handler needs from the container.
-func (h *Add) Init(c *services.Container) error {
-	h.shell = newShell(c)
-	return nil
+func filingOf(ctx echo.Context) domain.Filing {
+	return domain.Filing{Catalog: ctx.FormValue("catalog"), Tag: ctx.FormValue("tag")}
 }
 
-// Routes returns the handler's rows of the route table, one for each thing the menu makes.
-func (h *Add) Routes() []Route {
-	routes := make([]Route, 0, len(addPages))
-	for _, p := range addPages {
-		if p.name == routenames.LinkNew || p.name == routenames.CatalogNew || p.name == routenames.NoteNew || p.name == routenames.WorkpodNew || p.name == routenames.WorkspaceNew {
-			continue // a link's own handler serves the page it is saved on
-		}
-		routes = append(routes, Route{Method: http.MethodGet, Path: p.path, Name: p.name, Guard: GuardUser, Handler: h.page(p)})
+func filingFields(ctx echo.Context, lib *places, asked *webcomponents.Form) {
+	values := filingOf(ctx)
+	labels := catalogLabels(lib.catalogs)
+	catalogs := []webcomponents.Option{{Label: "No catalog"}}
+	for _, c := range lib.catalogs {
+		catalogs = append(catalogs, webcomponents.Option{Value: c.UUID.String(), Label: labels[c.ID]})
 	}
-	return routes
+	tags := []webcomponents.Option{{Label: "No tag"}}
+	for _, t := range lib.tags {
+		tags = append(tags, webcomponents.Option{Value: t.UUID.String(), Label: t.Name})
+	}
+	asked.Add(webcomponents.KindSelect, webcomponents.NewSelect(webcomponents.NewField("catalog", "Catalog").WithValue(values.Catalog), catalogs...))
+	asked.Add(webcomponents.KindSelect, webcomponents.NewSelect(webcomponents.NewField("tag", "Tag").WithValue(values.Tag), tags...))
 }
 
-// page returns the function that renders the page one thing is made on.
-func (h *Add) page(open addPage) echo.HandlerFunc {
-	return func(ctx echo.Context) error {
-		lib, err := h.shell.load(ctx)
-		if err != nil {
-			return err
+// carry keeps the origin through validation failures and a final submit.
+func carry(ctx echo.Context, action string) string {
+	if back := returnTo(ctx, ""); back != "" {
+		action = withBack(action, back)
+		if ctx.QueryParam("add") == "1" {
+			action = param(action, "add", "1")
 		}
-		return h.shell.render(ctx, lib, newEmptyPlace(webcomponents.NewHeading(open.label), "Nothing to fill in yet", open.emptyText))
 	}
+	return action
+}
+
+func afterSave(ctx echo.Context, fallback, message string) error {
+	if back := returnTo(ctx, ""); back != "" {
+		return showResult(ctx, back, message)
+	}
+	return ctx.Redirect(http.StatusSeeOther, fallback)
 }

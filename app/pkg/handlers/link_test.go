@@ -148,19 +148,14 @@ func TestLink_PageAndWhatIsDoneWithIt(t *testing.T) {
 		assert.Equal(t, domain.DocumentStateProcessing, c.ORM.Document.GetX(t.Context(), link.ID).DocumentState)
 	})
 
-	t.Run("the delete asks, then deletes", func(t *testing.T) {
-		asked := post(t, router, own+"/delete", nil)
-		require.Equal(t, http.StatusOK, asked.Code)
-		form := asked.Document().Find(`main form.lw-form[action="` + own + `/delete"]`)
-		require.Equal(t, 1, form.Length())
-		assert.Equal(t, "1", form.Find(`input[type="hidden"][name="confirmed"]`).AttrOr("value", ""))
-		assert.Equal(t, 1, form.Find(`button[type="submit"][data-variant="danger"]`).Length())
-		assert.Nil(t, c.ORM.Document.GetX(t.Context(), link.ID).DeletedAt, "asking deletes nothing")
-
-		done := post(t, router, own+"/delete", url.Values{"confirmed": {"1"}})
+	t.Run("delete immediately offers recovery", func(t *testing.T) {
+		done := post(t, router, own+"/delete", nil)
 		require.Equal(t, http.StatusSeeOther, done.Code)
-		assert.Equal(t, "/library?deleted=link."+link.UUID.String(), done.Header().Get("Location"))
-		assert.Equal(t, http.StatusNotFound, tests.NewRequest(t, router, own).Do().Code, "a deleted link has no page")
+		landing := tests.NewRequest(t, router, done.Header().Get("Location")).Do().Document()
+		assert.Contains(t, landing.Find("[data-toast]").Text(), "moved to the Trash")
+		deleted := tests.NewRequest(t, router, own).Do()
+		require.Equal(t, http.StatusOK, deleted.Code)
+		assert.Contains(t, deleted.Body.String(), "Restore")
 	})
 }
 
@@ -207,21 +202,24 @@ func TestLibrary_ListsSortsPagesAndActsOnRows(t *testing.T) {
 		ticked := url.Values{"item": {alpha.UUID.String(), beta.UUID.String()}, "back": {"/library?sort=name"}}
 		again := post(t, router, "/library/bulk?action=refetch", ticked)
 		require.Equal(t, http.StatusSeeOther, again.Code)
-		assert.Equal(t, "/library?sort=name", again.Header().Get("Location"))
+		assert.Equal(t, "/library?sort=name", param(again.Header().Get("Location"), "result", ""))
 		assert.Equal(t, domain.DocumentStateProcessing, c.ORM.Document.GetX(t.Context(), alpha.ID).DocumentState)
 
-		asked := post(t, router, "/library/bulk?action=delete", ticked)
-		require.Equal(t, http.StatusOK, asked.Code)
-		form := asked.Document().Find(`main form.lw-form[action="/library/bulk?action=delete"]`)
-		assert.Equal(t, 2, form.Find(`input[type="hidden"][name="item"]`).Length())
-		assert.Equal(t, "/library?sort=name", form.Find(`input[type="hidden"][name="back"]`).AttrOr("value", ""))
+		require.Equal(t, http.StatusBadRequest, tests.NewRequest(t, router, "/library/bulk?action=delete&"+ticked.Encode()).Do().Code)
 		assert.Nil(t, c.ORM.Document.GetX(t.Context(), alpha.ID).DeletedAt)
-
-		ticked.Set("confirmed", "1")
 		done := post(t, router, "/library/bulk?action=delete", ticked)
 		require.Equal(t, http.StatusSeeOther, done.Code)
 		assert.NotNil(t, c.ORM.Document.GetX(t.Context(), alpha.ID).DeletedAt)
 		assert.NotNil(t, c.ORM.Document.GetX(t.Context(), beta.ID).DeletedAt)
+		location := done.Header().Get("Location")
+		assert.Equal(t, "/library?sort=name", param(location, "result", ""))
+		landing := tests.NewRequest(t, router, location).Do().Document()
+		assert.Contains(t, landing.Find("[data-toast]").Text(), "2 items moved")
+		undo := landing.Find("[data-toast] form").AttrOr("action", "")
+		require.NotEmpty(t, undo)
+		require.Equal(t, http.StatusSeeOther, post(t, router, undo, nil).Code)
+		assert.Nil(t, c.ORM.Document.GetX(t.Context(), alpha.ID).DeletedAt)
+		assert.Nil(t, c.ORM.Document.GetX(t.Context(), beta.ID).DeletedAt)
 	})
 
 	t.Run("what an action refuses", func(t *testing.T) {
@@ -230,7 +228,7 @@ func TestLibrary_ListsSortsPagesAndActsOnRows(t *testing.T) {
 		assert.Equal(t, http.StatusBadRequest, post(t, router, "/library/bulk?action=refetch", url.Values{"item": {"7"}}).Code)
 		for _, elsewhere := range []string{"https://evil.example/", "//evil.example/", `/\evil.example`, "library"} {
 			one.Set("back", elsewhere)
-			assert.Equal(t, "/library", post(t, router, "/library/bulk?action=refetch", one).Header().Get("Location"), "back to %s", elsewhere)
+			assert.Equal(t, "/library", param(post(t, router, "/library/bulk?action=refetch", one).Header().Get("Location"), "result", ""), "back to %s", elsewhere)
 		}
 		assert.Equal(t, http.StatusSeeOther, post(t, router, "/library/bulk?action=delete", nil).Code, "nothing ticked does nothing")
 	})

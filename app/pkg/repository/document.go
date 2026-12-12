@@ -75,10 +75,26 @@ func (r *DocumentRepository) CreateLink(ctx context.Context, userID int, params 
 	if err != nil {
 		return nil, fmt.Errorf("creating the link %q: %w", params.Address, err)
 	}
+	if err = fileDocument(ctx, tx.Client(), userID, created.ID, params.Filing); err != nil {
+		return nil, err
+	}
 	if err = tx.Commit(); err != nil {
 		return nil, fmt.Errorf("creating the link %q: %w", params.Address, err)
 	}
 	return created, nil
+}
+
+// MatchingIDs reads only the keys, with the same scope as a page of the list.
+func (r *DocumentRepository) MatchingIDs(ctx context.Context, userID int, filter domain.DocumentFilter) ([]uuid.UUID, error) {
+	query := r.orm.Document.Query().Where(listed(userID, filter)...)
+	if filter.Type != "" {
+		query = query.Where(document.DocumentTypeEQ(filter.Type))
+	}
+	var ids []uuid.UUID
+	if err := query.Order(ordered(filter.Sort)...).Select(document.FieldUUID).Scan(ctx, &ids); err != nil {
+		return nil, fmt.Errorf("reading selection: %w", err)
+	}
+	return ids, nil
 }
 
 // GetDocuments returns one page of the list the filter names, in the filter's order.
@@ -89,6 +105,9 @@ func (r *DocumentRepository) GetDocuments(ctx context.Context, userID int, filte
 	}
 	page := max(filter.Page, 1)
 	documents, err := query.
+		WithCatalogLinks(func(q *ent.DocumentToCatalogQuery) {
+			q.Where(documenttocatalog.HasCatalogWith(catalog.UserID(userID), catalog.CatalogStateEQ(domain.CatalogStateActive))).Select(documenttocatalog.FieldDocumentID)
+		}).
 		Order(ordered(filter.Sort)...).
 		Offset((page - 1) * domain.DocumentPageSize).
 		Limit(domain.DocumentPageSize).
@@ -340,11 +359,47 @@ func (r *DocumentRepository) CreateNote(ctx context.Context, userID int, params 
 	if err := validNote(params); err != nil {
 		return nil, err
 	}
-	record, err := r.orm.Document.Create().SetUserID(userID).SetDocumentType(domain.DocumentTypeNote).SetTitle(params.Title).SetContent(params.Content).Save(ctx)
+	var record *ent.Document
+	err := NewTagRepository(r.orm).transaction(ctx, func(orm *ent.Client) error {
+		var err error
+		record, err = orm.Document.Create().SetUserID(userID).SetDocumentType(domain.DocumentTypeNote).SetTitle(params.Title).SetContent(params.Content).Save(ctx)
+		if err != nil {
+			return fmt.Errorf("creating note: %w", err)
+		}
+		return fileDocument(ctx, orm, userID, record.ID, params.Filing)
+	})
 	if err != nil {
-		return nil, fmt.Errorf("creating note: %w", err)
+		return nil, err
 	}
-	return record, nil
+	return record.Unwrap(), nil
+}
+
+func fileDocument(ctx context.Context, orm *ent.Client, userID, documentID int, filing domain.Filing) error {
+	if filing.Catalog != "" {
+		id, err := uuid.Parse(filing.Catalog)
+		if err != nil {
+			return &ent.NotFoundError{}
+		}
+		target, err := catalogIn(ctx, orm, userID, id)
+		if err != nil {
+			return err
+		}
+		if err := orm.DocumentToCatalog.Create().SetDocumentID(documentID).SetCatalogID(target.ID).Exec(ctx); err != nil {
+			return err
+		}
+	}
+	if filing.Tag != "" {
+		id, err := uuid.Parse(filing.Tag)
+		if err != nil {
+			return &ent.NotFoundError{}
+		}
+		target, err := tagIn(ctx, orm, userID, id)
+		if err != nil {
+			return err
+		}
+		return orm.DocumentToTag.Create().SetDocumentID(documentID).SetTagID(target.ID).Exec(ctx)
+	}
+	return nil
 }
 
 func validNote(params domain.NoteParams) error {

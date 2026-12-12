@@ -238,7 +238,40 @@ function opensInApp(link) {
 
 const bar = document.querySelector("nav[data-tabbar]");
 if (bar instanceof HTMLElement) {
-  let state = place(keptTabs(), openPage(bar), takeNewTab());
+  const current = new URL(location.href);
+  const highlight = current.searchParams.get("highlight");
+  if (highlight) {
+    const row = document.querySelector(`tr[data-id="${CSS.escape(highlight)}"], tr:has(a[href^="/rule/${CSS.escape(highlight)}/"])`);
+    if (row instanceof HTMLElement) {
+      row.dataset.highlight = "true";
+      row.scrollIntoView({ block: "center" });
+    }
+  }
+  current.searchParams.delete("result");
+  current.searchParams.delete("highlight");
+  current.searchParams.sort();
+  history.replaceState(history.state, "", current);
+  const previous = keptTabs();
+  const prior = previous.tabs[previous.front];
+  const origin = prior ? new URL(prior.href, location.origin).searchParams : null;
+  const page = openPage(bar);
+  const asNew = takeNewTab();
+  const back = origin?.get("back");
+  const source = back?.startsWith("/") && !back.startsWith("//") ? new URL(back, location.origin) : null;
+  source?.searchParams.sort();
+  if (!asNew && origin?.get("add") === "1" && source?.href === location.href) {
+    const index = previous.tabs.map((tab) => tab.href).lastIndexOf(back ?? "");
+    if (index >= 0 && index !== previous.front) {
+      previous.tabs.splice(previous.front, 1);
+      previous.front = index > previous.front ? index - 1 : index;
+    }
+  }
+  let state = place(previous, page, asNew);
+  document.addEventListener("pane-address", () => {
+    state = place(state, openPage(bar), false);
+    keepTabs(state);
+    draw(bar, state);
+  });
   keepTabs(state);
   draw(bar, state);
 
@@ -280,6 +313,15 @@ if (bar instanceof HTMLElement) {
     }
     // ⌘-click on a Mac, Ctrl-click elsewhere, opens a page of the app in a new tab of this window.
     const link = target.closest("a[href]");
+    if (link instanceof HTMLAnchorElement && link.closest('[data-part="add"]') && opensInApp(link)) {
+      const url = new URL(link.href);
+      if (url.searchParams.get("add") === "1") {
+        url.searchParams.set("back", location.pathname + location.search);
+        link.href = url.href;
+        askNewTab();
+        return;
+      }
+    }
     if (
       link instanceof HTMLAnchorElement &&
       (event.metaKey || event.ctrlKey) &&

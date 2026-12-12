@@ -31,6 +31,7 @@ var ErrLinkExists = errors.New("the link is already saved")
 // LinkCreateParams is what saving a link takes: its address, already put in order, where it was saved from, and
 // whether its site is a trusted one.
 type LinkCreateParams struct {
+	Filing  Filing
 	Address string `validate:"required,http_url,max=2000"`
 	Source  DocumentSource
 	Trusted bool

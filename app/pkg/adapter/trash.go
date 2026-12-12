@@ -28,6 +28,8 @@ type TrashPage struct {
 type TrashRepository interface {
 	GetDeleted(context.Context, int, domain.TrashKind, uuid.UUID) (TrashItem, error)
 	ListTrash(context.Context, int, int) (TrashPage, error)
+	MoveDocuments(context.Context, int, []uuid.UUID) ([]uuid.UUID, error)
+	RestoreDocuments(context.Context, int, []uuid.UUID) error
 	Restore(context.Context, int, domain.TrashKind, uuid.UUID) error
 	DeleteForever(context.Context, int, domain.TrashKind, uuid.UUID) error
 	EmptyTrash(context.Context, int) error

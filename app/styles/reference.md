@@ -909,7 +909,7 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-picker` | `data-part`: `panel` | `styles/components/dropdown.css` |
 | `.lw-icon` | `data-part`: `item`; `data-variant`: `danger` | `styles/components/menu.css` |
 | `.lw-menu` | `data-part`: `item`, `check`, `separator`, `icon`; `data-variant`: `danger` | `styles/components/menu.css` |
-| `.lw-dialog` | `data-part`: `title`, `text`, `actions` | `styles/components/dialog.css` |
+| `.lw-dialog` | `data-part`: `title`, `text`, `actions`; `data-shortcut-sheet`: — | `styles/components/dialog.css` |
 | `.lw-form` | `data-part`: `text`, `actions` | `styles/components/dialog.css` |
 | `.lw-confirm` | `data-part`: `actions` | `styles/components/confirm.css` |
 | `.lw-message` | `data-part`: `icon`, `text`, `title`; `data-variant`: `success`, `warning`, `danger` | `styles/components/message.css` |
@@ -934,7 +934,7 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-keyvalue` | `data-part`: `row`, `key`, `note`, `value`; `data-variant`: `mono`; `data-width`: `measure` | `styles/components/keyvalue.css` |
 | `.lw-emptystate` | `data-part`: `empty` | `styles/components/table.css` |
 | `.lw-icon` | `data-part`: `sort` | `styles/components/table.css` |
-| `.lw-table` | `data-align`: `end`; `data-part`: `hidden`, `empty`, `actions`, `sort`, `handle`; `data-variant`: `mono`, `muted` | `styles/components/table.css` |
+| `.lw-table` | `data-align`: `end`; `data-highlight`: —; `data-part`: `hidden`, `empty`, `actions`, `sort`, `handle`; `data-variant`: `mono`, `muted` | `styles/components/table.css` |
 | `.lw-button` | — | `styles/components/pagination.css` |
 | `.lw-pagination` | `data-part`: `summary`, `steps` | `styles/components/pagination.css` |
 | `.lw-button` | `data-part`: `action` | `styles/components/emptystate.css` |
@@ -942,11 +942,10 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-emptystate` | `data-part`: `icon`, `title`, `text`, `action`; `data-variant`: `failed` | `styles/components/emptystate.css` |
 | `.lw-loading` | `data-part`: `row`, `mark`, `line` | `styles/components/loading.css` |
 | `.lw-row` | `data-mode`: `list`, `cards`; `data-part`: `select`, `icon`, `text`, `name`, `description`, `meta`, `tags`, `tag`, `mark`, `more`, `site`, `actions`, `pinned`, `hidden`, `header`; `data-type`: `header` | `styles/components/row.css` |
-| `.lw-dropdown` | `data-bulk`: — | `styles/components/library.css` |
-| `.lw-heading` | `data-bulk`: — | `styles/components/library.css` |
-| `.lw-library` | `data-mode`: `cards`, `list`; `data-part`: `head`, `select`, `site`, `rows`; `data-type`: `header` | `styles/components/library.css` |
+| `.lw-library` | `data-mode`: `cards`, `list`; `data-part`: `head`, `select`, `site`, `rows`, `icon`; `data-type`: `header` | `styles/components/library.css` |
 | `.lw-pagination` | — | `styles/components/library.css` |
-| `.lw-row` | `data-mode`: `cards`; `data-part`: `head`, `site`; `data-type`: `header` | `styles/components/library.css` |
+| `.lw-row` | `data-mode`: `cards`; `data-part`: `head`, `site`, `select`, `icon`; `data-type`: `header` | `styles/components/library.css` |
+| `.lw-selection` | `data-part`: `select`, `icon` | `styles/components/library.css` |
 | `.lw-librarybar` | `data-part`: `modes`, `legend`, `mode`, `details` | `styles/components/librarybar.css` |
 | `.lw-divider` | `data-divider`: `down`; `data-dragging`: —; `data-part`: `grip`, `value`; `data-reverse`: — | `styles/components/divider.css` |
 | `.lw-shell` | `data-folded`: —; `data-key`: `lw-sidebar-width`, `lw-pane-width`; `data-pane`: —; `data-sidebar`: — | `styles/components/divider.css` |

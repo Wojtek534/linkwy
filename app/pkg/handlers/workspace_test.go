@@ -56,8 +56,8 @@ func TestWorkspace_FormsAndCards(t *testing.T) {
 	require.Equal(t, http.StatusSeeOther, post(t, router, "/workspace/order", url.Values{"order": {board.UUID.String()}}).Code)
 	require.Equal(t, http.StatusSeeOther, post(t, router, card+"/remove", nil).Code)
 	assert.Contains(t, get("/workpod").Body.String(), "Pod")
-	require.Equal(t, http.StatusOK, post(t, router, own+"/delete", nil).Code)
-	require.Equal(t, http.StatusSeeOther, post(t, router, own+"/delete", url.Values{"confirmed": {"1"}}).Code)
+
+	require.Equal(t, http.StatusSeeOther, post(t, router, own+"/delete", nil).Code)
 	require.Equal(t, http.StatusNotFound, get(own).Code)
 }
 
