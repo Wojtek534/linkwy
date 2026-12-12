@@ -266,7 +266,7 @@ func (h *Rule) renderEdit(ctx echo.Context, record *ent.Rule, target domain.Rule
 	if err != nil {
 		return domain.NewInternalError(err)
 	}
-	return h.shell.renderStatus(ctx, lib, placeView{Heading: webcomponents.NewHeading("Edit rule"), Body: []webcomponents.Part{{Kind: webcomponents.KindForm, Component: asked}}}, statusOf(failed))
+	return h.shell.workForm(ctx, lib, webcomponents.NewHeading("Edit rule"), asked, failed)
 }
 
 // FromSites adds one missing site rule for each distinct site in an owned catalog's active links.

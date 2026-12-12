@@ -24,3 +24,28 @@
   transform: translateY(-50%);
   pointer-events: none;
 }
+
+[data-select-menu] > summary {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+[data-selection] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-select-menu][data-dropdown] > [data-part="panel"] {
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+[data-select-menu] [data-menu] [data-part="item"] {
+  height: auto;
+  min-height: var(--row-height);
+  align-items: center;
+  overflow-wrap: anywhere;
+}

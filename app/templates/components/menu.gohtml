@@ -10,6 +10,12 @@
   {{- range .Items }}
   {{- if .Separator }}
   <li data-part="separator" role="separator"></li>
+  {{- else if .Button }}
+  <li role="none">
+    <button data-part="item" role="menuitem" type="button" data-hook="{{ .Button.Hook }}" data-hook-message="{{ .Button.HookMessage }}" hidden>
+      {{ icon .Button.Icon "sm" }}<span>{{ .Button.Label }}</span>
+    </button>
+  </li>
   {{- else if .Action }}
   <li role="none">
     <form method="post" action="{{ .Action }}"{{ if .Bulk }} data-bulk{{ end }}>
@@ -20,7 +26,7 @@
   </li>
   {{- else }}
   <li role="none">
-    <a data-part="item" role="menuitem" href="{{ .Href }}"{{ if .Current }} aria-current="true"{{ end }}>
+    <a data-part="item" role="menuitem" href="{{ .Href }}"{{ if .Danger }} data-variant="danger"{{ end }}{{ if .Current }} aria-current="true"{{ end }}>
       {{- if .Icon }}{{ if .IconMark }}<span data-part="icon">{{ icon .Icon "sm" }}{{ icon .IconMark "sm" }}</span>{{ else }}{{ icon .Icon "sm" }}{{ end }}{{ end }}<span>{{ .Label }}</span>
       {{- if .Current }}<span data-part="check">{{ icon "check" "sm" }}</span>{{ end }}</a>
   </li>

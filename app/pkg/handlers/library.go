@@ -5,7 +5,6 @@ import (
 	"net/url"
 	"slices"
 
-	"github.com/google/uuid"
 	"github.com/labstack/echo/v4"
 
 	"github.com/wojtek534/linkwy/app/ent"
@@ -19,6 +18,7 @@ import (
 
 const (
 	// The names an address's query is read by.
+	titleCatalogs    = "All catalogs"
 	queryType        = "type"
 	queryWithoutTags = "without_tags"
 	queryTab         = "tab"
@@ -101,8 +101,8 @@ type Library struct {
 	documents  adapter.DocumentRepository
 	sites      adapter.SiteRepository
 	links      *services.Links
-	catalogs   adapter.CatalogRepository
 	workpods   adapter.WorkpodRepository
+	catalogs   adapter.CatalogRepository
 	tags       adapter.TagRepository
 	rules      adapter.RuleRepository
 }
@@ -118,8 +118,8 @@ func (h *Library) Init(c *services.Container) error {
 	h.documents = c.Repository.DocumentRepository
 	h.sites = c.Repository.SiteRepository
 	h.links = c.Links
-	h.catalogs = c.Repository.CatalogRepository
 	h.workpods = c.Repository.WorkpodRepository
+	h.catalogs = c.Repository.CatalogRepository
 	h.tags = c.Repository.TagRepository
 	h.rules = c.Repository.RuleRepository
 	return nil
@@ -129,8 +129,11 @@ func (h *Library) Init(c *services.Container) error {
 func (h *Library) Routes() []Route {
 	return []Route{
 		{Method: http.MethodGet, Path: "/library", Name: routenames.Library, Guard: GuardUser, Handler: h.Items},
+		{Method: http.MethodGet, Path: "/library/recently-used", Name: routenames.LibraryUsed, Guard: GuardUser, Handler: h.recent},
+		{Method: http.MethodGet, Path: "/library/recently-added", Name: routenames.LibraryAdded, Guard: GuardUser, Handler: h.recent},
 		{Method: http.MethodGet, Path: "/library/unsorted", Name: routenames.LibraryUnsorted, Guard: GuardUser, Handler: h.Unsorted},
 
+		{Method: http.MethodGet, Path: "/library/catalog", Name: routenames.LibraryCatalogs, Guard: GuardUser, Handler: h.Catalogs},
 		{Method: http.MethodGet, Path: "/library/catalog/:" + paramUUID, Name: routenames.LibraryCatalog, Guard: GuardUser, Handler: h.Catalog},
 		{Method: http.MethodGet, Path: "/library/tag/:" + paramUUID, Name: routenames.LibraryTag, Guard: GuardUser, Handler: h.Tag},
 		{Method: http.MethodGet, Path: "/library/bulk", Name: routenames.LibraryBulk + ".view", Guard: GuardUser, Handler: h.Bulk},
@@ -164,11 +167,54 @@ func (h *Library) Items(ctx echo.Context) error {
 	case filterNotes.id:
 		listed.Type = domain.DocumentTypeNote
 	}
-	view, err := h.fillList(ctx, webcomponents.NewHeading(filter.title), filter.id, listed, webcomponents.NewEmptyState(filter.emptyTitle, filter.emptyText))
+	heading := webcomponents.NewHeading(filter.title)
+	if filter.id == filterAll.id {
+		heading.WithIcon("book-open", "")
+	}
+	view, err := h.fillList(ctx, heading, filter.id, listed, webcomponents.NewEmptyState(filter.emptyTitle, filter.emptyText))
 	if err != nil {
 		return err
 	}
 	return h.renderList(ctx, lib, view)
+}
+
+const (
+	titleUsed  = "Recently used"
+	titleAdded = "Recently added"
+)
+
+func (h *Library) recent(ctx echo.Context) error {
+	lib, err := h.shell.load(ctx)
+	if err != nil {
+		return err
+	}
+	title, source, icon, order := titleAdded, "recent-added", "calendar", domain.DocumentSortNewest
+	empty := webcomponents.NewEmptyState("Nothing added yet", "New links and notes appear here.")
+	if ctx.Path() == address(ctx, routenames.LibraryUsed) {
+		title, source, icon, order = titleUsed, "recent-used", "cron", domain.DocumentSortUsed
+		empty = webcomponents.NewEmptyState("No recently used links", "Links you open appear here.")
+	}
+	docs, err := h.documents.RecentDocuments(ctx.Request().Context(), contextx.User(ctx).ID, order, 8)
+	if err != nil {
+		return workpodError(err)
+	}
+	view := newLibraryPlaceOf(webcomponents.NewHeading(title).WithIcon(icon, ""), source, empty)
+	list, ok := view.Body[len(view.Body)-1].Component.(*webcomponents.Library)
+	if !ok {
+		return domain.NewInternalError(nil)
+	}
+	if len(docs) > 0 {
+		view.Heading.AddAction(webcomponents.KindDropdown, bulkMenu(ctx, contextx.CSRFToken(ctx)))
+		list.Total = len(docs)
+		rows, err := h.documentRows(ctx, docs)
+		if err != nil {
+			return err
+		}
+		for _, doc := range docs {
+			list.Add(rows[doc.ID])
+		}
+	}
+	return h.shell.render(ctx, lib, view)
 }
 
 // Unsorted renders what stands in no catalog.
@@ -212,37 +258,20 @@ func (h *Library) Catalog(ctx echo.Context) error {
 	for parent := catalog.ParentCatalogID; parent != nil && byID[*parent] != nil && len(above) < domain.CatalogMaxLevel; parent = byID[*parent].ParentCatalogID {
 		above = append(above, byID[*parent])
 	}
-	trail := webcomponents.NewTrail().Add(filterAll.title, address(ctx, routenames.Library))
+	trail := webcomponents.NewTrail().Add(titleCatalogs, address(ctx, routenames.LibraryCatalogs))
 	for _, a := range slices.Backward(above) {
 		trail.Add(a.Name, address(ctx, routenames.LibraryCatalog, a.UUID))
 	}
 	self := address(ctx, routenames.LibraryCatalog, catalog.UUID)
 	heading := webcomponents.NewHeading(catalog.Name).WithIcon(h.shell.icons.Object(ctx, catalog.Icon, iconCatalog), string(catalog.Color)).WithTrail(trail.Add(catalog.Name, self))
-	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink("Edit catalog", withBack(address(ctx, routenames.CatalogEdit, catalog.UUID), cleanPlace(ctx))).AsButton())
-	if err := h.shell.addPagePin(ctx, heading, domain.PinTypeCatalog, catalog.UUID); err != nil {
-		return err
-	}
-	view, err := h.sourcePlace(ctx, heading, self, "catalog-"+catalog.UUID.String(), domain.DocumentFilter{CatalogID: catalog.ID},
+	view, err := h.sourcePlace(ctx, lib, heading, self, "catalog-"+catalog.UUID.String(), domain.DocumentFilter{CatalogID: catalog.ID},
 		[2]string{"No items in this catalog yet", "Links and notes filed in this catalog show here. A rule files every link it matches in this catalog."},
 		[2]string{"No rules yet", "A rule files every link it matches in this catalog."})
 	if err != nil {
 		return err
 	}
-	if ctx.QueryParam(queryTab) == "" {
-		children, err := h.catalogs.ListChildren(ctx.Request().Context(), contextx.User(ctx).ID, catalog.UUID)
-		if err != nil {
-			return catalogError(err)
-		}
-		view.Body = append(h.catalogChildren(ctx, children, catalog.UUID), view.Body...)
-	}
-
-	menu := webcomponents.NewMenu(contextx.CSRFToken(ctx))
-	if domain.CatalogMoveFits(catalog.Level+1, 0) {
-		menu.AddLink("New catalog", withBack(address(ctx, routenames.CatalogNew)+"?parent="+catalog.UUID.String(), cleanPlace(ctx)), "plus")
-	}
-	menu.AddLink("Tags", address(ctx, routenames.CatalogTags, catalog.UUID), iconTag).
-		AddDanger("Delete catalog", address(ctx, routenames.CatalogDelete, catalog.UUID), "trash")
-	heading.AddAction(webcomponents.KindDropdown, webcomponents.NewDropdown(webcomponents.NewButton("More actions").AsSquare("ellipsis-horizontal"), menu))
+	menu := catalogMenu(ctx, catalog)
+	heading.AddOverflow("More actions", menu)
 	return h.renderList(ctx, lib, view)
 }
 
@@ -269,15 +298,16 @@ func (h *Library) Tag(ctx echo.Context) error {
 	self := address(ctx, routenames.LibraryTag, tag.UUID)
 	trail := webcomponents.NewTrail().Add(filterAll.title, address(ctx, routenames.Library)).Add(tag.Name, self)
 	heading := webcomponents.NewHeading(tag.Name).WithIcon(h.shell.icons.Object(ctx, tag.Icon, iconTag), string(tag.Color)).WithTrail(trail)
-	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink("Edit tag", withBack(address(ctx, routenames.TagEdit, tag.UUID), cleanPlace(ctx))).AsButton())
-	heading.AddAction(webcomponents.KindDropdown, webcomponents.NewDropdown(webcomponents.NewButton("More actions").AsSquare("ellipsis-horizontal"), webcomponents.NewMenu(contextx.CSRFToken(ctx)).AddLink("Delete tag", withBack(address(ctx, routenames.TagDelete, tag.UUID), cleanPlace(ctx)), "trash")))
-
-	view, err := h.sourcePlace(ctx, heading, self, "tag-"+tag.UUID.String(), domain.DocumentFilter{TagID: tag.ID},
+	view, err := h.sourcePlace(ctx, lib, heading, self, "tag-"+tag.UUID.String(), domain.DocumentFilter{TagID: tag.ID},
 		[2]string{"Nothing carries this tag yet", "Links and notes that carry this tag show here. A rule gives this tag to every link it matches."},
 		[2]string{"No rules yet", "A rule gives this tag to every link it matches."})
 	if err != nil {
 		return err
 	}
+	menu := webcomponents.NewMenu(contextx.CSRFToken(ctx)).
+		AddLink("Edit tag", withBack(address(ctx, routenames.TagEdit, tag.UUID), cleanPlace(ctx)), "edit").
+		AddSeparator().AddDangerLink("Delete tag", withBack(address(ctx, routenames.TagDelete, tag.UUID), cleanPlace(ctx)), "trash")
+	heading.AddOverflow("More actions", menu)
 	return h.renderList(ctx, lib, view)
 }
 
@@ -285,7 +315,7 @@ func (h *Library) Tag(ctx echo.Context) error {
 // segmented toggle on the heading's row — its items as the list the filter names, kept by the browser under the
 // source's name, its rules as what belongs there — with the words of each given as its title and its text. An
 // empty list of items offers the rule that fills it. It fails on a view the page lacks.
-func (h *Library) sourcePlace(ctx echo.Context, heading *webcomponents.Heading, self, source string, filter domain.DocumentFilter, items, rules [2]string) (placeView, error) {
+func (h *Library) sourcePlace(ctx echo.Context, lib *places, heading *webcomponents.Heading, self, source string, filter domain.DocumentFilter, items, rules [2]string) (placeView, error) {
 	rulesAddress := self + "?" + queryTab + "=" + tabRules
 	var (
 		open string
@@ -295,7 +325,15 @@ func (h *Library) sourcePlace(ctx echo.Context, heading *webcomponents.Heading, 
 	case "":
 		empty := webcomponents.NewEmptyState(items[0], items[1]).
 			WithAction(webcomponents.KindLink, webcomponents.NewLink(actionAddRule, rulesAddress).AsButton())
-		filled, err := h.fillList(ctx, heading, source, filter, empty)
+		var children []*ent.Catalog
+		if filter.CatalogID != 0 {
+			for _, child := range lib.catalogs {
+				if child.ParentCatalogID != nil && *child.ParentCatalogID == filter.CatalogID {
+					children = append(children, child)
+				}
+			}
+		}
+		filled, err := h.fillList(ctx, heading, source, filter, empty, children...)
 		if err != nil {
 			return placeView{}, err
 		}
@@ -325,28 +363,41 @@ func (h *Library) sourcePlace(ctx echo.Context, heading *webcomponents.Heading, 
 	default:
 		return placeView{}, domain.NewValidationError(messageNoSuchView)
 	}
-	views := webcomponents.NewTabs(heading.Title+" views").Add("Items", self).Add("Rules", rulesAddress).WithCurrent(open)
+	views := webcomponents.NewTabs(heading.Title+" views").AddIcon("Items", self, "stacks").AddIcon("Rules", rulesAddress, "tune").WithCurrent(open)
 	heading.AddAction(webcomponents.KindTabs, views.AsSegmented())
 	return view, nil
 }
 
-// catalogChildren assembles the existing cards and drag order above a source's items.
-func (h *Library) catalogChildren(ctx echo.Context, children []*ent.Catalog, parent uuid.UUID) []webcomponents.Part {
-	if len(children) == 0 {
-		return nil
+// Catalogs lists top-level catalogs. Opening a catalog reveals its immediate children.
+func (h *Library) Catalogs(ctx echo.Context) error {
+	lib, err := h.shell.load(ctx)
+	if err != nil {
+		return err
 	}
-	section := webcomponents.NewSection("subcatalogs", "Catalogs")
-	action := address(ctx, routenames.CatalogOrder)
-	if parent != uuid.Nil {
-		action += "?parent=" + parent.String()
+	heading := webcomponents.NewHeading(titleCatalogs).WithIcon(iconCatalog, "")
+	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink("New catalog", withBack(address(ctx, routenames.CatalogNew), cleanPlace(ctx))).WithIcon("plus").AsPrimaryButton())
+	empty := webcomponents.NewEmptyState("No catalogs yet", "Create a catalog to group links and notes.")
+	var roots []*ent.Catalog
+	for _, folder := range lib.catalogs {
+		if folder.ParentCatalogID == nil {
+			roots = append(roots, folder)
+		}
 	}
-	order := webcomponents.NewSortable("catalog-order", "Catalog order", action, contextx.CSRFToken(ctx))
-	for _, child := range children {
-		section.Add(webcomponents.KindCard, webcomponents.NewCard("catalog-"+child.UUID.String(), child.Name).
-			Add(webcomponents.KindLink, webcomponents.NewLink("Open "+child.Name, address(ctx, routenames.LibraryCatalog, child.UUID)).WithIcon(h.shell.icons.Object(ctx, child.Icon, iconCatalog))).
-			Add(webcomponents.KindLink, webcomponents.NewLink("Edit catalog", withBack(address(ctx, routenames.CatalogEdit, child.UUID), cleanPlace(ctx)))))
-		order.Add(webcomponents.SortableItem{ID: child.UUID.String(), Label: child.Name, Icon: h.shell.icons.Object(ctx, child.Icon, iconCatalog), Color: string(child.Color)})
+	view, err := h.fillList(ctx, heading, "catalogs", domain.DocumentFilter{}, empty, roots...)
+	if err != nil {
+		return err
 	}
-	section.Add(webcomponents.KindFold, webcomponents.NewFold("catalog-order-fold", "Change catalog order").Add(webcomponents.KindSortable, order))
-	return []webcomponents.Part{{Kind: webcomponents.KindSection, Component: section}}
+	return h.shell.render(ctx, lib, view)
+}
+
+func catalogMenu(ctx echo.Context, catalog *ent.Catalog) *webcomponents.Menu {
+	menu := webcomponents.NewMenu(contextx.CSRFToken(ctx))
+	menu.AddLink("Edit catalog", withBack(address(ctx, routenames.CatalogEdit, catalog.UUID), cleanPlace(ctx)), "edit")
+	addPinMenu(ctx, menu, domain.PinTypeCatalog, catalog.UUID)
+	if domain.CatalogMoveFits(catalog.Level+1, 0) {
+		menu.AddLink("New catalog", withBack(address(ctx, routenames.CatalogNew)+"?parent="+catalog.UUID.String(), cleanPlace(ctx)), "plus")
+	}
+	menu.AddLink("Tags", address(ctx, routenames.CatalogTags, catalog.UUID), iconTag).
+		AddSeparator().AddDanger("Delete catalog", address(ctx, routenames.CatalogDelete, catalog.UUID), "trash")
+	return menu
 }

@@ -48,7 +48,14 @@ func (h *Workpod) documentWorkpods(ctx echo.Context, save bool) error {
 		return err
 	}
 	picker := documentWorkpodPicker(ctx, id, all, current, "document-workpods")
-	return h.shell.render(ctx, lib, placeView{Heading: webcomponents.NewHeading("Add to workpod"), Body: []webcomponents.Part{{Kind: webcomponents.KindPicker, Component: picker}}})
+	return h.shell.assignmentPicker(ctx, lib, picker.WithFilter("Find a workpod", "No matching workpods."))
+}
+
+func (s *shell) assignmentPicker(ctx echo.Context, lib *places, picker *webcomponents.Picker) error {
+	if ctx.Request().Header.Get("X-Linkwy-Dialog") == "1" {
+		return s.renderer.RenderPart(ctx, "dialog", webcomponents.NewTaskPane(picker.Title, nil, picker))
+	}
+	return s.render(ctx, lib, placeView{Heading: webcomponents.NewHeading(picker.Title), Body: []webcomponents.Part{{Kind: webcomponents.KindPicker, Component: picker}}})
 }
 
 func documentWorkpodPicker(ctx echo.Context, id uuid.UUID, all, current []*ent.Workpod, pickerID string) *webcomponents.Picker {
@@ -76,7 +83,7 @@ func addWorkpodRelation(ctx echo.Context, repo adapter.WorkpodRepository, pane *
 	for _, record := range current {
 		chips = append(chips, webcomponents.PaneChip{Label: record.Name, Href: address(ctx, routenames.Workpod, record.UUID), Color: string(record.Color)})
 	}
-	pane.AddRelation("Workpods", chips, webcomponents.NewPickerDropdown(webcomponents.NewButton("Add to…"), documentWorkpodPicker(ctx, id, all, current, "pane-workpods")))
+	pane.AddRelation("Workpods", chips, documentWorkpodPicker(ctx, id, all, current, "pane-workpods"))
 	return nil
 }
 
@@ -119,7 +126,7 @@ func (h *Library) bulkWorkpod(ctx echo.Context, ids []uuid.UUID, back string) er
 	}
 	options := []webcomponents.Option{{Value: "", Label: "Choose a workpod"}}
 	for _, record := range all {
-		options = append(options, webcomponents.Option{Value: record.UUID.String(), Label: record.Name})
+		options = append(options, webcomponents.Option{Value: record.UUID.String(), Label: record.Name, Color: string(record.Color)})
 	}
 	asked := webcomponents.NewForm(address(ctx, routenames.LibraryBulk)+"?action="+bulkAddWorkpod, contextx.CSRFToken(ctx), "Add to workpod").WithHidden(fieldBack, back).WithCancel("Cancel", back)
 	carrySelection(ctx, asked, ids)

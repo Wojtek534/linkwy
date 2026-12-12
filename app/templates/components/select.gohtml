@@ -6,11 +6,23 @@
     <select data-part="control" id="{{ .ID }}" name="{{ .Name }}"{{ template "field-state" . }}>
       {{- $chosen := .Value }}
       {{- range .Options }}
-      <option value="{{ .Value }}"{{ if eq .Value $chosen }} selected{{ end }}>{{ .Label }}</option>
+      <option value="{{ .Value }}"{{ if .Color }} data-color="{{ .Color }}"{{ end }}{{ if eq .Value $chosen }} selected{{ end }}>{{ .Label }}</option>
       {{- end }}
     </select>
     <span data-part="icon">{{ icon "dropdown-arrow" "sm" }}</span>
   </div>
+  {{ if and (not .Disabled) (eq .Name "catalog" "parent" "tag" "workpod" "workspace" "pack") }}
+  <details class="lw-dropdown" data-dropdown data-select-menu hidden>
+    <summary data-part="control" aria-haspopup="menu">
+      <span data-selection></span><span data-part="icon">{{ icon "dropdown-arrow" "sm" }}</span>
+    </summary>
+    <div data-part="panel">
+      {{ if ne .Name "pack" }}<template data-choice-icon>{{ if eq .Name "parent" }}{{ icon "catalog" "sm" }}{{ else }}{{ icon .Name "sm" }}{{ end }}</template>{{ end }}
+      <div class="lw-menu" data-menu role="menu" aria-label="{{ .Label }}"></div>
+      <span data-part="check">{{ icon "check" "sm" }}</span>
+    </div>
+  </details>
+  {{ end }}
   {{ template "field-error" . }}
 </div>
 {{- end }}

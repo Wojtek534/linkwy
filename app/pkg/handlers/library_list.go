@@ -1,9 +1,12 @@
 package handlers
 
 import (
+	"cmp"
 	"fmt"
 	"net/url"
+	"slices"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -98,63 +101,45 @@ func countWords(counts domain.DocumentCounts) string {
 // fillList reads the list a filter names for the request's user and puts it into a place's view: the counts
 // beside the heading, the order's menu and the menu of what is done with the ticked rows among its actions,
 // then the bar and the rows, a page at a time. A list with nothing in it says what the empty state given says.
-func (h *Library) fillList(ctx echo.Context, heading *webcomponents.Heading, source string, filter domain.DocumentFilter, empty *webcomponents.EmptyState) (placeView, error) {
+func (h *Library) fillList(ctx echo.Context, heading *webcomponents.Heading, source string, filter domain.DocumentFilter, empty *webcomponents.EmptyState, folders ...*ent.Catalog) (placeView, error) {
 	filter, err := listOf(ctx, filter)
 	if err != nil {
 		return placeView{}, err
 	}
-	if ctx.Request().Header.Get("X-Linkwy-Selection") == "all" {
+	index := source == "catalogs"
+	if !index && ctx.Request().Header.Get("X-Linkwy-Selection") == "all" {
 		return placeView{selection: &filter}, nil
 	}
-	owner := contextx.User(ctx).ID
-	counts, err := h.documents.CountDocuments(ctx.Request().Context(), owner, filter)
-	if err != nil {
-		return placeView{}, domain.NewDatabaseError(err)
+	var counts domain.DocumentCounts
+	if !index {
+		counts, err = h.documents.CountDocuments(ctx.Request().Context(), contextx.User(ctx).ID, filter)
+		if err != nil {
+			return placeView{}, domain.NewDatabaseError(err)
+		}
 	}
+	paths := catalogLabels(folders)
 	if filter.Text != "" {
 		empty = webcomponents.NewEmptyState("Nothing matches this search", "Try another word or clear the search to see this source again.")
+		text := strings.ToLower(filter.Text)
+		folders = slices.DeleteFunc(slices.Clone(folders), func(c *ent.Catalog) bool {
+			return !strings.Contains(strings.ToLower(paths[c.ID]), text)
+		})
 	}
 	view := newLibraryPlaceOf(heading, source, empty)
 	view.Search = searchOf(ctx, filter.Text, heading.Title)
-	if counts.Total() == 0 {
-		return view, nil
+	if index {
+		view.Search.Field.Label = "Search catalogs"
+		bar := webcomponents.NewLibraryBar(libraryID+"-bar", libraryID)
+		bar.CatalogIndex = true
+		view.Body[0].Component = bar
 	}
-	documents, err := h.documents.GetDocuments(ctx.Request().Context(), owner, filter)
-	if err != nil {
-		return placeView{}, domain.NewDatabaseError(err)
-	}
-	sites := make([]string, 0, len(documents))
-	for _, record := range documents {
-		if record.Domain != "" {
-			sites = append(sites, record.Domain)
-		}
-	}
-	icons, err := h.sites.IconsOf(ctx.Request().Context(), sites)
-	if err != nil {
-		return placeView{}, domain.NewDatabaseError(err)
-	}
-	ids := make([]uuid.UUID, 0, len(documents))
-	for _, record := range documents {
-		ids = append(ids, record.UUID)
-	}
-	tags, err := h.tags.ListTagsOfDocuments(ctx.Request().Context(), owner, ids)
-	if err != nil {
-		return placeView{}, tagError(err)
-	}
-	csrf := contextx.CSRFToken(ctx)
 	list, ok := view.Body[len(view.Body)-1].Component.(*webcomponents.Library)
 	if !ok {
 		return placeView{}, domain.NewInternalError(nil)
 	}
-	for _, record := range documents {
-		row := documentRow(ctx, record, csrf, len(tags[record.UUID]) > 0)
-		for _, tag := range tags[record.UUID] {
-			row.AddTag(tag.Name, address(ctx, routenames.LibraryTag, tag.UUID), string(tag.Color))
-		}
-		if icon, has := icons[record.Domain]; has && record.Domain != "" {
-			row.WithIcon(address(ctx, routenames.Icon, icon))
-		}
-		list.Add(row)
+	list.Mixed = index || filter.CatalogID != 0
+	if index {
+		list.PaneTarget = ""
 	}
 	total := counts.Total()
 	switch filter.Type {
@@ -165,11 +150,23 @@ func (h *Library) fillList(ctx echo.Context, heading *webcomponents.Heading, sou
 	case domain.DocumentTypeHeader:
 		total = 0
 	}
+	// Bulk selection counts documents only, even when folders share their page.
 	list.Total = total
+	total += len(folders)
+	if total == 0 {
+		return view, nil
+	}
+	pageRows, err := h.libraryPage(ctx, filter, folders, paths, list.Total)
+	if err != nil {
+		return placeView{}, err
+	}
+	if err := h.addLibraryRows(ctx, list, pageRows, paths); err != nil {
+		return placeView{}, err
+	}
 	page := max(filter.Page, 1)
 	from := (page-1)*domain.DocumentPageSize + 1
 	if total > domain.DocumentPageSize {
-		pages := webcomponents.NewPagination(min(from, total), min(from+len(documents)-1, total), total)
+		pages := webcomponents.NewPagination(min(from, total), min(from+len(pageRows)-1, total), total)
 		if page > 1 {
 			pages.WithPrevious(withQuery(ctx, queryPage, strconv.Itoa(page-1)))
 		}
@@ -178,19 +175,188 @@ func (h *Library) fillList(ctx echo.Context, heading *webcomponents.Heading, sou
 		}
 		list.WithPagination(pages)
 	}
-	heading.WithCount(countWords(counts))
+	csrf := contextx.CSRFToken(ctx)
+	switch {
+	case index:
+		heading.WithCount(nounCount(len(folders), "catalog"))
+	case list.Mixed:
+		heading.WithCount(nounCount(len(folders), "catalog") + " | " + nounCount(counts.Links, "link") + " | " + nounCount(counts.Notes, "note"))
+	default:
+		heading.WithCount(countWords(counts))
+	}
 	heading.AddAction(webcomponents.KindDropdown, sortMenu(ctx, filter.Sort, csrf))
-	heading.AddAction(webcomponents.KindDropdown, bulkMenu(ctx, csrf))
+	if !list.CatalogsOnly {
+		heading.AddAction(webcomponents.KindDropdown, bulkMenu(ctx, csrf))
+	}
 	return view, nil
 }
 
-// sortMenu returns the menu of a list's orders under a button that names the one in force.
+func (h *Library) addLibraryRows(ctx echo.Context, list *webcomponents.Library, pageRows []libraryEntry, paths map[int]string) error {
+	var documents []*ent.Document
+	var folderIDs []int
+	for _, entry := range pageRows {
+		if entry.folder != nil {
+			folderIDs = append(folderIDs, entry.folder.ID)
+		}
+		if entry.doc != nil {
+			documents = append(documents, entry.doc)
+		}
+	}
+	contents, err := h.catalogs.CatalogContents(ctx.Request().Context(), contextx.User(ctx).ID, folderIDs)
+	if err != nil {
+		return domain.NewDatabaseError(err)
+	}
+	list.CatalogsOnly = len(documents) == 0
+	rows, err := h.documentRows(ctx, documents)
+	if err != nil {
+		return err
+	}
+	for _, entry := range pageRows {
+		if entry.doc != nil {
+			row := rows[entry.doc.ID]
+			row.ShowType = list.Mixed
+			list.Add(row)
+			continue
+		}
+		folder := entry.folder
+		row := webcomponents.NewRow(folder.UUID.String(), webcomponents.ItemCatalog, paths[folder.ID], address(ctx, routenames.LibraryCatalog, folder.UUID))
+		row.ShowType = true
+		row.CatalogIcon = h.shell.icons.Object(ctx, folder.Icon, iconCatalog)
+		row.Color = string(folder.Color)
+		counts := contents[folder.ID]
+		var parts []string
+		if counts.Catalogs > 0 {
+			parts = append(parts, nounCount(counts.Catalogs, "catalog"))
+		}
+		if counts.Links > 0 {
+			parts = append(parts, nounCount(counts.Links, "link"))
+		}
+		if counts.Notes > 0 {
+			parts = append(parts, nounCount(counts.Notes, "note"))
+		}
+		row.Site = named(strings.Join(parts, " · "), "Empty")
+		row.Date = folder.CreatedAt.Format(dateLayout)
+		row.WithActions(webcomponents.NewDropdown(webcomponents.NewButton("Actions of "+folder.Name).AsSquare("ellipsis-horizontal"), catalogMenu(ctx, folder)).WithAlignEnd())
+		list.Add(row)
+	}
+	return nil
+}
+
+func (h *Library) documentRows(ctx echo.Context, documents []*ent.Document) (map[int]*webcomponents.Row, error) {
+	rows := make(map[int]*webcomponents.Row, len(documents))
+	if len(documents) == 0 {
+		return rows, nil
+	}
+	owner := contextx.User(ctx).ID
+	sites := make([]string, 0, len(documents))
+	for _, record := range documents {
+		if record.Domain != "" {
+			sites = append(sites, record.Domain)
+		}
+	}
+	icons, err := h.sites.IconsOf(ctx.Request().Context(), sites)
+	if err != nil {
+		return nil, domain.NewDatabaseError(err)
+	}
+	ids := make([]uuid.UUID, 0, len(documents))
+	for _, record := range documents {
+		ids = append(ids, record.UUID)
+	}
+	tags, err := h.tags.ListTagsOfDocuments(ctx.Request().Context(), owner, ids)
+	if err != nil {
+		return nil, tagError(err)
+	}
+	csrf := contextx.CSRFToken(ctx)
+	for _, record := range documents {
+		row := documentRow(ctx, record, csrf, len(tags[record.UUID]) > 0)
+		for _, tag := range tags[record.UUID] {
+			row.AddTag(tag.Name, address(ctx, routenames.LibraryTag, tag.UUID), string(tag.Color))
+		}
+		if icon, has := icons[record.Domain]; has && record.Domain != "" {
+			row.WithIcon(address(ctx, routenames.Icon, icon))
+		}
+		rows[record.ID] = row
+	}
+	return rows, nil
+}
+
+// libraryEntry is a catalog or a document on a shared page.
+type libraryEntry struct {
+	folder *ent.Catalog
+	doc    *ent.Document
+}
+
+// libraryPage reads only document pages that could overlap the mixed page. Each folder
+// can displace at most one document. Equal sort keys retain the repository's order.
+func (h *Library) libraryPage(ctx echo.Context, filter domain.DocumentFilter, folders []*ent.Catalog, paths map[int]string, documents int) ([]libraryEntry, error) {
+	const size = domain.DocumentPageSize
+	page := max(1, filter.Page)
+	if page > (documents+len(folders)+size-1)/size {
+		return nil, nil
+	}
+	start := (page - 1) * size
+	first := max(0, start-len(folders)) / size
+	var entries []libraryEntry
+	for _, folder := range folders {
+		entries = append(entries, libraryEntry{folder: folder})
+	}
+	for n := first; n < page && n*size < documents; n++ {
+		filter.Page = n + 1
+		batch, err := h.documents.GetDocuments(ctx.Request().Context(), contextx.User(ctx).ID, filter)
+		if err != nil {
+			return nil, domain.NewDatabaseError(err)
+		}
+		for _, doc := range batch {
+			entries = append(entries, libraryEntry{doc: doc})
+		}
+	}
+	if len(folders) > 0 {
+		slices.SortStableFunc(entries, func(a, b libraryEntry) int { return compareEntries(a, b, filter.Sort, paths) })
+	}
+	offset := min(start-first*size, len(entries))
+	return entries[offset:min(offset+size, len(entries))], nil
+}
+
+func compareEntries(a, b libraryEntry, order domain.DocumentSort, paths map[int]string) int {
+	keys := func(e libraryEntry) (string, string, time.Time, time.Time) {
+		if e.folder != nil {
+			return paths[e.folder.ID], "", e.folder.CreatedAt, time.Time{}
+		}
+		var used time.Time
+		if e.doc.LastUsedAt != nil {
+			used = *e.doc.LastUsedAt
+		}
+		return e.doc.Title, e.doc.Domain, e.doc.CreatedAt, used
+	}
+	an, as, ac, au := keys(a)
+	bn, bs, bc, bu := keys(b)
+	switch order {
+	case domain.DocumentSortOldest:
+		return ac.Compare(bc)
+	case domain.DocumentSortNameAsc:
+		return cmp.Compare(an, bn)
+	case domain.DocumentSortNameDesc:
+		return cmp.Compare(bn, an)
+	case domain.DocumentSortSiteAsc:
+		return cmp.Compare(as, bs)
+	case domain.DocumentSortSiteDesc:
+		return cmp.Compare(bs, as)
+	case domain.DocumentSortUsed:
+		return bu.Compare(au)
+	default:
+		return bc.Compare(ac)
+	}
+}
+
 func sortMenu(ctx echo.Context, current domain.DocumentSort, csrf string) *webcomponents.Dropdown {
 	if current == "" {
 		current = domain.DocumentSortNewest
 	}
 	menu := webcomponents.NewMenu(csrf)
 	for _, sort := range domain.DocumentSorts {
+		if ctx.Path() == address(ctx, routenames.LibraryCatalogs) && (sort == domain.DocumentSortSiteAsc || sort == domain.DocumentSortSiteDesc || sort == domain.DocumentSortUsed) {
+			continue
+		}
 		value := string(sort)
 		if sort == domain.DocumentSortNewest {
 			value = ""

@@ -131,8 +131,7 @@ func (h *Link) renderNew(ctx echo.Context, values linkNewForm, failed map[string
 		return domain.NewInternalError(err)
 	}
 	filingFields(ctx, lib, asked)
-	view := placeView{Heading: webcomponents.NewHeading(titleNewLink), Body: []webcomponents.Part{{Kind: webcomponents.KindForm, Component: asked}}}
-	return h.shell.renderStatus(ctx, lib, view, statusOf(failed))
+	return h.shell.workForm(ctx, lib, webcomponents.NewHeading(titleNewLink), asked, failed)
 }
 
 // statusOf returns the status a form's page is sent with: unprocessable where something in it was wrong.
@@ -162,7 +161,11 @@ func (h *Link) find(ctx echo.Context) (*ent.Document, error) {
 // heading returns the head of a page about a link, under the trail that ends on the link.
 func (h *Link) heading(ctx echo.Context, record *ent.Document, title string) *webcomponents.Heading {
 	name := named(record.Title, record.URL)
-	trail := webcomponents.NewTrail().Add(filterAll.title, address(ctx, routenames.Library)).Add(name, address(ctx, routenames.Link, record.UUID))
+	label := name
+	if title == name {
+		label = named(record.Domain, name)
+	}
+	trail := webcomponents.NewTrail().Add(filterAll.title, address(ctx, routenames.Library)).Add(label, address(ctx, routenames.Link, record.UUID))
 	if title != name {
 		trail.Add(title, ctx.Request().URL.Path)
 	}
@@ -181,8 +184,25 @@ func (h *Link) Page(ctx echo.Context) error {
 	}
 	csrf := contextx.CSRFToken(ctx)
 	page := address(ctx, routenames.Link, record.UUID)
-	current := paneTab(ctx.QueryParam("view"))
-	if current == "read" {
+	current := page
+	refetch := address(ctx, routenames.LinkRefetch, record.UUID)
+	reading := paneTab(ctx.QueryParam("view")) == "read"
+	if reading {
+		current += "?view=read"
+		refetch += "?view=read"
+	}
+	heading := h.heading(ctx, record, named(record.Title, record.URL))
+	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink("Add to workpod", withBack(address(ctx, routenames.DocumentWorkpods, record.UUID), page)).WithIcon(iconWorkpod).AsButton())
+	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink("Add to catalog", withBack(address(ctx, routenames.DocumentCatalogs, record.UUID), page)).WithIcon(iconCatalog).AsButton())
+	menu := webcomponents.NewMenu(csrf).AddLink(actionEdit, carry(ctx, address(ctx, routenames.LinkEdit, record.UUID)), "edit")
+	addPinMenu(ctx, menu, domain.PinTypeLink, record.UUID)
+	menu.AddLink("Add tags", withBack(address(ctx, routenames.DocumentTags, record.UUID), page), iconTag).
+		AddAction(actionRefetch, refetch, "refresh").
+		AddSeparator().AddDanger("Delete link", carry(ctx, address(ctx, routenames.LinkDelete, record.UUID)), "trash")
+	heading.AddOverflow("More actions", menu)
+	heading.Views = linkViews(page, current)
+	view := placeView{Heading: heading}
+	if reading {
 		pane, err := h.readPane(ctx, record, page, true)
 		if err != nil {
 			return err
@@ -190,21 +210,9 @@ func (h *Link) Page(ctx echo.Context) error {
 		if ctx.QueryParam("part") == "read" {
 			return h.shell.renderer.RenderPart(ctx, webcomponents.KindPane, pane)
 		}
-		return h.shell.render(ctx, lib, placeView{Heading: h.heading(ctx, record, named(record.Title, record.URL)), Body: []webcomponents.Part{{Kind: webcomponents.KindPane, Component: pane}}})
+		view.Body = []webcomponents.Part{{Kind: webcomponents.KindPane, Component: pane}}
+		return h.shell.render(ctx, lib, view)
 	}
-	heading := h.heading(ctx, record, named(record.Title, record.URL))
-	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink(actionEdit, carry(ctx, address(ctx, routenames.LinkEdit, record.UUID))).AsButton())
-	if err := h.shell.addPagePin(ctx, heading, domain.PinTypeLink, record.UUID); err != nil {
-		return err
-	}
-	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink("Add to workpod", withBack(address(ctx, routenames.DocumentWorkpods, record.UUID), page)).AsButton())
-	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink("Add to catalog", withBack(address(ctx, routenames.DocumentCatalogs, record.UUID), page)).AsButton())
-	heading.AddAction(webcomponents.KindDropdown, webcomponents.NewDropdown(webcomponents.NewButton("More actions").AsSquare("ellipsis-horizontal"),
-		webcomponents.NewMenu(csrf).
-			AddLink("Add tags", withBack(address(ctx, routenames.DocumentTags, record.UUID), page), iconTag).
-			AddAction(actionRefetch, address(ctx, routenames.LinkRefetch, record.UUID), "refresh").
-			AddSeparator().
-			AddDanger("Delete link", carry(ctx, address(ctx, routenames.LinkDelete, record.UUID)), "trash")).WithAlignEnd())
 	opens := webcomponents.NewLink(record.URL, record.URL).AsExternal().WithUsed(address(ctx, routenames.LinkUsed, record.UUID), csrf)
 	facts := webcomponents.NewKeyValue().AtMeasure().
 		AddControl("Address", "", webcomponents.KindLink, opens).
@@ -213,7 +221,7 @@ func (h *Link) Page(ctx echo.Context) error {
 		Add("First heading", named(record.Header, "None")).
 		Add("Saved", record.CreatedAt.Format(dateLayout)).
 		Add("Last opened", day(record.LastUsedAt))
-	view := placeView{Heading: heading, Body: []webcomponents.Part{{Kind: webcomponents.KindTabs, Component: webcomponents.NewTabs("Item views").AsSegmented().Add("Details", page).Add("Read", page+"?view=read").WithCurrent(page)}}}
+	facts.AlignStart = true
 	if record.DocumentState == domain.DocumentStateProcessing {
 		view.Body = append(view.Body, webcomponents.Part{Kind: webcomponents.KindMessage, Component: webcomponents.NewMessage(
 			"Fetching its page", "The title and the description show here once the page has answered; this page looks again by itself.").WithReload(waitSeconds)})
@@ -257,8 +265,7 @@ func (h *Link) Pane(ctx echo.Context) error {
 		AddFact("Created", record.CreatedAt.Format(dateLayout)).
 		AddFact("Last opened", day(record.LastUsedAt)).
 		WithEdit(carry(ctx, address(ctx, routenames.LinkEdit, record.UUID))).
-		WithMore(webcomponents.NewDropdown(webcomponents.NewButton("More actions").AsSquare("ellipsis-horizontal"),
-			webcomponents.NewMenu(csrf).AddAction(actionRefetch, address(ctx, routenames.LinkRefetch, record.UUID), "refresh"))).
+		WithMore(webcomponents.NewMenu(csrf).AddAction(actionRefetch, address(ctx, routenames.LinkRefetch, record.UUID), "refresh")).
 		WithDelete("Delete link", carry(ctx, address(ctx, routenames.LinkDelete, record.UUID)))
 	pane.WithTabs("details", paneAddress, paneReadAddress(paneAddress))
 	catalogs, err := h.catalogs.ListCatalogsOfDocument(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID)
@@ -284,7 +291,7 @@ func (h *Link) Pane(ctx echo.Context) error {
 	if err := h.shell.addPanePin(ctx, pane, domain.PinTypeLink, record.UUID); err != nil {
 		return err
 	}
-	pane.AddRelation("Catalogs", chips, webcomponents.NewPickerDropdown(webcomponents.NewButton("Add to…"), picker))
+	pane.AddRelation("Catalogs", chips, picker)
 	if err := addWorkpodRelation(ctx, h.workpods, pane, record.UUID); err != nil {
 		return err
 	}
@@ -296,7 +303,7 @@ func (h *Link) Pane(ctx echo.Context) error {
 	for _, tag := range tags {
 		tagChips = append(tagChips, webcomponents.PaneChip{Label: tag.Name, Href: address(ctx, routenames.LibraryTag, tag.UUID), Color: string(tag.Color)})
 	}
-	pane.AddRelation("Tags", tagChips, webcomponents.NewPickerDropdown(webcomponents.NewButton("Add to…"), documentTagPicker(ctx, record.UUID, lib.tags, tags, "pane-tags")))
+	pane.AddRelation("Tags", tagChips, documentTagPicker(ctx, record.UUID, lib.tags, tags, "pane-tags"))
 
 	if err := h.shell.renderer.RenderPart(ctx, webcomponents.KindPane, pane); err != nil {
 		return domain.NewInternalError(err)
@@ -346,8 +353,7 @@ func (h *Link) renderEdit(ctx echo.Context, record *ent.Document, values linkEdi
 	if err != nil {
 		return domain.NewInternalError(err)
 	}
-	view := placeView{Heading: h.heading(ctx, record, "Edit link"), Body: []webcomponents.Part{{Kind: webcomponents.KindForm, Component: asked}}}
-	return h.shell.renderStatus(ctx, lib, view, statusOf(failed))
+	return h.shell.workForm(ctx, lib, h.heading(ctx, record, "Edit link"), asked, failed)
 }
 
 // Refetch queues the fetch of a link's page again and leads back to its page.
@@ -398,6 +404,13 @@ func paneTab(value string) string {
 	return "details"
 }
 
+func linkViews(page, current string) *webcomponents.Tabs {
+	return webcomponents.NewTabs("Item views").AsSegmented().
+		AddIcon("Details", page, "info").
+		AddIcon("Read", page+"?view=read", "book-open").
+		WithCurrent(current)
+}
+
 func paneReadAddress(path string) string {
 	separator := "?"
 	if strings.Contains(path, "?") {
@@ -410,12 +423,12 @@ func paneReadAddress(path string) string {
 func (h *Link) readPane(ctx echo.Context, record *ent.Document, path string, standalone bool) (*webcomponents.Pane, error) {
 	page := address(ctx, routenames.Link, record.UUID)
 	pane := webcomponents.NewPane(paneID+"-item", "Link", named(record.Title, record.URL), page+"?view=read", contextx.CSRFToken(ctx)).WithSite(siteWords(record), record.URL).WithUsed(address(ctx, routenames.LinkUsed, record.UUID))
-	pane.WithTabs("read", path, paneReadAddress(path))
 	pane.Refetch = address(ctx, routenames.LinkRefetch, record.UUID) + "?view=read"
 	pane.Standalone = standalone
 	if standalone {
-		pane.WithTabs("read", page, page+"?view=read")
-		pane.Tabs.AsSegmented()
+		pane.Reading = true
+	} else {
+		pane.WithTabs("read", path, paneReadAddress(path))
 	}
 	if record.DocumentState == domain.DocumentStateProcessing {
 		pane.Loading = webcomponents.NewLoading("Fetching its page", 5)

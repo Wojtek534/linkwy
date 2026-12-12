@@ -3,9 +3,10 @@ package webcomponents
 // The kinds of an item the library lists, set on its row as data-type. A header is a workpod's own: a title and
 // its one line, standing between the workpod's links and notes.
 const (
-	ItemLink   = "link"
-	ItemNote   = "note"
-	ItemHeader = "header"
+	ItemCatalog = "catalog"
+	ItemLink    = "link"
+	ItemNote    = "note"
+	ItemHeader  = "header"
 )
 
 // rowTagsShown is how many of an item's tags a row shows by name; the rest are counted.
@@ -22,6 +23,13 @@ type RowTag struct {
 // List and Cards, which the list it stands in chooses. Its name leads to the item's own page; with the page's
 // script, at desktop width, a press opens the item in the detail pane instead.
 type Row struct {
+	// CatalogIcon and Color preserve the drawing and colour from the sidebar.
+	CatalogIcon string
+	// ShowType adds the type and details columns to mixed catalog tables.
+	ShowType bool
+	Color    string
+	// OrderID identifies the workpod line independently of the document.
+	OrderID string
 	// ID is the item's id, which the row's box sends and a drag carries.
 	ID string
 	// Type is the kind of item: a link or a note. A row carries it as data-type, for a theme to style.
@@ -129,6 +137,9 @@ func (c *Row) WithActions(actions *Dropdown) *Row {
 
 // Drawing returns the name of the drawing that stands for the item when it has no icon of its own.
 func (c *Row) Drawing() string {
+	if c.Type == ItemCatalog {
+		return c.CatalogIcon
+	}
 	if c.Type == ItemNote {
 		return "note"
 	}

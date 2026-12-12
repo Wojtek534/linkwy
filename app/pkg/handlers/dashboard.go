@@ -14,18 +14,17 @@ import (
 	"github.com/wojtek534/linkwy/app/pkg/webcomponents"
 )
 
-// Dashboard serves pinned groups, recent items and their personalization menu.
+// Dashboard serves pinned groups and their personalization menu.
 type Dashboard struct {
-	shell     *shell
-	pins      adapter.PinRepository
-	documents adapter.DocumentRepository
+	shell *shell
+	pins  adapter.PinRepository
 }
 
 func init() { Register(new(Dashboard)) }
 
 // Init takes the owned stores and page shell.
 func (h *Dashboard) Init(c *services.Container) error {
-	h.shell, h.pins, h.documents = newShell(c), c.Repository.PinRepository, c.Repository.DocumentRepository
+	h.shell, h.pins = newShell(c), c.Repository.PinRepository
 	return nil
 }
 
@@ -89,21 +88,11 @@ func (h *Dashboard) Page(ctx echo.Context) error {
 		}
 	}
 	heading.AddAction(webcomponents.KindDropdown, webcomponents.NewDropdown(webcomponents.NewButton("Customize").WithIconAfter("dropdown-arrow"), menu).WithAlignEnd())
-	for _, recent := range []struct {
-		id, title string
-		sort      domain.DocumentSort
-	}{{"recent-used", "Recently used", domain.DocumentSortUsed}, {"recent-added", "Recently added", domain.DocumentSortNewest}} {
-		docs, err := h.documents.RecentDocuments(ctx.Request().Context(), contextx.User(ctx).ID, recent.sort, 8)
-		if err != nil {
-			return workpodError(err)
-		}
-		view.Body = append(view.Body, webcomponents.Part{Kind: webcomponents.KindPanel, Component: dashboardPanel(ctx, recent.id, recent.title, docs)})
-	}
 	return h.shell.render(ctx, lib, view)
 }
 
 func dashboardPanel(ctx echo.Context, id, title string, docs []*ent.Document) *webcomponents.Panel {
-	list := webcomponents.NewLibrary("dashboard-"+id, title).WithMode(webcomponents.ModeList).WithEmpty(webcomponents.NewEmptyState("Nothing here yet", "Items you pin, open or save appear here."))
+	list := webcomponents.NewLibrary("dashboard-"+id, title).WithMode(webcomponents.ModeList).WithEmpty(webcomponents.NewEmptyState("Nothing here yet", "Items you pin appear here."))
 	for _, doc := range docs {
 		list.Add(newRow(ctx, doc, contextx.CSRFToken(ctx)))
 	}

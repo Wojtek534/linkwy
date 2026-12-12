@@ -87,14 +87,18 @@ func (h *Workpod) renderForm(ctx echo.Context, record *ent.Workpod, values workp
 	if record != nil {
 		title, action, back = "Edit workpod", address(ctx, routenames.WorkpodUpdate, record.UUID), address(ctx, routenames.Workpod, record.UUID)
 	}
-	asked, err := webcomponents.NewForm(carry(ctx, action), contextx.CSRFToken(ctx), "Save workpod").WithCancel("Cancel", returnTo(ctx, back)).From(struct {
+	submit := "Save workpod"
+	if record == nil {
+		submit = "Create workpod"
+	}
+	asked, err := webcomponents.NewForm(carry(ctx, action), contextx.CSRFToken(ctx), submit).WithCancel("Cancel", returnTo(ctx, back)).From(struct {
 		Name string `form:"name" label:"Name" validate:"required,max=150"`
 	}{Name: values.Name}, failed, nil)
 	if err != nil {
 		return domain.NewInternalError(err)
 	}
 	addColorPicker(asked, values.Color, failed["color"])
-	return h.shell.renderStatus(ctx, lib, placeView{Heading: webcomponents.NewHeading(title), Body: []webcomponents.Part{{Kind: webcomponents.KindForm, Component: asked}}}, statusOf(failed))
+	return h.shell.workForm(ctx, lib, webcomponents.NewHeading(title), asked, failed)
 }
 
 // NewHeader renders a new header's form in an owned workpod.
@@ -202,5 +206,14 @@ func (h *Workpod) renderHeader(ctx echo.Context, record *ent.Workpod, header *en
 	if err != nil {
 		return domain.NewInternalError(err)
 	}
-	return h.shell.renderStatus(ctx, lib, placeView{Heading: webcomponents.NewHeading(title), Body: []webcomponents.Part{{Kind: webcomponents.KindForm, Component: asked}}}, statusOf(failed))
+	return h.shell.workForm(ctx, lib, webcomponents.NewHeading(title), asked, failed)
+}
+
+// Keep the full page for direct navigation and serve the same form to in-page openers.
+func (s *shell) workForm(ctx echo.Context, lib *places, heading *webcomponents.Heading, asked *webcomponents.Form, failed map[string]string) error {
+	if ctx.Request().Header.Get("X-Linkwy-Dialog") == "1" {
+		dialog := webcomponents.NewTaskPane(heading.Title, asked, nil)
+		return s.renderer.RenderPart(ctx, "dialog", dialog)
+	}
+	return s.renderStatus(ctx, lib, placeView{Heading: heading, Body: []webcomponents.Part{{Kind: webcomponents.KindForm, Component: asked}}}, statusOf(failed))
 }

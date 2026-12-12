@@ -112,3 +112,70 @@
   }
   body:has(.lw-selection) .lw-library .lw-row [data-part="icon"] { display: none; }
 }
+
+/* Catalogs, links and notes share the same columns and display switch. */
+.lw-library[data-mixed] {
+  --library-columns: 1.75rem 1.5rem minmax(0, 1fr) 5rem 10rem 4.5rem;
+}
+
+.lw-library[data-mixed] [data-part="kind"] {
+  font-size: var(--font-size-sm);
+  color: var(--color-content-muted);
+}
+
+.lw-library[data-mixed][data-mode="headlines"] .lw-row {
+  min-height: 2.75rem;
+  border-bottom-color: var(--color-line-subtle);
+  border-radius: 0;
+}
+
+.lw-library[data-mixed][data-mode="headlines"] .lw-row [data-part="description"],
+.lw-library[data-mixed][data-mode="cards"] [data-part="kind"] {
+  display: none;
+}
+
+.lw-library[data-mixed] .lw-row[data-type="catalog"] { cursor: pointer; }
+.lw-library[data-mixed] .lw-row [data-part="name"] { max-width: 100%; }
+
+@media (width >= 48rem) {
+  .lw-library[data-mixed][data-mode="list"] [data-part="site"] { visibility: visible; }
+  .lw-library[data-mixed][data-mode="list"] .lw-row [data-part="meta"] { display: none; }
+
+  @container library (width < 44rem) {
+    .lw-library[data-mixed]:not([data-mode="cards"]) > [data-part="head"],
+    .lw-library[data-mixed]:not([data-mode="cards"]) .lw-row {
+      grid-template-columns: 1.75rem 1.5rem minmax(0, 1fr) 4.5rem;
+    }
+    .lw-library[data-mixed] [data-part="kind"],
+    .lw-library[data-mixed] [data-part="site"] { display: none; }
+    .lw-library[data-mixed][data-mode="list"] .lw-row [data-part="meta"] { display: block; }
+  }
+}
+
+@media (width < 48rem) {
+  .lw-library[data-mixed] [data-part="kind"],
+  body:has(.lw-selection) .lw-library[data-mixed] .lw-row[data-type="catalog"] [data-part="select"] { display: none; }
+  body:has(.lw-selection) .lw-library[data-mixed] .lw-row[data-type="catalog"] [data-part="icon"] { display: inline-flex; }
+}
+
+.lw-form[role="search"]:has(~ .lw-library[data-mixed]) {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: end;
+  gap: var(--space-2);
+}
+
+.lw-form[role="search"]:has(~ .lw-library[data-mixed]) > .lw-field {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.lw-library[data-mixed] .lw-row[data-type="catalog"] > [data-part="site"] {
+  white-space: normal;
+}
+
+@container library (width < 44rem) {
+  .lw-library[data-mixed][data-mode="headlines"] .lw-row[data-type="catalog"] [data-part="meta"] {
+    display: block;
+  }
+}

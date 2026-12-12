@@ -156,8 +156,28 @@ func (r *PinRepository) ListPinned(ctx context.Context, userID int, kind domain.
 	result := make([]adapter.PinnedObject, 0, len(pins))
 	for _, p := range pins {
 		if object, ok := objects[p.ObjectID]; ok {
+			object.PinUUID, object.SidebarOrder = p.UUID, p.SidebarOrder
 			result = append(result, object)
 		}
 	}
 	return result, nil
+}
+
+// OrderSidebarPins saves a cross-group sidebar order without changing Dashboard groups.
+func (r *PinRepository) OrderSidebarPins(ctx context.Context, userID int, ids []uuid.UUID) error {
+	tx, err := r.orm.Tx(ctx)
+	if err != nil {
+		return fmt.Errorf("starting pin order: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	for i, id := range ids {
+		n, err := tx.Pin.Update().Where(pin.UserID(userID), pin.UUID(id), pin.PinTargetEQ(domain.PinTargetDashboard)).SetSidebarOrder(i + 1).Save(ctx)
+		if err != nil {
+			return fmt.Errorf("ordering pins: %w", err)
+		}
+		if n != 1 {
+			return &ent.NotFoundError{}
+		}
+	}
+	return tx.Commit()
 }

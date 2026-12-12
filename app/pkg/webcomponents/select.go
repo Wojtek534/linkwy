@@ -6,6 +6,8 @@ type Option struct {
 	Value string
 	// Label is what the choice reads.
 	Label string
+	// Color is the optional object colour for the menu icon.
+	Color string
 }
 
 // Select is a field with one choice of a short list: six to fifteen, all known when the page is printed. It is

@@ -8,7 +8,7 @@ let dragged = null;
 
 // Only a row from this page can start a filing action; external text and URLs are ignored.
 document.addEventListener("dragstart", (event) => {
-  const row = event.target instanceof Element ? event.target.closest("[data-row][data-id]") : null;
+  const row = event.target instanceof Element ? event.target.closest("[data-row][data-id][draggable=true]") : null;
   dragged = row instanceof HTMLElement ? (row.dataset.id ?? null) : null;
   if (dragged !== null && event.dataTransfer !== null) {
     event.dataTransfer.effectAllowed = "copy";

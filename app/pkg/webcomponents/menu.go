@@ -2,6 +2,8 @@ package webcomponents
 
 // MenuItem is one entry of a menu: a link to a place, an action that is sent, or the rule between two groups.
 type MenuItem struct {
+	// Button runs a client action without navigating or posting a form.
+	Button *Button
 	// IconMark is a component direction mark beside the leading icon.
 	IconMark string
 	// Label is the entry's words.
@@ -41,6 +43,12 @@ func NewMenu(csrf string) *Menu {
 // AddLink adds a link to a place.
 func (c *Menu) AddLink(label, href, icon string) *Menu {
 	c.Items = append(c.Items, MenuItem{Label: label, Href: href, Icon: icon})
+	return c
+}
+
+// AddDangerLink leads to a destructive action's confirmation page.
+func (c *Menu) AddDangerLink(label, href, icon string) *Menu {
+	c.Items = append(c.Items, MenuItem{Label: label, Href: href, Icon: icon, Danger: true})
 	return c
 }
 

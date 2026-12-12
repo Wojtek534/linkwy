@@ -48,7 +48,7 @@
       </main>
     </div>
     {{- if .Frame.Pane }}
-    {{ template "divider" (dict "ID" "pane-divider" "Label" "Reading pane width" "Direction" "across" "Controls" .Frame.Pane "Property" "--shell-pane-width" "Key" "lw-pane-width" "Min" 280 "Max" 720 "Start" 336 "Orientation" "vertical" "Reverse" true) }}
+    {{ template "divider" (dict "ID" "pane-divider" "Label" "Right pane width" "Direction" "across" "Controls" .Frame.Pane "Property" "--shell-pane-width" "Key" "lw-pane-width" "Min" 280 "Max" 720 "Start" 336 "Orientation" "vertical" "Reverse" true) }}
     <div data-part="pane" data-pane id="{{ .Frame.Pane }}" hidden>
       <div data-pane-region id="{{ .Frame.Pane }}-region"></div>
       <p data-part="pane-none">Select an item to see its details.</p>

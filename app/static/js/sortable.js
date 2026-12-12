@@ -19,7 +19,7 @@ function idsOf(order) {
   const ids = [];
   for (const item of order.querySelectorAll(`:scope > ${SORTABLE_ITEM}`)) {
     if (item instanceof HTMLElement && item.dataset.id !== undefined) {
-      ids.push(item.dataset.id);
+      ids.push(item.dataset.orderId ?? item.dataset.id);
     }
   }
   return ids;
@@ -92,7 +92,9 @@ document.addEventListener("dragover", (event) => {
     return;
   }
   const box = over.getBoundingClientRect();
-  over.parentElement?.insertBefore(dragged, event.clientY < box.top + box.height / 2 ? over : over.nextElementSibling);
+  const sameRow = Math.abs(dragged.getBoundingClientRect().top - box.top) < 1;
+  const before = sameRow ? event.clientX < box.left + box.width / 2 : event.clientY < box.top + box.height / 2;
+  over.parentElement?.insertBefore(dragged, before ? over : over.nextElementSibling);
 });
 
 document.addEventListener("drop", (event) => {
@@ -114,4 +116,46 @@ document.addEventListener("dragend", () => {
   if (order instanceof HTMLElement && idsOf(order).join(",") !== orderBefore) {
     send(order);
   }
+});
+
+// A collapsed section must submit the whole order, including entries behind Show more.
+/**
+ * @param {HTMLElement} order
+ * @param {boolean} active
+ */
+function revealOrder(order, active) {
+  const more = order.nextElementSibling;
+  const extra = more?.querySelector("ul");
+  if (!(more instanceof HTMLDetailsElement) || !extra) return;
+  more.hidden = active;
+  if (active) {
+    order.dataset.limit = String(order.children.length);
+    order.append(...extra.children);
+  } else {
+    extra.append(...[...order.children].slice(Number(order.dataset.limit)));
+  }
+}
+
+document.addEventListener("click", (event) => {
+  const button = event.target instanceof Element ? event.target.closest("button[data-arrange-sidebar], button[data-step]") : null;
+  const section = button?.closest(".lw-sidebar section");
+  const order = section?.querySelector("ul[data-sortable]");
+  if (!(button instanceof HTMLButtonElement) || !(order instanceof HTMLElement)) return;
+  if (button.hasAttribute("data-arrange-sidebar")) {
+    const active = order.toggleAttribute("data-arranging");
+    button.setAttribute("aria-pressed", String(active));
+    revealOrder(order, active);
+    const group = button.dataset.arrangeSidebar?.toLowerCase();
+    button.title = active ? `Done arranging ${group}` : `Arrange ${group}`;
+    button.setAttribute("aria-label", button.title);
+    return;
+  }
+  const item = button.closest(SORTABLE_ITEM);
+  if (!item) return;
+  const up = button.dataset.step === "up";
+  const next = up ? item.previousElementSibling : item.nextElementSibling;
+  if (!next?.matches(SORTABLE_ITEM)) return;
+  order.insertBefore(item, up ? next : next.nextElementSibling);
+  button.focus();
+  send(order);
 });

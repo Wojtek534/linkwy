@@ -23,6 +23,7 @@ func (Pin) Mixin() []ent.Mixin {
 func (Pin) Fields() []ent.Field {
 	return []ent.Field{
 		uuidField(),
+		field.Int("sidebar_order").Default(0),
 		field.Int("user_id").
 			Immutable(),
 		field.Enum("pin_type").

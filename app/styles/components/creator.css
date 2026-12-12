@@ -26,7 +26,7 @@
   color: var(--creator-content);
   font-family: var(--font-interface);
   font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-regular);
 }
 
 /* The steps: a bar each, the done and the current filled, the current one's words in weight. */

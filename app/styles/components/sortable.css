@@ -58,3 +58,24 @@
   font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
 }
+
+[data-row] [data-part="handle"],
+[data-sidebar] [data-part="handle"] {
+  display: inline-flex;
+  cursor: grab;
+  color: var(--color-content-muted);
+}
+
+[data-sidebar] [data-sortable]:not([data-arranging]) :is([data-part="handle"], [data-step]),
+[data-sidebar] [data-arranging] [data-part="children"],
+[data-sidebar] [data-arranging] [data-part="twist"],
+[data-sidebar] [data-arranging] > :last-child [data-step="down"],
+[data-sidebar] [data-arranging] > :first-child [data-step="up"],
+[data-sidebar] [data-arranging] > :has(+ li:not([data-sortable-item])) [data-step="down"] {
+  display: none;
+}
+
+[data-row][data-dragging],
+[data-sidebar] [data-dragging] {
+  opacity: 0.5;
+}

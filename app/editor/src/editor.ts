@@ -141,9 +141,14 @@ export function mountEditors(root: ParentNode = document): void {
 /** Live and Source share the reading column; all rendered Markdown styling stays in the shadow sheet. */
 const liveTheme = EditorView.theme({
   "&": { border: "0", borderRadius: "0", backgroundColor: "transparent", fontSize: "var(--font-size-base)" },
-  ".cm-scroller": { fontFamily: "var(--font-text)", lineHeight: "var(--note-leading)" },
-  ".cm-content": { padding: "0", marginLeft: "var(--space-12)", minHeight: "24rem" },
-  "@media (min-width: 840px)": { ".cm-scroller": { marginLeft: "calc(-1 * var(--space-12))" } },
+  ".cm-scroller": {
+    "--block-gutter": "calc(2 * var(--space-6) + var(--space-1))",
+    fontFamily: "var(--font-text)",
+    lineHeight: "var(--note-leading)",
+    marginLeft: "clamp(calc(-1 * var(--block-gutter)), calc(50% - 50cqi), 0px)",
+  },
+  // Borrow only the space actually available beside the centred note column.
+  ".cm-content": { padding: "0", marginLeft: "var(--block-gutter)", minHeight: "24rem" },
   ".cm-block-anchor": { display: "inline-block", position: "relative", width: "0", height: "0" },
   ".cm-block-controls": {
     position: "absolute",
@@ -161,7 +166,10 @@ const liveTheme = EditorView.theme({
     borderRadius: "var(--radius-sm)",
     backgroundColor: "transparent",
     color: "var(--color-content-muted)",
-    font: "inherit",
+    fontFamily: "var(--font-interface)",
+    fontSize: "var(--font-size-base)",
+    fontWeight: "400",
+    flexShrink: "0",
     cursor: "pointer",
     lineHeight: "1",
   },

@@ -38,6 +38,8 @@ func TestWorkpod_FormsLinesAndPickers(t *testing.T) {
 	for _, id := range []uuid.UUID{first.UUID, second.UUID, note.UUID} {
 		path := "/document/" + id.String() + "/workpods?back=" + url.QueryEscape(own)
 		require.Equal(t, http.StatusOK, get(path).Code)
+		picker := tests.NewRequest(t, router, path).Header("X-Linkwy-Dialog", "1").Do().Document()
+		assert.NotEmpty(t, picker.Find("dialog[data-side-panel] input[name=workpod]").Nodes)
 		response := post(t, router, path, url.Values{"workpod": {pod.UUID.String()}})
 		require.Equal(t, http.StatusSeeOther, response.Code)
 		assert.Equal(t, own, param(response.Header().Get("Location"), "result", ""))
@@ -51,6 +53,21 @@ func TestWorkpod_FormsLinesAndPickers(t *testing.T) {
 	require.Len(t, lines, 4)
 	header := lines[3].Edges.Document
 	headerPath := own + "/header/" + header.UUID.String()
+	for _, path := range []string{own + "/header/new", headerPath + "/edit"} {
+		task := tests.NewRequest(t, router, path).Header("X-Linkwy-Dialog", "1").Do()
+		require.Equal(t, http.StatusOK, task.Code)
+		assert.Equal(t, 1, task.Document().Find("dialog.lw-pane[data-side-panel] form input[name=title]").Length())
+		assert.Equal(t, 1, task.Document().Find("dialog form input[name=description]").Length())
+	}
+	arranged := get(own + "?arrange=1").Document()
+	assert.Equal(t, len(lines), arranged.Find("main [data-row]").Length())
+	assert.Equal(t, len(lines), arranged.Find("main [data-sortable] [data-part=handle]").Length())
+	for i, line := range lines {
+		row := arranged.Find("main [data-row]").Eq(i)
+		assert.Equal(t, line.UUID.String(), row.AttrOr("data-order-id", ""))
+		assert.Equal(t, line.Edges.Document.UUID.String(), row.AttrOr("data-id", ""))
+	}
+	assert.Empty(t, get(own).Document().Find("#workpod-order-fold").Nodes)
 	require.Equal(t, http.StatusOK, get(headerPath+"/edit").Code)
 	require.Equal(t, http.StatusSeeOther, post(t, router, headerPath, url.Values{"title": {"Private header"}, "description": {"Updated"}}).Code)
 	page := get(own)
@@ -58,7 +75,7 @@ func TestWorkpod_FormsLinesAndPickers(t *testing.T) {
 	assert.Equal(t, 1, page.Document().Find("main h1").Length())
 	assert.Equal(t, 2, page.Document().Find("[data-row][data-address]").Length())
 	assert.Equal(t, "https://first.invalid/", page.Document().Find("[data-row][data-type=link]").First().AttrOr("data-address", ""))
-	assert.Equal(t, 1, page.Document().Find("button[data-hook=open-all][hidden][data-hook-message]").Length())
+	assert.Equal(t, 1, page.Document().Find(".lw-heading [data-menu] button[data-hook=open-all][hidden][data-hook-message]").Length())
 	assert.Equal(t, 1, page.Document().Find("[data-row][data-type=header]").Length())
 	assert.Contains(t, get("/workpod").Body.String(), "3 items")
 	assert.NotContains(t, get("/library").Body.String(), "Private header")
@@ -80,7 +97,11 @@ func TestWorkpod_FormsLinesAndPickers(t *testing.T) {
 		pane := get(path)
 		require.Equal(t, http.StatusOK, pane.Code)
 		assert.Contains(t, pane.Body.String(), "Workpods")
-		assert.Contains(t, pane.Body.String(), "Add to…")
+		details := pane.Document().Find(".lw-pane")
+		assert.Equal(t, []string{"Open page", "Edit"}, texts(details.Find(`[data-part="actions"] > a.lw-button`)))
+		assert.Equal(t, 3, details.Find(`dd summary[data-size="small"][aria-label]`).Length())
+		assert.Empty(t, details.Find(`dd [data-part="none"]`).Nodes)
+		assert.Equal(t, 1, details.Find(`[data-part="actions"] > details[data-align="end"] [role="separator"] + li:last-child button[data-variant="danger"]`).Length())
 	}
 	tag, err := c.ORM.Tag.Create().SetUserID(owner).SetName("Research tag").Save(ctx)
 	require.NoError(t, err)

@@ -29,19 +29,19 @@
   font-size: var(--font-size-sm);
 }
 
-.lw-pane [data-part="item"] {
+.lw-pane > [data-part="item"] {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
 }
 
-.lw-pane [data-part="item"] > [data-part="icon"] {
+.lw-pane > [data-part="item"] > [data-part="icon"] {
   display: inline-flex;
   padding-top: 0.25rem;
   color: var(--pane-muted);
 }
 
-.lw-pane [data-part="item"] img {
+.lw-pane > [data-part="item"] img {
   width: var(--icon-size);
   height: var(--icon-size);
   border-radius: var(--radius-sm);
@@ -136,13 +136,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-3);
+  gap: var(--space-2);
   padding-top: var(--space-3);
   border-top: 1px solid var(--color-line-subtle);
 }
 
-/* The action that deletes is set apart: it stands at the row's end, away from the rest. */
-.lw-pane [data-part="delete"] {
+/* Only the overflow control sits at the far edge. */
+.lw-pane > [data-part="actions"] > details {
   margin-left: auto;
 }
 
@@ -163,7 +163,16 @@
 .lw-pane [data-part="reading"] { min-width: 0; }
 .lw-pane [data-part="reading"] > form { margin-top: var(--space-3); }
 .lw-pane .lw-markdown { width: 100%; }
-.lw-pane[data-standalone] { max-width: 72ch; align-self: center; }
+.lw-pane[data-standalone] {
+  max-width: 44rem;
+  align-self: flex-start;
+}
+
+.lw-pane[data-standalone] [data-part="reading"] > h2 {
+  margin-bottom: var(--space-1);
+  color: var(--pane-content);
+  font-size: var(--font-size-base);
+}
 
 .lw-pane:focus { outline: none; }
 .lw-pane[data-focus-origin="keyboard"]:focus-visible { outline: 1px solid var(--color-focus); outline-offset: 2px; }

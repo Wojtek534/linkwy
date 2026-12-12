@@ -252,7 +252,7 @@ document.addEventListener("click", (event) => {
  * @param {ParentNode} root where to look
  * @returns {void}
  */
-function start(root) {
+export function start(root) {
   for (const picker of root.querySelectorAll("[data-iconpicker]")) {
     drawRecent(picker);
   }

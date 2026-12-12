@@ -15,6 +15,8 @@ type Heading struct {
 	Trail *Trail
 	// Actions are the page's actions, in reading order.
 	Actions []Part
+	// Views anchors the page switch beside the actions below the title.
+	Views *Tabs
 }
 
 // NewHeading returns the head of the page of that title.
@@ -40,6 +42,11 @@ func (c *Heading) WithCount(count string) *Heading {
 func (c *Heading) WithTrail(trail *Trail) *Heading {
 	c.Trail = trail
 	return c
+}
+
+// AddOverflow finishes a heading with its secondary actions aligned to the end of the row.
+func (c *Heading) AddOverflow(label string, menu *Menu) *Heading {
+	return c.AddAction(KindDropdown, NewDropdown(NewButton(label).AsSquare("ellipsis-horizontal"), menu).WithAlignEnd())
 }
 
 // AddAction adds one of the page's actions: a button, a link or a dropdown.

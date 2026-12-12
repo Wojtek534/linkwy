@@ -65,6 +65,20 @@ func (_c *PinCreate) SetNillableUUID(v *uuid.UUID) *PinCreate {
 	return _c
 }
 
+// SetSidebarOrder sets the "sidebar_order" field.
+func (_c *PinCreate) SetSidebarOrder(v int) *PinCreate {
+	_c.mutation.SetSidebarOrder(v)
+	return _c
+}
+
+// SetNillableSidebarOrder sets the "sidebar_order" field if the given value is not nil.
+func (_c *PinCreate) SetNillableSidebarOrder(v *int) *PinCreate {
+	if v != nil {
+		_c.SetSidebarOrder(*v)
+	}
+	return _c
+}
+
 // SetUserID sets the "user_id" field.
 func (_c *PinCreate) SetUserID(v int) *PinCreate {
 	_c.mutation.SetUserID(v)
@@ -149,6 +163,10 @@ func (_c *PinCreate) defaults() {
 		v := pin.DefaultUUID()
 		_c.mutation.SetUUID(v)
 	}
+	if _, ok := _c.mutation.SidebarOrder(); !ok {
+		v := pin.DefaultSidebarOrder
+		_c.mutation.SetSidebarOrder(v)
+	}
 	if _, ok := _c.mutation.PinTarget(); !ok {
 		v := pin.DefaultPinTarget
 		_c.mutation.SetPinTarget(v)
@@ -165,6 +183,9 @@ func (_c *PinCreate) check() error {
 	}
 	if _, ok := _c.mutation.UUID(); !ok {
 		return &ValidationError{Name: "uuid", err: errors.New(`ent: missing required field "Pin.uuid"`)}
+	}
+	if _, ok := _c.mutation.SidebarOrder(); !ok {
+		return &ValidationError{Name: "sidebar_order", err: errors.New(`ent: missing required field "Pin.sidebar_order"`)}
 	}
 	if _, ok := _c.mutation.UserID(); !ok {
 		return &ValidationError{Name: "user_id", err: errors.New(`ent: missing required field "Pin.user_id"`)}
@@ -228,6 +249,10 @@ func (_c *PinCreate) createSpec() (*Pin, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.UUID(); ok {
 		_spec.SetField(pin.FieldUUID, field.TypeUUID, value)
 		_node.UUID = value
+	}
+	if value, ok := _c.mutation.SidebarOrder(); ok {
+		_spec.SetField(pin.FieldSidebarOrder, field.TypeInt, value)
+		_node.SidebarOrder = value
 	}
 	if value, ok := _c.mutation.PinType(); ok {
 		_spec.SetField(pin.FieldPinType, field.TypeEnum, value)

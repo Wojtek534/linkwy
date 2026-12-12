@@ -33,7 +33,7 @@ func newDevStructure(mode, csrf string) []devGroup {
 				Add("Account", "#account").Add("Appearance", "#appearance").AddCounted("Tags", "#tags", 15).
 				AddCounted("Rules", "#all-rules", 27).Add("Import & export", "#import").Add("API keys", "#keys").WithCurrent("#account")},
 			{"Segmented, on a heading's row: a catalog's two views", webcomponents.NewTabs("Reading views").
-				Add("Items", "#seg-items").Add("Rules", "#seg-rules").WithCurrent("#seg-items").AsSegmented()},
+				AddIcon("Items", "#seg-items", "stacks").AddIcon("Rules", "#seg-rules", "tune").WithCurrent("#seg-items").AsSegmented()},
 		}},
 		{"Tab bar", webcomponents.KindTabBar, []devSample{
 			{"Three places open, the second in front; Close on it, and under the pointer on the others", webcomponents.NewTabBar(name("tabbar"), webcomponents.OpenTab{}, nil).

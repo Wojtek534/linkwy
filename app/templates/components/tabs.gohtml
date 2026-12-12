@@ -5,6 +5,7 @@
     {{- range .Items }}
     <li>
       <a data-part="tab" href="{{ .Href }}"{{ if .Current }} aria-current="page"{{ end }}>
+        {{- if .Icon }}{{ icon .Icon "sm" }}{{ end -}}
         <span data-part="label">{{ .Label }}</span>
         {{- if .Count }}<span data-part="count">{{ .Count }}</span>{{ end -}}
       </a>

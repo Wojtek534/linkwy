@@ -34,7 +34,10 @@ function narrow(filter) {
  * @param {ParentNode} root where to look
  * @returns {void}
  */
-function reveal(root) {
+export function reveal(root) {
+  for (const picker of root.querySelectorAll("[data-batch]")) {
+    updateSubmit(picker);
+  }
   for (const filter of root.querySelectorAll('[data-picker] [data-part="filter"][hidden]')) {
     if (filter instanceof HTMLElement) {
       filter.hidden = false;
@@ -42,11 +45,44 @@ function reveal(root) {
   }
 }
 
+/** @param {Element} picker */
+function updateSubmit(picker) {
+  const group = picker.querySelector('[data-part="batch"]');
+  const label = picker.querySelector('button[type="submit"] [data-part="label"]');
+  const all = picker.querySelector("[data-pick-all]");
+  const status = group?.querySelector('[role="status"]');
+  const submit = picker.querySelector('button[type="submit"]');
+  if (!(group instanceof HTMLElement && submit instanceof HTMLButtonElement && all instanceof HTMLButtonElement && status && label)) return;
+  const count = picker.querySelectorAll('input[type="checkbox"]:checked').length;
+  const visible = picker.querySelectorAll('[data-part="option"]:not([hidden])').length;
+  group.hidden = false;
+  status.textContent = visible === 1 ? "1 workpod" : visible + " workpods";
+  all.disabled = visible === 0;
+  const filtered = picker.querySelector('[data-part="option"][hidden]');
+  const selected = visible > 0 && !picker.querySelector('[data-part="option"]:not([hidden]) input:not(:checked)');
+  all.textContent = selected ? (filtered ? "Clear visible" : "Clear all") : (filtered ? "Select visible" : "Select all");
+  submit.disabled = count === 0;
+  label.textContent = count > 1 ? "Add " + count + " workpods" : "Add workpod";
+}
+
+document.addEventListener("click", (event) => {
+  const picker = event.target instanceof Element ? event.target.closest("[data-pick-all]")?.closest("[data-batch]") : null;
+  if (!picker) return;
+  const boxes = picker.querySelectorAll('[data-part="option"]:not([hidden]) input[type="checkbox"]');
+  const checked = Array.from(boxes).some((box) => box instanceof HTMLInputElement && !box.checked);
+  for (const box of boxes) {
+    if (box instanceof HTMLInputElement) box.checked = checked;
+  }
+  updateSubmit(picker);
+});
+
 document.addEventListener("input", (event) => {
   const filter = event.target;
-  if (filter instanceof HTMLInputElement && filter.closest('[data-picker] [data-part="filter"]')) {
-    narrow(filter);
-  }
+  if (!(filter instanceof HTMLInputElement)) return;
+  const picker = filter.closest("[data-picker]");
+  if (!picker) return;
+  if (filter.closest('[data-part="filter"]')) narrow(filter);
+  if (picker.matches("[data-batch]")) updateSubmit(picker);
 });
 
 // Enter in the filter narrows the list and sends nothing: the picker is sent by its own button.

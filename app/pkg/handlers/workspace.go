@@ -3,7 +3,6 @@ package handlers
 import (
 	"net/http"
 
-	"github.com/google/uuid"
 	"github.com/labstack/echo/v4"
 
 	"github.com/wojtek534/linkwy/app/ent"
@@ -60,6 +59,13 @@ func (h *Workspace) find(ctx echo.Context) (*ent.Workspace, error) {
 	return record, nil
 }
 
+func arrangeLink(page string, arranging bool) *webcomponents.Link {
+	if arranging {
+		return webcomponents.NewLink("Done arranging", page).AsSquare("check")
+	}
+	return webcomponents.NewLink("Arrange", page+"?arrange=1").AsSquare("sortable")
+}
+
 // Board renders card previews, or their drag handles and keyboard order actions in Arrange.
 func (h *Workspace) Board(ctx echo.Context) error {
 	record, err := h.find(ctx)
@@ -74,34 +80,24 @@ func (h *Workspace) Board(ctx echo.Context) error {
 	if err != nil {
 		return workpodError(err)
 	}
+	if ctx.QueryParam("add_workpod") == "1" {
+		return h.addForms(ctx, lib, record, cards)
+	}
 	heading := webcomponents.NewHeading(named(record.Name, untitledWorkspace)).WithIcon(iconWorkspace, string(record.Color))
-	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink("Edit workspace", withBack(address(ctx, routenames.WorkspaceEdit, record.UUID), cleanPlace(ctx))).AsButton())
-	if err := h.shell.addPagePin(ctx, heading, domain.PinTypeWorkspace, record.UUID); err != nil {
-		return err
-	}
-
-	label, arrange := "Arrange", address(ctx, routenames.Workspace, record.UUID)+"?arrange=1"
-	if ctx.QueryParam("arrange") == "1" {
-		label, arrange = "Done arranging", address(ctx, routenames.Workspace, record.UUID)
-	}
-	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink(label, arrange).AsButton())
-	menu := webcomponents.NewMenu(contextx.CSRFToken(ctx)).AddLink("Add a workpod", param(cleanPlace(ctx), "add_workpod", "1")+"#workspace-add", "plus").AddSeparator().AddDanger("Delete workspace", address(ctx, routenames.WorkspaceDelete, record.UUID), "trash")
-	heading.AddAction(webcomponents.KindDropdown, webcomponents.NewDropdown(webcomponents.NewButton("Workspace actions").AsSquare("ellipsis-horizontal"), menu))
-	board := webcomponents.NewWorkspaceBoard("workspace-board", named(record.Name, untitledWorkspace)).WithEmpty(webcomponents.NewEmptyState("No workpods on this board yet", "Choose a workpod below, or create one here."))
+	heading.AddAction(webcomponents.KindLink, arrangeLink(address(ctx, routenames.Workspace, record.UUID), ctx.QueryParam("arrange") == "1"))
+	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink("Add workpod", param(cleanPlace(ctx), "add_workpod", "1")).WithIcon("plus").AsPrimaryButton())
+	menu := webcomponents.NewMenu(contextx.CSRFToken(ctx)).AddLink("Edit workspace", withBack(address(ctx, routenames.WorkspaceEdit, record.UUID), cleanPlace(ctx)), "edit")
+	addPinMenu(ctx, menu, domain.PinTypeWorkspace, record.UUID)
+	menu.AddSeparator().AddDanger("Delete workspace", address(ctx, routenames.WorkspaceDelete, record.UUID), "trash")
+	heading.AddOverflow("Workspace actions", menu)
+	board := webcomponents.NewWorkspaceBoard("workspace-board", named(record.Name, untitledWorkspace)).WithEmpty(webcomponents.NewEmptyState("No workpods on this board yet", "Choose Add workpod to add an existing workpod or create one."))
 	if ctx.QueryParam("arrange") == "1" {
 		board.WithOrder("workspace-card-order", address(ctx, routenames.WorkspaceCardsOrder, record.UUID), contextx.CSRFToken(ctx))
 	}
 	for i, item := range cards {
 		board.Add(h.boardCard(ctx, record, item, i, len(cards)))
 	}
-	forms, err := h.addForms(ctx, record, cards)
-	if err != nil {
-		return err
-	}
-	if ctx.QueryParam("add_workpod") == "1" {
-		forms.AsOpen()
-	}
-	body := []webcomponents.Part{{Kind: webcomponents.KindWorkspaceBoard, Component: board}, {Kind: webcomponents.KindFold, Component: forms}}
+	body := []webcomponents.Part{{Kind: webcomponents.KindWorkspaceBoard, Component: board}}
 	return h.shell.render(ctx, lib, placeView{Heading: heading, Body: body})
 }
 
@@ -132,29 +128,42 @@ func (h *Workspace) boardCard(ctx echo.Context, board *ent.Workspace, item adapt
 	return card.WithActions(webcomponents.NewDropdown(webcomponents.NewButton("Actions of "+named(pod.Name, untitledWorkpod)).AsSquare("ellipsis-horizontal"), menu))
 }
 
-func (h *Workspace) addForms(ctx echo.Context, record *ent.Workspace, cards []adapter.BoardCard) (*webcomponents.Fold, error) {
+func (h *Workspace) addForms(ctx echo.Context, lib *places, record *ent.Workspace, cards []adapter.BoardCard) error {
 	pods, err := h.workpods.WorkpodChoices(ctx.Request().Context(), contextx.User(ctx).ID)
 	if err != nil {
-		return nil, workpodError(err)
+		return workpodError(err)
 	}
 	present := map[int]bool{}
 	for _, card := range cards {
 		present[card.Card.WorkpodID] = true
 	}
-	options := []webcomponents.Option{{Value: "", Label: "Choose a workpod"}}
+	back := address(ctx, routenames.Workspace, record.UUID)
+	action := address(ctx, routenames.WorkspaceCardAdd, record.UUID)
+	csrf := contextx.CSRFToken(ctx)
+	title := "Add workpod to " + named(record.Name, untitledWorkspace)
+	picker := webcomponents.NewPicker("existing-workpods", "Available workpods", action, "workpod", csrf).WithFilter("Find a workpod", "No matching workpods.")
+	picker.Batch = true
+	picker.Submit = webcomponents.NewButton("Add workpod").WithVariant(webcomponents.ButtonAccent).AsSubmit("", "")
 	for _, pod := range pods {
 		if !present[pod.ID] {
-			options = append(options, webcomponents.Option{Value: pod.UUID.String(), Label: named(pod.Name, untitledWorkpod)})
+			picker.Add(pod.UUID.String(), named(pod.Name, untitledWorkpod), string(pod.Color), 0, false)
 		}
 	}
-	asked := webcomponents.NewForm(address(ctx, routenames.WorkspaceCardAdd, record.UUID), contextx.CSRFToken(ctx), "Add workpod")
-	asked.Add(webcomponents.KindSelect, webcomponents.NewSelect(webcomponents.NewField("workpod", "Workpod"), options...))
-	fresh := webcomponents.NewForm(address(ctx, routenames.WorkspaceCardAdd, record.UUID)+"?create=1", contextx.CSRFToken(ctx), "Create workpod")
-	fresh.Add(webcomponents.KindField, webcomponents.NewField("name", "New workpod name"))
-	return webcomponents.NewFold("workspace-add", "Add a workpod").Add(webcomponents.KindForm, asked).Add(webcomponents.KindForm, fresh), nil
+	fresh := webcomponents.NewForm(action+"?create=1", csrf, "Create and add").WithCancel("Cancel", back)
+	fresh.Add(webcomponents.KindField, webcomponents.NewField("name", "Name"))
+	addColorPicker(fresh, string(record.Color), "")
+	if len(picker.Options) == 0 {
+		return h.shell.workForm(ctx, lib, webcomponents.NewHeading(title), fresh, nil)
+	}
+	if ctx.Request().Header.Get("X-Linkwy-Dialog") == "1" {
+		dialog := webcomponents.NewTaskPane(title, fresh, picker)
+		dialog.Tabs = webcomponents.NewTabs("Add workpod").Add("Add existing", "#existing").Add("Create new", "#new").WithCurrent("#existing")
+		return h.shell.renderer.RenderPart(ctx, "dialog", dialog)
+	}
+	return h.shell.render(ctx, lib, placeView{Heading: webcomponents.NewHeading(title), Body: []webcomponents.Part{{Kind: webcomponents.KindPicker, Component: picker}, {Kind: webcomponents.KindForm, Component: fresh}}})
 }
 
-// AddCard puts an existing or newly created owned workpod at the board's end.
+// AddCard appends the selected workpods or creates one on the board.
 func (h *Workspace) AddCard(ctx echo.Context) error {
 	record, err := h.find(ctx)
 	if err != nil {
@@ -163,11 +172,11 @@ func (h *Workspace) AddCard(ctx echo.Context) error {
 	if ctx.QueryParam("create") == "1" {
 		return h.createCard(ctx, record)
 	}
-	id, parseErr := uuid.Parse(ctx.FormValue("workpod"))
-	if parseErr != nil {
-		return domain.NewNotFoundError("workpod")
+	ids, err := catalogIDs(ctx, "workpod")
+	if err != nil {
+		return err
 	}
-	err = h.workspaces.AddCard(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID, id)
+	err = h.workspaces.AddCard(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID, ids...)
 	if err != nil {
 		return workpodError(err)
 	}

@@ -233,7 +233,7 @@ func (h *Catalog) renderForm(ctx echo.Context, record *ent.Catalog, values catal
 	if record != nil {
 		title, action = "Edit catalog", address(ctx, routenames.CatalogUpdate, record.UUID)
 	}
-	asked := webcomponents.NewForm(carry(ctx, action), contextx.CSRFToken(ctx), "Save catalog").WithCancel("Cancel", returnTo(ctx, address(ctx, routenames.Library)))
+	asked := webcomponents.NewForm(carry(ctx, action), contextx.CSRFToken(ctx), "Save catalog").WithCancel("Cancel", returnTo(ctx, address(ctx, routenames.LibraryCatalogs)))
 	asked.Add(webcomponents.KindField, webcomponents.NewField("name", "Name").WithValue(values.Name).WithError(failed["name"]))
 	addColorPicker(asked, values.Color, failed["color"])
 	addIconPicker(ctx, h.shell.icons, asked, values.Icon, values.Emoji, values.Name, values.Color, iconCatalog, failed["icon"])
@@ -271,6 +271,14 @@ func (h *Catalog) renderForm(ctx echo.Context, record *ent.Catalog, values catal
 			order.Add(webcomponents.SortableItem{ID: sibling.UUID.String(), Label: sibling.Name, Icon: h.shell.icons.Object(ctx, sibling.Icon, iconCatalog), Color: string(sibling.Color)})
 		}
 		view.Body = append(view.Body, webcomponents.Part{Kind: webcomponents.KindFold, Component: webcomponents.NewFold("sibling-order-fold", "Change catalog order").Add(webcomponents.KindSortable, order)})
+	}
+	if ctx.Request().Header.Get("X-Linkwy-Dialog") == "1" {
+		dialog := webcomponents.NewTaskPane(title, asked, nil)
+		if record != nil {
+			dialog.Tabs = webcomponents.NewTabs("Catalog settings").Add("Details", "#details").Add("Move and order", "#placement").WithCurrent("#details")
+			dialog.Additional = view.Body[1:]
+		}
+		return h.shell.renderer.RenderPart(ctx, "dialog", dialog)
 	}
 	return h.shell.renderStatus(ctx, lib, view, statusOf(failed))
 }

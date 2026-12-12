@@ -16,6 +16,10 @@ type Link struct {
 	External bool
 	// Button says the link is the action of a block, as an empty state's, so it stands as a neutral button.
 	Button bool
+	// Square shows just the icon and keeps the label as the accessible name and tooltip.
+	Square bool
+	// Primary highlights the main action in a heading.
+	Primary bool
 	// Used is the address the page's script tells that the link was followed, with UsedToken as the request's
 	// forgery token; a link nobody counts has neither.
 	Used      string
@@ -45,10 +49,22 @@ func (c *Link) AsCurrent() *Link {
 	return c
 }
 
+// AsSquare shows an icon-only navigation action.
+func (c *Link) AsSquare(icon string) *Link {
+	c.Square = true
+	return c.WithIcon(icon).AsButton()
+}
+
 // AsButton shows the link as a neutral button: the action of a block that leads to another page.
 func (c *Link) AsButton() *Link {
 	c.Button = true
 	return c
+}
+
+// AsPrimaryButton highlights a link that starts the page's main task.
+func (c *Link) AsPrimaryButton() *Link {
+	c.Primary = true
+	return c.AsButton()
 }
 
 // AsExternal marks the link as one that leaves Linkwy.

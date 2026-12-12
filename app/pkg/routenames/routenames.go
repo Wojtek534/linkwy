@@ -38,10 +38,15 @@ const (
 	Dashboard = "dashboard"
 	// Library is All items, and with a filter in its address the links, the notes or what has no tag.
 	Library = "library"
+	// LibraryUsed and LibraryAdded show the latest opened links and saved items.
+	LibraryUsed  = "library.used"
+	LibraryAdded = "library.added"
 	// LibraryUnsorted is what stands in no catalog.
 	LibraryUnsorted = "library.unsorted"
 	// LibraryTrash is what was deleted and still waits.
 	LibraryTrash = "library.trash"
+	// LibraryCatalogs lists the active catalogs of the current user.
+	LibraryCatalogs = "library.catalogs"
 	// LibraryCatalog is one catalog: its items, or its rules.
 	LibraryCatalog = "library.catalog"
 	// LibraryTag is one tag: its items, or its rules.
@@ -391,6 +396,8 @@ const (
 const (
 	// Pin names the pin action.
 	Pin = "pin"
+	// PinOrder saves the order of pinned sidebar entries.
+	PinOrder = "pin.order"
 	// PinRemove names the unpin action.
 	PinRemove = "pin.remove"
 	// DashboardCustomize names the group preference action.

@@ -1,5 +1,5 @@
 // @ts-check
-// static/js/library.js — sets a list's display mode, and with Details whether a row opens its item in the detail pane, keeping both in the browser; shows the pane's column only while an item stands in it; opens an item in the pane from its row at desktop width, and closes the pane.
+// static/js/library.js — remembers the display mode per list and the opening destination across lists.
 // Written by: hand.
 // Read by: static/js/app.js; templates/components/library.gohtml, librarybar.gohtml, row.gohtml and pane.gohtml name its hooks, and templates/layouts/app.gohtml the pane's column.
 
@@ -10,7 +10,7 @@ const ROW = "[data-row]"; // a link's or a note's row
 const MODES = ["headlines", "list", "cards"]; // the display modes a list has
 const MODE_KEY = "lw-library-mode-"; // before a source's name: the display mode the user chose for that source
 const TAB_KEY = "lw-pane-tab"; // the last item view chosen in the pane
-const PANE_KEY = "lw-pane-shown"; // "false" where the user turned Details off: a row then opens its item's page
+const PANE_KEY = "lw-pane-shown"; // Existing preferences use "false" for Page.
 
 /**
  * sets a list's display mode, and checks it in the bar that stands over the list
@@ -19,6 +19,7 @@ const PANE_KEY = "lw-pane-shown"; // "false" where the user turned Details off: 
  * @returns {void}
  */
 function setMode(list, mode) {
+  if (mode === "list" && list.dataset.source === "catalogs") mode = "headlines";
   list.dataset.mode = mode;
   for (const option of document.querySelectorAll(`[data-library-bar="${list.id}"] [data-part="modes"] input`)) {
     if (option instanceof HTMLInputElement) {
@@ -28,7 +29,7 @@ function setMode(list, mode) {
 }
 
 /**
- * the column a pane's region stands in — what Details shows and hides — or the region itself where it has none
+ * the column containing the detail region, or the region itself when standalone
  * @param {HTMLElement} region the region
  * @returns {HTMLElement}
  */
@@ -38,23 +39,19 @@ function paneColumn(region) {
 }
 
 /**
- * whether a row opens its item in the detail pane: Details is on until its user turns it off
+ * whether a row opens in the pane, including when browser storage is unavailable
  * @returns {boolean}
  */
 function opensInPane() {
-  return kept(PANE_KEY) !== "false";
+  const selected = document.querySelector("[data-destination] input:checked");
+  return selected instanceof HTMLInputElement ? selected.value === "pane" : kept(PANE_KEY) !== "false";
 }
 
-/**
- * turns Details on or off, says so on every button that does, and keeps the choice
- * @param {boolean} on whether a row is to open its item in the pane
- * @returns {void}
- */
-function setDetails(on) {
-  for (const button of document.querySelectorAll("[data-pane-toggle]")) {
-    button.setAttribute("aria-pressed", String(on));
+/** @param {boolean} pane whether to open items in the right pane */
+function setDestination(pane) {
+  for (const option of document.querySelectorAll("[data-destination] input")) {
+    if (option instanceof HTMLInputElement) option.checked = option.value === (pane ? "pane" : "page");
   }
-  keep(PANE_KEY, String(on));
 }
 
 /**
@@ -64,18 +61,22 @@ function setDetails(on) {
  * @returns {void}
  */
 function showPane(column, shown) {
+  const task = column.querySelector(":scope > [data-side-panel]");
+  if (task instanceof HTMLDialogElement) {
+    task.close();
+    task.remove();
+  }
   column.hidden = !shown;
 }
 
-// A list opens in the mode its user chose for its source, and Details as its user left it; the pane's column
-// stays shut, since nothing is open in it yet.
+// Each source remembers its display mode. All sources share one opening destination.
 for (const list of document.querySelectorAll("[data-library][data-source]")) {
   const mode = list instanceof HTMLElement ? kept(MODE_KEY + list.dataset.source) : null;
   if (list instanceof HTMLElement && mode !== null && MODES.includes(mode)) {
     setMode(list, mode);
   }
 }
-setDetails(opensInPane());
+setDestination(kept(PANE_KEY) !== "false");
 
 /**
  * the region a list shows its pane in, where the list has one and the window is wide enough
@@ -159,7 +160,7 @@ async function switchPaneTab(tab, region) {
 }
 
 // A press on a row, outside its own controls, opens the item in the pane and shows the pane's column; a press
-// with a key held, at phone width or with Details off, follows the name to the item's page. A pane that does not
+// with a key held, at phone width or with Page selected, follows the name to the item's page. A pane that does not
 // load is shut again, so its row is not left marked beside an empty column.
 document.addEventListener("click", async (event) => {
   const target = event.target;
@@ -170,18 +171,6 @@ document.addEventListener("click", async (event) => {
   const region = close?.closest("[data-pane-region]");
   if (region instanceof HTMLElement) {
     closePane(region);
-    return;
-  }
-  // Details turned off shuts the pane, where an item stands in it.
-  const toggle = target.closest("[data-pane-toggle]");
-  const pane = toggle instanceof HTMLElement ? document.getElementById(toggle.dataset.paneToggle ?? "") : null;
-  if (pane !== null) {
-    const on = !opensInPane();
-    setDetails(on);
-    const open = pane.matches("[data-pane-region]") ? pane : pane.querySelector("[data-pane-region]");
-    if (!on && open instanceof HTMLElement && open.childElementCount > 0) {
-      closePane(open);
-    }
     return;
   }
   const tab = target.closest("[data-pane-tabs] a");
@@ -199,18 +188,26 @@ document.addEventListener("click", async (event) => {
     return;
   }
   const row = target.closest(ROW);
+  if (row?.matches('[data-type="catalog"]') && !target.closest("a, button, summary, details") &&
+      !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    const link = row.querySelector('a[data-part="name"]');
+    if (link instanceof HTMLAnchorElement) link.click();
+    return;
+  }
   if (
     !(row instanceof HTMLElement) ||
     row.dataset.pane === undefined ||
-    target.closest('input, button, summary, details, a:not([data-part="name"])')
+    target.closest('input, button, summary, details, [data-part="handle"], a:not([data-part="name"])')
   ) {
     return;
   }
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || (!opensInPane() && event.isTrusted)) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
     return;
   }
   const into = paneRegion(row);
-  if (into === null) {
+  if (into === null || (!opensInPane() && event.isTrusted)) {
+    const link = row.querySelector('a[data-part="name"]');
+    if (!target.closest("a") && link instanceof HTMLAnchorElement) window.location.assign(link.href);
     return;
   }
   event.preventDefault();
@@ -248,6 +245,21 @@ document.addEventListener("keydown", (event) => {
 // A mode chosen in a list's bar is the list's from then on, for its source.
 document.addEventListener("change", (event) => {
   const box = event.target;
+  const destination = box instanceof HTMLInputElement ? box.closest("[data-destination]") : null;
+  if (box instanceof HTMLInputElement && box.checked && destination instanceof HTMLElement) {
+    const pane = box.value === "pane";
+    setDestination(pane);
+    keep(PANE_KEY, String(pane));
+    if (!pane) {
+      const column = document.getElementById(destination.dataset.destination ?? "");
+      const region = column?.matches("[data-pane-region]") ? column : column?.querySelector("[data-pane-region]");
+      if (region instanceof HTMLElement && region.childElementCount > 0) {
+        closePane(region);
+        box.focus();
+      }
+    }
+    return;
+  }
   const bar = box instanceof HTMLInputElement ? box.closest("[data-library-bar]") : null;
   const barList = bar instanceof HTMLElement ? document.getElementById(bar.dataset.libraryBar ?? "") : null;
   if (box instanceof HTMLInputElement && barList !== null && MODES.includes(box.value)) {

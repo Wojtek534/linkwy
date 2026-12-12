@@ -158,7 +158,7 @@ func (h *Note) render(ctx echo.Context, record *ent.Document, editing bool, fail
 		AddLink("Add to catalog", withBack(address(ctx, routenames.DocumentCatalogs, record.UUID), page), iconCatalog).
 		AddLink("Add tags", withBack(address(ctx, routenames.DocumentTags, record.UUID), page), iconTag).
 		AddSeparator().AddDanger("Delete note", carry(ctx, address(ctx, routenames.NoteDelete, record.UUID)), "trash")
-	note.WithActions(webcomponents.NewDropdown(webcomponents.NewButton("More actions").AsSquare("ellipsis-horizontal"), menu))
+	note.WithActions(webcomponents.NewDropdown(webcomponents.NewButton("More actions").AsSquare("ellipsis-horizontal"), menu).WithAlignEnd())
 	if editing {
 		menu.EditorModes = true
 		note.Preview = address(ctx, routenames.NotePreview, record.UUID)
@@ -309,7 +309,7 @@ func (h *Note) Pane(ctx echo.Context) error {
 	if err := h.shell.addPanePin(ctx, pane, domain.PinTypeNote, record.UUID); err != nil {
 		return err
 	}
-	pane.AddRelation("Catalogs", chips, webcomponents.NewPickerDropdown(webcomponents.NewButton("Add to…"), picker))
+	pane.AddRelation("Catalogs", chips, picker)
 	if err := addWorkpodRelation(ctx, h.workpods, pane, record.UUID); err != nil {
 		return err
 	}
@@ -321,7 +321,7 @@ func (h *Note) Pane(ctx echo.Context) error {
 	for _, tag := range tags {
 		chips = append(chips, webcomponents.PaneChip{Label: tag.Name, Href: address(ctx, routenames.LibraryTag, tag.UUID), Color: string(tag.Color)})
 	}
-	pane.AddRelation("Tags", chips, webcomponents.NewPickerDropdown(webcomponents.NewButton("Add to…"), documentTagPicker(ctx, record.UUID, lib.tags, tags, "note-pane-tags")))
+	pane.AddRelation("Tags", chips, documentTagPicker(ctx, record.UUID, lib.tags, tags, "note-pane-tags"))
 	if err := h.shell.renderer.RenderPart(ctx, webcomponents.KindPane, pane); err != nil {
 		return domain.NewInternalError(err)
 	}

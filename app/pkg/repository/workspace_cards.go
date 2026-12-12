@@ -1,6 +1,7 @@
 package repository
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 
@@ -27,23 +28,15 @@ func workspaceCard(ctx context.Context, orm *ent.Client, userID int, id, podID u
 	return card, nil
 }
 
-// AddCard appends an owned workpod, refusing an existing card on this board.
-func (r *WorkspaceRepository) AddCard(ctx context.Context, userID int, id, podID uuid.UUID) error {
+// AddCard appends the selected workpods in order. A conflict rolls back the entire selection.
+func (r *WorkspaceRepository) AddCard(ctx context.Context, userID int, id uuid.UUID, pods ...uuid.UUID) error {
+	if len(pods) == 0 {
+		return domain.NewValidationError("Choose at least one workpod.")
+	}
 	return r.change(ctx, func(orm *ent.Client) error {
 		board, err := workspaceIn(ctx, orm, userID, id)
 		if err != nil {
 			return err
-		}
-		pod, err := workpodIn(ctx, orm, userID, podID)
-		if err != nil {
-			return err
-		}
-		exists, err := orm.WorkpodToWorkspace.Query().Where(workpodtoworkspace.WorkspaceID(board.ID), workpodtoworkspace.WorkpodID(pod.ID)).Exist(ctx)
-		if err != nil {
-			return fmt.Errorf("checking card membership: %w", err)
-		}
-		if exists {
-			return domain.NewValidationError("This workpod is already on the board.")
 		}
 		last, err := orm.WorkpodToWorkspace.Query().Where(workpodtoworkspace.WorkspaceID(board.ID)).Order(ent.Desc(workpodtoworkspace.FieldOrder)).First(ctx)
 		if err != nil && !ent.IsNotFound(err) {
@@ -53,8 +46,21 @@ func (r *WorkspaceRepository) AddCard(ctx context.Context, userID int, id, podID
 		if last != nil {
 			order = last.Order + 1
 		}
-		if _, err := orm.WorkpodToWorkspace.Create().SetWorkspaceID(board.ID).SetWorkpodID(pod.ID).SetWorkpodSize(domain.WorkpodSizeHalf).SetDocumentLimit(domain.WorkpodDocumentLimitUnlimited).SetColor(pod.Color).SetOrder(order).Save(ctx); err != nil {
-			return fmt.Errorf("adding workspace card: %w", err)
+		for i, podID := range pods {
+			pod, err := workpodIn(ctx, orm, userID, podID)
+			if err != nil {
+				return err
+			}
+			exists, err := orm.WorkpodToWorkspace.Query().Where(workpodtoworkspace.WorkspaceID(board.ID), workpodtoworkspace.WorkpodID(pod.ID)).Exist(ctx)
+			if err != nil {
+				return fmt.Errorf("checking card membership: %w", err)
+			}
+			if exists {
+				return domain.NewValidationError("This workpod is already on the board.")
+			}
+			if _, err := orm.WorkpodToWorkspace.Create().SetWorkspaceID(board.ID).SetWorkpodID(pod.ID).SetWorkpodSize(domain.WorkpodSizeHalf).SetDocumentLimit(domain.WorkpodDocumentLimitUnlimited).SetColor(cmp.Or(pod.Color, domain.ColorGray)).SetOrder(order + i).Save(ctx); err != nil {
+				return fmt.Errorf("adding workspace card: %w", err)
+			}
 		}
 		return nil
 	})

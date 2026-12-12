@@ -255,7 +255,7 @@ func (h *Library) bulkTag(ctx echo.Context, ids []uuid.UUID, back string) error 
 		if ctx.QueryParam(queryAction) == bulkRemoveTag && memberships[record.UUID] == 0 {
 			continue
 		}
-		options = append(options, webcomponents.Option{Value: record.UUID.String(), Label: record.Name})
+		options = append(options, webcomponents.Option{Value: record.UUID.String(), Label: record.Name, Color: string(record.Color)})
 	}
 	asked := webcomponents.NewForm(address(ctx, routenames.LibraryBulk)+"?action="+ctx.QueryParam(queryAction), contextx.CSRFToken(ctx), title).WithHidden(fieldBack, back).WithCancel("Cancel", back)
 	carrySelection(ctx, asked, ids)

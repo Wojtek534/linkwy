@@ -68,7 +68,7 @@ func (h *Workspace) Order(ctx echo.Context) error {
 	if err := h.workspaces.OrderWorkspaces(ctx.Request().Context(), contextx.User(ctx).ID, ids); err != nil {
 		return workpodError(err)
 	}
-	return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.WorkspaceNew))
+	return ctx.Redirect(http.StatusSeeOther, returnTo(ctx, address(ctx, routenames.Workpods)))
 }
 
 // OrderCards saves the board's complete card order or one keyboard move.

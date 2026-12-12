@@ -58,7 +58,7 @@ func (h *Catalog) Order(ctx echo.Context) error {
 		return catalogError(err)
 	}
 	if parent == uuid.Nil {
-		return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Library))
+		return ctx.Redirect(http.StatusSeeOther, returnTo(ctx, address(ctx, routenames.LibraryCatalogs)))
 	}
 	return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.LibraryCatalog, parent))
 }
@@ -102,7 +102,7 @@ func (h *Catalog) Delete(ctx echo.Context) error {
 	if err := h.catalogs.MarkCatalogDeleted(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID); err != nil {
 		return catalogError(err)
 	}
-	return h.shell.moved(ctx, returnTo(ctx, address(ctx, routenames.Library)), domain.TrashKindCatalog, record.UUID, len(ids)-1)
+	return h.shell.moved(ctx, returnTo(ctx, address(ctx, routenames.LibraryCatalogs)), domain.TrashKindCatalog, record.UUID, len(ids)-1)
 }
 
 // Tags renders the picker of tags on an owned catalog.
@@ -180,5 +180,5 @@ func (h *Catalog) documentCatalogs(ctx echo.Context, save bool) error {
 	for _, record := range lib.catalogs {
 		picker.Add(record.UUID.String(), labels[record.ID], string(record.Color), 0, checked[record.ID])
 	}
-	return h.shell.render(ctx, lib, placeView{Heading: webcomponents.NewHeading("Add to catalog"), Body: []webcomponents.Part{{Kind: webcomponents.KindPicker, Component: picker}}})
+	return h.shell.assignmentPicker(ctx, lib, picker.WithFilter("Find a catalog", "No matching catalogs."))
 }

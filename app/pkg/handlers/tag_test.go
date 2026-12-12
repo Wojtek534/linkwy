@@ -37,6 +37,12 @@ func TestTag_FormsSettingsAndFiling(t *testing.T) {
 	tags, err := c.Repository.TagRepository.ListTags(t.Context(), c.LocalUser.ID)
 	require.NoError(t, err)
 	require.Len(t, tags, 2)
+	form := tests.NewRequest(t, router, "/link/new").Do().Document()
+	for _, tag := range tags {
+		option := form.Find(`select[name="tag"] option[value="` + tag.UUID.String() + `"]`)
+		assert.Equal(t, string(tag.Color), option.AttrOr("data-color", ""))
+	}
+	assert.Equal(t, "Open in new tab", form.Find(`[data-sidebar-tab]`).First().AttrOr("title", ""))
 	first, second := tags[0], tags[1]
 	order := "/tag/order"
 	require.Equal(t, http.StatusSeeOther, post(t, router, order+"?move=up&id="+second.UUID.String(), nil).Code)
@@ -46,6 +52,8 @@ func TestTag_FormsSettingsAndFiling(t *testing.T) {
 	require.Equal(t, http.StatusSeeOther, post(t, router, order, url.Values{"order": {first.UUID.String(), second.UUID.String()}}).Code)
 	page = tests.NewRequest(t, router, "/settings/tags").Do().Document()
 	assert.Equal(t, []string{"Reading", "Work"}, texts(page.Find(`main .lw-tagrow [data-part="name"]`)))
+	editor := tests.NewRequest(t, router, "/tag/"+first.UUID.String()+"/edit").Header("X-Linkwy-Dialog", "1").Do().Document()
+	require.Equal(t, 1, editor.Find("dialog[data-side-panel] input[name=name]").Length())
 	assertFrame(t, tests.NewRequest(t, router, "/tag/"+first.UUID.String()+"/edit").Do().Document(), "Edit tag")
 	require.Equal(t, http.StatusSeeOther, post(t, router, "/tag/"+first.UUID.String(), url.Values{"name": {"Read"}, "description": {""}, "color": {"red"}}).Code)
 	link := newLink(t, c, c.LocalUser, "Tagged link", "https://example.com/")

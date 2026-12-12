@@ -388,6 +388,10 @@ func init() {
 	pinDescUUID := pinFields[0].Descriptor()
 	// pin.DefaultUUID holds the default value on creation for the uuid field.
 	pin.DefaultUUID = pinDescUUID.Default.(func() uuid.UUID)
+	// pinDescSidebarOrder is the schema descriptor for sidebar_order field.
+	pinDescSidebarOrder := pinFields[1].Descriptor()
+	// pin.DefaultSidebarOrder holds the default value on creation for the sidebar_order field.
+	pin.DefaultSidebarOrder = pinDescSidebarOrder.Default.(int)
 	recoverycodeFields := schema.RecoveryCode{}.Fields()
 	_ = recoverycodeFields
 	// recoverycodeDescCodeHash is the schema descriptor for code_hash field.

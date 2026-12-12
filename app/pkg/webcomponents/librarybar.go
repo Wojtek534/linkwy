@@ -5,21 +5,21 @@ type LibraryMode struct {
 	ID      string
 	Value   string
 	Label   string
+	Icon    string
 	Checked bool
 }
 
-// LibraryBar is the row of controls over a library's list: the display mode — Headlines, List or Cards — and
-// Details, which shows or hides the detail pane. The mode is the list's own, set on it in the browser and kept
-// there for each source; the bar is printed with the mode the list is printed in.
+// LibraryBar sets the display mode of one list and the shared Pane or Page destination.
 type LibraryBar struct {
+	// CatalogIndex offers just Headlines and Cards.
+	CatalogIndex bool
 	// ID is the bar's id, from which the id of each mode is made.
 	ID string
 	// List is the id of the list whose mode the bar sets.
 	List string
 	// Mode is the mode the list is printed in.
 	Mode string
-	// Pane is the id of the detail pane's column, or its region, that Details opens rows in; a bar with none has
-	// no Details.
+	// Pane identifies the column or region. An empty value omits the destination selector.
 	Pane string
 }
 
@@ -37,18 +37,21 @@ func (c *LibraryBar) WithMode(mode string) *LibraryBar {
 	return c
 }
 
-// WithPane adds Details, which says whether a row opens its item in the pane of that id.
+// WithPane offers the named pane alongside full-page navigation.
 func (c *LibraryBar) WithPane(pane string) *LibraryBar {
 	c.Pane = pane
 	return c
 }
 
-// Modes returns the three display modes in their order, the list's own checked.
+// Modes returns the available display modes with the current one checked.
 func (c *LibraryBar) Modes() []LibraryMode {
 	modes := []LibraryMode{
-		{Value: ModeHeadlines, Label: "Headlines"},
-		{Value: ModeList, Label: "List"},
-		{Value: ModeCards, Label: "Cards"},
+		{Value: ModeHeadlines, Label: "Headlines", Icon: "menu"},
+		{Value: ModeList, Label: "List", Icon: "view-list"},
+		{Value: ModeCards, Label: "Cards", Icon: "grid"},
+	}
+	if c.CatalogIndex {
+		modes = []LibraryMode{modes[0], modes[2]}
 	}
 	for i := range modes {
 		modes[i].ID = c.ID + "-" + modes[i].Value

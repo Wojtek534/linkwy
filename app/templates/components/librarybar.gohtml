@@ -1,4 +1,4 @@
-{{- /* components/librarybar — the controls over a library's list: the display mode, as three radio buttons, and Details, on until its user turns it off, which says whether a row opens its item in the detail pane. Printed from webcomponents.LibraryBar; static/js/library.js sets the list's mode and Details, and keeps both in the browser. */ -}}
+{{- /* components/librarybar — display mode and the destination for opening items. */ -}}
 {{ define "librarybar" -}}
 <div class="lw-librarybar" id="{{ .ID }}" data-library-bar="{{ .List }}">
   <fieldset data-part="modes">
@@ -6,14 +6,24 @@
     {{- range .Modes }}
     <label data-part="mode" for="{{ .ID }}">
       <input id="{{ .ID }}" type="radio" name="{{ $.ID }}" value="{{ .Value }}"{{ if .Checked }} checked{{ end }}>
-      <span data-part="label">{{ .Label }}</span>
+      {{ icon .Icon "sm" }}<span data-part="label">{{ .Label }}</span>
     </label>
     {{- end }}
   </fieldset>
   {{- if .Pane }}
-  <button class="lw-button" data-variant="neutral" data-part="details" type="button" data-pane-toggle="{{ .Pane }}" aria-controls="{{ .Pane }}" aria-pressed="true">
-    <span data-part="label">Details</span>
-  </button>
+  <div data-part="destination">
+    <span data-part="legend" id="{{ .ID }}-open">Open in</span>
+    <div role="radiogroup" aria-labelledby="{{ .ID }}-open" data-destination="{{ .Pane }}">
+      <label data-part="choice" for="{{ .ID }}-open-pane">
+        <input id="{{ .ID }}-open-pane" type="radio" name="{{ .ID }}-destination" value="pane" aria-controls="{{ .Pane }}" checked>
+        {{ icon "toggleleft" "sm" }}<span>Pane</span>
+      </label>
+      <label data-part="choice" for="{{ .ID }}-open-page">
+        <input id="{{ .ID }}-open-page" type="radio" name="{{ .ID }}-destination" value="page">
+        {{ icon "document" "sm" }}<span>Page</span>
+      </label>
+    </div>
+  </div>
   {{- end }}
 </div>
 {{- end }}

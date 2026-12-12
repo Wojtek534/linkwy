@@ -11,6 +11,7 @@ import (
 
 // CatalogRepository files a user's documents in a tree of catalogs.
 type CatalogRepository interface {
+	CatalogContents(context.Context, int, []int) (map[int]CatalogContents, error)
 	RemoveDocuments(context.Context, int, uuid.UUID, []uuid.UUID) error
 	SetDocumentCatalogs(context.Context, int, uuid.UUID, []uuid.UUID) error
 	CountDocumentsInCatalogs(context.Context, int, []int) (int, error)
@@ -26,3 +27,6 @@ type CatalogRepository interface {
 	ListCatalogsOfDocument(context.Context, int, uuid.UUID) ([]*ent.Catalog, error)
 	SetCatalogTags(context.Context, int, uuid.UUID, []uuid.UUID) error
 }
+
+// CatalogContents counts only immediate children of an active catalog.
+type CatalogContents struct{ Catalogs, Links, Notes int }

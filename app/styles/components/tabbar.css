@@ -169,3 +169,21 @@
     display: none;
   }
 }
+
+.lw-tabbar [data-tab-actions] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  min-width: 12rem;
+  padding: var(--space-1);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-xl);
+  color: var(--color-content);
+  background-color: var(--color-surface-raised);
+  box-shadow: var(--shadow-md);
+}
+
+.lw-tabbar [data-part="tab"] {
+  user-select: none;
+  -webkit-user-select: none;
+}

@@ -20,6 +20,11 @@ function place(dropdown) {
   }
   panel.dataset.placed = "";
   const at = trigger.getBoundingClientRect();
+  if (dropdown.hasAttribute("data-select-menu")) {
+    panel.style.width = `${at.width}px`;
+    const available = Math.max(at.top, window.innerHeight - at.bottom) - 2 * GAP;
+    panel.style.maxHeight = `${Math.min(available, 360)}px`;
+  }
   const width = panel.offsetWidth;
   const height = panel.offsetHeight;
   const fromEnd = dropdown.dataset.align === "end" || at.left + width > window.innerWidth - GAP;
@@ -101,3 +106,85 @@ document.addEventListener("keydown", (event) => {
     trigger.focus();
   }
 });
+
+// Keep the select as the submitted value and the fallback when scripting is unavailable.
+/** @param {ParentNode} root */
+export function startSelects(root) {
+  for (const dropdown of root.querySelectorAll("[data-select-menu][hidden]")) {
+    const field = dropdown.closest(".lw-select");
+    const select = field?.querySelector("select");
+    const trigger = dropdown.querySelector("summary");
+    const caption = dropdown.querySelector("[data-selection]");
+    const menu = dropdown.querySelector("[data-menu]");
+    const check = dropdown.querySelector('[data-part="check"]');
+    if (!(dropdown instanceof HTMLDetailsElement) || !select?.options.length || !trigger || !caption || !menu || !check) continue;
+
+    const label = select.labels?.[0];
+    const icon = dropdown.querySelector("template");
+    const items = Array.from(select.options, (option, index) => {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.dataset.part = "item";
+      item.setAttribute("role", "menuitemradio");
+      if (icon && option.value) {
+        const glyph = icon.content.cloneNode(true);
+        if (option.dataset.color) {
+          const tint = document.createElement("span");
+          tint.dataset.part = "icon";
+          tint.dataset.color = option.dataset.color;
+          tint.append(glyph);
+          item.append(tint);
+        } else {
+          item.append(glyph);
+        }
+      }
+      item.appendChild(document.createElement("span")).textContent = option.label;
+      item.disabled = option.disabled;
+      item.addEventListener("click", () => {
+        dropdown.open = false;
+        trigger.focus();
+        if (select.selectedIndex === index) return;
+        select.selectedIndex = index;
+        select.dispatchEvent(new Event("input", { bubbles: true }));
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      menu.append(item);
+      return item;
+    });
+    const sync = () => {
+      caption.textContent = select.selectedOptions[0]?.label ?? "";
+      trigger.setAttribute("aria-label", [label?.textContent, caption.textContent].join(", "));
+      items.forEach((item, index) => {
+        const selected = index === select.selectedIndex;
+        item.setAttribute("aria-checked", String(selected));
+        if (selected) item.append(check);
+      });
+    };
+    // Keep native-style typing for long lists of names.
+    let prefix = "";
+    let lastKey = 0;
+    dropdown.addEventListener("keydown", (event) => {
+      if (event.key.length !== 1 || event.key === " " || event.metaKey || event.ctrlKey || event.altKey) return;
+      event.preventDefault();
+      prefix = (event.timeStamp - lastKey < 600 ? prefix : "") + event.key.toLocaleLowerCase();
+      lastKey = event.timeStamp;
+      dropdown.open = true;
+      items.find((item) => item.textContent?.toLocaleLowerCase().startsWith(prefix))?.focus();
+    });
+    select.addEventListener("change", sync);
+    select.form?.addEventListener("reset", () => requestAnimationFrame(sync));
+    label?.addEventListener("click", (event) => {
+      event.preventDefault();
+      trigger.focus();
+    });
+    dropdown.addEventListener("toggle", () => {
+      if (dropdown.open && !menu.contains(document.activeElement)) items[select.selectedIndex]?.focus();
+    });
+    sync();
+    select.hidden = true;
+    select.parentElement?.setAttribute("hidden", "");
+    dropdown.hidden = false;
+  }
+}
+
+startSelects(document);

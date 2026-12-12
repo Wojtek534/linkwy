@@ -45,6 +45,9 @@ func newLink(t *testing.T, c *services.Container, owner *ent.User, title, addres
 func TestLink_IsSavedFromItsAddress(t *testing.T) {
 	router, c, _ := newRouter(t, domain.EditionDesktop)
 
+	panel := tests.NewRequest(t, router, "/link/new").Header("X-Linkwy-Dialog", "1").Do().Document()
+	require.Equal(t, 1, panel.Find("dialog[data-side-panel] form[action='/link'] input[name=address]").Length())
+	require.Equal(t, 2, panel.Find("dialog[data-side-panel] select").Length())
 	form := tests.NewRequest(t, router, "/link/new").Do().Document().Find(`main form.lw-form[method="post"][action="/link"]`)
 	require.Equal(t, 1, form.Length())
 	assert.Equal(t, "url", form.Find("#field-address").AttrOr("type", ""))
@@ -114,10 +117,12 @@ func TestLink_PageAndWhatIsDoneWithIt(t *testing.T) {
 		require.Equal(t, 1, pane.Length())
 		assert.Zero(t, response.Document().Find("html > head > title").Length(), "the pane is a part, not a page")
 		assert.Equal(t, own+"/used", pane.Find(`a[data-part="site"][href="https://go.dev/blog/"]`).AttrOr("data-used", ""))
-		assert.Equal(t, 1, pane.Find(`form[data-part="delete"][action="`+own+`/delete"]`).Length())
+		assert.Equal(t, 1, pane.Find(`[data-menu] form[action="`+own+`/delete"]`).Length())
 	})
 
 	t.Run("the edit", func(t *testing.T) {
+		editor := tests.NewRequest(t, router, own+"/edit").Header("X-Linkwy-Dialog", "1").Do().Document()
+		require.Equal(t, 1, editor.Find("dialog[data-side-panel] input[name=title]").Length())
 		form := tests.NewRequest(t, router, own+"/edit").Do().Document().Find(`main form.lw-form[action="` + own + `"]`)
 		require.Equal(t, 1, form.Length())
 		assert.Equal(t, "The Go Blog", form.Find("#field-title").AttrOr("value", ""))
@@ -329,10 +334,19 @@ func TestLink_ReadViews(t *testing.T) {
 	router, c, _ := newRouter(t, domain.EditionDesktop)
 	link := newLink(t, c, c.LocalUser, "Kept article", "https://article.example/")
 	own := "/link/" + link.UUID.String()
+	for _, path := range []string{own, own + "?view=read"} {
+		doc := tests.NewRequest(t, router, path).Do().Document()
+		assert.Equal(t, []string{"Details", "Read"}, texts(doc.Find(".lw-heading .lw-tabs a")))
+		assert.Equal(t, []string{"Add to workpod", "Add to catalog"}, texts(doc.Find(`.lw-heading .lw-tabs + [data-part="actions"] > a`)))
+	}
 	for _, path := range []string{own + "/pane?tab=read", own + "?view=read"} {
 		response := tests.NewRequest(t, router, path).Do()
 		require.Equal(t, http.StatusOK, response.Code)
-		assert.Contains(t, response.Body.String(), "No copy of this page is kept")
+		if path == own+"?view=read" {
+			assert.Contains(t, response.Body.String(), "No saved copy yet")
+		} else {
+			assert.Contains(t, response.Body.String(), "No copy of this page is kept")
+		}
 		assert.Equal(t, own+"/refetch?view=read", response.Document().Find(`[data-part="reading"] form`).AttrOr("action", ""))
 	}
 	require.NoError(t, c.Repository.DocumentRepository.SetPageCopy(t.Context(), c.LocalUser.ID, link.UUID, "## A heading\n\n**Kept words**\n\n<script>alert(1)</script>\n\n![pixel](https://article.example/pixel)"))
@@ -343,7 +357,11 @@ func TestLink_ReadViews(t *testing.T) {
 		assert.Equal(t, "Kept words", reading.Find("strong").Text())
 		assert.Contains(t, reading.Text(), "<script>alert(1)</script>")
 		assert.Zero(t, reading.Find("script, img").Length())
-		assert.Equal(t, "Read", response.Document().Find(`.lw-tabs [aria-current="page"] [data-part="label"]`).Text())
+		if path == own+"?view=read&part=read" {
+			assert.Empty(t, response.Document().Find(".lw-tabs").Nodes, "polling replaces only the reading content")
+		} else {
+			assert.Equal(t, "Read", response.Document().Find(`.lw-tabs [aria-current="page"] [data-part="label"]`).Text())
+		}
 	}
 	for _, tab := range []string{"", "details", "invalid"} {
 		response := tests.NewRequest(t, router, own+"/pane?tab="+tab).Do()

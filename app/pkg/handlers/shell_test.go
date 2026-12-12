@@ -125,11 +125,13 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 		{path: "/library?type=note", wantTitle: "Notes", wantCurrent: "Notes", wantRows: []string{"Ideas"}, wantSource: "notes"},
 		{path: "/library?without_tags=1", wantTitle: "Without tags", wantCurrent: "Without tags", wantRows: []string{"Ideas", "The Go Blog"}, wantSource: "without-tags"},
 		{path: "/library?without_tags=1&type=note", wantTitle: "Without tags", wantCurrent: "Without tags", wantRows: []string{"Ideas", "The Go Blog"}, wantSource: "without-tags"},
+		{path: "/library/recently-used", wantTitle: "Recently used", wantCurrent: "Recently used", wantSource: "recent-used", wantWords: "No recently used links"},
+		{path: "/library/recently-added", wantTitle: "Recently added", wantCurrent: "Recently added", wantSource: "recent-added", wantRows: []string{"Ideas", "The Go Blog"}},
 		{path: "/library/unsorted", wantTitle: "Unsorted", wantCurrent: "Unsorted", wantRows: []string{"Ideas", "The Go Blog"}, wantSource: "unsorted"},
 		{path: "/library/trash", wantTitle: "Trash", wantCurrent: "Trash", wantWords: "The Trash is empty"},
-		{path: "/library/catalog/" + s.root.UUID.String(), wantTitle: "Movies", wantCurrent: "Movies", wantTrail: []string{"All items", "Movies"}, wantTab: "Items", wantWords: "No items in this catalog yet", wantSource: "catalog-" + s.root.UUID.String()},
-		{path: catalog, wantTitle: "Documentaries", wantCurrent: "Documentaries", wantTrail: []string{"All items", "Movies", "Documentaries"}, wantTab: "Items", wantWords: "No items in this catalog yet", wantSource: "catalog-" + s.child.UUID.String()},
-		{path: catalog + "?tab=rules", wantTitle: "Documentaries", wantCurrent: "Documentaries", wantTrail: []string{"All items", "Movies", "Documentaries"}, wantTab: "Rules", wantWords: "No rules yet"},
+		{path: "/library/catalog/" + s.root.UUID.String(), wantTitle: "Movies", wantCurrent: "Movies", wantTrail: []string{"All catalogs", "Movies"}, wantTab: "Items", wantRows: []string{"Documentaries"}, wantSource: "catalog-" + s.root.UUID.String()},
+		{path: catalog, wantTitle: "Documentaries", wantCurrent: "Documentaries", wantTrail: []string{"All catalogs", "Movies", "Documentaries"}, wantTab: "Items", wantWords: "No items in this catalog yet", wantSource: "catalog-" + s.child.UUID.String()},
+		{path: catalog + "?tab=rules", wantTitle: "Documentaries", wantCurrent: "Documentaries", wantTrail: []string{"All catalogs", "Movies", "Documentaries"}, wantTab: "Rules", wantWords: "No rules yet"},
 		{path: tag, wantTitle: "Reading", wantCurrent: "Reading", wantTrail: []string{"All items", "Reading"}, wantTab: "Items", wantWords: "Nothing carries this tag yet", wantSource: "tag-" + s.tag.UUID.String()},
 		{path: tag + "?tab=rules", wantTitle: "Reading", wantCurrent: "Reading", wantTrail: []string{"All items", "Reading"}, wantTab: "Rules", wantWords: "No rules yet"},
 		{path: "/link/" + s.link.UUID.String(), wantTitle: "The Go Blog", wantTrail: []string{"All items", "The Go Blog"}, wantTab: "Details"},
@@ -198,7 +200,7 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 				assert.Equal(t, 1, phone.Length())
 			}
 			if tt.path == "/dashboard" {
-				assert.Equal(t, 4, document.Find("main .lw-panel").Length())
+				assert.Equal(t, 2, document.Find("main .lw-panel").Length())
 				return
 			}
 			if tt.wantWords == "" {
@@ -207,10 +209,11 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 				assert.Equal(t, []string{tt.wantWords}, texts(document.Find(`main .lw-emptystate [data-part="title"]`)))
 			}
 			// A page that lists links and notes has the list of its source, the bar that sets the list's display
-			// and shows the pane, and the pane's column, shut and empty; any other page has none of the three.
+			// and shows the pane. Other pages can still open a task in the empty column.
 			list := document.Find(`main section.lw-library[data-library][data-mode="headlines"]`)
 			if tt.wantSource == "" {
-				assert.Zero(t, list.Length()+document.Find(".lw-librarybar, [data-pane], [data-pane-region]").Length())
+				assert.Zero(t, list.Length()+document.Find(".lw-librarybar").Length())
+				assert.Equal(t, !strings.HasPrefix(tt.path, "/admin/"), document.Find("#pane[data-pane][hidden] > [data-pane-region]:empty").Length() == 1)
 				return
 			}
 			require.Equal(t, 1, list.Length())
@@ -221,7 +224,9 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 			bar := document.Find(`main .lw-librarybar[data-library-bar="` + list.AttrOr("id", "") + `"]`)
 			assert.Equal(t, []string{"Headlines", "List", "Cards"}, texts(bar.Find(`[data-part="mode"]`)))
 			assert.Equal(t, "headlines", bar.Find("input[checked]").AttrOr("value", ""))
-			assert.Equal(t, "Details", strings.TrimSpace(bar.Find(`button[data-pane-toggle="pane"][aria-controls="pane"][aria-pressed="true"]`).Text()))
+			destination := bar.Find(`[data-destination="pane"][role="radiogroup"]`)
+			assert.Equal(t, []string{"Pane", "Page"}, texts(destination.Find("label")))
+			assert.Equal(t, "pane", destination.Find(`input[checked][aria-controls="pane"]`).AttrOr("value", ""))
 			column := document.Find(`.lw-shell > #pane[data-pane][hidden]`)
 			require.Equal(t, 1, column.Length(), "the pane's column stands beside the page, shut")
 			assert.Equal(t, 1, column.Find(`#pane-region[data-pane-region]:empty`).Length())
@@ -317,6 +322,7 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 
 		// The title bar opens the sidebar as a drawer, which its own button closes; the bar at the foot leads to
 		// Library and the Dashboard, makes things, and opens the drawer on the two groups that stand in it.
+		assert.Equal(t, []string{"Dashboard", "All catalogs"}, texts(document.Find(`#sidebar [data-separator-after] [data-part="link"] [data-part="label"]`)))
 		opener := document.Find(`.lw-shell > header button[data-drawer-open][aria-controls="sidebar"][aria-expanded="false"]`)
 		assert.Equal(t, "Open the menu", opener.AttrOr("aria-label", ""))
 		assert.Equal(t, 1, document.Find(`.lw-shell > header a[data-part="brand"][href="https://linkwy.com/"]`).Length())
@@ -327,8 +333,8 @@ func TestShell_EveryAddressAnswers(t *testing.T) {
 		places := bar.ChildrenFiltered(`a[data-part="item"]`).Map(func(_ int, link *goquery.Selection) string {
 			return strings.TrimSpace(link.Text()) + " " + link.AttrOr("href", "")
 		})
-		assert.Equal(t, []string{"Library /library", "Dashboard /dashboard", "Catalogs #sidebar-catalogs", "Workspaces #sidebar-workspaces"}, places)
-		assert.Equal(t, []string{"Library"}, texts(bar.ChildrenFiltered(`a[aria-current="page"]`)), "a catalog is a place of the library")
+		assert.Equal(t, []string{"Library /library", "Dashboard /dashboard", "Catalogs /library/catalog", "Workspaces #sidebar-workspaces"}, places)
+		assert.Equal(t, []string{"Catalogs"}, texts(bar.ChildrenFiltered(`a[aria-current="page"]`)), "a catalog keeps Catalogs active")
 		assert.Equal(t, things, entries(bar.Find(`[data-part="add"] .lw-dropdown`)))
 		for _, group := range []string{"#sidebar-catalogs", "#sidebar-workspaces"} {
 			assert.Equal(t, 1, document.Find(".lw-sidebar section"+group).Length(), "the bar leads to %s, which the sidebar has", group)
@@ -440,7 +446,7 @@ func TestShell_OnAServer(t *testing.T) {
 		assert.Equal(t, http.StatusUnauthorized, get(path, nil).Code, "%s without a session", path)
 	}
 
-	// The administrator: the whole area, the users' page among it, and the way in from the user's menu.
+	// The administrator: the whole area, the users' page among it, and the way in from the sidebar.
 	users := get("/admin/user", adminCookie)
 	require.Equal(t, http.StatusOK, users.Code)
 	document := users.Document()
@@ -451,6 +457,10 @@ func TestShell_OnAServer(t *testing.T) {
 	own := get("/library/catalog/"+s.child.UUID.String(), adminCookie)
 	require.Equal(t, http.StatusOK, own.Code)
 	assert.Equal(t, 1, own.Document().Find(`a[href="/admin/task"]`).Length())
+	foot := own.Document().Find(`.lw-sidebar [data-part="foot"]`)
+	assert.Equal(t, []string{"Settings", "Admin"}, texts(foot.Find(`[data-part="foot-row"] > a`)))
+	assert.Equal(t, 1, foot.Find(`a[href="/settings/account"]`).Length())
+	assert.Equal(t, 1, foot.Find(`form[action="/sign-out"]`).Length())
 
 	// Another account: none of the area, no way in, and nothing of the administrator's library.
 	for _, path := range []string{"/admin", "/admin/user", "/admin/trusted-domain", "/admin/task"} {
@@ -461,6 +471,8 @@ func TestShell_OnAServer(t *testing.T) {
 	document = library.Document()
 	assertFrame(t, document, "All items")
 	assert.Zero(t, document.Find(`a[href^="/admin"]`).Length())
+	assert.Equal(t, 1, document.Find(`.lw-sidebar [data-part="foot"] a[href="/settings/account"]`).Length())
+	assert.Equal(t, 1, document.Find(`.lw-sidebar [data-part="foot"] form[action="/sign-out"]`).Length())
 	assert.Zero(t, document.Find(`.lw-sidebar [data-part="link"][href^="/library/catalog/"], .lw-sidebar [data-part="link"][href^="/library/tag/"], .lw-sidebar [data-part="link"][href^="/workspace/"]`).Length())
 	for _, path := range []string{
 		"/library/catalog/" + s.child.UUID.String(), "/library/tag/" + s.tag.UUID.String(), "/link/" + s.link.UUID.String(),

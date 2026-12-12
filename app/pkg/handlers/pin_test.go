@@ -34,6 +34,21 @@ func TestPin_AllKindsAndDashboard(t *testing.T) {
 			require.Equal(t, http.StatusSeeOther, post(t, router, path, nil).Code)
 		}
 	}
+	for _, path := range []string{"/workspace/" + board.UUID.String(), "/workpod/" + pod.UUID.String(), "/library/catalog/" + cat.UUID.String(), "/link/" + link.UUID.String()} {
+		heading := get(path).Document().Find("main .lw-heading")
+		require.Equal(t, 1, heading.Find(`[data-menu] form[action^="/pin/"][action*="/remove"]`).Length(), path)
+		assert.Equal(t, "Unpin", strings.TrimSpace(heading.Find(`[data-menu] form[action^="/pin/"] button`).Text()), path)
+	}
+	pins := func() []string {
+		return get("/library").Document().Find("#sidebar-pinned [data-sortable-item]").Map(func(_ int, row *goquery.Selection) string { return row.AttrOr("data-id", "") })
+	}
+	initial := pins()
+	require.Len(t, initial, 3)
+	ordered := []string{initial[2], initial[0], initial[1]}
+	require.Equal(t, http.StatusSeeOther, post(t, router, "/pin/order", url.Values{"order": ordered}).Code)
+	assert.Equal(t, ordered, pins())
+	assert.Equal(t, http.StatusNotFound, post(t, router, "/pin/order", url.Values{"order": {initial[0], initial[0], initial[2]}}).Code)
+	assert.Equal(t, ordered, pins())
 	assert.Contains(t, get("/library").Document().Find("#sidebar-pinned").Text(), "Pinned catalog")
 	for _, path := range []string{"/link/" + link.UUID.String() + "/pane", "/note/" + note.UUID.String() + "/pane"} {
 		pane := get(path)
@@ -42,7 +57,7 @@ func TestPin_AllKindsAndDashboard(t *testing.T) {
 	}
 	dashboard := get("/dashboard")
 	require.Equal(t, http.StatusOK, dashboard.Code)
-	assert.Equal(t, 4, dashboard.Document().Find(".lw-panel").Length())
+	assert.Equal(t, 2, dashboard.Document().Find(".lw-panel").Length())
 	assert.Contains(t, dashboard.Document().Find("#pinned-link").Text(), "Pinned link")
 	require.Equal(t, http.StatusSeeOther, post(t, router, "/dashboard/customize?kind=catalog&visible=0", nil).Code)
 	assert.NotContains(t, get("/library").Document().Find("#sidebar-pinned").Text(), "Pinned catalog")

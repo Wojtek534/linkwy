@@ -2,7 +2,7 @@
 {{ define "dropdown" -}}
 <details class="lw-dropdown" data-dropdown{{ if .AlignEnd }} data-align="end"{{ end }}>
   <summary class="lw-button" data-variant="{{ .Trigger.Variant }}" aria-haspopup="menu"
-    {{- if .Trigger.Square }} data-size="square" aria-label="{{ .Trigger.Label }}" title="{{ .Trigger.Label }}"{{ end }}>
+    {{- if .Trigger.Square }} data-size="square" aria-label="{{ .Trigger.Label }}" title="{{ .Trigger.Label }}"{{ else if .Picker }} data-size="small" aria-label="{{ .Picker.Title }}"{{ end }}>
     {{- if .Trigger.Icon }}<span data-part="icon">{{ icon .Trigger.Icon "sm" }}{{ if .Trigger.IconMark }}{{ icon .Trigger.IconMark "sm" }}{{ end }}</span>{{ end }}
     {{- if not .Trigger.Square }}<span data-part="label">{{ .Trigger.Label }}</span>{{ end }}
     {{- if and .Trigger.IconAfter (not .Trigger.Square) }}<span data-part="icon">{{ icon .Trigger.IconAfter "sm" }}</span>{{ end -}}

@@ -72,6 +72,11 @@ func UUID(v uuid.UUID) predicate.Pin {
 	return predicate.Pin(sql.FieldEQ(FieldUUID, v))
 }
 
+// SidebarOrder applies equality check predicate on the "sidebar_order" field. It's identical to SidebarOrderEQ.
+func SidebarOrder(v int) predicate.Pin {
+	return predicate.Pin(sql.FieldEQ(FieldSidebarOrder, v))
+}
+
 // UserID applies equality check predicate on the "user_id" field. It's identical to UserIDEQ.
 func UserID(v int) predicate.Pin {
 	return predicate.Pin(sql.FieldEQ(FieldUserID, v))
@@ -200,6 +205,46 @@ func UUIDLT(v uuid.UUID) predicate.Pin {
 // UUIDLTE applies the LTE predicate on the "uuid" field.
 func UUIDLTE(v uuid.UUID) predicate.Pin {
 	return predicate.Pin(sql.FieldLTE(FieldUUID, v))
+}
+
+// SidebarOrderEQ applies the EQ predicate on the "sidebar_order" field.
+func SidebarOrderEQ(v int) predicate.Pin {
+	return predicate.Pin(sql.FieldEQ(FieldSidebarOrder, v))
+}
+
+// SidebarOrderNEQ applies the NEQ predicate on the "sidebar_order" field.
+func SidebarOrderNEQ(v int) predicate.Pin {
+	return predicate.Pin(sql.FieldNEQ(FieldSidebarOrder, v))
+}
+
+// SidebarOrderIn applies the In predicate on the "sidebar_order" field.
+func SidebarOrderIn(vs ...int) predicate.Pin {
+	return predicate.Pin(sql.FieldIn(FieldSidebarOrder, vs...))
+}
+
+// SidebarOrderNotIn applies the NotIn predicate on the "sidebar_order" field.
+func SidebarOrderNotIn(vs ...int) predicate.Pin {
+	return predicate.Pin(sql.FieldNotIn(FieldSidebarOrder, vs...))
+}
+
+// SidebarOrderGT applies the GT predicate on the "sidebar_order" field.
+func SidebarOrderGT(v int) predicate.Pin {
+	return predicate.Pin(sql.FieldGT(FieldSidebarOrder, v))
+}
+
+// SidebarOrderGTE applies the GTE predicate on the "sidebar_order" field.
+func SidebarOrderGTE(v int) predicate.Pin {
+	return predicate.Pin(sql.FieldGTE(FieldSidebarOrder, v))
+}
+
+// SidebarOrderLT applies the LT predicate on the "sidebar_order" field.
+func SidebarOrderLT(v int) predicate.Pin {
+	return predicate.Pin(sql.FieldLT(FieldSidebarOrder, v))
+}
+
+// SidebarOrderLTE applies the LTE predicate on the "sidebar_order" field.
+func SidebarOrderLTE(v int) predicate.Pin {
+	return predicate.Pin(sql.FieldLTE(FieldSidebarOrder, v))
 }
 
 // UserIDEQ applies the EQ predicate on the "user_id" field.

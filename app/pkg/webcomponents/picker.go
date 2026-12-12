@@ -14,6 +14,9 @@ type PickerOption struct {
 // the action that saves what is ticked. It is a form, so it works with no script; the page's script shows the
 // filter and hides what does not match.
 type Picker struct {
+	// Batch adds one or more items at once. Membership editors also allow clearing every box.
+	Batch bool
+	Close *Button
 	// ID is the picker's id, from which each option's is made.
 	ID string
 	// Title says what the picker does: "Add to catalog".

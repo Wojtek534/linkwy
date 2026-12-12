@@ -67,9 +67,9 @@ type Pane struct {
 	// Edit leads to where the item is edited.
 	Edit *Link
 	// More is the pane's more-actions menu.
-	More *Dropdown
+	More *Menu
 	// Delete deletes the item: it is set apart from the rest.
-	Delete *Button
+	Delete string
 	// DeleteAction is where Delete is sent.
 	DeleteAction string
 }
@@ -80,7 +80,7 @@ func NewPane(id, kind, name, page, csrf string) *Pane {
 	if kind == "Note" {
 		drawing = "note"
 	}
-	return &Pane{ID: id, Type: kind, Name: name, Drawing: drawing, CSRF: csrf, Page: NewLink("Open its page", page)}
+	return &Pane{ID: id, Type: kind, Name: name, Drawing: drawing, CSRF: csrf, Page: NewLink("Open page", page).WithIcon("external").AsButton()}
 }
 
 // WithIcon sets the address of the site's icon.
@@ -103,7 +103,11 @@ func (c *Pane) WithDescription(description string) *Pane {
 }
 
 // AddRelation adds a kind of thing the item belongs to, with the picker that adds more.
-func (c *Pane) AddRelation(label string, chips []PaneChip, add *Dropdown) *Pane {
+func (c *Pane) AddRelation(label string, chips []PaneChip, picker *Picker) *Pane {
+	var add *Dropdown
+	if picker != nil {
+		add = NewPickerDropdown(NewButton("Add").WithIcon("plus"), picker)
+	}
 	c.Relations = append(c.Relations, PaneRelation{Label: label, Chips: chips, Add: add})
 	return c
 }
@@ -123,29 +127,46 @@ func (c *Pane) WithPin(action string, pinned bool) *Pane {
 
 // WithEdit sets where the item is edited.
 func (c *Pane) WithEdit(href string) *Pane {
-	c.Edit = NewLink("Edit", href).WithIcon("edit")
+	c.Edit = NewLink("Edit", href).WithIcon("edit").AsButton()
 	return c
 }
 
 // WithMore sets the pane's more-actions menu.
-func (c *Pane) WithMore(more *Dropdown) *Pane {
+func (c *Pane) WithMore(more *Menu) *Pane {
 	c.More = more
 	return c
 }
 
 // WithDelete sets the action that deletes the item, under its words: "Delete link".
 func (c *Pane) WithDelete(label, action string) *Pane {
-	c.Delete = NewButton(label).WithVariant(ButtonDanger).WithIcon("trash").AsSubmit("", "")
+	c.Delete = label
 	c.DeleteAction = action
 	return c
 }
 
-// Pin returns the button that pins the item, or unpins it.
-func (c *Pane) Pin() *Button {
-	if c.Pinned {
-		return NewButton("Unpin").WithIcon("pin-slash").AsSubmit("", "")
+// Overflow keeps the same action order regardless of when the pin state was loaded.
+func (c *Pane) Overflow() *Dropdown {
+	menu := NewMenu(c.CSRF)
+	if c.PinAction != "" {
+		if c.Pinned {
+			menu.AddAction("Unpin", c.PinAction, "pin-slash")
+		} else {
+			menu.AddAction("Pin", c.PinAction, "pin")
+		}
 	}
-	return NewButton("Pin").WithIcon("pin").AsSubmit("", "")
+	if c.More != nil {
+		menu.Items = append(menu.Items, c.More.Items...)
+	}
+	if c.DeleteAction != "" {
+		if len(menu.Items) > 0 {
+			menu.AddSeparator()
+		}
+		menu.AddDanger(c.Delete, c.DeleteAction, "trash")
+	}
+	if len(menu.Items) == 0 {
+		return nil
+	}
+	return NewDropdown(NewButton("More actions").AsSquare("ellipsis-horizontal"), menu).WithAlignEnd()
 }
 
 // TitleID returns the id of the title, which names the pane to a screen reader.

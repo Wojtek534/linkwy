@@ -77,20 +77,18 @@ func (h *Workspace) renderForm(ctx echo.Context, record *ent.Workspace, values w
 	if record != nil {
 		title, action, back = "Edit workspace", address(ctx, routenames.WorkspaceUpdate, record.UUID), address(ctx, routenames.Workspace, record.UUID)
 	}
-	asked, err := webcomponents.NewForm(carry(ctx, action), contextx.CSRFToken(ctx), "Save workspace").WithCancel("Cancel", returnTo(ctx, back)).From(struct {
+	submit := "Save workspace"
+	if record == nil {
+		submit = "Create workspace"
+	}
+	asked, err := webcomponents.NewForm(carry(ctx, action), contextx.CSRFToken(ctx), submit).WithCancel("Cancel", returnTo(ctx, back)).From(struct {
 		Name string `form:"name" label:"Name" validate:"required,max=150"`
 	}{Name: values.Name}, failed, nil)
 	if err != nil {
 		return domain.NewInternalError(err)
 	}
 	addColorPicker(asked, values.Color, failed["color"])
-	view := placeView{Heading: webcomponents.NewHeading(title), Body: []webcomponents.Part{{Kind: webcomponents.KindForm, Component: asked}}}
-	order := webcomponents.NewSortable("workspace-order", "Sidebar workspace order", address(ctx, routenames.WorkspaceOrder), contextx.CSRFToken(ctx))
-	for _, board := range lib.workspaces {
-		order.Add(webcomponents.SortableItem{ID: board.UUID.String(), Label: named(board.Name, untitledWorkspace), Icon: iconWorkspace, Color: string(board.Color)})
-	}
-	view.Body = append(view.Body, webcomponents.Part{Kind: webcomponents.KindFold, Component: webcomponents.NewFold("workspace-order-fold", "Change workspace order").Add(webcomponents.KindSortable, order)})
-	return h.shell.renderStatus(ctx, lib, view, statusOf(failed))
+	return h.shell.workForm(ctx, lib, webcomponents.NewHeading(title), asked, failed)
 }
 
 type cardForm struct {
@@ -174,6 +172,13 @@ func (h *Workspace) createCard(ctx echo.Context, record *ent.Workspace) error {
 	if len(values.Name) > 150 {
 		submitted.SetError("name", "Use at most 150 bytes for the name.")
 	}
+	color := record.Color
+	if value := ctx.FormValue("color"); value != "" {
+		color = domain.Color(value)
+		if !color.IsValid() {
+			submitted.SetError("color", "Choose a colour.")
+		}
+	}
 	if !submitted.Valid() {
 		lib, err := h.shell.load(ctx)
 		if err != nil {
@@ -183,9 +188,10 @@ func (h *Workspace) createCard(ctx echo.Context, record *ent.Workspace) error {
 		if err != nil {
 			return domain.NewInternalError(err)
 		}
+		addColorPicker(asked, string(color), submitted.Errors()["color"])
 		return h.shell.renderStatus(ctx, lib, placeView{Heading: webcomponents.NewHeading("New workpod on " + named(record.Name, untitledWorkspace)), Body: []webcomponents.Part{{Kind: webcomponents.KindForm, Component: asked}}}, http.StatusUnprocessableEntity)
 	}
-	if err := h.workspaces.CreateWorkpodCard(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID, domain.WorkpodParams{Name: values.Name, Color: record.Color}); err != nil {
+	if err := h.workspaces.CreateWorkpodCard(ctx.Request().Context(), contextx.User(ctx).ID, record.UUID, domain.WorkpodParams{Name: values.Name, Color: color}); err != nil {
 		return workpodError(err)
 	}
 	return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.Workspace, record.UUID))

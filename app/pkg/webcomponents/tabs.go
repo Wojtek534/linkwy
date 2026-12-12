@@ -6,6 +6,8 @@ import "strconv"
 type Tab struct {
 	// Label names the view, in one or two words.
 	Label string
+	// Icon optionally illustrates the view beside its label.
+	Icon string
 	// Href is the view's address.
 	Href string
 	// Count is how many the view holds, written out; a view that is not a list has none.
@@ -34,7 +36,12 @@ func NewTabs(label string) *Tabs {
 
 // Add adds a view.
 func (c *Tabs) Add(label, href string) *Tabs {
-	c.Items = append(c.Items, Tab{Label: label, Href: href})
+	return c.AddIcon(label, href, "")
+}
+
+// AddIcon adds a view with an icon before its label.
+func (c *Tabs) AddIcon(label, href, icon string) *Tabs {
+	c.Items = append(c.Items, Tab{Label: label, Href: href, Icon: icon})
 	return c
 }
 

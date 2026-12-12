@@ -17,8 +17,13 @@
     <section data-part="section"{{ if .ID }} id="{{ .ID }}"{{ end }} aria-label="{{ .Title }}">
       <h2 data-part="title"><span>{{ .Title }}</span>
         {{- if .Add }}<a data-part="new" href="{{ .Add.Href }}" aria-label="{{ .Add.Label }}" title="{{ .Add.Label }}">{{ icon "plus" "sm" }}</a>{{ end -}}
+        {{ if .Order }}{{ $group := .Title }}<button type="button" class="lw-button" data-variant="ghost" data-size="square" data-arrange-sidebar="{{ $group }}" aria-pressed="false" aria-label="Arrange {{ $group }}" title="Arrange {{ $group }}">
+          <span data-part="icon">{{ icon "sortable" "sm" }}</span>
+          <span data-part="icon">{{ icon "check" "sm" }}</span>
+        </button>{{ end }}
       </h2>
-      <ul data-part="items">
+      {{ if .Order }}{{ template "sortable-order" .Order }}{{ end }}
+      <ul data-part="items"{{ if .Order }} data-sortable="{{ .Order.ID }}"{{ end }}>
         {{- range .Visible }}{{ template "sidebar-item" (dict "Item" . "Tree" $tree) }}{{ end }}
       </ul>
       {{- if .Extra }}
@@ -33,11 +38,11 @@
     {{- end }}
   </nav>
   <div data-part="foot">
-    {{- if or .Settings .User }}
+    {{- if or .Settings .AdminLink .User }}
     <div data-part="foot-row">
       {{- if .Settings }}{{ template "link" .Settings }}{{ end }}
-      <span data-part="space"></span>
-      {{- if .User }}{{ template "dropdown" .User }}{{ end }}
+      {{- if .AdminLink }}{{ template "link" .AdminLink }}{{ end }}
+      {{- if .User }}<span data-part="space"></span>{{ template "dropdown" .User }}{{ end }}
     </div>
     {{- end }}
     <div data-part="foot-row">
@@ -54,8 +59,9 @@
 {{- /* One place, and the places under it: the control that opens them, the link with its icon, name and count. */ -}}
 {{ define "sidebar-item" -}}
 {{- $item := .Item }}
-<li data-part="entry">
+<li data-part="entry"{{ if $item.SeparatorAfter }} data-separator-after{{ end }}{{ if $item.OrderID }} data-sortable-item data-id="{{ $item.OrderID }}"{{ end }}>
   <div data-part="item">
+    {{ if $item.OrderID }}<span data-part="handle" title="Drag to move">{{ icon "sortable" "sm" }}</span>{{ end }}
     {{- if $item.Children }}<button data-part="twist" type="button" aria-expanded="{{ if $item.Open }}true{{ else }}false{{ end }}" aria-controls="{{ $item.ID }}-children" aria-label="Places in {{ $item.Label }}" data-sidebar-twist="{{ $item.ID }}">{{ icon "dropdown-arrow" "sm" }}</button>
     {{- else if .Tree }}<span data-part="twist"></span>{{ end }}
     <a data-part="link" href="{{ $item.Href }}" title="{{ $item.Label }}"{{ if .Tree }} data-drop-place{{ end }}{{ if $item.Current }} aria-current="page"{{ end }}>
@@ -63,6 +69,11 @@
       <span data-part="label">{{ $item.Label }}</span>
       {{- if $item.Count }}<span data-part="count">{{ $item.Count }}</span>{{ end -}}
     </a>
+    <button type="button" data-sidebar-tab title="Open in new tab" aria-label="Open {{ $item.Label }} in new tab">{{ icon "external" "sm" }}</button>
+    {{ if $item.OrderID }}
+    <button type="button" class="lw-button" data-size="square" data-variant="ghost" data-step="up" aria-label="Move {{ $item.Label }} up">{{ icon "arrowup" "sm" }}</button>
+    <button type="button" class="lw-button" data-size="square" data-variant="ghost" data-step="down" aria-label="Move {{ $item.Label }} down">{{ icon "arrowdown" "sm" }}</button>
+    {{ end }}
   </div>
   {{- if $item.Children }}
   <ul data-part="children" id="{{ $item.ID }}-children"{{ if not $item.Open }} hidden{{ end }}>

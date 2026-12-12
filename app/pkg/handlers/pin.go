@@ -30,7 +30,11 @@ func (h *Pin) Init(c *services.Container) error {
 
 // Routes returns object-bearing pin actions protected by the user guard.
 func (h *Pin) Routes() []Route {
-	return []Route{{Method: http.MethodPost, Path: "/pin/:kind/:" + paramUUID, Name: routenames.Pin, Guard: GuardUser, Handler: h.Add}, {Method: http.MethodPost, Path: "/pin/:kind/:" + paramUUID + "/remove", Name: routenames.PinRemove, Guard: GuardUser, Handler: h.Remove}}
+	return []Route{
+		{Method: http.MethodPost, Path: "/pin/order", Name: routenames.PinOrder, Guard: GuardUser, Handler: h.Order},
+		{Method: http.MethodPost, Path: "/pin/:kind/:" + paramUUID, Name: routenames.Pin, Guard: GuardUser, Handler: h.Add},
+		{Method: http.MethodPost, Path: "/pin/:kind/:" + paramUUID + "/remove", Name: routenames.PinRemove, Guard: GuardUser, Handler: h.Remove},
+	}
 }
 
 // Add pins the owned target once and returns to the originating page.
@@ -64,29 +68,6 @@ func pinAddress(ctx echo.Context, kind domain.PinType, id uuid.UUID, pinned bool
 	return withBack(address(ctx, route, string(kind), id), ctx.Request().URL.RequestURI())
 }
 
-func (s *shell) pinAction(ctx echo.Context, kind domain.PinType, id uuid.UUID) (*webcomponents.Form, error) {
-	pinned, err := s.pins.IsPinned(ctx.Request().Context(), contextx.User(ctx).ID, kind, id)
-	if err != nil {
-		return nil, workpodError(err)
-	}
-	label := "Pin"
-	if pinned {
-		label = "Unpin"
-	}
-	asked := webcomponents.NewForm(pinAddress(ctx, kind, id, pinned), contextx.CSRFToken(ctx), label)
-	asked.Submit.WithVariant(webcomponents.ButtonNeutral).WithIcon("pin")
-	return asked, nil
-}
-
-func (s *shell) addPagePin(ctx echo.Context, heading *webcomponents.Heading, kind domain.PinType, id uuid.UUID) error {
-	asked, err := s.pinAction(ctx, kind, id)
-	if err != nil {
-		return err
-	}
-	heading.AddAction(webcomponents.KindForm, asked)
-	return nil
-}
-
 func (s *shell) addPanePin(ctx echo.Context, pane *webcomponents.Pane, kind domain.PinType, id uuid.UUID) error {
 	pinned, err := s.pins.IsPinned(ctx.Request().Context(), contextx.User(ctx).ID, kind, id)
 	if err != nil {
@@ -118,14 +99,47 @@ func pinState(ctx echo.Context, kind domain.PinType, id uuid.UUID) bool {
 
 func addPinMenu(ctx echo.Context, menu *webcomponents.Menu, kind domain.PinType, id uuid.UUID) {
 	pinned := pinState(ctx, kind, id)
-	label := "Pin"
+	label, icon := "Pin", "pin"
 	if pinned {
-		label = "Unpin"
+		label, icon = "Unpin", "pin-slash"
 	}
-	menu.AddAction(label, pinAddress(ctx, kind, id, pinned), "pin")
+	menu.AddAction(label, pinAddress(ctx, kind, id, pinned), icon)
 }
 
 func markRowPin(row *webcomponents.Row, pinned bool) *webcomponents.Row {
 	row.Pinned = pinned
 	return row
+}
+
+// Order accepts a permutation of the visible pins for this account.
+func (h *Pin) Order(ctx echo.Context) error {
+	lib, err := h.shell.load(ctx)
+	if err != nil {
+		return err
+	}
+	current := make([]uuid.UUID, 0, len(lib.pinned))
+	for _, object := range lib.pinned {
+		current = append(current, object.PinUUID)
+	}
+	ids, err := orderSelection(ctx, current)
+	if err != nil {
+		return err
+	}
+	remaining := make(map[uuid.UUID]bool, len(current))
+	for _, id := range current {
+		remaining[id] = true
+	}
+	for _, id := range ids {
+		if !remaining[id] {
+			return domain.NewNotFoundError("pin")
+		}
+		delete(remaining, id)
+	}
+	if len(remaining) != 0 {
+		return domain.NewValidationError("Order every visible pin.")
+	}
+	if err = h.pins.OrderSidebarPins(ctx.Request().Context(), contextx.User(ctx).ID, ids); err != nil {
+		return workpodError(err)
+	}
+	return ctx.Redirect(http.StatusSeeOther, returnTo(ctx, address(ctx, routenames.Dashboard)))
 }

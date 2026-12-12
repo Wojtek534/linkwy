@@ -1,6 +1,6 @@
 {{- /* components/picker — the one Add to… picker: things to tick, a filter over them, and the action that saves them. A form, so it works with no script; static/js/picker.js shows the filter and hides what does not match. Printed from webcomponents.Picker. */ -}}
 {{ define "picker" -}}
-<form class="lw-picker" id="{{ .ID }}" data-picker method="post" action="{{ .Action }}">
+<form class="lw-picker{{ if .Close }} lw-form{{ end }}" id="{{ .ID }}" data-picker{{ if eq .Name "workpod" }} data-workpods{{ end }}{{ if .Batch }} data-batch{{ end }} method="post" action="{{ .Action }}">
   <input type="hidden" name="_csrf" value="{{ .CSRF }}">
   <fieldset>
     <legend data-part="title">{{ .Title }}</legend>
@@ -8,16 +8,25 @@
       <label for="{{ .FilterID }}">{{ .Filter }}</label>
       <span data-part="search">{{ icon "search" "sm" }}<input id="{{ .FilterID }}" type="search" autocomplete="off" aria-controls="{{ .ID }}-options"></span>
     </div>
+    {{ if .Batch }}<div data-part="batch" hidden><span role="status"></span><button type="button" data-pick-all>Select all</button></div>{{ end }}
     <ul data-part="options" id="{{ .ID }}-options">
       {{- range .Options }}
       <li data-part="option" data-depth="{{ .Depth }}">
+        {{ if eq $.Name "workpod" }}
+        <label class="lw-checkbox">
+          <input data-part="control" type="checkbox" name="{{ .Box.Name }}" value="{{ .Box.Value }}"{{ if .Box.Checked }} checked{{ end }}>
+          <span data-part="mark" data-color="{{ or .Color "gray" }}"></span>
+          <span data-part="label">{{ .Box.Label }}</span>
+        </label>
+        {{ else }}
         {{- if .Color }}<span data-part="mark" data-color="{{ .Color }}"></span>{{ end }}
         {{ template "checkbox" .Box }}
+        {{ end }}
       </li>
       {{- end }}
     </ul>
     <p data-part="nomatch" role="status" hidden>{{ .NoMatch }}</p>
   </fieldset>
-  <div data-part="actions">{{ template "button" .Submit }}</div>
+  <div data-part="actions">{{ template "button" .Submit }}{{ if .Close }}{{ template "button" .Close }}{{ end }}</div>
 </form>
 {{- end }}

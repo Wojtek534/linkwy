@@ -31,7 +31,7 @@
   border-radius: var(--radius-sm);
   color: var(--titlebar-content);
   font-size: var(--font-size-base);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-regular);
 }
 
 .lw-titlebar [data-part="brand"] .lw-icon {

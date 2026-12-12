@@ -205,7 +205,7 @@ func TestDev_PaneIsSentForASampleItem(t *testing.T) {
 	assert.Equal(t, "Questions for the accountant", pane.Find("h2").Text())
 	assert.Equal(t, "Note", pane.Find(`[data-part="type"]`).Text())
 	assert.Equal(t, 0, pane.Find(`a[data-part="site"]`).Length(), "a note's pane leads to a site")
-	assert.Contains(t, pane.Find(`form[data-part="delete"] button`).Text(), "Delete note")
+	assert.Contains(t, pane.Find(`[data-menu] button[data-variant="danger"]`).Text(), "Delete note")
 	assert.NotEmpty(t, pane.Find(`input[name="_csrf"]`).First().AttrOr("value", ""))
 
 	for _, path := range []string{"/dev/components/pane?id=9&mode=dark", "/dev/components/pane?id=3&mode=sepia", "/dev/components/pane"} {
@@ -342,7 +342,7 @@ var devListWants = []devWant{
 	{"the head of the columns over every list with rows, with the box that ticks every row", `.lw-library > [data-part="head"] input[data-select-all][aria-label="Select all on this page"]`, 5},
 	{"the bar's three display modes, each with its label", `.lw-librarybar[data-library-bar^="library-headlines-"] [data-part="mode"] > input[type="radio"]`, 3},
 	{"the mode the list is printed in, checked", `.lw-librarybar input[value="headlines"][checked]`, 1},
-	{"Details, on until it is turned off, which names the pane its rows open in", `.lw-librarybar button[data-pane-toggle^="pane-region-"][aria-controls][aria-pressed="true"]`, 1},
+	{"the opening destination defaults to the named pane", `.lw-librarybar [data-destination] input[value="pane"][aria-controls^="pane-region-"][checked]`, 1},
 	{"the rows, each one a drag can take to the sidebar", `ul[data-part="rows"] > li.lw-row[data-row][draggable="true"]`, 19},
 	{"the rows of notes, each carrying its kind", `.lw-row[data-type="note"]`, 5},
 	{"the rows of links", `.lw-row[data-type="link"]`, 14},
@@ -365,8 +365,8 @@ var devListWants = []devWant{
 	{"what the item belongs to, each a link in its colour", `.lw-pane a[data-part="chip"][data-color] > [data-part="mark"]`, 2},
 	{"a kind it belongs to none of", `.lw-pane [data-part="none"]`, 1},
 	{"the pickers that add more, each in a dropdown", `.lw-pane .lw-dropdown > [data-part="panel"] > form.lw-picker[data-picker]`, 2},
-	{"the pin and the delete, each sent with the token", `.lw-pane [data-part="actions"] > form[method="post"] > input[name="_csrf"] + button[type="submit"]`, 2},
-	{"the delete, set apart", `.lw-pane [data-part="actions"] > form[data-part="delete"]:last-child button[data-variant="danger"]`, 1},
+	{"the pin and the delete, each sent with the token", `.lw-pane [data-part="actions"] [data-menu] form[method="post"] > input[name="_csrf"] + button[type="submit"]`, 3},
+	{"the delete, set apart", `.lw-pane [data-part="actions"] [role="separator"] + li:last-child button[data-variant="danger"]`, 1},
 	{"the pickers, each a form sent with the token", `form.lw-picker[data-picker][method="post"] > input[name="_csrf"]`, 3},
 	{"each picker's filter, shown by the script, with its label", `.lw-picker [data-part="filter"][hidden] > label[for] + [data-part="search"] > input[type="search"][aria-controls]`, 3},
 	{"the things to tick, each a box with its label", `.lw-picker [data-part="option"] .lw-checkbox input[type="checkbox"] + [data-part="text"] > label`, 13},
@@ -409,7 +409,7 @@ var devShellWants = []devWant{
 	{"the places in their colour", `.lw-sidebar a[data-part="link"] [data-part="icon"][data-color]`, 12},
 	{"the counts", `.lw-sidebar [data-part="count"]`, 11},
 	{"the tags behind Show 2 more", `.lw-sidebar details[data-part="more"] li[data-part="entry"]`, 2},
-	{"the settings and the user's menu in the foot", `.lw-sidebar [data-part="foot"] > [data-part="foot-row"] > .lw-link + [data-part="space"] + .lw-dropdown[data-align="end"]`, 1},
+	{"the settings, admin and account menu in the foot", `.lw-sidebar [data-part="foot"] > [data-part="foot-row"] > .lw-link + .lw-link + [data-part="space"] + .lw-dropdown[data-align="end"]`, 1},
 	{"the compact mode control and the fold under them", `.lw-sidebar [data-part="foot-row"] > fieldset.lw-mode[data-size="compact"] + [data-part="space"] + button[data-sidebar-fold]`, 1},
 	{"the control that folds each sidebar", `button[data-sidebar-fold][aria-pressed="false"][aria-label="Fold the sidebar"]`, 2},
 	{"the bottom bar: two places, Add, two places", `nav.lw-bottombar[aria-label] > a[data-part="item"] + a[data-part="item"] + [data-part="add"] + a[data-part="item"] + a[data-part="item"]`, 1},
@@ -454,7 +454,7 @@ var devShellWants = []devWant{
 	{"the icon picker beside its form's colour picker, in its colour", `form.lw-form > .lw-colorpicker + fieldset.lw-iconpicker[data-picker][data-iconpicker][data-color="red"] > legend`, 1},
 	{"its filter, shown by the script, with its label", `.lw-iconpicker [data-part="filter"][hidden] > label[for] + [data-part="search"] > input[type="search"][aria-controls]`, 3},
 	{"its None first, then the pack's icons, each named", `.lw-iconpicker [data-part="grid"] > [data-part="option"]:first-child > input[value=""] + label[for]`, 3},
-	{"the pack's icons, the marks left out", `.lw-iconpicker [data-part="option"] > input[type="radio"][name="icon"][data-pack="Linkwy"] + label > svg.lw-icon + [data-part="label"]`, 267},
+	{"the pack's icons, the marks left out", `.lw-iconpicker [data-part="option"] > input[type="radio"][name="icon"][data-pack="Linkwy"] + label > svg.lw-icon + [data-part="label"]`, 270},
 	{"the icon chosen", `.lw-iconpicker input[value="images"][checked]`, 2},
 	{"the preview, in the colour and with the icon chosen", `.lw-iconpicker [data-part="preview"][data-color="red"] > [data-part="preview-icon"] > svg[data-icon="images"]`, 1},
 	{"the fallback the fold and the preview show with None", `.lw-iconpicker > [data-part="preview"] + template[data-part="fallback"]`, 3},

@@ -101,9 +101,9 @@ func newDevShell(mode, csrf string) []devGroup {
 			{ID: name("notes"), Label: "Notes", Href: "#", Icon: "note", Count: "45"},
 			{ID: name("trash"), Label: "Trash", Href: "#", Icon: "trash"},
 		}}).
-		WithFoot(webcomponents.NewLink("Settings", "#").WithIcon("setting"), webcomponents.NewModeControl(name("sidebar-mode"), webcomponents.ModeSystem).AsCompact(),
+		WithFoot(webcomponents.NewLink("Settings", "#").WithIcon("setting"), webcomponents.NewLink("Admin", "#").WithIcon("king"), webcomponents.NewModeControl(name("sidebar-mode"), webcomponents.ModeSystem).AsCompact(),
 			webcomponents.NewDropdown(webcomponents.NewButton("Your account").AsSquare("profile"),
-				webcomponents.NewMenu(csrf).AddLink("Settings", "#", "setting").AddLink("Admin", "#", "king").AddSeparator().AddAction("Log out", devToastPath, "logout")).WithAlignEnd())
+				webcomponents.NewMenu(csrf).AddAction("Sign out", devToastPath, "logout")).WithAlignEnd())
 	admin := webcomponents.NewAdminSidebar(name("admin-sidebar"), "#").
 		AddSection(webcomponents.SidebarSection{Title: "People", Items: []webcomponents.SidebarItem{{ID: name("admin-users"), Label: "Users", Href: "#", Icon: "users"}}}).
 		AddSection(webcomponents.SidebarSection{Title: "Content", Items: []webcomponents.SidebarItem{{ID: name("admin-trusted"), Label: "Trusted domains", Href: "#", Icon: "globe"}}}).

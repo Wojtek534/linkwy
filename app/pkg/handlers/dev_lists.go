@@ -113,7 +113,7 @@ func newDevLists(mode, csrf string) []devGroup {
 	}
 	return []devGroup{
 		{"Library bar", webcomponents.KindLibraryBar, []devSample{
-			{"The display mode of the list under it, and Details, which shows or hides the pane beside that list", webcomponents.NewLibraryBar(name("library-bar"), headlines.ID).WithPane(region)},
+			{"The display mode and where an item opens, in the pane or on its own page", webcomponents.NewLibraryBar(name("library-bar"), headlines.ID).WithPane(region)},
 		}},
 		{"Item list and item row", webcomponents.KindLibrary, []devSample{
 			{"Headlines, the mode a new user sees: the first item open in the pane, the second pinned; a press on a row opens it there", headlines},
@@ -190,13 +190,12 @@ func newDevPane(item devItem, mode, csrf string) *webcomponents.Pane {
 		Add("reading", "Reading", "blue", 0, false).
 		Add("work", "Work", "gray", 0, false)
 	pane := webcomponents.NewPane(id, kind, item.Name, "#item-"+item.ID, csrf).WithDescription(item.Description).
-		AddRelation("Catalogs", item.Catalogs, webcomponents.NewPickerDropdown(webcomponents.NewButton("Add to catalog").WithIcon("plus"), catalogs)).
-		AddRelation("Tags", item.Tags, webcomponents.NewPickerDropdown(webcomponents.NewButton("Add tag").WithIcon("plus"), newDevTagPicker(id+"-tags", csrf))).
+		AddRelation("Catalogs", item.Catalogs, catalogs).
+		AddRelation("Tags", item.Tags, newDevTagPicker(id+"-tags", csrf)).
 		AddRelation("Workpods", nil, nil).
 		AddFact("Created", item.Date).AddFact("Source", "Web interface").
 		WithPin(devToastPath, item.Pinned).WithEdit("#").
-		WithMore(webcomponents.NewDropdown(webcomponents.NewButton("More actions").AsSquare("ellipsis-horizontal"),
-			webcomponents.NewMenu(csrf).AddLink("Copy the address", "#", "clipboard").AddAction("Fetch the page again", devToastPath, "refresh"))).
+		WithMore(webcomponents.NewMenu(csrf).AddLink("Copy the address", "#", "clipboard").AddAction("Fetch the page again", devToastPath, "refresh")).
 		WithDelete("Delete "+noun, devToastPath+"?kind=undo")
 	if item.Site != "" {
 		pane.WithSite(item.Site, "https://"+item.Site+"/")

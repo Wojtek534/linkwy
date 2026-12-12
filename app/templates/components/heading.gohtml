@@ -11,6 +11,11 @@
     {{- if .Count }}
     <p data-part="count">{{ .Count }}</p>
     {{- end }}
+    {{- if .Views }}
+  </div>
+  <div data-part="row">
+    {{ template "tabs" .Views }}
+    {{- end }}
     {{- if .Actions }}
     <div data-part="actions">
       {{- range .Actions }}{{ template "part" . }}{{ end -}}

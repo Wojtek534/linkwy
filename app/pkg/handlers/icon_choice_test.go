@@ -62,7 +62,7 @@ func TestIconChoice_FormsRenderingAndFallback(t *testing.T) {
 	assert.Equal(t, "private-drawing", page.Document().Find(`nav#tabbar`).AttrOr("data-tab-icon", ""))
 	assert.Equal(t, 1, get("/library", cookie).Document().Find(`nav#tabbar template[data-part="icons"] > [data-icon="private-drawing"]`).Length(), "a tab kept on another page can still draw the object's icon")
 	parentPage := get("/library/catalog/"+root.UUID.String(), cookie)
-	assert.Positive(t, parentPage.Document().Find(`#subcatalogs svg[data-icon="private-drawing"]`).Length())
+	assert.Positive(t, parentPage.Document().Find(`[data-library] [data-type="catalog"] svg[data-icon="private-drawing"]`).Length())
 	edit := "/catalog/" + catalog.UUID.String() + "/edit"
 	assert.Equal(t, 1, get(edit, cookie).Document().Find(`input[value="private-drawing"][checked]`).Length())
 	assert.Equal(t, http.StatusNotFound, get(edit, otherCookie).Code)

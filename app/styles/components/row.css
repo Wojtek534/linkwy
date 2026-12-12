@@ -40,8 +40,10 @@
   background-color: var(--row-surface-current);
 }
 
-.lw-row:focus-within {
-  border-color: var(--color-focus);
+/* An inset outline stays continuous across list dividers and card borders. */
+.lw-row:has([data-part="name"]:focus-visible) {
+  outline: 1px solid var(--color-focus);
+  outline-offset: -1px;
 }
 
 .lw-row [data-part="select"],
@@ -302,7 +304,24 @@
   background-color: var(--row-surface-hover);
 }
 
-[data-mode="cards"] .lw-row [data-part="select"],
+@media (width >= 48rem) {
+  [data-mode="cards"] .lw-row:has(> [data-part="select"] input) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "select icon actions"
+      "text text text";
+  }
+
+  [data-mode="cards"] .lw-row > [data-part="select"] {
+    grid-area: select;
+  }
+
+  [data-mode="cards"] .lw-row:has(> [data-part="select"] input:checked) {
+    border-color: var(--row-line-current);
+  }
+}
+
+[data-mode="cards"] .lw-row [data-part="select"]:empty,
 [data-mode="cards"] .lw-row > [data-part="site"] {
   display: none;
 }

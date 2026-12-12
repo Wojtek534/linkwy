@@ -1,7 +1,7 @@
 {{- /* components/row — one link or note of the library, or a workpod's header between them, one model for the three display modes, which its list sets; the tags it carries stand after its words. Printed from webcomponents.Row. The name leads to the item's page; static/js/library.js opens the pane in its place at desktop width. */ -}}
 {{ define "row" -}}
 {{- if .Header }}
-<li class="lw-row" data-row data-type="header" data-id="{{ .ID }}">
+<li class="lw-row" data-row{{ if .OrderID }} data-sortable-item data-order-id="{{ .OrderID }}"{{ end }} data-type="header" data-id="{{ .ID }}">
   <div data-part="text">
     <h2 data-part="header">{{ .Name }}</h2>
     {{- if .Description }}
@@ -9,13 +9,14 @@
     {{- end }}
   </div>
   <span data-part="actions">
+    {{ if .OrderID }}<span data-part="handle" title="Drag to move">{{ icon "sortable" "sm" }}</span>{{ end }}
     {{- if .Actions }}{{ template "dropdown" .Actions }}{{ end -}}
   </span>
 </li>
 {{- else }}
-<li class="lw-row" data-row data-type="{{ .Type }}" data-id="{{ .ID }}"{{ if .PaneURL }} data-pane="{{ .PaneURL }}"{{ end }}{{ if .Address }} data-address="{{ .Address }}"{{ end }} draggable="true"{{ if .Current }} aria-current="true"{{ end }}>
-  <span data-part="select"><span class="lw-checkbox" data-variant="bare"><input data-part="control" type="checkbox" name="item" value="{{ .ID }}" aria-label="Select {{ .Name }}"></span></span>
-  <span data-part="icon">
+<li class="lw-row" data-row{{ if .OrderID }} data-sortable-item data-order-id="{{ .OrderID }}"{{ end }} data-type="{{ .Type }}" data-id="{{ .ID }}"{{ if .PaneURL }} data-pane="{{ .PaneURL }}"{{ end }}{{ if .Address }} data-address="{{ .Address }}"{{ end }} {{ if and (not .OrderID) (ne .Type "catalog") }}draggable="true"{{ end }}{{ if .Current }} aria-current="true"{{ end }}>
+  <span data-part="select">{{ if ne .Type "catalog" }}<span class="lw-checkbox" data-variant="bare"><input data-part="control" type="checkbox" name="item" value="{{ .ID }}" aria-label="Select {{ .Name }}"></span>{{ end }}</span>
+  <span data-part="icon"{{ if .Color }} data-color="{{ .Color }}"{{ end }}>
     {{- if .Icon }}<img src="{{ .Icon }}" alt="" width="20" height="20" loading="lazy">{{ else }}{{ icon .Drawing }}{{ end -}}
   </span>
   <div data-part="text">
@@ -39,8 +40,10 @@
       {{- if .Date }}<span>{{ .Date }}</span>{{ end -}}
     </p>
   </div>
-  <span data-part="site">{{ .Site }}</span>
+  {{ if .ShowType }}<span data-part="kind">{{ if eq .Type "catalog" }}Catalog{{ else if eq .Type "note" }}Note{{ else }}Link{{ end }}</span>{{ end }}
+  <span data-part="site">{{ if and .ShowType (not .Site) }}{{ .Date }}{{ else }}{{ .Site }}{{ end }}</span>
   <span data-part="actions">
+    {{ if .OrderID }}<span data-part="handle" title="Drag to move">{{ icon "sortable" "sm" }}</span>{{ end }}
     {{- if .Pinned }}<span data-part="pinned" title="Pinned">{{ icon "pin" "sm" }}<span data-part="hidden">Pinned</span></span>{{ end }}
     {{- if .Actions }}{{ template "dropdown" .Actions }}{{ end -}}
   </span>

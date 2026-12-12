@@ -431,6 +431,7 @@ var (
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
 		{Name: "uuid", Type: field.TypeUUID, Unique: true},
+		{Name: "sidebar_order", Type: field.TypeInt, Default: 0},
 		{Name: "pin_type", Type: field.TypeEnum, Enums: []string{"link", "note", "catalog", "workspace", "workpod"}},
 		{Name: "pin_target", Type: field.TypeEnum, Enums: []string{"dashboard"}, Default: "dashboard"},
 		{Name: "object_id", Type: field.TypeInt},
@@ -444,7 +445,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "pins_users_pins",
-				Columns:    []*schema.Column{PinsColumns[7]},
+				Columns:    []*schema.Column{PinsColumns[8]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -453,12 +454,12 @@ var (
 			{
 				Name:    "pin_user_id_pin_type_pin_target_object_id",
 				Unique:  true,
-				Columns: []*schema.Column{PinsColumns[7], PinsColumns[4], PinsColumns[5], PinsColumns[6]},
+				Columns: []*schema.Column{PinsColumns[8], PinsColumns[5], PinsColumns[6], PinsColumns[7]},
 			},
 			{
 				Name:    "pin_user_id_pin_type_pin_target_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{PinsColumns[7], PinsColumns[4], PinsColumns[5], PinsColumns[1]},
+				Columns: []*schema.Column{PinsColumns[8], PinsColumns[5], PinsColumns[6], PinsColumns[1]},
 			},
 		},
 	}

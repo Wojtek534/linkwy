@@ -163,7 +163,7 @@ func (h *Tag) renderForm(ctx echo.Context, record *ent.Tag, values tagForm, fail
 	addColorPicker(asked, values.Color, failed["color"])
 	addIconPicker(ctx, h.shell.icons, asked, values.Icon, values.Emoji, values.Name, values.Color, iconTag, failed["icon"])
 	trail := webcomponents.NewTrail().Add("Tags", address(ctx, routenames.SettingsTags)).Add(title, ctx.Request().URL.Path)
-	return h.shell.renderStatus(ctx, lib, placeView{Heading: webcomponents.NewHeading(title).WithTrail(trail), Body: []webcomponents.Part{{Kind: webcomponents.KindForm, Component: asked}}}, statusOf(failed))
+	return h.shell.workForm(ctx, lib, webcomponents.NewHeading(title).WithTrail(trail), asked, failed)
 }
 
 // Order takes a drag permutation or Move up or Move down, then returns to Settings.
@@ -207,7 +207,7 @@ func (h *Tag) Order(ctx echo.Context) error {
 	if err := h.tags.OrderTags(ctx.Request().Context(), contextx.User(ctx).ID, ids); err != nil {
 		return tagError(err)
 	}
-	return ctx.Redirect(http.StatusSeeOther, address(ctx, routenames.SettingsTags))
+	return ctx.Redirect(http.StatusSeeOther, returnTo(ctx, address(ctx, routenames.SettingsTags)))
 }
 
 // Delete confirms the count before permanently deleting the tag and all its memberships.

@@ -27,7 +27,7 @@ type WorkspaceRepository interface {
 	ListCards(context.Context, int, uuid.UUID) ([]*ent.WorkpodToWorkspace, error)
 	GetBoard(context.Context, int, uuid.UUID) ([]BoardCard, error)
 	CreateWorkpodCard(context.Context, int, uuid.UUID, domain.WorkpodParams) error
-	AddCard(context.Context, int, uuid.UUID, uuid.UUID) error
+	AddCard(context.Context, int, uuid.UUID, ...uuid.UUID) error
 	UpdateCard(context.Context, int, uuid.UUID, uuid.UUID, domain.CardParams) error
 	RemoveCard(context.Context, int, uuid.UUID, uuid.UUID) error
 	OrderCards(context.Context, int, uuid.UUID, []uuid.UUID) error

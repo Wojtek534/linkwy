@@ -20,6 +20,8 @@ type KeyValue struct {
 	Rows []KeyValueRow
 	// Measure keeps the list as wide as a text is read, so a value stands near its name on a wide page.
 	Measure bool
+	// AlignStart keeps long text aligned under the first value.
+	AlignStart bool
 }
 
 // NewKeyValue returns an empty list.

@@ -46,6 +46,9 @@ function openAll(button) {
 for (const button of document.querySelectorAll('button[data-hook="open-all"]')) {
   if (button instanceof HTMLButtonElement) {
     button.hidden = false;
-    button.addEventListener("click", () => openAll(button));
+    button.addEventListener("click", () => {
+      button.closest("details")?.removeAttribute("open");
+      openAll(button);
+    });
   }
 }

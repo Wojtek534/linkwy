@@ -78,8 +78,8 @@ func (h *Workpod) find(ctx echo.Context) (*ent.Workpod, error) {
 	return record, nil
 }
 
-func workpodMenu(ctx echo.Context, record *ent.Workpod) *webcomponents.Dropdown {
-	menu := webcomponents.NewMenu(contextx.CSRFToken(ctx)).AddLink("Edit", withBack(address(ctx, routenames.WorkpodEdit, record.UUID), cleanPlace(ctx)), "edit")
+func workpodMenu(ctx echo.Context, record *ent.Workpod, menu *webcomponents.Menu) *webcomponents.Menu {
+	menu.AddLink("Edit", withBack(address(ctx, routenames.WorkpodEdit, record.UUID), cleanPlace(ctx)), "edit")
 	addPinMenu(ctx, menu, domain.PinTypeWorkpod, record.UUID)
 	menu.AddLink("Tags", address(ctx, routenames.WorkpodTags, record.UUID), iconTag)
 	menu.AddLink("Export", address(ctx, routenames.ExportWorkpod, record.UUID), "download")
@@ -88,7 +88,7 @@ func workpodMenu(ctx echo.Context, record *ent.Workpod) *webcomponents.Dropdown 
 		remove = withBack(remove, cleanPlace(ctx))
 	}
 	menu.AddSeparator().AddDanger("Delete workpod", remove, "trash")
-	return webcomponents.NewDropdown(webcomponents.NewButton("Actions of "+record.Name).AsSquare("ellipsis-horizontal"), menu).WithAlignEnd()
+	return menu
 }
 
 // List renders all active workpods as rows with their item, tag and workspace counts.
@@ -110,7 +110,9 @@ func (h *Workpod) List(ctx echo.Context) error {
 			}
 		}
 		meta := nounCount(count, "item") + " | " + nounCount(len(record.Edges.TagLinks), "tag") + " | in " + nounCount(len(record.Edges.WorkspaceLinks), "workspace")
-		list.Add(webcomponents.NewWorkpodCard(record.UUID.String(), named(record.Name, untitledWorkpod), address(ctx, routenames.Workpod, record.UUID)).WithColor(string(record.Color)).WithMeta(meta, record.CreatedAt.Format(dateLayout)).WithActions(workpodMenu(ctx, record)))
+		menu := workpodMenu(ctx, record, webcomponents.NewMenu(contextx.CSRFToken(ctx)))
+		actions := webcomponents.NewDropdown(webcomponents.NewButton("Actions of "+record.Name).AsSquare("ellipsis-horizontal"), menu).WithAlignEnd()
+		list.Add(webcomponents.NewWorkpodCard(record.UUID.String(), named(record.Name, untitledWorkpod), address(ctx, routenames.Workpod, record.UUID)).WithColor(string(record.Color)).WithMeta(meta, record.CreatedAt.Format(dateLayout)).WithActions(actions))
 	}
 	heading := webcomponents.NewHeading(titleWorkpods).AddAction(webcomponents.KindLink, webcomponents.NewLink("New workpod", address(ctx, routenames.WorkpodNew)).AsButton())
 	return h.shell.render(ctx, lib, placeView{Heading: heading, Body: []webcomponents.Part{{Kind: webcomponents.KindWorkspaceBoard, Component: list}}})
@@ -133,15 +135,16 @@ func (h *Workpod) Page(ctx echo.Context) error {
 	name := named(record.Name, untitledWorkpod)
 	trail := webcomponents.NewTrail().Add(titleWorkpods, address(ctx, routenames.Workpods)).Add(name, address(ctx, routenames.Workpod, record.UUID))
 	heading := webcomponents.NewHeading(name).WithIcon(iconWorkpod, string(record.Color)).WithTrail(trail)
-	if err := h.shell.addPagePin(ctx, heading, domain.PinTypeWorkpod, record.UUID); err != nil {
-		return err
-	}
-	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink("Add items", address(ctx, routenames.Library)).AsButton())
-	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink("Add header", address(ctx, routenames.WorkpodHeaderNew, record.UUID)).AsButton())
-	heading.AddAction(webcomponents.KindDropdown, workpodMenu(ctx, record))
 	view := newLibraryPlaceOf(heading, "workpod-"+record.UUID.String(), webcomponents.NewEmptyState("No items in this workpod yet", "Choose Add to workpod in an item's menu, or add a header here."))
 	list := view.Body[len(view.Body)-1].Component.(*webcomponents.Library)
-	order := webcomponents.NewSortable("workpod-order", "Line order", address(ctx, routenames.WorkpodOrder, record.UUID), contextx.CSRFToken(ctx))
+	if len(lines) > 1 {
+		target := address(ctx, routenames.Workpod, record.UUID)
+		arranging := ctx.QueryParam("arrange") == "1"
+		if arranging {
+			list.Order = &webcomponents.TableOrder{ID: "workpod-order", Action: address(ctx, routenames.WorkpodOrder, record.UUID), CSRF: contextx.CSRFToken(ctx)}
+		}
+		heading.AddAction(webcomponents.KindLink, arrangeLink(target, arranging))
+	}
 	hasLinks := false
 	for i, line := range lines {
 		doc := line.Edges.Document
@@ -156,15 +159,18 @@ func (h *Workpod) Page(ctx echo.Context) error {
 			}
 		}
 		row.WithActions(h.lineMenu(ctx, record, line, i, len(lines)))
+		if list.Order != nil {
+			row.OrderID = line.UUID.String()
+		}
 		list.Add(row)
-		order.Add(webcomponents.SortableItem{ID: line.UUID.String(), Label: named(doc.Title, doc.URL), Note: string(doc.DocumentType)})
 	}
+	heading.AddAction(webcomponents.KindLink, webcomponents.NewLink("Add items", address(ctx, routenames.Library)).WithIcon("plus").AsPrimaryButton())
+	menu := webcomponents.NewMenu(contextx.CSRFToken(ctx)).AddLink("Add header", address(ctx, routenames.WorkpodHeaderNew, record.UUID), "plus")
 	if hasLinks {
-		heading.AddAction(webcomponents.KindButton, webcomponents.NewButton("Open all links").WithIcon("external").WithHook("open-all", "Your browser blocked some tabs. Allow pop-ups for Linkwy, then try again."))
+		open := webcomponents.NewButton("Open all links").WithIcon("external").WithHook("open-all", "Your browser blocked some tabs. Allow pop-ups for Linkwy, then try again.")
+		menu.Items = append(menu.Items, webcomponents.MenuItem{Button: open})
 	}
-	if len(lines) > 1 {
-		view.Body = append(view.Body, webcomponents.Part{Kind: webcomponents.KindFold, Component: webcomponents.NewFold("workpod-order-fold", "Change line order").Add(webcomponents.KindSortable, order)})
-	}
+	heading.AddOverflow("Workpod actions", workpodMenu(ctx, record, menu.AddSeparator()))
 	return h.shell.render(ctx, lib, view)
 }
 

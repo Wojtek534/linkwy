@@ -21,6 +21,13 @@
     <div data-part="panel"><ul class="lw-tabbar" data-variant="list" data-part="tabs" aria-label="Open tabs"></ul></div>
   </details>
   {{- end }}
-  {{- if .Add }}<span data-part="add">{{ template "dropdown" .Add }}</span>{{ end }}
+  {{- if .Add }}
+  <span data-part="add">{{ template "dropdown" .Add }}</span>
+  <form data-new-note method="post" action="/note" hidden>
+    <input type="hidden" name="_csrf" value="{{ .Add.Menu.CSRF }}">
+    <input type="hidden" name="catalog">
+    <input type="hidden" name="tag">
+  </form>
+  {{- end }}
 </header>
 {{- end }}

@@ -35,6 +35,27 @@ func (_u *PinUpdate) SetUpdatedAt(v time.Time) *PinUpdate {
 	return _u
 }
 
+// SetSidebarOrder sets the "sidebar_order" field.
+func (_u *PinUpdate) SetSidebarOrder(v int) *PinUpdate {
+	_u.mutation.ResetSidebarOrder()
+	_u.mutation.SetSidebarOrder(v)
+	return _u
+}
+
+// SetNillableSidebarOrder sets the "sidebar_order" field if the given value is not nil.
+func (_u *PinUpdate) SetNillableSidebarOrder(v *int) *PinUpdate {
+	if v != nil {
+		_u.SetSidebarOrder(*v)
+	}
+	return _u
+}
+
+// AddSidebarOrder adds value to the "sidebar_order" field.
+func (_u *PinUpdate) AddSidebarOrder(v int) *PinUpdate {
+	_u.mutation.AddSidebarOrder(v)
+	return _u
+}
+
 // Mutation returns the PinMutation object of the builder.
 func (_u *PinUpdate) Mutation() *PinMutation {
 	return _u.mutation
@@ -105,6 +126,12 @@ func (_u *PinUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(pin.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if value, ok := _u.mutation.SidebarOrder(); ok {
+		_spec.SetField(pin.FieldSidebarOrder, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedSidebarOrder(); ok {
+		_spec.AddField(pin.FieldSidebarOrder, field.TypeInt, value)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -130,6 +157,27 @@ type PinUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *PinUpdateOne) SetUpdatedAt(v time.Time) *PinUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetSidebarOrder sets the "sidebar_order" field.
+func (_u *PinUpdateOne) SetSidebarOrder(v int) *PinUpdateOne {
+	_u.mutation.ResetSidebarOrder()
+	_u.mutation.SetSidebarOrder(v)
+	return _u
+}
+
+// SetNillableSidebarOrder sets the "sidebar_order" field if the given value is not nil.
+func (_u *PinUpdateOne) SetNillableSidebarOrder(v *int) *PinUpdateOne {
+	if v != nil {
+		_u.SetSidebarOrder(*v)
+	}
+	return _u
+}
+
+// AddSidebarOrder adds value to the "sidebar_order" field.
+func (_u *PinUpdateOne) AddSidebarOrder(v int) *PinUpdateOne {
+	_u.mutation.AddSidebarOrder(v)
 	return _u
 }
 
@@ -232,6 +280,12 @@ func (_u *PinUpdateOne) sqlSave(ctx context.Context) (_node *Pin, err error) {
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(pin.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.SidebarOrder(); ok {
+		_spec.SetField(pin.FieldSidebarOrder, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedSidebarOrder(); ok {
+		_spec.AddField(pin.FieldSidebarOrder, field.TypeInt, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Pin{config: _u.config}

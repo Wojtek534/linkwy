@@ -52,7 +52,8 @@
 .lw-divider[data-divider="down"]::before { top: 3px; right: 0; bottom: auto; left: 0; width: auto; height: 1px; }
 .lw-divider[data-divider="down"] [data-part="grip"] { top: 2px; left: 50%; width: 24px; height: 3px; transform: translateX(-50%); }
 .lw-divider[data-divider="down"] [data-part="value"] { top: 12px; left: 50%; }
-.lw-shell > .lw-divider { min-height: 0; margin-left: -4px; }
+/* Keep the whole drag target above the sticky tab bar (30), including its top edge. */
+.lw-shell > .lw-divider { z-index: 31; min-height: 0; margin-left: -4px; }
 .lw-shell > [data-key="lw-sidebar-width"] { grid-area: side-edge; }
 .lw-shell > [data-key="lw-pane-width"] { grid-area: pane-edge; display: none; }
 .lw-shell:has(> [data-pane]:not([hidden])) > [data-key="lw-pane-width"] { display: block; }

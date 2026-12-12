@@ -12,6 +12,7 @@ import (
 	"github.com/wojtek534/linkwy/app/ent/document"
 	"github.com/wojtek534/linkwy/app/ent/documenttocatalog"
 	"github.com/wojtek534/linkwy/app/ent/tag"
+	"github.com/wojtek534/linkwy/app/pkg/adapter"
 	"github.com/wojtek534/linkwy/app/pkg/domain"
 )
 
@@ -167,4 +168,43 @@ func (r *CatalogRepository) RemoveDocuments(ctx context.Context, userID int, id 
 		}
 		return nil
 	})
+}
+
+// CatalogContents batches the three direct counts for the visible page.
+func (r *CatalogRepository) CatalogContents(ctx context.Context, userID int, ids []int) (map[int]adapter.CatalogContents, error) {
+	result := make(map[int]adapter.CatalogContents, len(ids))
+	if len(ids) == 0 {
+		return result, nil
+	}
+	var children []struct {
+		ParentCatalogID int `json:"parent_catalog_id"`
+		Count           int
+	}
+	err := r.orm.Catalog.Query().Where(catalog.UserID(userID), catalog.CatalogStateEQ(domain.CatalogStateActive), catalog.ParentCatalogIDIn(ids...)).GroupBy(catalog.FieldParentCatalogID).Aggregate(ent.Count()).Scan(ctx, &children)
+	if err != nil {
+		return nil, fmt.Errorf("counting subcatalogs: %w", err)
+	}
+	for _, c := range children {
+		result[c.ParentCatalogID] = adapter.CatalogContents{Catalogs: c.Count}
+	}
+	for _, kind := range []domain.DocumentType{domain.DocumentTypeLink, domain.DocumentTypeNote} {
+		var rows []struct {
+			CatalogID int `json:"catalog_id"`
+			Count     int
+		}
+		err := r.orm.DocumentToCatalog.Query().Where(documenttocatalog.CatalogIDIn(ids...), documenttocatalog.HasCatalogWith(catalog.UserID(userID), catalog.CatalogStateEQ(domain.CatalogStateActive)), documenttocatalog.HasDocumentWith(document.UserID(userID), document.DocumentTypeEQ(kind), document.DocumentStateNEQ(domain.DocumentStateDeleted))).GroupBy(documenttocatalog.FieldCatalogID).Aggregate(ent.Count()).Scan(ctx, &rows)
+		if err != nil {
+			return nil, fmt.Errorf("counting catalog contents: %w", err)
+		}
+		for _, row := range rows {
+			c := result[row.CatalogID]
+			if kind == domain.DocumentTypeLink {
+				c.Links = row.Count
+			} else {
+				c.Notes = row.Count
+			}
+			result[row.CatalogID] = c
+		}
+	}
+	return result, nil
 }

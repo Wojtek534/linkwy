@@ -73,3 +73,23 @@
     text-align: start;
   }
 }
+
+.lw-keyvalue[data-align="start"] [data-part="row"] {
+  align-items: start;
+  padding-inline: 0;
+}
+
+.lw-keyvalue[data-align="start"] [data-part="key"] {
+  color: var(--keyvalue-note);
+}
+
+.lw-keyvalue[data-align="start"] [data-part="value"] {
+  justify-content: flex-start;
+  text-align: start;
+}
+
+@media (width >= 48rem) {
+  .lw-keyvalue[data-align="start"] [data-part="row"] {
+    grid-template-columns: min(7rem, 32%) minmax(0, 1fr);
+  }
+}

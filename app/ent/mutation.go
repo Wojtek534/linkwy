@@ -8957,22 +8957,24 @@ func (m *DocumentToWorkpodMutation) ResetEdge(name string) error {
 // PinMutation represents an operation that mutates the Pin nodes in the graph.
 type PinMutation struct {
 	config
-	op            Op
-	typ           string
-	id            *int
-	created_at    *time.Time
-	updated_at    *time.Time
-	uuid          *uuid.UUID
-	pin_type      *domain.PinType
-	pin_target    *domain.PinTarget
-	object_id     *int
-	addobject_id  *int
-	clearedFields map[string]struct{}
-	user          *int
-	cleareduser   bool
-	done          bool
-	oldValue      func(context.Context) (*Pin, error)
-	predicates    []predicate.Pin
+	op               Op
+	typ              string
+	id               *int
+	created_at       *time.Time
+	updated_at       *time.Time
+	uuid             *uuid.UUID
+	sidebar_order    *int
+	addsidebar_order *int
+	pin_type         *domain.PinType
+	pin_target       *domain.PinTarget
+	object_id        *int
+	addobject_id     *int
+	clearedFields    map[string]struct{}
+	user             *int
+	cleareduser      bool
+	done             bool
+	oldValue         func(context.Context) (*Pin, error)
+	predicates       []predicate.Pin
 }
 
 var _ ent.Mutation = (*PinMutation)(nil)
@@ -9179,6 +9181,62 @@ func (m *PinMutation) OldUUID(ctx context.Context) (v uuid.UUID, err error) {
 // ResetUUID resets all changes to the "uuid" field.
 func (m *PinMutation) ResetUUID() {
 	m.uuid = nil
+}
+
+// SetSidebarOrder sets the "sidebar_order" field.
+func (m *PinMutation) SetSidebarOrder(i int) {
+	m.sidebar_order = &i
+	m.addsidebar_order = nil
+}
+
+// SidebarOrder returns the value of the "sidebar_order" field in the mutation.
+func (m *PinMutation) SidebarOrder() (r int, exists bool) {
+	v := m.sidebar_order
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSidebarOrder returns the old "sidebar_order" field's value of the Pin entity.
+// If the Pin object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PinMutation) OldSidebarOrder(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSidebarOrder is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSidebarOrder requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSidebarOrder: %w", err)
+	}
+	return oldValue.SidebarOrder, nil
+}
+
+// AddSidebarOrder adds i to the "sidebar_order" field.
+func (m *PinMutation) AddSidebarOrder(i int) {
+	if m.addsidebar_order != nil {
+		*m.addsidebar_order += i
+	} else {
+		m.addsidebar_order = &i
+	}
+}
+
+// AddedSidebarOrder returns the value that was added to the "sidebar_order" field in this mutation.
+func (m *PinMutation) AddedSidebarOrder() (r int, exists bool) {
+	v := m.addsidebar_order
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSidebarOrder resets all changes to the "sidebar_order" field.
+func (m *PinMutation) ResetSidebarOrder() {
+	m.sidebar_order = nil
+	m.addsidebar_order = nil
 }
 
 // SetUserID sets the "user_id" field.
@@ -9406,7 +9464,7 @@ func (m *PinMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *PinMutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 8)
 	if m.created_at != nil {
 		fields = append(fields, pin.FieldCreatedAt)
 	}
@@ -9415,6 +9473,9 @@ func (m *PinMutation) Fields() []string {
 	}
 	if m.uuid != nil {
 		fields = append(fields, pin.FieldUUID)
+	}
+	if m.sidebar_order != nil {
+		fields = append(fields, pin.FieldSidebarOrder)
 	}
 	if m.user != nil {
 		fields = append(fields, pin.FieldUserID)
@@ -9442,6 +9503,8 @@ func (m *PinMutation) Field(name string) (ent.Value, bool) {
 		return m.UpdatedAt()
 	case pin.FieldUUID:
 		return m.UUID()
+	case pin.FieldSidebarOrder:
+		return m.SidebarOrder()
 	case pin.FieldUserID:
 		return m.UserID()
 	case pin.FieldPinType:
@@ -9465,6 +9528,8 @@ func (m *PinMutation) OldField(ctx context.Context, name string) (ent.Value, err
 		return m.OldUpdatedAt(ctx)
 	case pin.FieldUUID:
 		return m.OldUUID(ctx)
+	case pin.FieldSidebarOrder:
+		return m.OldSidebarOrder(ctx)
 	case pin.FieldUserID:
 		return m.OldUserID(ctx)
 	case pin.FieldPinType:
@@ -9503,6 +9568,13 @@ func (m *PinMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetUUID(v)
 		return nil
+	case pin.FieldSidebarOrder:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSidebarOrder(v)
+		return nil
 	case pin.FieldUserID:
 		v, ok := value.(int)
 		if !ok {
@@ -9539,6 +9611,9 @@ func (m *PinMutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *PinMutation) AddedFields() []string {
 	var fields []string
+	if m.addsidebar_order != nil {
+		fields = append(fields, pin.FieldSidebarOrder)
+	}
 	if m.addobject_id != nil {
 		fields = append(fields, pin.FieldObjectID)
 	}
@@ -9550,6 +9625,8 @@ func (m *PinMutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *PinMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
+	case pin.FieldSidebarOrder:
+		return m.AddedSidebarOrder()
 	case pin.FieldObjectID:
 		return m.AddedObjectID()
 	}
@@ -9561,6 +9638,13 @@ func (m *PinMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *PinMutation) AddField(name string, value ent.Value) error {
 	switch name {
+	case pin.FieldSidebarOrder:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSidebarOrder(v)
+		return nil
 	case pin.FieldObjectID:
 		v, ok := value.(int)
 		if !ok {
@@ -9603,6 +9687,9 @@ func (m *PinMutation) ResetField(name string) error {
 		return nil
 	case pin.FieldUUID:
 		m.ResetUUID()
+		return nil
+	case pin.FieldSidebarOrder:
+		m.ResetSidebarOrder()
 		return nil
 	case pin.FieldUserID:
 		m.ResetUserID()

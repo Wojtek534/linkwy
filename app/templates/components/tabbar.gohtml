@@ -11,6 +11,14 @@
   <a data-part="new" href="{{ .New.Href }}" aria-label="{{ .New.Label }}" title="{{ .New.Label }}">{{ icon "plus" "sm" }}</a>
   {{- end }}
   {{- if not .Items }}
+  <div popover="manual" data-tab-actions data-menu role="menu" aria-label="Tab actions">
+    <div class="lw-menu">
+      <button type="button" role="menuitem" data-part="item" data-command="duplicate">Duplicate tab</button>
+      <button type="button" role="menuitem" data-part="item" data-command="close">Close tab</button>
+      <div data-part="separator" role="separator"></div>
+      <button type="button" role="menuitem" data-part="item" data-command="all">Close all tabs</button>
+    </div>
+  </div>
   <template data-part="template">{{ template "tabbar-tab" (dict "Title" "" "Href" "" "Icon" "" "Color" "" "Current" false) }}</template>
   <template data-part="icons">
     {{- range .Drawings }}<span data-part="icon" data-icon="{{ . }}">{{ icon . "sm" }}</span>{{ end -}}

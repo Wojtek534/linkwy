@@ -1,11 +1,14 @@
 package handlers
 
 import (
+	"cmp"
+	"slices"
 	"strings"
 
 	"github.com/labstack/echo/v4"
 
 	"github.com/wojtek534/linkwy/app/ent"
+	"github.com/wojtek534/linkwy/app/pkg/adapter"
 	"github.com/wojtek534/linkwy/app/pkg/contextx"
 	"github.com/wojtek534/linkwy/app/pkg/domain"
 	"github.com/wojtek534/linkwy/app/pkg/routenames"
@@ -40,31 +43,54 @@ const (
 func (s *shell) sidebar(ctx echo.Context, lib *places) *webcomponents.Sidebar {
 	here := currentAddress(ctx)
 	place := func(id, label, href, icon string) webcomponents.SidebarItem {
-		return webcomponents.SidebarItem{ID: id, Label: label, Href: href, Icon: icon, Current: href == here}
+		return webcomponents.SidebarItem{
+			ID: id, Label: label, Href: href, Icon: icon, Current: href == here,
+			SeparatorAfter: id == "place-dashboard" || id == "place-catalogs",
+		}
 	}
 	libraryAddress := address(ctx, routenames.Library)
 	sidebar := webcomponents.NewSidebar(sidebarID, paletteID).
 		WithAdd(addMenu(ctx, webcomponents.NewButton("Add").WithVariant(webcomponents.ButtonAccent).WithIcon("plus").WithIconAfter("dropdown-arrow"))).
 		AddPlace(place("place-dashboard", "Dashboard", address(ctx, routenames.Dashboard), "dashboard")).
-		AddPlace(place("place-library", filterAll.title, libraryAddress, "")).
+		AddPlace(place("place-library", filterAll.title, libraryAddress, "book-open")).
+		AddPlace(place("place-catalogs", titleCatalogs, address(ctx, routenames.LibraryCatalogs), iconCatalog)).
+		AddPlace(place("place-used", titleUsed, address(ctx, routenames.LibraryUsed), "cron")).
+		AddPlace(place("place-added", titleAdded, address(ctx, routenames.LibraryAdded), "calendar")).
 		AddPlace(place("place-unsorted", "Unsorted", address(ctx, routenames.LibraryUnsorted), "stream"))
 
 	if len(lib.pinned) > 0 {
 		section := webcomponents.SidebarSection{ID: sidebarID + "-pinned", Title: "Pinned", Shown: 6}
-		for _, object := range lib.pinned {
+		pins := slices.Clone(lib.pinned)
+		slices.SortStableFunc(pins, func(a, b adapter.PinnedObject) int {
+			if a.SidebarOrder == 0 && b.SidebarOrder != 0 {
+				return 1
+			}
+			if b.SidebarOrder == 0 && a.SidebarOrder != 0 {
+				return -1
+			}
+			return cmp.Compare(a.SidebarOrder, b.SidebarOrder)
+		})
+		for _, object := range pins {
 			href := pinObjectAddress(ctx, object.Kind, object.UUID)
-			section.Items = append(section.Items, webcomponents.SidebarItem{ID: "pinned-" + string(object.Kind) + "-" + object.UUID.String(), Label: named(object.Name, "Untitled "+string(object.Kind)), Href: href, Icon: s.icons.Object(ctx, object.Icon, string(object.Kind)), Color: object.Color})
+			section.Items = append(section.Items, webcomponents.SidebarItem{OrderID: object.PinUUID.String(), ID: "pinned-" + string(object.Kind) + "-" + object.UUID.String(), Label: named(object.Name, "Untitled "+string(object.Kind)), Href: href, Icon: s.icons.Object(ctx, object.Icon, string(object.Kind)), Color: object.Color})
 		}
-		sidebar.AddSection(section)
+		sidebar.AddSection(orderedSection(ctx, section, routenames.PinOrder))
 	}
 	if catalogs := s.catalogItems(ctx, lib.catalogs, here); len(catalogs) > 0 {
-		sidebar.AddSection(webcomponents.SidebarSection{ID: sidebarCatalogs, Title: "Catalogs", Tree: true, Items: catalogs})
+		sidebar.AddSection(orderedSection(ctx, webcomponents.SidebarSection{ID: sidebarCatalogs, Title: "Catalogs", Tree: true, Items: catalogs}, routenames.CatalogOrder))
 	}
 	workspaces := workspaceItems(ctx, lib.workspaces, here)
 	workspaces = append(workspaces, place("place-workpods", titleWorkpods, address(ctx, routenames.Workpods), iconWorkpod))
-	sidebar.AddSection(webcomponents.SidebarSection{ID: sidebarWorkspaces, Title: "Workspaces", Tree: true, Items: workspaces})
+	section := webcomponents.SidebarSection{ID: sidebarWorkspaces, Title: "Workspaces", Tree: true, Items: workspaces}
+	if len(lib.workspaces) > 1 {
+		section.Order = &webcomponents.TableOrder{ID: "sidebar-order", Action: withBack(address(ctx, routenames.WorkspaceOrder), cleanPlace(ctx)), CSRF: contextx.CSRFToken(ctx)}
+		for i, board := range lib.workspaces {
+			section.Items[i].OrderID = board.UUID.String()
+		}
+	}
+	sidebar.AddSection(section)
 	if tags := s.tagItems(ctx, lib.tags, here); len(tags) > 0 {
-		sidebar.AddSection(webcomponents.SidebarSection{ID: sidebarID + "-tags", Title: "Tags", Shown: sidebarTagsShown, Items: tags})
+		sidebar.AddSection(orderedSection(ctx, webcomponents.SidebarSection{ID: sidebarID + "-tags", Title: "Tags", Shown: sidebarTagsShown, Items: tags}, routenames.TagOrder))
 	}
 	filters := webcomponents.SidebarSection{ID: sidebarID + "-filters", Title: "Filters"}
 	for _, filter := range libraryFilters {
@@ -75,11 +101,33 @@ func (s *shell) sidebar(ctx echo.Context, lib *places) *webcomponents.Sidebar {
 	filters.Items = append(filters.Items, place("filter-trash", "Trash", address(ctx, routenames.LibraryTrash), "trash"))
 	sidebar.AddSection(filters)
 
+	return s.sidebarFoot(ctx, sidebar)
+}
+
+func orderedSection(ctx echo.Context, section webcomponents.SidebarSection, route string) webcomponents.SidebarSection {
+	if len(section.Items) > 1 {
+		section.Order = &webcomponents.TableOrder{ID: section.ID + "-order", Action: withBack(address(ctx, route), cleanPlace(ctx)), CSRF: contextx.CSRFToken(ctx)}
+	} else if len(section.Items) == 1 {
+		section.Items[0].OrderID = ""
+	}
+	return section
+}
+
+func (s *shell) sidebarFoot(ctx echo.Context, sidebar *webcomponents.Sidebar) *webcomponents.Sidebar {
 	settings := webcomponents.NewLink("Settings", address(ctx, routenames.SettingsAccount)).WithIcon("setting")
 	if inSettings(ctx) {
 		settings.AsCurrent()
 	}
-	return sidebar.WithFoot(settings, s.modeControl(ctx), userMenu(ctx))
+	var admin *webcomponents.Link
+	if owner := contextx.User(ctx); !sidebar.Admin && owner != nil && owner.UserRole == domain.UserRoleAdmin {
+		admin = webcomponents.NewLink("Admin", address(ctx, routenames.AdminTasks)).WithIcon("king")
+	}
+	var account *webcomponents.Dropdown
+	if logout := address(ctx, routenames.SignOut); logout != "" {
+		menu := webcomponents.NewMenu(contextx.CSRFToken(ctx)).AddAction("Sign out", logout, "logout")
+		account = webcomponents.NewDropdown(webcomponents.NewButton("Your account").AsSquare("profile"), menu).WithAlignEnd()
+	}
+	return sidebar.WithFoot(settings, admin, s.modeControl(ctx), account)
 }
 
 // adminSidebar builds the admin area's sidebar: Back to the app, then the area's pages in their groups, with
@@ -99,15 +147,15 @@ func (s *shell) adminSidebar(ctx echo.Context) *webcomponents.Sidebar {
 			sidebar.AddSection(section)
 		}
 	}
-	return sidebar.WithFoot(nil, s.modeControl(ctx), userMenu(ctx))
+	return s.sidebarFoot(ctx, sidebar)
 }
 
-// bottomBar builds the bar at the foot of a phone's screen: Library and the Dashboard, the menu of the things
-// to make, then Catalogs and Workspaces, which lead to their groups of the sidebar — the drawer opens on them.
-// A library with no catalog has no such group, so Catalogs leads to the sidebar itself.
+// bottomBar links to the catalog index and opens the workspace tree in the drawer.
 func bottomBar(ctx echo.Context, sidebar *webcomponents.Sidebar) *webcomponents.BottomBar {
 	here := ctx.Request().URL.Path
 	library, dashboard := address(ctx, routenames.Library), address(ctx, routenames.Dashboard)
+	catalogs := address(ctx, routenames.LibraryCatalogs)
+	inCatalogs := here == catalogs || strings.HasPrefix(here, catalogs+"/")
 	group := func(id string) string {
 		for _, section := range sidebar.Sections {
 			if section.ID == id {
@@ -117,23 +165,10 @@ func bottomBar(ctx echo.Context, sidebar *webcomponents.Sidebar) *webcomponents.
 		return "#" + sidebar.ID
 	}
 	return webcomponents.NewBottomBar("Phone navigation", addMenu(ctx, webcomponents.NewButton("Add").WithVariant(webcomponents.ButtonAccent).AsSquare("plus"))).
-		AddStart(webcomponents.BottomItem{Label: "Library", Href: library, Icon: "book-open", Current: here == library || strings.HasPrefix(here, library+"/")}).
+		AddStart(webcomponents.BottomItem{Label: "Library", Href: library, Icon: "book-open", Current: !inCatalogs && (here == library || strings.HasPrefix(here, library+"/"))}).
 		AddStart(webcomponents.BottomItem{Label: "Dashboard", Href: dashboard, Icon: "dashboard", Current: here == dashboard}).
-		AddEnd(webcomponents.BottomItem{Label: "Catalogs", Href: group(sidebarCatalogs), Icon: iconCatalog}).
+		AddEnd(webcomponents.BottomItem{Label: "Catalogs", Href: catalogs, Icon: iconCatalog, Current: inCatalogs}).
 		AddEnd(webcomponents.BottomItem{Label: "Workspaces", Href: group(sidebarWorkspaces), Icon: iconWorkspace})
-}
-
-// userMenu builds the user's menu at the sidebar's foot: Settings, and for an administrator the admin area.
-func userMenu(ctx echo.Context) *webcomponents.Dropdown {
-	menu := webcomponents.NewMenu(contextx.CSRFToken(ctx)).
-		AddLink("Settings", address(ctx, routenames.SettingsAccount), "setting")
-	if owner := contextx.User(ctx); owner != nil && owner.UserRole == domain.UserRoleAdmin {
-		menu.AddLink("Admin", address(ctx, routenames.AdminTasks), "king")
-	}
-	if logout := address(ctx, routenames.SignOut); logout != "" {
-		menu.AddSeparator().AddAction("Sign out", logout, "logout")
-	}
-	return webcomponents.NewDropdown(webcomponents.NewButton("Your account").AsSquare("profile"), menu).WithAlignEnd()
 }
 
 // catalogItems returns the catalogs as the sidebar's tree: each root with the catalogs under it, in the order
@@ -163,7 +198,9 @@ func (s *shell) catalogItems(ctx echo.Context, catalogs []*ent.Catalog, here str
 	}
 	items := make([]webcomponents.SidebarItem, 0, len(roots))
 	for _, root := range roots {
-		items = append(items, item(root))
+		entry := item(root)
+		entry.OrderID = root.UUID.String()
+		items = append(items, entry)
 	}
 	return items
 }
@@ -191,12 +228,12 @@ func workspaceItems(ctx echo.Context, workspaces []*ent.Workspace, here string) 
 	return items
 }
 
-// tagItems returns the tags as the sidebar's places.
+// tagItems returns the tags in their saved order.
 func (s *shell) tagItems(ctx echo.Context, tags []*ent.Tag, here string) []webcomponents.SidebarItem {
 	items := make([]webcomponents.SidebarItem, 0, len(tags))
 	for _, tag := range tags {
 		href := address(ctx, routenames.LibraryTag, tag.UUID)
-		items = append(items, webcomponents.SidebarItem{ID: "tag-" + tag.UUID.String(), Label: tag.Name, Href: href, Icon: s.icons.Object(ctx, tag.Icon, iconTag), Color: string(tag.Color), Current: href == here})
+		items = append(items, webcomponents.SidebarItem{OrderID: tag.UUID.String(), ID: "tag-" + tag.UUID.String(), Label: tag.Name, Href: href, Icon: s.icons.Object(ctx, tag.Icon, iconTag), Color: string(tag.Color), Current: href == here})
 	}
 	return items
 }

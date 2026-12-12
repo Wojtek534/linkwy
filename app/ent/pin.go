@@ -26,6 +26,8 @@ type Pin struct {
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// UUID holds the value of the "uuid" field.
 	UUID uuid.UUID `json:"uuid,omitempty"`
+	// SidebarOrder holds the value of the "sidebar_order" field.
+	SidebarOrder int `json:"sidebar_order,omitempty"`
 	// UserID holds the value of the "user_id" field.
 	UserID int `json:"user_id,omitempty"`
 	// PinType holds the value of the "pin_type" field.
@@ -65,7 +67,7 @@ func (*Pin) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case pin.FieldID, pin.FieldUserID, pin.FieldObjectID:
+		case pin.FieldID, pin.FieldSidebarOrder, pin.FieldUserID, pin.FieldObjectID:
 			values[i] = new(sql.NullInt64)
 		case pin.FieldPinType, pin.FieldPinTarget:
 			values[i] = new(sql.NullString)
@@ -111,6 +113,12 @@ func (_m *Pin) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field uuid", values[i])
 			} else if value != nil {
 				_m.UUID = *value
+			}
+		case pin.FieldSidebarOrder:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field sidebar_order", values[i])
+			} else if value.Valid {
+				_m.SidebarOrder = int(value.Int64)
 			}
 		case pin.FieldUserID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -185,6 +193,9 @@ func (_m *Pin) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("uuid=")
 	builder.WriteString(fmt.Sprintf("%v", _m.UUID))
+	builder.WriteString(", ")
+	builder.WriteString("sidebar_order=")
+	builder.WriteString(fmt.Sprintf("%v", _m.SidebarOrder))
 	builder.WriteString(", ")
 	builder.WriteString("user_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.UserID))

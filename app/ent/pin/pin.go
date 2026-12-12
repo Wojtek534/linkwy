@@ -23,6 +23,8 @@ const (
 	FieldUpdatedAt = "updated_at"
 	// FieldUUID holds the string denoting the uuid field in the database.
 	FieldUUID = "uuid"
+	// FieldSidebarOrder holds the string denoting the sidebar_order field in the database.
+	FieldSidebarOrder = "sidebar_order"
 	// FieldUserID holds the string denoting the user_id field in the database.
 	FieldUserID = "user_id"
 	// FieldPinType holds the string denoting the pin_type field in the database.
@@ -50,6 +52,7 @@ var Columns = []string{
 	FieldCreatedAt,
 	FieldUpdatedAt,
 	FieldUUID,
+	FieldSidebarOrder,
 	FieldUserID,
 	FieldPinType,
 	FieldPinTarget,
@@ -75,6 +78,8 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// DefaultUUID holds the default value on creation for the "uuid" field.
 	DefaultUUID func() uuid.UUID
+	// DefaultSidebarOrder holds the default value on creation for the "sidebar_order" field.
+	DefaultSidebarOrder int
 )
 
 // PinTypeValidator is a validator for the "pin_type" field enum values. It is called by the builders before save.
@@ -120,6 +125,11 @@ func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByUUID orders the results by the uuid field.
 func ByUUID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldUUID, opts...).ToFunc()
+}
+
+// BySidebarOrder orders the results by the sidebar_order field.
+func BySidebarOrder(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSidebarOrder, opts...).ToFunc()
 }
 
 // ByUserID orders the results by the user_id field.

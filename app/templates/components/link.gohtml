@@ -1,12 +1,13 @@
 {{- /* components/link — a way to another place: on its own, in a sentence, the current item, leaving Linkwy, or as a block's action, which stands as a neutral button. Printed from webcomponents.Link; static/js/used.js tells the address a link names that it was followed. */ -}}
 {{ define "link" -}}
 <a class="{{ if .Button }}lw-button{{ else }}lw-link{{ end }}" href="{{ .Href }}"
-  {{- if .Button }} data-variant="neutral"{{ else if .Inline }} data-variant="inline"{{ end }}
+  {{- if .Primary }} data-variant="accent"{{ else if .Button }} data-variant="neutral"{{ else if .Inline }} data-variant="inline"{{ end }}
+  {{- if .Square }} data-size="square" aria-label="{{ .Label }}" title="{{ .Label }}"{{ end }}
   {{- if .Current }} aria-current="page"{{ end }}
   {{- if .External }} target="_blank" rel="noopener noreferrer"{{ end }}
   {{- if .Used }} data-used="{{ .Used }}" data-used-token="{{ .UsedToken }}"{{ end }}>
   {{- if .Icon }}<span data-part="icon">{{ icon .Icon "sm" }}</span>{{ end -}}
-  <span data-part="label">{{ .Label }}</span>
+  {{ if not .Square }}<span data-part="label">{{ .Label }}</span>{{ end }}
   {{- if .External }}<span data-part="icon">{{ icon "external" "sm" }}</span>{{ end -}}
 </a>
 {{- end }}

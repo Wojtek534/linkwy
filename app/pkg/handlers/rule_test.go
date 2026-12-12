@@ -58,6 +58,8 @@ func TestRule_ViewsSaveAndActions(t *testing.T) {
 	links, err = c.Repository.DocumentRepository.GetDocuments(ctx, owner, domain.DocumentFilter{CatalogID: catalog.ID})
 	require.NoError(t, err)
 	require.Len(t, links, 1, "the paused catalog rule files nothing")
+	editor := tests.NewRequest(t, router, own+"/edit").Header("X-Linkwy-Dialog", "1").Do().Document()
+	require.Equal(t, 1, editor.Find("dialog[data-side-panel] input[name=pattern]").Length())
 	assertFrame(t, tests.NewRequest(t, router, own+"/edit").Do().Document(), "Edit rule")
 	require.Equal(t, http.StatusSeeOther, post(t, router, own, url.Values{"pattern": {"changed.example/**"}}).Code)
 	require.Equal(t, http.StatusSeeOther, post(t, router, own+"/toggle", nil).Code)

@@ -72,6 +72,7 @@
   --tabs-segment-height: var(--control-height-sm);
   --tabs-segment-surface-current: var(--color-selection, var(--color-accent-subtle));
   display: inline-flex;
+  width: fit-content;
   flex: none;
   padding: 1px;
   border: 1px solid var(--tabs-line);
@@ -94,4 +95,12 @@
 .lw-tabs[data-variant="segmented"] [data-part="tab"][aria-current="page"] {
   background-color: var(--tabs-segment-surface-current);
   color: var(--color-selection-content, var(--tabs-content-current));
+}
+
+.lw-tabs[data-variant="segmented"] [aria-current="page"] .lw-icon {
+  color: var(--color-accent);
+}
+
+.lw-tabs[data-variant="segmented"] .lw-icon [fill]:not([fill="none"]) {
+  fill: currentColor;
 }

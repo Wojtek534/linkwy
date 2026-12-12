@@ -1,10 +1,17 @@
 {{- /* components/dialog — a window over the page for one short task: its title, its form with the one action, and the way out. Printed from webcomponents.Dialog; a button that names its id opens it, through static/js/dialog.js. */ -}}
 {{ define "dialog" -}}
-<dialog class="lw-dialog" id="{{ .ID }}" data-dialog aria-labelledby="{{ .TitleID }}"{{ if .Text }} aria-describedby="{{ .TextID }}"{{ end }}>
+<dialog class="{{ if .SidePanel }}lw-pane{{ else }}lw-dialog{{ end }}" id="{{ .ID }}" data-dialog{{ if .SidePanel }} data-side-panel{{ end }} aria-labelledby="{{ .TitleID }}"{{ if .Text }} aria-describedby="{{ .TextID }}"{{ end }}>
+  {{ if .SidePanel }}{{ template "pane-head" (dict "Standalone" false "Tabs" .Tabs "Type" "" "Task" true) }}{{ end }}
   <h2 data-part="title" id="{{ .TitleID }}">{{ .Title }}</h2>
   {{- if .Text }}
   <p data-part="text" id="{{ .TextID }}">{{ .Text }}</p>
   {{- end }}
-  {{ template "form" .Form }}
+  {{ if .Picker }}{{ template "picker" .Picker }}{{ end }}
+  {{ if .Form }}{{ template "form" .Form }}{{ end }}
+  {{ if .Additional }}
+  <div data-task-view hidden>
+    {{ range .Additional }}{{ template "part" . }}{{ end }}
+  </div>
+  {{ end }}
 </dialog>
 {{- end }}

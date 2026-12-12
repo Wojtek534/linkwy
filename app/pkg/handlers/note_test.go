@@ -149,6 +149,12 @@ func TestNote_AddFromCatalog(t *testing.T) {
 	s := seed(t, c, c.LocalUser)
 	back := "/library/catalog/" + s.root.UUID.String() + "?sort=name"
 	page := tests.NewRequest(t, router, back).Do().Document()
+	quick := page.Find(".lw-titlebar form[data-new-note][method=post]")
+	require.Equal(t, "/note", quick.AttrOr("action", ""))
+	require.Equal(t, 1, quick.Find("input[name=_csrf]").Length())
+	draft := post(t, router, "/note", url.Values{"catalog": {s.root.UUID.String()}})
+	require.Equal(t, http.StatusSeeOther, draft.Code)
+	require.Regexp(t, "^/note/[0-9a-f-]+[?]view=edit$", draft.Header().Get("Location"))
 	href := page.Find(".lw-titlebar a[href^='/note/new']").AttrOr("href", "")
 	require.NotEmpty(t, href)
 	form := tests.NewRequest(t, router, href).Do().Document().Find("main form.lw-form")

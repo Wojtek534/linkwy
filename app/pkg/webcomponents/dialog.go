@@ -15,6 +15,13 @@ type Dialog struct {
 	Text string
 	// Form is the task: its fields, its one action, and the button that closes the dialog.
 	Form *Form
+	// Tabs switch between two independent tasks without losing either draft.
+	Tabs   *Tabs
+	Picker *Picker
+	// SidePanel docks the whole task, keeping all tabs at the same position.
+	SidePanel bool
+	// Additional holds a separate view such as catalog placement.
+	Additional []Part
 }
 
 // NewDialog returns a dialog for the task the form asks. The form's way out becomes the button that closes
@@ -23,6 +30,19 @@ func NewDialog(id, title string, form *Form) *Dialog {
 	form.Cancel = nil
 	form.Close = NewButton(dialogCancel).ClosesDialog()
 	return &Dialog{ID: id, Title: title, Form: form}
+}
+
+// NewTaskPane uses the same resizable column as item details. A picker can stand alone or beside a form in tabs.
+func NewTaskPane(title string, form *Form, picker *Picker) *Dialog {
+	task := &Dialog{ID: "work-task", Title: title, SidePanel: true, Form: form, Picker: picker}
+	if form != nil {
+		form.Cancel = nil
+		form.Close = NewButton(dialogCancel).ClosesDialog()
+	}
+	if picker != nil {
+		picker.Close = NewButton(dialogCancel).ClosesDialog()
+	}
+	return task
 }
 
 // WithText adds what the task changes.

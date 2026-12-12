@@ -77,7 +77,7 @@ func searchHits(t *testing.T, db *sql.DB, words string) []string {
 func TestOpenDatabase_MakesTheFileAndItsSchema(t *testing.T) {
 	database := openTestDatabase(t)
 
-	assert.Equal(t, "20261211111833", database.SchemaVersion)
+	assert.Equal(t, "20261212181420", database.SchemaVersion)
 	info, err := os.Stat(database.Path)
 	require.NoError(t, err)
 	if runtime.GOOS != "windows" { // Windows has no such modes

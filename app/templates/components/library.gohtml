@@ -1,15 +1,17 @@
 {{- /* components/library — the links and notes of one source in a display mode: the head of its columns, its rows, its empty state, its pagination. Printed from webcomponents.Library; static/js/library.js sets the mode its user chose for the source. */ -}}
 {{ define "library" -}}
-<section class="lw-library" id="{{ .ID }}" data-library data-total="{{ .Total }}" data-mode="{{ .Mode }}" aria-label="{{ .Label }}"{{ if .Source }} data-source="{{ .Source }}"{{ end }}{{ if .PaneTarget }} data-pane-target="{{ .PaneTarget }}"{{ end }}>
+<section class="lw-library" id="{{ .ID }}" data-library{{ if .Mixed }} data-mixed{{ end }} data-total="{{ .Total }}" data-mode="{{ .Mode }}" aria-label="{{ .Label }}"{{ if .Source }} data-source="{{ .Source }}"{{ end }}{{ if .PaneTarget }} data-pane-target="{{ .PaneTarget }}"{{ end }}>
   {{- if .Rows }}
   <div data-part="head">
-    <span data-part="select"><span class="lw-checkbox" data-variant="bare"><input data-part="control" type="checkbox" data-select-all aria-label="Select all on this page"></span></span>
+    <span data-part="select">{{ if not .CatalogsOnly }}<span class="lw-checkbox" data-variant="bare"><input data-part="control" type="checkbox" data-select-all aria-label="Select all on this page"></span>{{ end }}</span>
     <span aria-hidden="true"></span>
-    <span aria-hidden="true">Name and description</span>
-    <span data-part="site" aria-hidden="true">Site</span>
+    <span aria-hidden="true">{{ if .Mixed }}Name{{ else }}Name and description{{ end }}</span>
+    {{ if .Mixed }}<span data-part="kind">Type</span>{{ end }}
+    <span data-part="site" aria-hidden="true">{{ if .Mixed }}Details{{ else }}Site{{ end }}</span>
     <span aria-hidden="true"></span>
   </div>
-  <ul data-part="rows">
+  {{ if .Order }}{{ template "sortable-order" .Order }}{{ end }}
+  <ul data-part="rows"{{ if .Order }} data-sortable="{{ .Order.ID }}"{{ end }}>
     {{- range .Rows }}
     {{ template "row" . }}
     {{- end }}

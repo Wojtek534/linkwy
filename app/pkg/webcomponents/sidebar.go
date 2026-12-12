@@ -5,6 +5,9 @@ import "strconv"
 // SidebarItem is one place of the sidebar: a link with its icon in its colour, its count, and the places
 // under it where it is the head of a tree.
 type SidebarItem struct {
+	// SeparatorAfter ends a group of related places.
+	SeparatorAfter bool
+	OrderID        string
 	// ID is the place's id, unique on the page: the id of its list of children is made from it.
 	ID string
 	// Label, Href, Icon and Color are the place's name, address, icon and colour; a place with no icon keeps
@@ -34,6 +37,7 @@ func (c SidebarItem) Open() bool {
 
 // SidebarSection is one titled group of the sidebar: Pinned, Catalogs, Workspaces, Tags, Filters.
 type SidebarSection struct {
+	Order *TableOrder
 	// ID is the group's id, by which a link elsewhere on the page leads to it; a group with none has no id.
 	ID string
 	// Title names the group.
@@ -92,6 +96,8 @@ type Sidebar struct {
 	Sections []SidebarSection
 	// Settings leads to the settings.
 	Settings *Link
+	// AdminLink opens the admin area for administrators.
+	AdminLink *Link
 	// Mode is the mode control.
 	Mode *ModeControl
 	// User is the user's menu.
@@ -133,7 +139,7 @@ func (c *Sidebar) AddSection(section SidebarSection) *Sidebar {
 }
 
 // WithFoot sets what stands at the foot: the settings, the mode control and the user's menu.
-func (c *Sidebar) WithFoot(settings *Link, mode *ModeControl, user *Dropdown) *Sidebar {
-	c.Settings, c.Mode, c.User = settings, mode, user
+func (c *Sidebar) WithFoot(settings, admin *Link, mode *ModeControl, user *Dropdown) *Sidebar {
+	c.Settings, c.AdminLink, c.Mode, c.User = settings, admin, mode, user
 	return c
 }

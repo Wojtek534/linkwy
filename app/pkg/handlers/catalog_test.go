@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"fmt"
 	"net/http"
 	"net/url"
 	"strings"
@@ -49,6 +50,16 @@ func TestCatalog_FormsTreeAndFiling(t *testing.T) {
 	require.Equal(t, http.StatusSeeOther, post(t, router, "/catalog/"+root.UUID.String(), url.Values{"name": {"Renamed"}, "color": {"red"}}).Code)
 	edit := tests.NewRequest(t, router, "/catalog/"+parent.UUID.String()+"/edit").Do().Document()
 	assertFrame(t, edit, "Edit catalog")
+	panel := func(path string) *tests.Response {
+		return tests.NewRequest(t, router, path).Header("X-Linkwy-Dialog", "1").Do()
+	}
+	create := panel("/catalog/new?parent=" + root.UUID.String()).Document()
+	assert.Equal(t, root.UUID.String(), create.Find("dialog[data-side-panel] select[name=parent] option[selected]").AttrOr("value", ""))
+	settings := panel("/catalog/" + root.UUID.String() + "/edit").Document()
+	assert.Equal(t, 2, settings.Find(`dialog.lw-pane > header > [data-panel-close] + [data-pane-tabs] [data-tabs]:not([data-variant]) a`).Length())
+	assert.Equal(t, 1, settings.Find("dialog[data-side-panel] [data-iconpicker]").Length())
+	assert.Equal(t, 1, settings.Find("[data-task-view] select[name=parent]").Length())
+	assert.Equal(t, 1, settings.Find("[data-task-view] [data-sortable]").Length())
 	assert.Equal(t, 1, edit.Find(`main button[data-variant="accent"]`).Length(), "Save is the one primary action")
 	tag, err := c.ORM.Tag.Create().SetUserID(c.LocalUser.ID).SetName("Reading").Save(t.Context())
 	require.NoError(t, err)
@@ -59,10 +70,13 @@ func TestCatalog_FormsTreeAndFiling(t *testing.T) {
 
 	deepest := tests.NewRequest(t, router, "/library/catalog/"+parent.UUID.String()).Do().Document()
 	assert.Contains(t, deepest.Find(".lw-trail").Text(), "Renamed")
-	assert.Contains(t, tests.NewRequest(t, router, page).Do().Body.String(), "Open Child")
+	mixed := tests.NewRequest(t, router, page).Do().Document()
+	assert.Equal(t, "Child", mixed.Find("[data-mixed] [data-type=catalog] [data-part=name]").Text())
+	assert.Empty(t, mixed.Find("#subcatalogs").Nodes)
 	link := newLink(t, c, c.LocalUser, "Filed link", "https://example.com/")
 	document := "/document/" + link.UUID.String() + "/catalogs"
 	require.Equal(t, http.StatusOK, tests.NewRequest(t, router, document).Do().Code)
+	assert.Equal(t, domain.CatalogLevels, panel(document).Document().Find("dialog[data-side-panel] input[name=catalog]").Length())
 	require.Equal(t, http.StatusSeeOther, post(t, router, document, url.Values{"catalog": {root.UUID.String(), parent.UUID.String()}}).Code)
 	assert.Contains(t, tests.NewRequest(t, router, page).Do().Body.String(), "Filed link")
 	assert.NotContains(t, tests.NewRequest(t, router, "/library/unsorted").Do().Body.String(), "Filed link")
@@ -204,4 +218,47 @@ func TestCatalogAndTag_ColorPickers(t *testing.T) {
 			}
 		}
 	}
+}
+
+// The phone catalog destination and mixed lists share paths, sorting and search.
+func TestCatalog_IndexAndMixedRows(t *testing.T) {
+	router, c, _ := newRouter(t, domain.EditionDesktop)
+	s := seed(t, c, c.LocalUser)
+	index := "/library/catalog"
+	path := index + "/" + s.root.UUID.String()
+	get := func(path string) *tests.Response { return tests.NewRequest(t, router, path).Do() }
+	for _, id := range []uuid.UUID{s.link.UUID, s.note.UUID} {
+		require.NoError(t, c.Repository.CatalogRepository.SetDocumentCatalogs(t.Context(), c.LocalUser.ID, id, []uuid.UUID{s.root.UUID}))
+	}
+	all := get(index + "?sort=name").Document()
+	assert.Equal(t, []string{"Movies"}, texts(all.Find("[data-row] [data-part=name]")))
+	assert.Equal(t, []string{"Headlines", "Cards"}, texts(all.Find(".lw-librarybar [data-part=mode]")))
+	assert.Equal(t, []string{"1 catalog · 1 link · 1 note"}, texts(all.Find("[data-row] [data-part=site]")))
+	assert.Equal(t, index, all.Find(".lw-bottombar a[aria-current]").AttrOr("href", ""))
+	assert.Empty(t, all.Find("[data-select-all]").Nodes)
+	mixed := get(path + "?sort=name").Document()
+	assert.Equal(t, []string{"Documentaries", "Ideas", "The Go Blog"}, texts(mixed.Find("[data-row] [data-part=name]")))
+	assert.Equal(t, 2, mixed.Find("[data-row] input[name=item]").Length())
+	assert.Equal(t, []string{"Documentaries"}, texts(get(path+"?q=document").Document().Find("[data-row] [data-part=name]")))
+	assert.Empty(t, get(path+"?tab=rules").Document().Find("[data-mixed]").Nodes)
+}
+
+// A folder that sorts ahead of a full document page shifts the last document onto the next page.
+func TestCatalog_MixedPagination(t *testing.T) {
+	router, c, _ := newRouter(t, domain.EditionDesktop)
+	s := seed(t, c, c.LocalUser)
+	ctx := t.Context()
+	want := []string{s.child.Name}
+	for i := range domain.DocumentPageSize + 1 {
+		title := fmt.Sprintf("Note %03d", i)
+		doc, err := c.ORM.Document.Create().SetUser(c.LocalUser).SetDocumentType(domain.DocumentTypeNote).SetTitle(title).Save(ctx)
+		require.NoError(t, err)
+		require.NoError(t, c.Repository.CatalogRepository.SetDocumentCatalogs(ctx, c.LocalUser.ID, doc.UUID, []uuid.UUID{s.root.UUID}))
+		want = append(want, title)
+	}
+	path := "/library/catalog/" + s.root.UUID.String() + "?sort=name&page="
+	first := tests.NewRequest(t, router, path+"1").Do().Document()
+	second := tests.NewRequest(t, router, path+"2").Do().Document()
+	assert.Equal(t, want[:domain.DocumentPageSize], texts(first.Find("[data-row] [data-part=name]")))
+	assert.Equal(t, want[domain.DocumentPageSize:], texts(second.Find("[data-row] [data-part=name]")))
 }

@@ -11,17 +11,20 @@ import (
 
 // PinnedObject is a live owned pin target, with its document where it is a link or note.
 type PinnedObject struct {
-	ID       int
-	UUID     uuid.UUID
-	Kind     domain.PinType
-	Name     string
-	Color    string
-	Icon     string
-	Document *ent.Document
+	PinUUID      uuid.UUID
+	SidebarOrder int
+	ID           int
+	UUID         uuid.UUID
+	Kind         domain.PinType
+	Name         string
+	Color        string
+	Icon         string
+	Document     *ent.Document
 }
 
 // PinRepository manages owned pins and dashboard group preferences.
 type PinRepository interface {
+	OrderSidebarPins(context.Context, int, []uuid.UUID) error
 	Pin(context.Context, int, domain.PinType, uuid.UUID) error
 	Unpin(context.Context, int, domain.PinType, uuid.UUID) error
 	IsPinned(context.Context, int, domain.PinType, uuid.UUID) (bool, error)

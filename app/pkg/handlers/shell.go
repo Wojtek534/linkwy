@@ -241,7 +241,7 @@ func (s *shell) print(ctx echo.Context, view placeView, sidebar *webcomponents.S
 		p.Frame.Tabs = tabBar(ctx, view.Heading)
 		p.Frame.Tabs.WithIcons(view.objectIcons...)
 	}
-	if view.Pane {
+	if view.Pane || !sidebar.Admin {
 		p.Frame.Pane = paneID
 	}
 	for _, link := range footerPages {

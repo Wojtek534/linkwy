@@ -40,9 +40,9 @@ func TestLibrary_KeepsAModeItHas(t *testing.T) {
 func TestLibraryBar_OffersTheThreeModesAndChecksTheLists(t *testing.T) {
 	bar := NewLibraryBar("bar", "list")
 	assert.Equal(t, []LibraryMode{
-		{ID: "bar-headlines", Value: ModeHeadlines, Label: "Headlines", Checked: true},
-		{ID: "bar-list", Value: ModeList, Label: "List"},
-		{ID: "bar-cards", Value: ModeCards, Label: "Cards"},
+		{ID: "bar-headlines", Value: ModeHeadlines, Label: "Headlines", Icon: "menu", Checked: true},
+		{ID: "bar-list", Value: ModeList, Label: "List", Icon: "view-list"},
+		{ID: "bar-cards", Value: ModeCards, Label: "Cards", Icon: "grid"},
 	}, bar.Modes())
 	assert.Empty(t, bar.Pane, "a bar has Details only where it is given a pane")
 
@@ -60,15 +60,20 @@ func TestPane_PinsOrUnpinsAndSetsTheDeleteApart(t *testing.T) {
 		WithPin("/link/1/pin", false).WithEdit("/link/1/edit").WithDelete("Delete link", "/link/1/delete")
 
 	assert.Equal(t, "link", pane.Drawing)
-	assert.Equal(t, "Open its page", pane.Page.Label)
+	assert.Equal(t, "Open page", pane.Page.Label)
 	assert.Equal(t, "pane-title", pane.TitleID())
 	assert.Len(t, pane.Relations, 2)
 	assert.Equal(t, []PaneFact{{Key: "Created", Value: "23 November 2026"}}, pane.Facts)
-	assert.Equal(t, "Pin", pane.Pin().Label)
-	assert.Equal(t, "Unpin", pane.WithPin("/link/1/pin", true).Pin().Label)
-	assert.Equal(t, "submit", pane.Pin().Type)
-	assert.Equal(t, ButtonDanger, pane.Delete.Variant)
-	assert.Equal(t, "submit", pane.Delete.Type)
+	assert.True(t, pane.Page.Button && pane.Edit.Button)
+	assert.Equal(t, "external", pane.Page.Icon)
+	assert.Equal(t, "Pin", pane.Overflow().Menu.Items[0].Label)
+	menu := pane.WithPin("/link/1/unpin", true).Overflow().Menu
+	require.Len(t, menu.Items, 3)
+	assert.Equal(t, "Unpin", menu.Items[0].Label)
+	assert.Equal(t, "/link/1/unpin", menu.Items[0].Action)
+	assert.True(t, menu.Items[1].Separator)
+	assert.True(t, menu.Items[2].Danger)
+	assert.Equal(t, "/link/1/delete", menu.Items[2].Action)
 	assert.Equal(t, "note", NewPane("pane", "Note", "Questions", "/note/3", "token").Drawing)
 }
 

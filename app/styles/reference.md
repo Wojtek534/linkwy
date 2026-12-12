@@ -950,7 +950,7 @@ A hook is a class a component always carries; its variants, sizes and parts are 
 | `.lw-divider` | `data-divider`: `down`; `data-dragging`: —; `data-part`: `grip`, `value`; `data-reverse`: — | `styles/components/divider.css` |
 | `.lw-shell` | `data-folded`: —; `data-key`: `lw-sidebar-width`, `lw-pane-width`; `data-pane`: —; `data-sidebar`: — | `styles/components/divider.css` |
 | `.lw-markdown` | — | `styles/components/pane.css` |
-| `.lw-pane` | `data-focus-origin`: `keyboard`; `data-pane-tabs`: —; `data-part`: `head`, `item`, `icon`, `title`, `site`, `description`, `facts`, `fact`, `none`, `chip`, `mark`, `actions`, `delete`, `reading`; `data-standalone`: — | `styles/components/pane.css` |
+| `.lw-pane` | `data-focus-origin`: `keyboard`; `data-pane-tabs`: —; `data-part`: `head`, `item`, `icon`, `title`, `site`, `description`, `facts`, `fact`, `none`, `chip`, `mark`, `actions`, `reading`; `data-standalone`: — | `styles/components/pane.css` |
 | `.lw-picker` | `data-depth`: `1`, `2`, `3`, `4`; `data-part`: `title`, `filter`, `search`, `options`, `option`, `mark`, `nomatch`, `actions` | `styles/components/picker.css` |
 | `.lw-sortable` | `data-dragging`: —; `data-part`: `item`, `handle`, `icon`, `label`, `note`; `data-sortable-item`: — | `styles/components/sortable.css` |
 | `.lw-table` | `data-dragging`: —; `data-part`: `handle`; `data-sortable-item`: — | `styles/components/sortable.css` |

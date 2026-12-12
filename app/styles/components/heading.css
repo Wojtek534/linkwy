@@ -9,6 +9,7 @@
   --heading-count: var(--color-content-muted);
   --heading-icon: var(--color-content-muted);
 
+  container: heading / inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -48,6 +49,17 @@
   flex-wrap: wrap;
   gap: var(--space-2);
   margin-left: auto;
+}
+
+/* Keep the menu beside labelled actions even when the detail pane narrows the page. */
+@container heading (width < 23rem) {
+  [data-part="row"] > [data-part="actions"] > a[data-variant] {
+    padding-inline: var(--space-1);
+  }
+
+  [data-part="row"] > [data-part="actions"] > a[data-variant] > [data-part="icon"] {
+    display: none;
+  }
 }
 
 /* At phone width the actions take a row of their own from its start, and the count the row after. */

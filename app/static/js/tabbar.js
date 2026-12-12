@@ -236,6 +236,62 @@ function opensInApp(link) {
   );
 }
 
+/**
+ * Open the tab menu without following the link or bringing a background tab forward.
+ * @param {HTMLElement} bar
+ * @param {(command: string, index: number) => void} run
+ */
+function tabActions(bar, run) {
+  const menu = bar.querySelector("[data-tab-actions]");
+  if (!(menu instanceof HTMLElement) || typeof menu.showPopover !== "function") return;
+  const buttons = [...menu.querySelectorAll("button")];
+  /** @type {HTMLElement | null} */
+  let tab = null;
+
+  /** @param {MouseEvent | KeyboardEvent} event */
+  const show = (event) => {
+    const item = event.target instanceof Element ? event.target.closest("[data-part='tab']") : null;
+    if (!(item instanceof HTMLElement)) return;
+    event.preventDefault();
+    tab = item;
+    const rect = item.getBoundingClientRect();
+    const pointer = event instanceof MouseEvent && event.button !== 0;
+    const x = pointer ? event.clientX : rect.left;
+    const y = pointer ? event.clientY : rect.bottom;
+    menu.showPopover();
+    menu.style.left = `${Math.max(4, Math.min(x, innerWidth - menu.offsetWidth - 4))}px`;
+    menu.style.top = `${Math.max(4, Math.min(y, innerHeight - menu.offsetHeight - 4))}px`;
+    buttons[0]?.focus({ preventScroll: true });
+  };
+  // An auto popover can dismiss on the pointerup of the same right-click.
+  /** @param {Event} event */
+  const dismissOutside = (event) => {
+    if (menu.matches(":popover-open") && event.target instanceof Node && !menu.contains(event.target)) {
+      menu.hidePopover();
+    }
+  };
+  document.addEventListener("pointerdown", dismissOutside);
+  document.addEventListener("focusin", dismissOutside);
+  window.addEventListener("blur", () => menu.hidePopover());
+  bar.addEventListener("contextmenu", show);
+  bar.addEventListener("keydown", (event) => {
+    if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) show(event);
+  });
+  menu.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" || event.key === "Tab") {
+      menu.hidePopover();
+      tab?.querySelector("a")?.focus();
+      return;
+    }
+  });
+  menu.addEventListener("click", (event) => {
+    const button = event.target instanceof Element ? event.target.closest("button") : null;
+    if (!tab?.isConnected || !button?.dataset.command) return;
+    menu.hidePopover();
+    run(button.dataset.command, Number(tab.dataset.index));
+  });
+}
+
 const bar = document.querySelector("nav[data-tabbar]");
 if (bar instanceof HTMLElement) {
   const current = new URL(location.href);
@@ -275,6 +331,35 @@ if (bar instanceof HTMLElement) {
   keepTabs(state);
   draw(bar, state);
 
+  /** @param {number} index */
+  const closeTab = (index, all = false) => {
+    const wasFront = all || index === state.front;
+    const tabs = all ? [] : state.tabs.filter((_, at) => at !== index);
+    const front = wasFront ? Math.min(index, tabs.length - 1) : state.front - (index < state.front ? 1 : 0);
+    state = { tabs, front: Math.max(front, 0) };
+    keepTabs(state);
+    const opens = tabs[state.front];
+    if (!wasFront) {
+      draw(bar, state);
+    } else if (opens !== undefined) {
+      window.location.assign(opens.href);
+    } else {
+      askNewTab();
+      window.location.assign(bar.querySelector("[data-part='new']")?.getAttribute("href") ?? "/");
+    }
+  };
+
+  tabActions(bar, (command, index) => {
+    const tab = state.tabs[index];
+    if (!tab) return;
+    if (command === "duplicate") {
+      askNewTab();
+      window.location.assign(tab.href);
+    } else {
+      closeTab(index, command === "all");
+    }
+  });
+
   // A press on a tab brings it to the front; on Close, the tab goes, and where it was in front the tab beside
   // it opens — with no tab left, All items opens in a new one. New tab opens its page in a new tab.
   document.addEventListener("click", (event) => {
@@ -286,25 +371,21 @@ if (bar instanceof HTMLElement) {
     const index = item instanceof HTMLElement ? Number(item.dataset.index) : Number.NaN;
     if (target.closest("[data-part='close']") && Number.isInteger(index)) {
       event.preventDefault();
-      const wasFront = index === state.front;
-      const tabs = state.tabs.filter((_, at) => at !== index);
-      const front = wasFront ? Math.min(index, tabs.length - 1) : state.front - (index < state.front ? 1 : 0);
-      state = { tabs, front: Math.max(front, 0) };
-      keepTabs(state);
-      const opens = tabs[state.front];
-      if (!wasFront) {
-        draw(bar, state);
-      } else if (opens !== undefined) {
-        window.location.assign(opens.href);
-      } else {
-        askNewTab();
-        window.location.assign(bar.querySelector("[data-part='new']")?.getAttribute("href") ?? "/");
-      }
+      closeTab(index);
       return;
     }
     if (Number.isInteger(index) && target.closest("[data-part='link']")) {
       state = { ...state, front: index };
       keepTabs(state);
+      return;
+    }
+    const shortcut = target.closest("[data-sidebar-tab]");
+    if (shortcut) {
+      const place = shortcut.parentElement?.querySelector("a[href]");
+      if (place instanceof HTMLAnchorElement && opensInApp(place)) {
+        askNewTab();
+        window.location.assign(place.href);
+      }
       return;
     }
     if (target.closest("[data-tabbar] [data-part='new']")) {
@@ -313,9 +394,27 @@ if (bar instanceof HTMLElement) {
     }
     // ⌘-click on a Mac, Ctrl-click elsewhere, opens a page of the app in a new tab of this window.
     const link = target.closest("a[href]");
-    if (link instanceof HTMLAnchorElement && link.closest('[data-part="add"]') && opensInApp(link)) {
+    if (link instanceof HTMLAnchorElement && opensInApp(link)) {
       const url = new URL(link.href);
-      if (url.searchParams.get("add") === "1") {
+      if (/^\/note\/[\da-f-]{36}$/.test(url.pathname) && url.searchParams.get("view") === "edit" && !event.shiftKey && !event.altKey) {
+        event.preventDefault();
+        askNewTab();
+        window.location.assign(link.href);
+        return;
+      }
+      if (link.closest('[data-part="add"]') && url.searchParams.get("add") === "1") {
+        // Create through POST so the redirect opens the editor and GET stays read-only.
+        const note = document.querySelector("form[data-new-note]");
+        if (url.pathname === "/note/new" && note instanceof HTMLFormElement) {
+          event.preventDefault();
+          for (const name of ["catalog", "tag"]) {
+            const field = note.elements.namedItem(name);
+            if (field instanceof HTMLInputElement) field.value = url.searchParams.get(name) ?? "";
+          }
+          askNewTab();
+          note.requestSubmit();
+          return;
+        }
         url.searchParams.set("back", location.pathname + location.search);
         link.href = url.href;
         askNewTab();

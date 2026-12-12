@@ -65,7 +65,7 @@ func filingFields(ctx echo.Context, lib *places, asked *webcomponents.Form) {
 	}
 	tags := []webcomponents.Option{{Label: "No tag"}}
 	for _, t := range lib.tags {
-		tags = append(tags, webcomponents.Option{Value: t.UUID.String(), Label: t.Name})
+		tags = append(tags, webcomponents.Option{Value: t.UUID.String(), Label: t.Name, Color: string(t.Color)})
 	}
 	asked.Add(webcomponents.KindSelect, webcomponents.NewSelect(webcomponents.NewField("catalog", "Catalog").WithValue(values.Catalog), catalogs...))
 	asked.Add(webcomponents.KindSelect, webcomponents.NewSelect(webcomponents.NewField("tag", "Tag").WithValue(values.Tag), tags...))

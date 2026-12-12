@@ -11,6 +11,9 @@ const (
 // display modes, with the head of its columns, its empty state and the pagination under it. At phone width
 // every mode is set as one compact list.
 type Library struct {
+	// Mixed shows the type column. CatalogsOnly omits document selection controls.
+	Mixed, CatalogsOnly bool
+	Order               *TableOrder
 	// ID is the list's id.
 	ID string
 	// Label names the source to a screen reader: "All items".
